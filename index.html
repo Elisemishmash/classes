@@ -95,6 +95,10 @@ a.card:hover{transform:translateY(-4px);box-shadow:0 18px 36px -20px rgba(15,92,
 .daytag{display:inline-block;font-size:12px;font-weight:700;background:#eef1f5;color:#4b5563;border-radius:99px;padding:2px 9px;margin-left:8px;vertical-align:2px;white-space:nowrap}
 .todaybar{display:flex;width:100%;align-items:center;gap:12px;background:#fff6d8;border:2px solid var(--sun);border-radius:var(--r);padding:14px 18px;margin:0 0 16px;font:inherit;font-weight:700;color:var(--ink);text-align:left;cursor:pointer}
 .todaybar span{flex:1}
+.picklist{max-height:260px;overflow:auto;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px}
+.field .picklist label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;margin:0;font-weight:500;cursor:pointer}
+.field .picklist input{width:18px;height:18px;padding:0;margin:3px 0 0;flex:none;box-shadow:none}
+.picklist small{color:var(--muted)}
 .qotd{margin:4px 22px 12px 34px;background:#f3f8ff;border:1.5px solid #cfe0f5;border-radius:14px;padding:14px 16px}
 .qotd h4{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#2a5d93}
 .qotd p{margin:0 0 10px;font-weight:600;white-space:pre-line}
@@ -589,6 +593,55 @@ const ACT = {
   "copy-qa": d => { const f = findDay(d.id); if (!f) return; const a = (document.querySelector(`[data-qa="${CSS.escape(d.id)}"]`) || {}).value || "";
     if (!a.trim()) return toast("Type your answer first.", true);
     clip(`${f.u.title}, ${dayName(f.u, f.yi)}${f.d.title ? ": " + f.d.title : ""}\nQuestion: ${f.d.question}\nMy answer: ${a.trim()}`, "Copied. Paste it into Google Classroom."); },
+  /* Add several at once: tick existing items onto a day, and/or paste new ones (one per line: name, link) */
+  "add-many": d => {
+    const cs = d.c != null && d.c !== "" ? [+d.c] : DATA.classes.map((c, i) => i);
+    const locs = []; cs.forEach(ci => DATA.classes[ci].units.forEach((u, ui) => locs.push([ci + "/" + ui, DATA.classes[ci].name + " › " + u.title])));
+    if (!locs.length) return toast("Add a unit first.", true);
+    const fixed = d.u != null && d.u !== "" ? d.c + "/" + d.u : "";
+    const [c0, u0] = (fixed || locs[0][0]).split("/").map(Number), U = DATA.classes[c0].units[u0];
+    const days = planDays(U), day = d.day && days.find(x => x.id === d.day), yi = day ? days.indexOf(day) : -1;
+    const C = DATA.classes[c0];
+    const existing = day ? [...U.items.map((it, ii) => ({ x: it, name: it.label, kind: it.kind, key: "i" + ii })), ...DATA.sims.filter(s => s.classId === C.id && s.unit === U.id).map(s => ({ x: s, name: s.title, kind: typeOf(s), key: "s" + DATA.sims.indexOf(s) }))].filter(t => t.x.day !== day.id) : [];
+    const sel = (id, opts, v) => `<select id="${id}">${opts.map(([a, b]) => `<option value="${esc(a)}" ${a === v ? "selected" : ""}>${esc(b)}</option>`).join("")}</select>`;
+    $("mt").textContent = day ? `Add to ${dayName(U, yi)}${day.title ? ": " + day.title : ""}` : "Add several at once";
+    $("mf").innerHTML = (fixed ? "" : `<div class="field"><label for="m_loc">Unit</label>${sel("m_loc", locs, locs[0][0])}</div>`) +
+      (existing.length ? `<div class="field"><label>Already in ${esc(U.title)}: tick the ones for this ${dayWord(U).toLowerCase()}</label><div class="picklist">${existing.map(t => { const on = dayTag(U, t.x.day).replace(/<[^>]+>/g, ""); return `<label><input type="checkbox" data-pick="${t.key}"><span>${esc(t.name)} <small>${esc(t.kind)}${on ? " · now on " + esc(on) : ""}</small></span></label>`; }).join("")}</div></div>` : "") +
+      `<div class="field"><label for="m_lines">${existing.length ? "And new ones" : "New ones"}: one per line</label><textarea id="m_lines" style="min-height:140px" placeholder="Budget Basics notes, https://docs.google.com/…&#10;Needs vs. Wants worksheet, https://docs.google.com/…&#10;Cash Flow Lab, sims/cash-flow.html"></textarea>
+        <small>Type a name, a comma, then the link. You can leave the link off and add it later.</small><div class="ferr" id="e_lines"></div></div>
+      <div class="field"><label for="m_as">Add the new ones as</label>${sel("m_as", [["sim", "Assignments (students turn these in)"], ["item", "Resources (slides, notes, readings)"]], "sim")}</div>
+      <div class="field"><label for="m_type">Type</label>${sel("m_type", ASSIGN_TYPES.map(t => [t, t]), "Activity")}</div>
+      <div class="field"><label for="m_rel">Students can see them</label>${sel("m_rel", [["draft", "Not yet (save as drafts)"], ["now", "Right away"]], "draft")}</div>
+      <div class="mbtns"><button type="submit" class="btn dark">Add them</button><button type="button" class="btn plain" id="mcancel">Cancel</button></div>`;
+    const typeOpts = { sim: ASSIGN_TYPES, item: KINDS };
+    $("m_as").onchange = () => { const t = $("m_type"), k = typeOpts[$("m_as").value]; t.innerHTML = k.map(x => `<option ${x === "Activity" ? "selected" : ""}>${esc(x)}</option>`).join(""); };
+    $("mcancel").onclick = closeModal;
+    modalSave = () => {
+      const [ci, ui] = (fixed || $("m_loc").value).split("/").map(Number), c = DATA.classes[ci], u = c.units[ui];
+      const picks = [...$("mf").querySelectorAll("[data-pick]:checked")].map(b => b.dataset.pick);
+      const rows = [];
+      for (const raw of $("m_lines").value.split("\n")) {
+        const line = raw.trim(); if (!line) continue;
+        const m = line.match(/^(.*?)[,|\t]\s*((?:https?:\/\/|sims\/)\S*)\s*$/i) || line.match(/^()((?:https?:\/\/)\S+)$/i);
+        if (!m && /\bhttps?|www\.|\.com\b|docs\.google/i.test(line)) { $("e_lines").textContent = "Check this line. Links must start with https:// : " + line; return; }
+        const name = (m ? m[1] : line).replace(/[,|\s]+$/, "").trim() || "Untitled", url = m ? m[2] : "";
+        if (url && !okUrl(url)) { $("e_lines").textContent = "This link doesn't look right: " + url; return; }
+        rows.push({ name, url });
+      }
+      if (!rows.length && !picks.length) { $("e_lines").textContent = existing.length ? "Tick something above or type at least one line." : "Type at least one line."; return; }
+      const as = $("m_as").value, type = $("m_type").value, release = $("m_rel").value === "now" ? todayStr() : "draft", dayId = day ? day.id : "";
+      if (!u.id) u.id = newId();
+      closeModal();
+      change(() => {
+        picks.forEach(k => { const x = k[0] === "i" ? U.items[+k.slice(1)] : DATA.sims[+k.slice(1)]; if (x) x.day = dayId; });
+        rows.forEach(r => {
+          if (as === "item") u.items.push({ label: r.name, kind: type, url: r.url, open: "view", release, day: dayId });
+          else DATA.sims.push({ title: r.name, type, about: "", classId: c.id, unit: u.id, day: dayId, color: KIND_COLORS[type] || "sky", icon: "book", url: r.url, release });
+        });
+      }, `Added ${rows.length + picks.length} item${rows.length + picks.length === 1 ? "" : "s"}`);
+    };
+    $("modal").classList.add("open"); ($("mf").querySelector("input,textarea,select") || {}).focus?.();
+  },
   "jump-today": d => { const el = document.getElementById(d.id); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); },
   "del-unit": d => confirmDelete(`the unit "${DATA.classes[d.c].units[d.u].title}" and its resources`, () => change(() => {
     const [u] = DATA.classes[d.c].units.splice(d.u, 1); DATA.sims.forEach(s => { if (s.unit === u.id) s.unit = ""; });   // its assignments stay in the class
@@ -671,6 +724,7 @@ const ACT = {
     showMenu(btn, [
       { label: "Assignment (simulation, project, lesson…)", act: "add-sim" },
       { label: "Resource (slides, worksheet, link…)", act: "create-item" },
+      { label: "Several at once…", act: "add-many", data: ci >= 0 ? { c: ci } : {} },
       { label: "Unit", act: "create-unit" },
       { label: "Class", act: "add-class" },
       { label: "Quick link", act: "add-link" },
@@ -805,7 +859,7 @@ function planUnit(c, ci, u, ui, show, head) {
     return `<div class="day ${isToday ? "today" : ""}" id="${esc(elId)}"><div class="dayhead"><span class="daynum">${dayName(u, yi)}</span>
       <div class="daytitle"><b>${esc(d.title || (EDIT ? "No title yet" : ""))}</b>${d.date ? `<small>${esc(dayDate(u, d))}</small>` : ""}${isToday ? `<span class="todaytag">${u.plan === "weeks" ? "This week" : "Today"}</span>` : ""}</div>${tools("day", { c: ci, u: ui, y: yi }, yi, days.length, dayWord(u).toLowerCase())}</div>
       ${d.note ? `<p class="daynote">${esc(d.note)}</p>` : ""}${qotd(u, yi, d)}${mine.map(row).join("")}
-      ${EDIT ? `<div class="daybtns">${mine.length ? "" : `<span style="color:var(--muted);font-size:14px;align-self:center">Nothing on this ${dayWord(u).toLowerCase()} yet. Pick it from the ${dayWord(u)} menu on an item, or</span>`}<button class="eb" data-act="add-sim" data-c="${ci}" data-unit="${esc(u.id || "")}" data-day="${esc(d.id)}">+ Assignment</button><button class="eb" data-act="add-item" data-c="${ci}" data-u="${ui}" data-day="${esc(d.id)}">+ Resource</button></div>` : ""}</div>`;
+      ${EDIT ? `<div class="daybtns">${mine.length ? "" : `<span style="color:var(--muted);font-size:14px;align-self:center">Nothing on this ${dayWord(u).toLowerCase()} yet. Pick it from the ${dayWord(u)} menu on an item, or</span>`}<button class="eb" data-act="add-sim" data-c="${ci}" data-unit="${esc(u.id || "")}" data-day="${esc(d.id)}">+ Assignment</button><button class="eb" data-act="add-item" data-c="${ci}" data-u="${ui}" data-day="${esc(d.id)}">+ Resource</button><button class="eb" data-act="add-many" data-c="${ci}" data-u="${ui}" data-day="${esc(d.id)}">+ Several at once</button></div>` : ""}</div>`;
   }).join("");
   const loose = things.filter(t => !dayOf(t.x));
   if (!EDIT && !blocks && !loose.length) return { html: "" };
@@ -934,7 +988,7 @@ const pages = {
       body = c.units.map((u, ui) => { const list = mine.filter(s => inUnit(s, u)); if (!list.length && !EDIT) return "";
         return `<section class="unit">${head(u, ui)}${list.map(s => assignRow(s, ci, u.id)).join("")}
           ${!list.length ? `<div class="item soon"><span class="label">No assignments in this unit yet.</span></div>` : ""}
-          ${EDIT ? `<button class="add" data-act="add-sim" data-c="${ci}" data-unit="${esc(u.id || "")}">+ Add an assignment to this unit</button>` : ""}</section>`; }).join("") +
+          ${EDIT ? `<div class="addrow" style="padding:12px 22px"><button class="add" data-act="add-sim" data-c="${ci}" data-unit="${esc(u.id || "")}">+ Add an assignment to this unit</button><button class="add" data-act="add-many" data-c="${ci}" data-u="${ui}">+ Add several at once</button></div>` : ""}</section>`; }).join("") +
         (loose.length || (EDIT && !n) ? `<section class="unit"><div class="unit-head"><div class="unit-num" style="background:${d}">More</div><div><h3>${n ? "Other assignments" : "Assignments"}</h3>${n ? `<p>Not part of a unit.</p>` : ""}</div></div>
           ${loose.map(s => assignRow(s, ci, "")).join("")}${EDIT ? `<button class="add" data-act="add-sim" data-c="${ci}">+ Add an assignment</button>` : ""}</section>` : "");
       if (!mine.length && !EDIT) body = `<div class="empty">No assignments yet. Check back soon.</div>`;
