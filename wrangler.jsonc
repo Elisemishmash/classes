@@ -1,0 +1,23 @@
+/* Cloudflare settings for the class site's Worker.
+   Cloudflare reads this file every time the repository changes, then deploys worker/worker.js.
+   Secrets (TEACHER_PASSWORD, GEMINI_KEY, SCORECARD_KEY) stay in Cloudflare's dashboard, never here. */
+{
+  "name": "lucky-heart-c499",
+  "main": "worker/worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "keep_vars": true,
+  "vars": {
+    "ALLOWED_ORIGINS": "https://classes.theclasstreasury.com"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mishmash",
+      /* Replace with the Database ID from Cloudflare: Storage & databases > D1 > mishmash.
+         Until it's filled in, Cloudflare's build stops here on purpose, so nothing wrong gets deployed. */
+      "database_id": "PASTE-DATABASE-ID-HERE"
+    }
+  ]
+}
