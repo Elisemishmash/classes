@@ -1029,6 +1029,7 @@ function start(data, teacher) {
 const MM_ACTIVITIES = [
   { title: "Records Sort", type: "Activity", about: "Day 3: sort 12 documents by how long to keep them, then decide where to store them.", icon: "book", color: "plum", url: "sims/records-sort.html" },
   { title: "Net Worth Builder", type: "Activity", about: "Day 4: sort assets and liabilities, then build a balance sheet and find the net worth.", icon: "coins", color: "green", url: "sims/net-worth.html" },
+  { title: "Balance Sheet Builder", type: "Activity", about: "Day 4: pick a person, sort their money into assets, liabilities, or neither, then total their balance sheet and find their net worth.", icon: "coins", color: "sky", url: "sims/balance-sheet.html" },
   { title: "Cash Flow Lab", type: "Activity", about: "Day 5: find Jordan's cash flow, then pick a life, run a month with surprises, and check it against 50/30/20.", icon: "wallet", color: "sky", url: "sims/cash-flow.html" },
   { title: "SMART Goal Builder", type: "Activity", about: "Day 6: turn three goals into SMART goals with automatic goal math.", icon: "calc", color: "sun", url: "sims/smart-goals.html" }
 ];
@@ -1118,6 +1119,16 @@ function migrate(D, teacher) {
       BANK_ACTIVITIES.forEach(a => { if (!D.sims.some(s => s.url === a.url)) D.sims.push({ ...a, classId: c.id, unit: u.id, release: "draft" }); });
     }
     D.v = 7; changed = true;
+  }
+  // v8: the Balance Sheet Builder, right after the Net Worth Builder in Money Management (draft)
+  if (teacher && D.v < 8) {
+    const a = MM_ACTIVITIES.find(a => /balance-sheet\.html$/.test(a.url)), nw = D.sims.find(s => /net-worth\.html$/.test(s.url));
+    if (a && !D.sims.some(s => s.url === a.url)) {
+      const c = D.classes.find(c => c.id === "personal-finance") || D.classes.find(c => /financ/i.test(c.name));
+      const u = c && (c.units.find(u => nw && u.id === nw.unit) || c.units.find(u => /money management/i.test(u.title)));
+      if (c) D.sims.splice(nw ? D.sims.indexOf(nw) + 1 : D.sims.length, 0, { ...a, classId: c.id, unit: u ? u.id : "", day: nw && nw.day || "", release: "draft" });
+    }
+    D.v = 8; changed = true;
   }
   return changed;
 }

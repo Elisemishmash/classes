@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balance Sheet Builder</title>
+<link rel="stylesheet" href="mm.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+<style>
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:12px}
+.person{border:2px solid var(--line);background:#fff;border-radius:16px;padding:16px;text-align:left;font:inherit;cursor:pointer;color:inherit}
+.person:hover{border-color:var(--hot);background:var(--pink2)}
+.person b{display:block;font-size:20px}.person span{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.person .lvl{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:var(--hot);background:var(--pink2);border-radius:99px;padding:2px 9px}
+.story{background:var(--pink2);border-radius:14px;padding:14px 16px;margin:0 0 6px}
+.sheet h3{margin:0 0 2px}
+.sheet .t td.num{width:120px}
+.tot td{font-weight:800}
+.tot input{max-width:150px;margin-left:auto;display:block;text-align:right}
+.ok-in{border-color:var(--green)!important;background:#e8f5e9!important}.no-in{border-color:var(--red)!important;background:#fdecea!important}
+.nwbox{border:2px solid var(--ink);border-radius:16px;padding:16px;margin-top:16px}
+.nwbox input{max-width:200px;font-size:22px;font-weight:800}
+#hint{margin-top:10px}
+</style>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>balance sheet builder</h1>
+  <p class="sub">Money Management · Net worth · What someone owns vs. what they owe</p>
+
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+    <p style="margin:0">A <b>balance sheet</b> is a snapshot of everything a person <b>owns</b> (assets) and everything they <b>owe</b> (liabilities) on one day. <b>Net worth = total assets − total liabilities.</b> Income and monthly bills are <i>not</i> on it: those go on a budget.</p></div>
+
+  <div class="card" id="pick">
+    <h2>Step 1: Pick a person</h2>
+    <p class="note" style="margin:0">Each person has a different money life. Start with any one; you can do more after.</p>
+    <div class="people" id="people"></div>
+  </div>
+
+  <div class="card" id="sortc" hidden>
+    <h2 id="sorth">Step 2: Sort their money</h2>
+    <div class="story" id="story"></div>
+    <p class="note" style="margin:0 0 4px">For each fact, decide: is it something they <b>own</b> (asset), something they <b>owe</b> (liability), or something that <b>doesn't go on a balance sheet</b>?</p>
+    <div id="game"></div>
+  </div>
+
+  <div class="card sheet" id="build" hidden>
+    <h2 id="buildh">Step 3: Build the balance sheet</h2>
+    <div id="sortres"></div>
+    <p class="note">Here is the correct balance sheet. Add up each side, type the totals, then find the net worth. Type numbers only, like 2100 or 2,100.</p>
+    <div class="grid2">
+      <div><h3>Assets <span class="note">(what they own)</span></h3><table class="t" id="tA"></table></div>
+      <div><h3>Liabilities <span class="note">(what they owe)</span></h3><table class="t" id="tL"></table></div>
+    </div>
+    <div class="nwbox">
+      <div class="f"><label for="nw">Net worth = total assets − total liabilities</label><input id="nw" inputmode="decimal" placeholder="$"></div>
+      <p class="note" style="margin:0">If they owe more than they own, net worth is negative: type a minus sign, like −3760.</p>
+      <div class="row"><button class="btn dark" id="chk">Check my balance sheet</button></div>
+      <div id="hint" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="card" id="think" hidden>
+    <h2>Step 4: Think about it</h2>
+    <div class="f"><label for="q1" id="q1l"></label><textarea id="q1" rows="2"></textarea></div>
+    <div class="f"><label for="q2">What is one thing this person could do to raise their net worth over the next year? Explain how it changes the balance sheet.</label><textarea id="q2" rows="3"></textarea></div>
+    <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+    <div class="row"><button class="btn small ghost" id="again">Try another person</button></div>
+  </div>
+<script src="mm.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const nm = $("nm"); nm.value = nameField(); nm.oninput = () => saveName(nm.value);
+/* b: 0 asset, 1 liability, 2 not on a balance sheet. Each person's totals: see the comment beside them. */
+const PEOPLE = [
+  { name: "Maya", pr: "she", age: 19, life: "College student, works part-time at a coffee shop", lvl: "Starter",
+    story: "Maya is in her second year of community college. She lives with her parents, works about 15 hours a week, and took out a student loan for tuition.",
+    facts: [ // assets 2,100 · liabilities 5,860 · net worth −3,760
+      ["$420 in her checking account", 0, "Checking account", 420, "Cash she owns and can use right away."],
+      ["$1,150 in her savings account", 0, "Savings account", 1150, "Money she owns. Savings is a liquid asset."],
+      ["A laptop she could sell for $350", 0, "Laptop (resale value)", 350, "She owns it. List it at what it would sell for today, not what she paid."],
+      ["A used bike worth about $180", 0, "Bike (resale value)", 180, "Something she owns that has value."],
+      ["A $260 balance on her credit card", 1, "Credit card balance", 260, "Money she owes the card company."],
+      ["$5,500 in federal student loans", 1, "Student loan", 5500, "A debt she'll pay back after school: a long-term liability."],
+      ["$100 she owes her brother for concert tickets", 1, "Owes brother", 100, "Any money owed is a liability, even to family."],
+      ["She earns about $900 a month at the coffee shop", 2, "", 0, "Income isn't something you own. It goes on a budget. Only the money she has saved shows up, as cash."],
+      ["She pays a $45 phone bill every month", 2, "", 0, "A regular monthly expense belongs on a budget. It would only be a liability if a bill were past due and unpaid."],
+      ["She wants to buy a $1,200 car next summer", 2, "", 0, "A balance sheet shows today. Things you plan to buy aren't on it yet."] ] },
+  { name: "Devon", pr: "he", age: 24, life: "Electrician apprentice, rents an apartment", lvl: "Medium",
+    story: "Devon finished trade school two years ago. He rents an apartment with a roommate, drives a truck he's still paying off, and started a 401(k) at work.",
+    facts: [ // assets 24,230 · liabilities 12,955 · net worth 11,275
+      ["$1,280 in checking", 0, "Checking account", 1280, "Cash he owns."],
+      ["$3,400 in an emergency savings account", 0, "Emergency savings", 3400, "Money he owns, set aside for surprises."],
+      ["A pickup truck worth $14,500 today", 0, "Truck (market value)", 14500, "He owns the truck, even though he still owes money on it. The loan goes on the other side."],
+      ["Work tools worth about $2,200", 0, "Tools", 2200, "Things he owns that have value."],
+      ["$2,850 in his 401(k) retirement account", 0, "401(k)", 2850, "Retirement savings are an asset."],
+      ["$11,900 left on his truck loan", 1, "Truck loan", 11900, "Money he owes the lender."],
+      ["A $740 credit card balance", 1, "Credit card balance", 740, "Money he owes."],
+      ["A $315 urgent care bill he hasn't paid yet", 1, "Unpaid medical bill", 315, "An unpaid bill is money he owes right now."],
+      ["His paycheck is $2,600 a month after taxes", 2, "", 0, "Income goes on a budget, not a balance sheet."],
+      ["His share of rent is $850 a month", 2, "", 0, "Rent he pays each month is an expense, not a debt he owes today."],
+      ["He hopes to get a raise next year", 2, "", 0, "A hoped-for raise isn't something he has yet."] ] },
+  { name: "Priya", pr: "she", age: 31, life: "Nurse, owns a condo", lvl: "Harder",
+    story: "Priya has been a nurse for eight years. She bought a condo three years ago, is still paying off nursing school, and saves for retirement every month.",
+    facts: [ // assets 250,650 · liabilities 178,150 · net worth 72,500
+      ["A condo worth $185,000 today", 0, "Condo (market value)", 185000, "She owns it. List it at today's value."],
+      ["$2,150 in checking", 0, "Checking account", 2150, "Cash she owns."],
+      ["$9,800 in a high-yield savings account", 0, "High-yield savings", 9800, "Money she owns."],
+      ["A car worth $11,000", 0, "Car (market value)", 11000, "She owns the car."],
+      ["$38,500 in her retirement account", 0, "Retirement account", 38500, "Retirement savings are an asset."],
+      ["Furniture and electronics worth about $4,200", 0, "Furniture and electronics", 4200, "Things she owns, at what they'd sell for."],
+      ["$152,000 left on her mortgage", 1, "Mortgage", 152000, "The loan she owes on the condo."],
+      ["$6,300 left on her car loan", 1, "Car loan", 6300, "Money she owes."],
+      ["$18,700 in student loans", 1, "Student loans", 18700, "Money she still owes for school."],
+      ["A $1,150 credit card balance", 1, "Credit card balance", 1150, "Money she owes."],
+      ["Her salary is $72,000 a year", 2, "", 0, "A salary is income. It goes on a budget."],
+      ["She pays a $210 condo fee every month", 2, "", 0, "A monthly fee is an expense, not something she owes today."],
+      ["She pays $15.49 a month for streaming", 2, "", 0, "A subscription is a monthly expense."] ] },
+  { name: "Luis", pr: "he", age: 52, life: "Runs a landscaping business, owns a house", lvl: "Challenge",
+    story: "Luis started his landscaping business 20 years ago. He owns a house, has two kids (one starting college next fall), and has been investing for years.",
+    facts: [ // assets 558,400 · liabilities 127,600 · net worth 430,800
+      ["A house worth $268,000 today", 0, "House (market value)", 268000, "He owns it, at today's value."],
+      ["$4,600 in checking", 0, "Checking account", 4600, "Cash he owns."],
+      ["$22,000 in savings", 0, "Savings account", 22000, "Money he owns."],
+      ["Stocks worth $41,300 in a brokerage account", 0, "Brokerage account (stocks)", 41300, "Investments he owns."],
+      ["$186,000 in retirement accounts", 0, "Retirement accounts", 186000, "Retirement savings are an asset."],
+      ["Two vehicles worth $27,500 together", 0, "Vehicles (market value)", 27500, "Things he owns."],
+      ["A fishing boat worth $9,000", 0, "Boat", 9000, "Something he owns that he could sell."],
+      ["$94,000 left on his mortgage", 1, "Mortgage", 94000, "The loan he owes on the house."],
+      ["An $18,000 home equity loan", 1, "Home equity loan", 18000, "A second loan against the house: money he owes."],
+      ["$12,400 left on a truck loan", 1, "Truck loan", 12400, "Money he owes."],
+      ["$3,200 on his credit cards", 1, "Credit card balances", 3200, "Money he owes."],
+      ["His business pays him about $95,000 a year", 2, "", 0, "That's income. It goes on a budget."],
+      ["College will cost $14,000 a year starting next fall", 2, "", 0, "A future cost isn't owed yet, so it's not a liability today."],
+      ["He plans to retire at 62", 2, "", 0, "A plan isn't an asset or a debt."] ] }
+];
+const BINS = ["Asset (owns it)", "Liability (owes it)", "Not on a balance sheet"];
+let P = null, sortLog = [], tries = 0, done = {};
+const sum = (b) => P.facts.filter(f => f[1] === b).reduce((s, f) => s + f[3], 0);
+
+function people() {
+  $("people").innerHTML = PEOPLE.map((p, i) => `<button class="person" data-p="${i}"><b>${p.name}, ${p.age}${done[i] ? " ✓" : ""}</b><span>${esc(p.life)}</span><span class="lvl">${p.lvl}</span></button>`).join("");
+}
+$("people").onclick = e => { const b = e.target.closest("[data-p]"); if (b) start(+b.dataset.p); };
+function start(i) {
+  P = PEOPLE[i]; P.i = i; tries = 0; sortLog = [];
+  ["build", "think"].forEach(id => $(id).hidden = true);
+  $("sortc").hidden = false; $("sorth").textContent = `Step 2: Sort ${P.name}'s money`; $("story").innerHTML = `<b>${P.name}, ${P.age}.</b> ${esc(P.story)}`;
+  sorter($("game"), P.facts.map(f => [f[0], f[1], f[4]]), BINS, log => { sortLog = log; build(); });
+  $("sortc").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function build() {
+  $("sortc").hidden = true; $("build").hidden = false; $("buildh").textContent = `Step 3: Build ${P.name}'s balance sheet`;
+  $("sortres").innerHTML = `<details style="margin-bottom:10px"><summary style="font-weight:700;cursor:pointer">Sorting score: ${sortLog.filter(l => l.ok).length} of ${sortLog.length} (see the answers)</summary>${sortResults(sortLog)}</details>`;
+  for (const [b, id, word] of [[0, "tA", "assets"], [1, "tL", "liabilities"]])
+    $(id).innerHTML = `<tr><th>Item</th><th class="num">Value</th></tr>` + P.facts.filter(f => f[1] === b).map(f => `<tr><td>${esc(f[2])}</td><td class="num">${money(f[3])}</td></tr>`).join("") +
+      `<tr class="tot"><td>Total ${word}</td><td class="num"><input id="in${b}" inputmode="decimal" aria-label="Total ${word}" placeholder="$"></td></tr>`;
+  $("nw").value = ""; $("hint").innerHTML = ""; $("q1l").textContent = `${P.facts.find(f => f[1] === 2)[0]}. Why doesn't that go on ${P.name}'s balance sheet?`;
+  $("build").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+const read = el => { const v = el.value.replace(/[−–]/g, "-"); return v.trim() === "" ? NaN : num(v); };
+function mark(el, ok) { el.classList.toggle("ok-in", ok); el.classList.toggle("no-in", !ok); }
+$("chk").onclick = () => {
+  tries++;
+  const A = sum(0), L = sum(1), N = A - L, a = read($("in0")), l = read($("in1")), n = read($("nw"));
+  const okA = Math.abs(a - A) < 0.005, okL = Math.abs(l - L) < 0.005, okN = Math.abs(n - N) < 0.005;
+  mark($("in0"), okA); mark($("in1"), okL); mark($("nw"), okN);
+  let msg;
+  if (okA && okL && okN) {
+    msg = `<div class="fb ok"><strong>That's it! ${P.name}'s net worth is ${money(N)}.</strong>${N >= 0 ? `${P.name} owns ${money(N)} more than ${P.pr} owes.` : `${P.name} owes ${money(-N)} more than ${P.pr} owns. That's normal early on, especially with student loans. The goal is to make it go up each year.`} Debt-to-asset ratio: ${(L / A * 100).toFixed(0)}% (how much of what they own is matched by debt; lower is safer).</div>`;
+    done[P.i] = true; people(); $("think").hidden = false;
+  } else {
+    const tips = [];
+    if (!okA) tips.push(isNaN(a) ? "Type the total of the assets column." : "Add up the assets again. Check that you didn't skip a row.");
+    if (!okL) tips.push(isNaN(l) ? "Type the total of the liabilities column." : "Add up the liabilities again.");
+    if (!okN) tips.push(isNaN(n) ? "Type the net worth." : okA && okL ? `Net worth = ${money(A)} − ${money(L)}.${N < 0 ? " The answer is negative, so it needs a minus sign." : ""}` : "Fix the totals first, then subtract: assets − liabilities.");
+    msg = `<div class="fb no"><strong>Not yet. Look at the red boxes.</strong>${tips.join(" ")}</div>`;
+  }
+  $("hint").innerHTML = msg;
+};
+$("again").onclick = () => { $("pick").scrollIntoView({ behavior: "smooth" }); };
+$("cp").onclick = e => {
+  const A = sum(0), L = sum(1);
+  copyRows([["Balance Sheet Builder"], ["Name", nm.value], ["Person", `${P.name}, ${P.age}: ${P.life}`], ["Sorting score", sortLog.filter(l => l.ok).length + " of " + sortLog.length], ["Tries to get the totals right", String(tries)], ["ASSETS"]]
+    .concat(P.facts.filter(f => f[1] === 0).map(f => [f[2], money(f[3])])).concat([["Total assets", money(A)], ["LIABILITIES"]])
+    .concat(P.facts.filter(f => f[1] === 1).map(f => [f[2], money(f[3])])).concat([["Total liabilities", money(L)], ["Net worth", money(A - L)],
+      [$("q1l").textContent, $("q1").value], ["How they could raise their net worth", $("q2").value]]), e.target);
+};
+people();
+</script>
+</div>
+</body>
+</html>
