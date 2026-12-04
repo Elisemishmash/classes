@@ -143,7 +143,8 @@ const ROUTES = {
       site: content.site,
       classes: (content.classes || []).filter(c => ids.includes(c.id)),
       sims: (content.sims || []).filter(s => !s.classId || ids.includes(s.classId)),
-      links: content.links || []
+      links: content.links || [],
+      v: content.v
     } };
   } },
 

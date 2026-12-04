@@ -59,6 +59,13 @@ a.card:hover{transform:translateY(-4px);box-shadow:0 18px 36px -20px rgba(15,92,
 .card h3{font-size:21px;font-weight:700;margin-bottom:6px}
 .card p{margin:0;color:var(--muted);font-size:15px;flex:1}
 .card .meta{margin-top:14px;font-size:14px;font-weight:600;color:var(--green)}
+.pills{display:flex;gap:6px;flex-wrap:wrap}.pills .pill{margin-right:0}
+.unitnote{font-size:13px;color:var(--muted,#667);margin:-4px 0 10px}
+.item.assign .label{display:flex;flex-direction:column;gap:2px}.item.assign .label small{font-weight:400;color:var(--muted,#667);font-size:13px}
+.addrow{display:flex;gap:10px;flex-wrap:wrap}.addrow .add{flex:1 1 220px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+.chip{border:1.5px solid #d5dbe3;background:#fff;border-radius:99px;padding:8px 16px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;color:inherit}
+.chip.on{background:#1f3a5f;border-color:#1f3a5f;color:#fff}
 .pill{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--mint);color:var(--green);margin-bottom:10px;align-self:flex-start}
 .unit{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:18px;overflow:hidden}
 .unit-head{padding:20px 22px;display:flex;gap:16px;align-items:center;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -175,7 +182,7 @@ footer a{color:var(--sun)}
 const DEFAULT_DATA = {
   site: {
     title: "Ms. Mishmash's Classes",
-    welcome: "Slides, worksheets, simulations and links for every class, all in one place.",
+    welcome: "Slides, assignments, simulations and links for every class, all in one place.",
     announcementTitle: "This week",
     announcement: "Budgeting App Comparison is due Friday. Turn it in on Google Classroom.",
     classroomUrl: "https://classroom.google.com",
@@ -186,10 +193,10 @@ const DEFAULT_DATA = {
     { id: "personal-finance", name: "Personal Finance", color: "green", icon: "coins",
       blurb: "Budgeting, banking, credit, and making your money work for you.",
       units: [
-        { title: "Budgeting", about: "Build a budget, compare budgeting apps, and try to make it to payday.", items: [
+        { id: "pf-budgeting", title: "Budgeting", about: "Build a budget, compare budgeting apps, and try to make it to payday.", items: [
           { kind: "Slides", label: "Budgeting apps intro slides", url: "" },
           { kind: "Activity", label: "Budgeting App Comparison and Recommendation worksheet", url: "" },
-          { kind: "Simulation", label: "Make It to Payday", url: "sims/payday.html" } ] },
+          ] },
         { title: "Banking", about: "Checking, savings, and how money moves.", items: [
           { kind: "Slides", label: "Banking basics slides", url: "" },
           { kind: "Worksheet", label: "Reading a bank statement", url: "" } ] },
@@ -200,18 +207,19 @@ const DEFAULT_DATA = {
     { id: "marketing", name: "Marketing", color: "coral", icon: "palette",
       blurb: "Who's buying, why they buy, and how marketers reach them.",
       units: [
-        { title: "Marketing Fundamentals (Chapters 1–3)", about: "Markets, B2C and B2B, target markets, market share and the four P's.", items: [
-          { kind: "Activity", label: "Who's Buying? Marketing Fundamentals lesson", url: "sims/marketing-fundamentals.html" },
+        { id: "mk-fundamentals", title: "Marketing Fundamentals (Chapters 1–3)", about: "Markets, B2C and B2B, target markets, market share and the four P's.", items: [
           { kind: "Slides", label: "Organizational ad Google Slide template", url: "" } ] }
       ] }
   ],
   sims: [
-    { title: "Make It to Payday", about: "Pick a job, plan your budget, and get through a month of paychecks, bills, surprises, and a credit card statement.",
-      classId: "personal-finance", color: "sun", icon: "wallet", url: "sims/payday.html" },
-    { title: "Can I Afford This Life?", about: "Draw a career, pick a city and build a budget. Then live a whole year of paychecks and surprises and get a report card.",
-      classId: "", color: "sky", icon: "calc", url: "sims/afford.html" },
-    { title: "Choose Your College", about: "Look up any U.S. college, see its real costs, and figure out how you'd pay for it.",
-      classId: "", color: "coral", icon: "book", url: "sims/college.html" }
+    { title: "Make It to Payday", type: "Simulation", about: "Pick a job, plan your budget, and get through a month of paychecks, bills, surprises, and a credit card statement.",
+      classId: "personal-finance", unit: "pf-budgeting", color: "sun", icon: "wallet", url: "sims/payday.html" },
+    { title: "Can I Afford This Life?", type: "Simulation", about: "Draw a career, pick a city and build a budget. Then live a whole year of paychecks and surprises and get a report card.",
+      classId: "personal-finance", unit: "", color: "sky", icon: "calc", url: "sims/afford.html" },
+    { title: "Choose Your College", type: "Simulation", about: "Look up any U.S. college, see its real costs, and figure out how you'd pay for it.",
+      classId: "personal-finance", unit: "", color: "coral", icon: "book", url: "sims/college.html" },
+    { title: "Who's Buying? Marketing Fundamentals", type: "Interactive lesson", about: "Markets, B2C and B2B, target markets, market share and the four P's, with practice and an ad project.",
+      classId: "marketing", unit: "mk-fundamentals", color: "coral", icon: "palette", url: "sims/marketing-fundamentals.html" }
   ],
   links: [ { label: "Google Classroom", url: "https://classroom.google.com" } ]
 };
@@ -228,8 +236,13 @@ let DATA, CODES = {}, TEACHER = false, EDIT = false, HISTORY = [], saveChain = P
 const COLORS = { green: ["#0f5c4a", "#dff0e7"], coral: ["#e2593a", "#ffe6de"], sky: ["#2f73bd", "#e0edfa"], plum: ["#7448b0", "#efe6fa"], sun: ["#b98200", "#fff2cc"] };
 const COLOR_OPTS = [["green", "Green"], ["coral", "Coral"], ["sky", "Blue"], ["plum", "Purple"], ["sun", "Yellow"]];
 const ICON_OPTS = [["coins", "Coins"], ["wallet", "Wallet"], ["book", "Book"], ["flask", "Science flask"], ["globe", "Globe"], ["calc", "Calculator"], ["palette", "Art palette"]];
-const KINDS = ["Slides", "Worksheet", "Activity", "Simulation", "Video", "Reading", "Quiz", "Link"];
-const KIND_COLORS = { Slides: "coral", Worksheet: "sky", Activity: "plum", Simulation: "green", Video: "coral", Reading: "sky", Quiz: "plum", Link: "sun" };
+const KINDS = ["Slides", "Worksheet", "Assignment", "Activity", "Simulation", "Video", "Reading", "Quiz", "Link"];
+const KIND_COLORS = { Slides: "coral", Worksheet: "sky", Assignment: "green", Activity: "plum", Simulation: "green", Video: "coral", Reading: "sky", Quiz: "plum", Link: "sun",
+  Project: "plum", "Interactive lesson": "sky", Other: "sun" };
+const ASSIGN_TYPES = ["Simulation", "Interactive lesson", "Project", "Worksheet", "Activity", "Quiz", "Reading", "Video", "Other"];
+const assignClass = a => a.classId || "";
+const unitById = (c, id) => c && id ? c.units.find(u => u.id === id) : null;
+const newId = () => "u" + Math.random().toString(36).slice(2, 9);
 const ICONS = {
   coins: c => `<ellipse cx="38" cy="58" rx="22" ry="7" fill="${c}"/><rect x="16" y="40" width="44" height="18" fill="${c}"/><ellipse cx="38" cy="40" rx="22" ry="7" fill="#fff" stroke="${c}" stroke-width="3"/><ellipse cx="38" cy="30" rx="22" ry="7" fill="${c}" opacity=".55"/><rect x="16" y="22" width="44" height="8" fill="${c}" opacity=".55"/><ellipse cx="38" cy="22" rx="22" ry="7" fill="#fff" stroke="${c}" stroke-width="3"/><text x="38" y="27" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="12" fill="${c}">$</text>`,
   wallet: c => `<rect x="10" y="22" width="56" height="40" rx="9" fill="${c}"/><rect x="10" y="16" width="44" height="12" rx="5" fill="${c}" opacity=".5"/><rect x="44" y="34" width="26" height="16" rx="6" fill="#fff"/><circle cx="53" cy="42" r="3.5" fill="${c}"/>`,
@@ -358,6 +371,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && $("modal")
 const slug = s => (s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "class");
 function uniqueId(name) { let b = slug(name), id = b, n = 2; while (DATA.classes.some(c => c.id === id)) id = b + "-" + n++; return id; }
 const simOptions = () => [["", "None. Use the link above."], ...DATA.sims.map(s => [s.url, s.title])];
+/* Units of every class, for placing an assignment in its class's curriculum */
+const unitOptions = () => [["", "Not in a unit (listed under the class's assignments)"], ...DATA.classes.flatMap(c => c.units.map(u => [u.id, c.name + " › " + u.title]))];
 
 const F = {
   site: [
@@ -380,13 +395,15 @@ const F = {
     { k: "label", label: "Name", req: true, ph: "Budgeting basics slides" },
     { k: "kind", label: "Type", type: "select", options: KINDS.map(k => [k, k]) },
     { k: "url", label: "Link", type: "url", ph: "https://docs.google.com/…", help: "Paste a Google Drive, Slides, Docs, Forms or YouTube link. Leave blank to show \"Coming soon\"." },
-    { k: "sim", label: "Or link to a simulation", type: "select", options: simOptions() }
+    { k: "sim", label: "Or link to an assignment on this site", type: "select", options: simOptions() }
   ],
   sim: () => [
-    { k: "title", label: "Simulation name", req: true },
+    { k: "title", label: "Assignment name", req: true },
+    { k: "type", label: "Type", type: "select", options: ASSIGN_TYPES.map(t => [t, t]) },
     { k: "about", label: "Short description", type: "textarea" },
-    { k: "classId", label: "Class", type: "select", options: [["", "No class"], ...DATA.classes.map(c => [c.id, c.name])] },
-    { k: "source", label: "Where is it?", type: "select", options: [["file", "A file in the sims folder of my GitHub site"], ["web", "Another website"]] },
+    { k: "classId", label: "Class", type: "select", options: [...DATA.classes.map(c => [c.id, c.name]), ["", "Every class"]] },
+    { k: "unit", label: "Unit (optional)", type: "select", options: unitOptions(), help: "Pick a unit to put this assignment in that class's curriculum." },
+    { k: "source", label: "Where is it?", type: "select", options: [["file", "A file in the sims folder of my GitHub site"], ["web", "Another website (Google Doc, Form, Slides…)"]] },
     { k: "file", label: "File name (for a file in my sims folder)", ph: "afford.html", help: "Upload the file to the sims folder in GitHub first, then type its name here." },
     { k: "url", label: "Link (for another website)", type: "url" },
     { k: "color", label: "Color", type: "select", options: COLOR_OPTS },
@@ -404,10 +421,16 @@ function simSave(target) {
       if (!/^[\w.-]+\.html$/.test(f)) return { k: "file", msg: "Type the file name, ending in .html, like afford.html" };
       url = "sims/" + f;
     } else {
-      if (!v.url) return { k: "url", msg: "Paste the link to the simulation." };
+      if (!v.url) return { k: "url", msg: "Paste the link to the assignment." };
       url = v.url;
     }
-    Object.assign(target, { title: v.title, about: v.about, classId: v.classId, color: v.color, icon: v.icon, url });
+    let unit = v.unit || "", classId = v.classId;
+    if (unit) {
+      const owner = DATA.classes.find(c => c.units.some(u => u.id === unit));
+      if (owner && classId && owner.id !== classId) return { k: "unit", msg: "That unit is in " + owner.name + ". Pick a unit from the class above, or no unit." };
+      if (owner && !classId) classId = owner.id;
+    }
+    Object.assign(target, { title: v.title, type: v.type || "Simulation", about: v.about, classId, unit, color: v.color, icon: v.icon, url });
   };
 }
 
@@ -415,14 +438,16 @@ const ACT = {
   "site": () => openForm("Edit welcome and announcement", F.site, DATA.site, v => change(() => Object.assign(DATA.site, v))),
   "add-class": () => openForm("Add a class", F.cls, { color: "sky", icon: "book" }, v => change(() => { DATA.classes.push({ id: uniqueId(v.name), name: v.name, blurb: v.blurb, color: v.color, icon: v.icon, units: [] }); }, "Class added")),
   "edit-class": d => { const c = DATA.classes[d.c]; openForm("Edit class", F.cls, c, v => change(() => Object.assign(c, v)), () => ACT["del-class"](d)); },
-  "del-class": d => confirmDelete(`"${DATA.classes[d.c].name}", everything in it, and its student list`, () => change(() => {
-    const [c] = DATA.classes.splice(d.c, 1); DATA.sims.forEach(s => { if (s.classId === c.id) s.classId = ""; });
+  "del-class": d => confirmDelete(`"${DATA.classes[d.c].name}", everything in it, its assignments, and its student list`, () => change(() => {
+    const [c] = DATA.classes.splice(d.c, 1); DATA.sims = DATA.sims.filter(s => s.classId !== c.id);
     if (location.hash.includes(c.id)) location.hash = "#/";
   }, "Class deleted")),
   "move-class": d => change(() => move(DATA.classes, +d.c, +d.d), "Moved"),
-  "add-unit": d => openForm("Add a unit", F.unit, {}, v => change(() => DATA.classes[d.c].units.push({ title: v.title, about: v.about, items: [] }), "Unit added")),
+  "add-unit": d => openForm("Add a unit", F.unit, {}, v => change(() => DATA.classes[d.c].units.push({ id: newId(), title: v.title, about: v.about, items: [] }), "Unit added")),
   "edit-unit": d => { const u = DATA.classes[d.c].units[d.u]; openForm("Edit unit", F.unit, u, v => change(() => Object.assign(u, v)), () => ACT["del-unit"](d)); },
-  "del-unit": d => confirmDelete(`the unit "${DATA.classes[d.c].units[d.u].title}" and its resources`, () => change(() => DATA.classes[d.c].units.splice(d.u, 1), "Unit deleted")),
+  "del-unit": d => confirmDelete(`the unit "${DATA.classes[d.c].units[d.u].title}" and its resources`, () => change(() => {
+    const [u] = DATA.classes[d.c].units.splice(d.u, 1); DATA.sims.forEach(s => { if (s.unit === u.id) s.unit = ""; });   // its assignments stay in the class
+  }, "Unit deleted")),
   "move-unit": d => change(() => move(DATA.classes[d.c].units, +d.u, +d.d), "Moved"),
   "add-item": d => openForm("Add a resource", F.item(), { kind: "Slides" }, v => change(() => { const it = {}; itemSave(it)(v); DATA.classes[d.c].units[d.u].items.push(it); }, "Resource added")),
   "edit-item": d => { const it = DATA.classes[d.c].units[d.u].items[d.i];
@@ -430,10 +455,12 @@ const ACT = {
     openForm("Edit resource", F.item(), { ...it, url: isSim ? "" : it.url, sim: isSim ? it.url : "" }, v => change(() => itemSave(it)(v)), () => ACT["del-item"](d)); },
   "del-item": d => confirmDelete(`"${DATA.classes[d.c].units[d.u].items[d.i].label}"`, () => change(() => DATA.classes[d.c].units[d.u].items.splice(d.i, 1), "Resource deleted")),
   "move-item": d => change(() => move(DATA.classes[d.c].units[d.u].items, +d.i, +d.d), "Moved"),
-  "add-sim": () => { const s = {}; openForm("Add a simulation", F.sim(), { color: "sun", icon: "wallet", source: "file" }, v => { const r = simSave(s)(v); if (r) return r; change(() => DATA.sims.push(s), "Simulation added"); }); },
+  "add-sim": d => { const s = {}; const ci = d && d.c != null ? +d.c : currentClassIndex(); const c = DATA.classes[ci];
+    openForm("Add an assignment", F.sim(), { type: "Simulation", color: "sun", icon: "wallet", source: "file", classId: c ? c.id : (DATA.classes[0] || {}).id || "", unit: d && d.unit || "" },
+      v => { const r = simSave(s)(v); if (r) return r; change(() => DATA.sims.push(s), "Assignment added"); }); },
   "edit-sim": d => { const s = DATA.sims[d.s]; const isFile = /^sims\//.test(s.url);
-    openForm("Edit simulation", F.sim(), { ...s, source: isFile ? "file" : "web", file: isFile ? s.url.slice(5) : "", url: isFile ? "" : s.url }, v => { const copy = clone(s); const r = simSave(copy)(v); if (r) return r; change(() => Object.assign(s, copy)); }, () => ACT["del-sim"](d)); },
-  "del-sim": d => confirmDelete(`"${DATA.sims[d.s].title}"`, () => change(() => DATA.sims.splice(d.s, 1), "Simulation deleted")),
+    openForm("Edit assignment", F.sim(), { type: "Simulation", ...s, source: isFile ? "file" : "web", file: isFile ? s.url.slice(5) : "", url: isFile ? "" : s.url }, v => { const copy = clone(s); const r = simSave(copy)(v); if (r) return r; change(() => Object.assign(s, copy)); }, () => ACT["del-sim"](d)); },
+  "del-sim": d => confirmDelete(`"${DATA.sims[d.s].title}"`, () => change(() => DATA.sims.splice(d.s, 1), "Assignment deleted")),
   "move-sim": d => change(() => move(DATA.sims, +d.s, +d.d), "Moved"),
   "add-link": () => openForm("Add a quick link", F.link, {}, v => change(() => DATA.links.push(v), "Link added")),
   "edit-link": d => { const l = DATA.links[d.l]; openForm("Edit quick link", F.link, l, v => change(() => Object.assign(l, v)), () => ACT["del-link"](d)); },
@@ -455,10 +482,10 @@ const ACT = {
     if (openMenuBtn === btn) return closeMenu();
     const ci = currentClassIndex();
     showMenu(btn, [
+      { label: "Assignment (simulation, project, lesson…)", act: "add-sim" },
       { label: "Resource (slides, worksheet, link…)", act: "create-item" },
       { label: "Unit", act: "create-unit" },
       { label: "Class", act: "add-class" },
-      { label: "Simulation", act: "add-sim" },
       { label: "Quick link", act: "add-link" },
       "-",
       { label: "Announcement and welcome", act: "site" }
@@ -468,7 +495,7 @@ const ACT = {
     if (!DATA.classes.length) return toast("Create a class first.");
     const ci = currentClassIndex();
     openForm("Add a unit", [{ k: "c", label: "Class", type: "select", options: DATA.classes.map((c, i) => [String(i), c.name]) }, ...F.unit], { c: String(ci >= 0 ? ci : 0) },
-      v => change(() => DATA.classes[+v.c].units.push({ title: v.title, about: v.about, items: [] }), "Unit added"));
+      v => change(() => DATA.classes[+v.c].units.push({ id: newId(), title: v.title, about: v.about, items: [] }), "Unit added"));
   },
   "create-item": () => {
     const locs = locOptions();
@@ -507,6 +534,7 @@ const ACT = {
   "auth": d => authScreen(d.mode),
   "view-student": () => { EDIT = false; render(true); },
   "view-teacher": () => { EDIT = true; render(true); },
+  "afilter": d => { AFILTER = d.id || ""; render(true); },
   "undo": () => undo()
 };
 document.addEventListener("click", e => {
@@ -545,9 +573,10 @@ function nav(active) {
   const pages = [["", "Home"]];
   if (DATA.classes.length === 1 && !TEACHER) pages.push(["class/" + DATA.classes[0].id, DATA.classes[0].name]);
   else pages.push(["classes", "Classes"]);
-  pages.push(["sims", "Simulations"]);
+  pages.push(["assignments", "Assignments"]);
   if (DATA.site.calendarEmbedUrl) pages.push(["calendar", "Calendar"]);
   pages.push(["help", "How it works"]);
+  if (active === "sims" || active === "play") active = "assignments";
   $("nav").innerHTML = pages.map(([p, l]) => `<a href="#/${p}" class="${active === p.split("/")[0] || (active === "class" && p === "classes") ? "on" : ""}">${esc(l)}</a>`).join("");
 }
 function hero(title, text, opts = {}) {
@@ -565,15 +594,28 @@ function classCards() {
   if (!n && !TEACHER) return `<div class="empty"><p style="margin:0 0 12px">You haven't added a class yet.</p><button class="btn dark" data-act="join">Add a class</button></div>`;
   return `<div class="grid">${cards}${EDIT ? `<button class="add" data-act="add-class">+ Add a class</button>` : !TEACHER ? `<button class="add" data-act="join">+ Add another class</button>` : ""}</div>`;
 }
-function simCards(list) {
+let AFILTER = "";
+const typeOf = s => s.type || "Simulation";
+function typePill(t) { const [d, l] = col(KIND_COLORS[t] || "green"); return `<span class="pill" style="background:${l};color:${d}">${esc(t)}</span>`; }
+function simCards(list, opts = {}) {
   const n = DATA.sims.length;
-  const cards = list.map(s => { const i = DATA.sims.indexOf(s); const [d, l] = col(s.color); const c = classOf(s.classId); return `<div class="cw">
+  const cards = list.map(s => { const i = DATA.sims.indexOf(s); const [d, l] = col(s.color); const c = classOf(s.classId);
+    const u = unitById(c, s.unit); const t = typeOf(s);
+    return `<div class="cw">
     <a class="card"${linkAttrs(s.url)}>
       <div class="art" style="background:${l}">${svgIcon(s.icon, d)}</div>
-      <div class="body">${c ? `<span class="pill">${esc(c.name)}</span>` : ""}<h3>${esc(s.title)}</h3><p>${esc(s.about)}</p><span class="meta">Play simulation →</span></div>
-    </a>${tools("sim", { s: i }, i, n, "simulation", true)}</div>`; }).join("");
-  if (!list.length && !EDIT) return `<div class="empty">No simulations yet.</div>`;
-  return `<div class="grid">${cards}${EDIT ? `<button class="add" data-act="add-sim">+ Add a simulation</button>` : ""}</div>`;
+      <div class="body"><div class="pills">${typePill(t)}${!opts.noClass ? (c ? `<span class="pill">${esc(c.name)}</span>` : `<span class="pill">Every class</span>`) : ""}</div>
+        <h3>${esc(s.title)}</h3><p>${esc(s.about)}</p>${u ? `<p class="unitnote">Unit: ${esc(u.title)}</p>` : ""}<span class="meta">${t === "Simulation" ? "Play simulation" : "Open assignment"} →</span></div>
+    </a>${tools("sim", { s: i }, i, n, "assignment", true)}</div>`; }).join("");
+  if (!list.length && !EDIT) return `<div class="empty">No assignments yet.</div>`;
+  return `<div class="grid">${cards}${EDIT ? `<button class="add" data-act="add-sim" ${opts.c != null ? `data-c="${opts.c}"` : ""}>+ Add an assignment</button>` : ""}</div>`;
+}
+/* An assignment shown as a row inside its unit */
+function assignRow(s, ci, uid) {
+  const i = DATA.sims.indexOf(s), t = typeOf(s), [d, l] = col(KIND_COLORS[t] || "green");
+  const kind = `<span class="kind" style="background:${l};color:${d}">${esc(t)}</span>`;
+  const row = `<a class="item assign"${linkAttrs(s.url)}>${kind}<span class="label"><b>${esc(s.title)}</b>${s.about ? `<small>${esc(s.about)}</small>` : ""}</span><span class="go">${t === "Simulation" ? "Play" : "Open"} →</span></a>`;
+  return EDIT ? `<div class="irow">${row}${tools("sim", { s: i }, i, DATA.sims.length, "assignment")}</div>` : row;
 }
 function itemRow(it, ci, ui, ii, n) {
   const [d, l] = col(KIND_COLORS[it.kind] || "green");
@@ -589,14 +631,14 @@ const pages = {
   home() {
     const S = DATA.site;
     hero(`Welcome to ${S.title}`, S.welcome, { art: HERO_ART,
-      btns: `<div class="btns">${classroomBtn()}<a class="btn line" href="#/sims">Play a simulation</a></div>`,
+      btns: `<div class="btns">${classroomBtn()}<a class="btn line" href="#/assignments">See assignments</a></div>`,
       edit: `<button class="eb" data-act="site">✎ Edit welcome</button>` });
     const links = DATA.links.filter(l => l.url);
     return `
       ${S.announcement ? `<div class="note">${PIN}<div><b>${esc(S.announcementTitle || "Announcement")}</b>${esc(S.announcement)}${EDIT ? `<div class="tools" style="margin-top:10px"><button class="eb" data-act="site">✎ Edit announcement</button></div>` : ""}</div></div>`
         : EDIT ? `<div class="note">${PIN}<div><b>No announcement</b>Students won't see this box. <div class="tools" style="margin-top:10px"><button class="eb" data-act="site">Add an announcement</button></div></div></div>` : spacer}
       <section class="sec" style="margin-top:0"><div class="sec-head"><h2>Your classes</h2></div>${classCards()}</section>
-      ${DATA.sims.length || EDIT ? `<section class="sec"><div class="sec-head"><h2>Simulations</h2><a href="#/sims">See all →</a></div>${simCards(EDIT ? DATA.sims : DATA.sims.slice(0, 3))}</section>` : ""}
+      ${DATA.sims.length || EDIT ? `<section class="sec"><div class="sec-head"><h2>Assignments</h2><a href="#/assignments">See all by class →</a></div>${simCards(DATA.sims.slice(0, 3))}</section>` : ""}
       ${links.length || EDIT ? `<section class="sec"><div class="sec-head"><h2>Quick links</h2></div><div class="links">${(EDIT ? DATA.links : links).map((l, i) => EDIT
           ? `<span class="lkw"><a${linkAttrs(l.url)}>${LINK_ICON}${esc(l.label)}</a>${tools("link", { l: i }, i, DATA.links.length, "link", true)}</span>`
           : `<a${linkAttrs(l.url)}>${LINK_ICON}${esc(l.label)}</a>`).join("")}${EDIT ? `<button class="eb" style="min-height:46px;padding:10px 18px;border-style:dashed" data-act="add-link">+ Add a link</button>` : ""}</div></section>` : ""}`;
@@ -608,21 +650,39 @@ const pages = {
     const c = DATA.classes[ci], [d] = col(c.color);
     hero(c.name, c.blurb, { edit: `<button class="eb" data-act="edit-class" data-c="${ci}">✎ Edit class</button>`,
       btns: TEACHER && CODES[c.id] ? `<div class="codebox">Class password <b>${esc(CODES[c.id])}</b><button class="eb" data-act="copy-code" data-id="${esc(c.id)}">Copy</button><button class="eb" data-act="set-code" data-id="${esc(c.id)}">Change</button></div>` : "" });
-    const sims = DATA.sims.filter(s => s.classId === c.id);
+    const mine = DATA.sims.filter(s => s.classId === c.id || !s.classId);
+    const inUnit = s => s.classId === c.id && unitById(c, s.unit);
+    const loose = mine.filter(s => !inUnit(s));
     const n = c.units.length;
     return spacer + (n || EDIT ? "" : `<div class="empty">Resources for this class are coming soon.</div>`) +
       c.units.map((u, ui) => `
         <section class="unit">
           <div class="unit-head"><div class="unit-num" style="background:${d}">Unit<br>${ui + 1}</div>
             <div><h3>${esc(u.title)}</h3>${u.about ? `<p>${esc(u.about)}</p>` : ""}</div>${tools("unit", { c: ci, u: ui }, ui, n, "unit")}</div>
+          ${mine.filter(s => s.classId === c.id && u.id && s.unit === u.id).map(s => assignRow(s, ci, u.id)).join("")}
           ${u.items.map((it, ii) => itemRow(it, ci, ui, ii, u.items.length)).join("")}
-          ${!u.items.length && !EDIT ? `<div class="item soon"><span class="label">Resources coming soon.</span></div>` : ""}
-          ${EDIT ? `<button class="add" data-act="add-item" data-c="${ci}" data-u="${ui}">+ Add a resource to this unit</button>` : ""}
+          ${!u.items.length && !mine.some(s => u.id && s.unit === u.id) && !EDIT ? `<div class="item soon"><span class="label">Resources coming soon.</span></div>` : ""}
+          ${EDIT ? `<div class="addrow"><button class="add" data-act="add-sim" data-c="${ci}" data-unit="${esc(u.id || "")}">+ Add an assignment</button><button class="add" data-act="add-item" data-c="${ci}" data-u="${ui}">+ Add a resource</button></div>` : ""}
         </section>`).join("") +
       (EDIT ? `<button class="add" data-act="add-unit" data-c="${ci}">+ Add a unit</button>` : "") +
-      (sims.length ? `<section class="sec"><div class="sec-head"><h2>Simulations for this class</h2></div>${simCards(sims)}</section>` : "");
+      (loose.length || EDIT ? `<section class="sec"><div class="sec-head"><h2>${n ? "More assignments for this class" : "Assignments for this class"}</h2></div>${simCards(loose, { noClass: true, c: ci })}</section>` : "");
   },
-  sims() { hero("Simulations", "Play these here, then copy your results and turn them in on Google Classroom."); return spacer + simCards(DATA.sims); },
+  assignments() {
+    hero("Assignments", "Do these here, then copy your results and turn them in on Google Classroom.");
+    const cls = DATA.classes.filter(c => DATA.sims.some(s => s.classId === c.id) || EDIT);
+    if (AFILTER && !cls.some(c => c.id === AFILTER)) AFILTER = "";
+    const chips = cls.length > 1 ? `<div class="chips"><button class="chip ${AFILTER ? "" : "on"}" data-act="afilter" data-id="">All classes</button>${cls.map(c => `<button class="chip ${AFILTER === c.id ? "on" : ""}" data-act="afilter" data-id="${esc(c.id)}">${esc(c.name)}</button>`).join("")}</div>` : "";
+    const groups = cls.filter(c => !AFILTER || c.id === AFILTER).map(c => {
+      const list = DATA.sims.filter(s => s.classId === c.id);
+      if (!list.length && !EDIT) return "";
+      const ci = DATA.classes.indexOf(c);
+      return `<section class="sec"><div class="sec-head"><h2>${esc(c.name)}</h2><a href="#/class/${esc(c.id)}">Open class →</a></div>${simCards(list, { noClass: true, c: ci })}</section>`;
+    }).join("");
+    const every = DATA.sims.filter(s => !s.classId || !classOf(s.classId));
+    const extra = every.length && !AFILTER ? `<section class="sec"><div class="sec-head"><h2>${EDIT ? "Every class, or no class" : "For every class"}</h2></div>${simCards(every, { noClass: true })}</section>` : "";
+    return spacer + chips + (groups + extra || simCards([]));
+  },
+  sims() { location.replace("#/assignments"); return ""; },
   calendar() {
     hero("Calendar", "Due dates and class events.");
     return spacer + (/^https:\/\//.test(DATA.site.calendarEmbedUrl) ? `<iframe class="cal" src="${esc(DATA.site.calendarEmbedUrl)}" title="Class calendar"></iframe>` : `<div class="empty">No calendar yet.</div>`);
@@ -642,7 +702,7 @@ const pages = {
   play(file) {
     const s = DATA.sims.find(x => x.url === "sims/" + file) || { title: "Simulation" };
     hero(s.title, s.about || "");
-    return `${spacer}<p><a href="#/sims">← All simulations</a></p><iframe class="simframe" id="simframe" data-file="${esc(file)}" title="${esc(s.title)}"></iframe>`;
+    return `${spacer}<p><a href="#/assignments">← All assignments</a></p><iframe class="simframe" id="simframe" data-file="${esc(file)}" title="${esc(s.title)}"></iframe>`;
   },
   notfound() { hero("Page not found", "That page doesn't exist."); return `${spacer}<a href="#/">Go home</a>`; }
 };
@@ -668,8 +728,30 @@ function render(keepScroll) {
 function start(data, teacher) {
   DATA = data || clone(DEFAULT_DATA);
   ["site", "classes", "sims", "links"].forEach(k => { if (!DATA[k]) DATA[k] = clone(DEFAULT_DATA[k]); });
+  migrate(DATA);
   TEACHER = teacher; EDIT = teacher; HISTORY = [];
   render(false);
+}
+/* Older sites stored "simulations". They are assignments now: give each a type, give units ids,
+   and add the Marketing lesson as an assignment the first time. Saved the next time the teacher changes anything. */
+function migrate(D) {
+  D.classes.forEach(c => c.units.forEach(u => { if (!u.id) u.id = slug(c.id + "-" + u.title).slice(0, 40) || newId(); }));
+  D.sims.forEach(s => { if (!s.type) s.type = /marketing-fundamentals/.test(s.url) ? "Interactive lesson" : "Simulation"; if (s.unit == null) s.unit = ""; });
+  if (!D.v || D.v < 2) {
+    // A unit link that points at an assignment becomes that assignment, shown inside the unit
+    D.sims.forEach(s => { if (s.unit) return;
+      for (const c of D.classes) { if (s.classId && s.classId !== c.id) continue;
+        const u = c.units.find(u => u.items.some(it => it.url === s.url));
+        if (u) { u.items = u.items.filter(it => it.url !== s.url); s.unit = u.id; s.classId = c.id; break; } } });
+    const mk = D.classes.find(c => c.id === "marketing");
+    if (mk && !D.sims.some(s => /marketing-fundamentals\.html$/.test(s.url))) {
+      const u = mk.units.find(u => u.items.some(it => /marketing-fundamentals\.html$/.test(it.url)));
+      if (u) u.items = u.items.filter(it => !/marketing-fundamentals\.html$/.test(it.url));   // now shown as an assignment in the unit
+      D.sims.push({ title: "Who's Buying? Marketing Fundamentals", type: "Interactive lesson", about: "Markets, B2C and B2B, target markets, market share and the four P's, with practice and an ad project.",
+        classId: "marketing", unit: u ? u.id : "", color: "coral", icon: "palette", url: "sims/marketing-fundamentals.html" });
+    }
+    D.v = 2;
+  }
 }
 async function loadContent(stale) {
   const r = await api("content", { passwords: PASSWORDS });
