@@ -328,6 +328,19 @@ const col = c => COLORS[c] || COLORS.green;
 const classOf = id => DATA.classes.find(c => c.id === id);
 const okUrl = u => /^https?:\/\/\S+$/i.test(u) || /^sims\/[\w.-]+\.html$/.test(u);
 
+/* Google Slides, Docs, Sheets and Drawings: students get a view-only page (/preview) or a "make a copy" page (/copy).
+   The teacher keeps the original link. x.open: "view" (default), "copy", or "asis". */
+const GFILE = /^https:\/\/docs\.google\.com\/(presentation|document|spreadsheets|drawings)\/d\/([\w-]{20,})/i;
+function openUrl(x) {
+  const u = String(x.url || ""), m = u.match(GFILE);
+  if (!m || EDIT) return u;
+  const mode = x.open || "view";
+  if (mode === "asis") return u;
+  return "https://docs.google.com/" + m[1] + "/d/" + m[2] + (mode === "copy" ? "/copy" : "/preview");
+}
+const OPEN_FIELD = { k: "open", label: "Google Slides, Docs and Sheets: how students open it", type: "select",
+  options: [["view", "View only: students can't edit"], ["copy", "Make their own copy (for worksheets they fill in)"], ["asis", "Open my link as it is"]],
+  help: "Also set the file's Share setting to Viewer for students. That's what really stops editing." };
 function linkAttrs(u) {
   if (typeof SIM_HTML !== "undefined" && /^sims\//.test(u)) return ` href="#/play/${esc(u.slice(5))}"`;
   return /^https?:\/\//i.test(u) ? ` href="${esc(u)}" target="_blank" rel="noopener"` : ` href="${esc(u)}"`;
@@ -451,6 +464,7 @@ const F = {
     { k: "kind", label: "Type", type: "select", options: KINDS.map(k => [k, k]) },
     { k: "url", label: "Link", type: "url", ph: "https://docs.google.com/…", help: "Paste a Google Drive, Slides, Docs, Forms or YouTube link. Leave blank to show \"Coming soon\"." },
     { k: "sim", label: "Or link to an assignment on this site", type: "select", options: simOptions() },
+    OPEN_FIELD,
     ...RELEASE_FIELDS
   ],
   sim: () => [
@@ -462,6 +476,7 @@ const F = {
     { k: "source", label: "Where is it?", type: "select", options: [["file", "A file in the sims folder of my GitHub site"], ["web", "Another website (Google Doc, Form, Slides…)"]] },
     { k: "file", label: "File name (for a file in my sims folder)", ph: "afford.html", help: "Upload the file to the sims folder in GitHub first, then type its name here." },
     { k: "url", label: "Link (for another website)", type: "url" },
+    OPEN_FIELD,
     ...RELEASE_FIELDS,
     { k: "due", label: "Due date (optional)", type: "date", help: "Students see this. They still turn it in on Google Classroom, so set the same date there." },
     { k: "color", label: "Color", type: "select", options: COLOR_OPTS },
@@ -470,7 +485,7 @@ const F = {
   link: [ { k: "label", label: "Button text", req: true, ph: "Syllabus" }, { k: "url", label: "Link", type: "url", req: true } ]
 };
 
-function itemSave(target) { return v => { const bad = checkRelease(v); if (bad) return bad; const url = v.sim || v.url; Object.assign(target, { label: v.label, kind: v.kind, url, release: releaseFrom(v, target.release) }); }; }
+function itemSave(target) { return v => { const bad = checkRelease(v); if (bad) return bad; const url = v.sim || v.url; Object.assign(target, { label: v.label, kind: v.kind, url, open: v.open || "view", release: releaseFrom(v, target.release) }); }; }
 function simSave(target) {
   return v => {
     const bad = checkRelease(v); if (bad) return bad;
@@ -490,7 +505,7 @@ function simSave(target) {
       if (owner && classId && owner.id !== classId) return { k: "unit", msg: "That unit is in " + owner.name + ". Pick a unit from the class above, or no unit." };
       if (owner && !classId) classId = owner.id;
     }
-    Object.assign(target, { title: v.title, type: v.type || "Simulation", about: v.about, classId, unit, color: v.color, icon: v.icon, url, due: v.due || "", release: releaseFrom(v, target.release) });
+    Object.assign(target, { title: v.title, type: v.type || "Simulation", about: v.about, classId, unit, color: v.color, icon: v.icon, url, open: v.open || "view", due: v.due || "", release: releaseFrom(v, target.release) });
   };
 }
 
@@ -705,7 +720,7 @@ function simCards(list, opts = {}) {
   const cards = list.map(s => { const i = DATA.sims.indexOf(s); const [d, l] = col(s.color); const c = classOf(s.classId);
     const u = unitById(c, s.unit); const t = typeOf(s);
     return `<div class="cw">
-    <a class="card${TEACHER && !isLive(s) ? " unreleased" : ""}"${linkAttrs(s.url)}>
+    <a class="card${TEACHER && !isLive(s) ? " unreleased" : ""}"${linkAttrs(openUrl(s))}>
       <div class="art" style="background:${l}">${svgIcon(s.icon, d)}</div>
       <div class="body"><div class="pills">${typePill(t)}${relBadge(s)}${dueBadge(s)}${!opts.noClass ? (c ? `<span class="pill">${esc(c.name)}</span>` : `<span class="pill">Every class</span>`) : ""}</div>
         <h3>${esc(s.title)}</h3><p>${esc(s.about)}</p>${u ? `<p class="unitnote">Unit: ${esc(u.title)}</p>` : ""}<span class="meta">${t === "Simulation" ? "Play simulation" : "Open assignment"} →</span></div>
@@ -719,7 +734,7 @@ function assignRow(s, ci, uid) {
   const kind = `<span class="kind" style="background:${l};color:${d}">${esc(t)}</span>`;
   const inner = `${kind}<span class="label"><b>${esc(s.title)}${relBadge(s)}${dueBadge(s)}</b>${s.about ? `<small>${esc(s.about)}</small>` : ""}</span>`;
   const dim = TEACHER && !isLive(s) ? " unreleased" : "";
-  const row = s.url ? `<a class="item assign${dim}"${linkAttrs(s.url)}>${inner}<span class="go">${t === "Simulation" ? "Play" : "Open"} →</span></a>`
+  const row = s.url ? `<a class="item assign${dim}"${linkAttrs(openUrl(s))}>${inner}<span class="go">${t === "Simulation" ? "Play" : "Open"} →</span></a>`
     : `<div class="item assign soon${dim}">${inner}<span class="go">Coming soon</span></div>`;
   return EDIT ? `<div class="irow">${row}${tools("sim", { s: i }, i, DATA.sims.length, "assignment")}</div>` : row;
 }
@@ -728,7 +743,7 @@ function itemRow(it, ci, ui, ii, n) {
   const kind = `<span class="kind" style="background:${l};color:${d}">${esc(it.kind)}</span>`;
   const dim = TEACHER && !isLive(it) ? " unreleased" : "";
   const row = !it.url ? `<div class="item soon${dim}">${kind}<span class="label">${esc(it.label)}${relBadge(it)}</span><span class="go">Coming soon</span></div>`
-    : `<a class="item${dim}"${linkAttrs(it.url)}>${kind}<span class="label">${esc(it.label)}${relBadge(it)}</span><span class="go">Open →</span></a>`;
+    : `<a class="item${dim}"${linkAttrs(openUrl(it))}>${kind}<span class="label">${esc(it.label)}${relBadge(it)}</span><span class="go">Open →</span></a>`;
   return EDIT ? `<div class="irow">${row}${tools("item", { c: ci, u: ui, i: ii }, ii, n, "resource")}</div>` : row;
 }
 /* Students: assignments due in the next 7 days (and today), soonest first */
@@ -737,14 +752,14 @@ function dueSoon() {
   const list = DATA.sims.filter(s => isLive(s) && s.due && daysUntil(s.due) >= 0 && daysUntil(s.due) <= 7).sort((a, b) => a.due.localeCompare(b.due));
   if (!list.length) return "";
   return `<section class="sec" style="margin-top:0"><div class="sec-head"><h2>Due soon</h2></div><div class="unit">${list.map(s => { const c = classOf(s.classId), [d, l] = col(KIND_COLORS[typeOf(s)] || "green");
-    return `<a class="item assign"${linkAttrs(s.url)}><span class="kind" style="background:${l};color:${d}">${esc(typeOf(s))}</span><span class="label"><b>${esc(s.title)}${dueBadge(s)}</b><small>${c ? esc(c.name) : "Every class"}</small></span><span class="go">Open →</span></a>`; }).join("")}</div></section>`;
+    return `<a class="item assign"${linkAttrs(openUrl(s))}><span class="kind" style="background:${l};color:${d}">${esc(typeOf(s))}</span><span class="label"><b>${esc(s.title)}${dueBadge(s)}</b><small>${c ? esc(c.name) : "Every class"}</small></span><span class="go">Open →</span></a>`; }).join("")}</div></section>`;
 }
 /* Students: what was released in the last week, across their classes */
 function newForYou() {
   if (TEACHER) return "";
   const rows = [];
-  DATA.sims.filter(s => isLive(s) && isNew(s)).forEach(s => { const c = classOf(s.classId); rows.push({ r: s.release, html: `<a class="item assign"${linkAttrs(s.url)}><span class="kind" style="background:${col(KIND_COLORS[typeOf(s)] || "green")[1]};color:${col(KIND_COLORS[typeOf(s)] || "green")[0]}">${esc(typeOf(s))}</span><span class="label"><b>${esc(s.title)}${dueBadge(s)}</b><small>${c ? esc(c.name) : "Every class"}</small></span><span class="go">Open →</span></a>` }); });
-  DATA.classes.forEach(c => c.units.forEach(u => u.items.filter(it => it.url && isLive(it) && isNew(it)).forEach(it => rows.push({ r: it.release, html: `<a class="item assign"${linkAttrs(it.url)}><span class="kind" style="background:${col(KIND_COLORS[it.kind] || "green")[1]};color:${col(KIND_COLORS[it.kind] || "green")[0]}">${esc(it.kind)}</span><span class="label"><b>${esc(it.label)}</b><small>${esc(c.name)} › ${esc(u.title)}</small></span><span class="go">Open →</span></a>` }))));
+  DATA.sims.filter(s => isLive(s) && isNew(s)).forEach(s => { const c = classOf(s.classId); rows.push({ r: s.release, html: `<a class="item assign"${linkAttrs(openUrl(s))}><span class="kind" style="background:${col(KIND_COLORS[typeOf(s)] || "green")[1]};color:${col(KIND_COLORS[typeOf(s)] || "green")[0]}">${esc(typeOf(s))}</span><span class="label"><b>${esc(s.title)}${dueBadge(s)}</b><small>${c ? esc(c.name) : "Every class"}</small></span><span class="go">Open →</span></a>` }); });
+  DATA.classes.forEach(c => c.units.forEach(u => u.items.filter(it => it.url && isLive(it) && isNew(it)).forEach(it => rows.push({ r: it.release, html: `<a class="item assign"${linkAttrs(openUrl(it))}><span class="kind" style="background:${col(KIND_COLORS[it.kind] || "green")[1]};color:${col(KIND_COLORS[it.kind] || "green")[0]}">${esc(it.kind)}</span><span class="label"><b>${esc(it.label)}</b><small>${esc(c.name)} › ${esc(u.title)}</small></span><span class="go">Open →</span></a>` }))));
   if (!rows.length) return "";
   rows.sort((a, b) => b.r.localeCompare(a.r));
   return `<section class="sec" style="margin-top:0"><div class="sec-head"><h2>New for you this week</h2></div><div class="unit">${rows.slice(0, 8).map(x => x.html).join("")}</div></section>`;
@@ -768,7 +783,7 @@ const pages = {
       ${DATA.sims.length || EDIT ? `<section class="sec"><div class="sec-head"><h2>Assignments</h2><a href="#/assignments">See all by class →</a></div>${simCards(DATA.sims.slice(0, 3))}</section>` : ""}
       ${links.length || EDIT ? `<section class="sec"><div class="sec-head"><h2>Quick links</h2></div><div class="links">${(EDIT ? DATA.links : links).map((l, i) => EDIT
           ? `<span class="lkw"><a${linkAttrs(l.url)}>${LINK_ICON}${esc(l.label)}</a>${tools("link", { l: i }, i, DATA.links.length, "link", true)}</span>`
-          : `<a${linkAttrs(l.url)}>${LINK_ICON}${esc(l.label)}</a>`).join("")}${EDIT ? `<button class="eb" style="min-height:46px;padding:10px 18px;border-style:dashed" data-act="add-link">+ Add a link</button>` : ""}</div></section>` : ""}`;
+          : `<a${linkAttrs(openUrl(l))}>${LINK_ICON}${esc(l.label)}</a>`).join("")}${EDIT ? `<button class="eb" style="min-height:46px;padding:10px 18px;border-style:dashed" data-act="add-link">+ Add a link</button>` : ""}</div></section>` : ""}`;
   },
   classes() { hero("Classes", "Pick your class to see its units and resources."); return spacer + classCards(); },
   class(id, tab) {
