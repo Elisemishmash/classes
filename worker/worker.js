@@ -241,7 +241,7 @@ async function getCollege(req, env) {
   const name = String(req.name || "").trim().slice(0, 150);
   const major = String(req.major || "").trim().slice(0, 80);
   if (!name) throw new Error("pick a college first");
-  const key = ("c:" + (req.id || "") + "|" + name + "|" + major).toLowerCase().slice(0, 400);
+  const key = ("c2:" + (req.id || "") + "|" + name + "|" + major).toLowerCase().slice(0, 400);
   const hit = await env.DB.prepare("SELECT value FROM store WHERE key = ? AND expires > ?").bind(key, now()).first();
   if (hit) return JSON.parse(hit.value);
   let fed = null;
@@ -250,7 +250,8 @@ async function getCollege(req, env) {
   const site = fed && fed.url ? "https://" + String(fed.url).replace(/^https?:\/\//, "").replace(/\/+$/, "") : "";
   const ai = await aiLookup((fed && fed.name) || name, place, major, site, env);
   const out = { name: (fed && fed.name) || name, fed, ai };
-  if (!ai._error) await env.DB.prepare("INSERT OR REPLACE INTO store (key, value, expires) VALUES (?, ?, ?)").bind(key, JSON.stringify(out), now() + CACHE_SECONDS).run();
+  /* Only save a lookup for other students if it found most of the facts. */
+  if (!ai._error && !ai._partial && ai._filled >= 25) await env.DB.prepare("INSERT OR REPLACE INTO store (key, value, expires) VALUES (?, ?, ?)").bind(key, JSON.stringify(out), now() + CACHE_SECONDS).run();
   return out;
 }
 
@@ -288,37 +289,69 @@ const AI_FIELDS = {
 };
 const AI_NUMBERS = ["reciprocity_tuition", "car_insurance_month", "parking_permit", "starting_salary", "rent_2br", "tuition_in", "tuition_out", "room_board", "books", "transportation", "medical", "personal"];
 
-async function aiLookup(name, place, major, site, env) {
-  if (!env.GEMINI_KEY) return { _error: "the teacher needs to add GEMINI_KEY in the Cloudflare Worker settings" };
+/* The lookup is split into three smaller questions asked at the same time.
+   One giant question made the AI skip most answers; smaller ones come back fuller. */
+const AI_GROUPS = [
+  { topic: "admissions and costs",
+    pages: "admissions requirements, how to apply, tuition and fees, cost of attendance, and the about or facts page",
+    keys: ["size", "colleges", "ranking", "application_fee", "application_deadline", "accept_by", "admissions_phone", "admissions_address",
+      "sat", "act", "other_tests", "grades", "ap", "ib", "essay", "documents", "volunteer",
+      "tuition_in", "tuition_out", "reciprocity_tuition", "room_board", "books", "transportation", "medical", "personal", "parking_permit"] },
+  { topic: "paying for college and the student's program",
+    pages: "financial aid, scholarships (especially automatic merit scholarships for freshmen), student employment, and the academic program page for the student's major",
+    keys: ["financial_aid", "scholarships", "merit_scholarships", "student_jobs", "avg_loan", "offers_major", "program_notes", "employment", "starting_salary"] },
+  { topic: "campus life and the surrounding area",
+    pages: "student activities, clubs, recreation and club sports, Greek life, and campus visits",
+    keys: ["activities", "club_sports", "greek", "visits", "visit_contact", "accommodations",
+      "location", "city_state", "population", "median_income", "rent_2br", "top_employers", "weather", "car_insurance_month"] }
+];
+
+function cleanAI(obj, keys) {
+  const out = {};
+  for (const k of keys) {
+    let v = obj[k];
+    if (v === undefined || v === null || v === "" || /^(null|n\/a|unknown|not found|none found)$/i.test(String(v).trim())) continue;
+    if (k === "merit_scholarships") { out[k] = cleanMerit(v); continue; }
+    if (k === "offers_major") { out[k] = v === true || /^(true|yes)/i.test(String(v)); continue; }
+    if (AI_NUMBERS.includes(k)) { const n = parseFloat(String(v).replace(/[^0-9.]/g, "")); if (isFinite(n) && n > 0) out[k] = n; continue; }
+    if (typeof v === "object") v = Array.isArray(v) ? v.map(x => typeof x === "object" ? Object.values(x).join(" ") : x).join(", ") : Object.values(v).join(" ");
+    out[k] = String(v).slice(0, 400);
+  }
+  return out;
+}
+
+async function aiGroup(g, name, place, major, site, env) {
   const prompt =
-    "You are helping a high school student research a college.\n" +
+    "You are helping a high school student in Minnesota research a college.\n" +
     "College: " + name + (place ? " (" + place + ")" : "") + "\n" +
     (site ? "Official website: " + site + "\n" : "") +
     "Student's intended major or career field: " + (major || "undecided") + "\n\n" +
-    "Get college facts from the college's OWN website first: " + (site ? "start at " + site + " and " : "find its official .edu site, then ") +
-    "read its admissions, tuition and cost of attendance, financial aid, scholarships, campus visit, and the program page for the major. " +
-    "Use Google Search to find those pages on the college's site, and for city facts and job outlook.\n\n" +
+    "Your job: find facts about " + g.topic + ". " +
+    (site ? "Read the college's own pages first, starting at " + site + ": " : "Find the college's official website, then read its pages for ") + g.pages + ". " +
+    "Use Google Search to find those pages, and for any facts the college's site doesn't have (city facts, job outlook, typical costs). " +
+    "Search as many times as you need. Fill in every field you reasonably can; a best estimate from a reliable source is better than null for costs and city facts.\n\n" +
     "Return ONLY one JSON object, no other text, with exactly these keys:\n" +
-    Object.keys(AI_FIELDS).map(k => '"' + k + '": ' + AI_FIELDS[k]).join("\n") +
+    g.keys.map(k => '"' + k + '": ' + AI_FIELDS[k]).join("\n") +
     "\n\nRules: keep each text value under 30 words, written for a teenager. Use the most recent year you can find. " +
-    "Number-only fields must be plain numbers like 9500 with no $ or commas. Use null for anything you cannot find. " +
-    "Never make up a phone number, address or date.";
-  let res;
-  try { res = await gemini(prompt, site, env); } catch (e) { return { _error: e.message }; }
+    "Number-only fields must be plain numbers like 9500 with no $ or commas. Use null only if you truly cannot find it. " +
+    "Never make up a phone number, address, date or scholarship.";
+  const res = await gemini(prompt, site, env);
   const a = res.text.indexOf("{"), b = res.text.lastIndexOf("}");
   let obj;
-  try { obj = JSON.parse(res.text.slice(a, b + 1)); } catch (e) { return { _error: "the AI answer came back garbled. Try again" }; }
-  const out = {};
-  for (const k of Object.keys(AI_FIELDS)) {
-    let v = obj[k];
-    if (v === undefined || v === null || v === "" || /^(null|n\/a|unknown|not found)$/i.test(String(v))) continue;
-    if (k === "merit_scholarships") { out[k] = cleanMerit(v); continue; }
-    if (k === "offers_major") { out[k] = v === true || /^(true|yes)$/i.test(String(v)); continue; }
-    if (AI_NUMBERS.includes(k)) { const n = parseFloat(String(v).replace(/[^0-9.]/g, "")); if (isFinite(n) && n > 0) out[k] = n; continue; }
-    if (typeof v === "object") v = Array.isArray(v) ? v.join(", ") : JSON.stringify(v);
-    out[k] = String(v).slice(0, 400);
-  }
-  out._sources = res.sources;
+  try { obj = JSON.parse(res.text.slice(a, b + 1)); } catch (e) { throw new Error("the AI answer came back garbled. Try again"); }
+  return { data: cleanAI(obj, g.keys), sources: res.sources };
+}
+
+async function aiLookup(name, place, major, site, env) {
+  if (!env.GEMINI_KEY) return { _error: "the teacher needs to add GEMINI_KEY in the Cloudflare Worker settings" };
+  const results = await Promise.allSettled(AI_GROUPS.map(g => aiGroup(g, name, place, major, site, env)));
+  const ok = results.filter(r => r.status === "fulfilled").map(r => r.value);
+  if (!ok.length) return { _error: (results[0].reason && results[0].reason.message) || "the AI lookup failed. Try again" };
+  const out = Object.assign({}, ...ok.map(r => r.data));
+  const seen = new Set();
+  out._sources = ok.flatMap(r => r.sources).filter(x => x && x.url && !seen.has(x.url) && seen.add(x.url)).slice(0, 10);
+  out._filled = Object.keys(out).filter(k => !k.startsWith("_")).length;
+  if (ok.length < results.length) out._partial = true;
   return out;
 }
 
@@ -330,7 +363,7 @@ async function gemini(prompt, site, env) {
       const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_KEY },
-        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], tools, generationConfig: { temperature: 0.2 } })
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], tools, generationConfig: { temperature: 0.2, maxOutputTokens: 8192 } })
       });
       if (r.status === 404) break; // model name not available: try the next model
       const body = await r.text();
