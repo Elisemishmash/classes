@@ -186,7 +186,7 @@ const ROUTES = {
   } },
 
   /* Choose Your College: works for the teacher or anyone with a class password */
-  getSetup: { auth: "class", run: async (a, env) => ({ gemini: !!env.GEMINI_KEY, scorecard: !!env.SCORECARD_KEY }) },
+  getSetup: { auth: "class", run: async (a, env) => ({ gemini: !!(env.AI || env.GEMINI_KEY), scorecard: !!env.SCORECARD_KEY }) },
   searchColleges: { auth: "class", run: async (a, env) => searchColleges(typeof a === "string" ? a : a.q, env) },
   getCollege: { auth: "class", run: async (a, env) => getCollege(a, env) }
 };
@@ -343,8 +343,18 @@ async function aiGroup(g, name, place, major, site, env) {
   return { data: cleanAI(obj, g.keys), sources: res.sources };
 }
 
+/* Free lookup with Cloudflare Workers AI: read the college's own pages, then ask the AI.
+   Falls back to Gemini only if Workers AI isn't available and a GEMINI_KEY is set. */
 async function aiLookup(name, place, major, site, env) {
-  if (!env.GEMINI_KEY) return { _error: "the teacher needs to add GEMINI_KEY in the Cloudflare Worker settings" };
+  if (env.AI) {
+    try { return await freeLookup(name, place, major, site, env); }
+    catch (e) { if (!env.GEMINI_KEY) return { _error: e.message }; }
+  }
+  return geminiLookup(name, place, major, site, env);
+}
+
+async function geminiLookup(name, place, major, site, env) {
+  if (!env.GEMINI_KEY) return { _error: "the college lookup isn't set up yet. Your teacher needs to connect Workers AI (it's in the settings file on GitHub)" };
   const results = await Promise.allSettled(AI_GROUPS.map(g => aiGroup(g, name, place, major, site, env)));
   const ok = results.filter(r => r.status === "fulfilled").map(r => r.value);
   if (!ok.length) return { _error: (results[0].reason && results[0].reason.message) || "the AI lookup failed. Try again" };
@@ -353,6 +363,113 @@ async function aiLookup(name, place, major, site, env) {
   out._sources = ok.flatMap(r => r.sources).filter(x => x && x.url && !seen.has(x.url) && seen.add(x.url)).slice(0, 10);
   out._filled = Object.keys(out).filter(k => !k.startsWith("_")).length;
   if (ok.length < results.length) out._partial = true;
+  return out;
+}
+
+
+/* ---------- Free lookup: Cloudflare Workers AI reads the college's website ---------- */
+const WAI_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
+const PAGE_TOPICS = [
+  ["admissions", /first-year|freshman|undergraduate-admission|admissions?\b|apply/i],
+  ["requirements", /requirement|criteria|test-optional|act|sat\b/i],
+  ["tuition", /tuition|cost-of-attendance|cost|afford|price/i],
+  ["financial aid", /financial-aid|finaid|aid-and|paying/i],
+  ["scholarships", /scholarship|merit/i],
+  ["visit", /visit|tour/i],
+  ["student life", /student-life|campus-life|involvement|organizations|clubs/i],
+  ["recreation", /club-sports|recreation|rec-sports|recwell/i],
+  ["greek", /greek|fraternit|sororit/i],
+  ["housing", /housing|residence|dining/i]
+];
+const LOOKUP_UA = "Mozilla/5.0 (compatible; ClassSiteCollegeLookup/1.0; school research for students)";
+
+function htmlText(html) {
+  return String(html)
+    .replace(/<(script|style|noscript|svg|iframe)[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<br\s*\/?>|<\/(p|div|li|h[1-6]|tr|td|th|section|article)>/gi, "\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;|&#160;/g, " ").replace(/&amp;/g, "&").replace(/&#0?39;|&rsquo;|&lsquo;/g, "'").replace(/&quot;|&ldquo;|&rdquo;/g, '"').replace(/&ndash;|&mdash;/g, "-").replace(/&#36;/g, "$")
+    .replace(/[ \t\r\f\v]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{2,}/g, "\n").trim();
+}
+function rootDomain(host) { const p = host.replace(/^www\./, "").split("."); return p.slice(-2).join("."); }
+async function getPage(url, ms) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms || 8000);
+  try {
+    const r = await fetch(url, { headers: { "User-Agent": LOOKUP_UA, "Accept": "text/html" }, redirect: "follow", signal: ctl.signal });
+    if (!r.ok || !/html/i.test(r.headers.get("content-type") || "")) return null;
+    return { url: r.url || url, html: (await r.text()).slice(0, 600000) };
+  } catch (e) { return null; } finally { clearTimeout(t); }
+}
+function pickLinks(home, baseUrl, major) {
+  const root = rootDomain(new URL(baseUrl).hostname), links = [];
+  for (const m of home.matchAll(/<a\s[^>]*href\s*=\s*["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi)) {
+    let u; try { u = new URL(m[1], baseUrl); } catch (e) { continue; }
+    if (!/^https?:$/.test(u.protocol) || !u.hostname.endsWith(root) || /\.(pdf|jpg|png|docx?)$/i.test(u.pathname)) continue;
+    links.push({ url: u.href.split("#")[0], text: htmlText(m[2]).slice(0, 80) });
+  }
+  const chosen = [], used = new Set();
+  const take = (test, topic) => {
+    const hit = links.find(l => !used.has(l.url) && test.test(l.text)) || links.find(l => !used.has(l.url) && test.test(l.url));
+    if (hit) { used.add(hit.url); chosen.push({ ...hit, topic }); }
+  };
+  for (const [topic, re] of PAGE_TOPICS) take(re, topic);
+  const words = String(major || "").toLowerCase().split(/[^a-z]+/).filter(w => w.length > 3);
+  if (words.length) take(new RegExp(words.join("|"), "i"), "your major");
+  return chosen.slice(0, 10);
+}
+function keepUseful(text, max) {
+  const lines = text.split("\n").map(l => l.trim()).filter(l => l.length > 2 && l.length < 600);
+  const good = lines.filter(l => /\$|\d|deadline|require|essay|transcript|scholarship|aid|fafsa|visit|tour|club|greek|fratern|sororit|apply|admission|tuition|housing|gpa|act|sat|credit|phone|address/i.test(l));
+  let out = ""; for (const l of good.concat(lines)) { if (out.length > max) break; if (!out.includes(l)) out += l + "\n"; }
+  return out.slice(0, max);
+}
+async function readCollegeSite(site, major) {
+  if (!site) return { text: "", pages: [] };
+  const home = await getPage(site, 9000);
+  if (!home) return { text: "", pages: [] };
+  const links = pickLinks(home.html, home.url, major);
+  const got = await Promise.all(links.map(l => getPage(l.url, 8000).then(p => p && { ...l, text: htmlText(p.html), url: p.url })));
+  const pages = [{ topic: "home page", url: home.url, text: htmlText(home.html) }].concat(got.filter(Boolean));
+  let text = "";
+  for (const p of pages) text += "\n### " + p.topic.toUpperCase() + " (" + p.url + ")\n" + keepUseful(p.text, 2200);
+  return { text: text.slice(0, 22000), pages: pages.map(p => ({ url: p.url, title: p.topic === "home page" ? hostOf(p.url) : hostOf(p.url) + ": " + p.topic })) };
+}
+async function waiJSON(env, system, user, keys, maxTokens) {
+  let r;
+  try { r = await env.AI.run(WAI_MODEL, { messages: [{ role: "system", content: system }, { role: "user", content: user }], max_tokens: maxTokens, temperature: 0.1 }); }
+  catch (e) {
+    const m = String(e && e.message || e);
+    if (/4006|neuron|daily|limit|quota|exceeded/i.test(m)) throw new Error("the free AI limit for today is used up. It resets at 6 PM Central time");
+    throw new Error("the free AI didn't answer (" + m.slice(0, 120) + "). Try again in a minute");
+  }
+  let text = r && (r.response !== undefined ? r.response : r.result && r.result.response);
+  if (text && typeof text === "object") return cleanAI(text, keys);
+  text = String(text || "");
+  const a = text.indexOf("{"), b = text.lastIndexOf("}");
+  try { return cleanAI(JSON.parse(text.slice(a, b + 1)), keys); } catch (e) { throw new Error("the AI answer came back garbled. Try again"); }
+}
+const SITE_KEYS = ["size", "colleges", "application_fee", "application_deadline", "accept_by", "admissions_phone", "admissions_address",
+  "sat", "act", "other_tests", "grades", "ap", "ib", "essay", "documents", "volunteer",
+  "tuition_in", "tuition_out", "reciprocity_tuition", "room_board", "books", "transportation", "medical", "personal", "parking_permit",
+  "financial_aid", "scholarships", "merit_scholarships", "student_jobs", "activities", "club_sports", "greek", "visits", "visit_contact", "accommodations",
+  "offers_major", "program_notes"];
+const GENERAL_KEYS = ["ranking", "employment", "starting_salary", "avg_loan", "location", "city_state", "population", "median_income", "rent_2br", "top_employers", "weather", "car_insurance_month"];
+const fieldList = keys => keys.map(k => '"' + k + '": ' + AI_FIELDS[k]).join("\n");
+async function freeLookup(name, place, major, site, env) {
+  const read = await readCollegeSite(site, major);
+  const sys = "You fill in facts for a high school student's college research worksheet. Reply with ONE JSON object and nothing else. Keep text values under 30 words. Number-only fields are plain numbers like 9500, no $ or commas. Use null when you don't know. Never invent phone numbers, addresses, dates or scholarships.";
+  const siteAsk = "College: " + name + (place ? " (" + place + ")" : "") + "\nStudent's major or career field: " + (major || "undecided") + "\n\n" +
+    (read.text ? "Here is text from the college's own website. Use it as your main source:\n" + read.text + "\n\n" : "The college's website couldn't be read, so use what you reliably know, and null when unsure.\n\n") +
+    "Return a JSON object with exactly these keys:\n" + fieldList(SITE_KEYS);
+  const generalAsk = "College: " + name + (place ? " (" + place + ")" : "") + "\nStudent's major or career field: " + (major || "undecided") + "\n\n" +
+    "Using your general knowledge of U.S. colleges, cities and careers, give typical recent values (best estimates are fine). Return a JSON object with exactly these keys:\n" + fieldList(GENERAL_KEYS);
+  const [a, b] = await Promise.allSettled([waiJSON(env, sys, siteAsk, SITE_KEYS, 2600), waiJSON(env, sys, generalAsk, GENERAL_KEYS, 900)]);
+  if (a.status === "rejected" && b.status === "rejected") throw a.reason;
+  const out = Object.assign({}, a.status === "fulfilled" ? a.value : {}, b.status === "fulfilled" ? b.value : {});
+  out._sources = read.pages.slice(0, 10);
+  out._filled = Object.keys(out).filter(k => !k.startsWith("_")).length;
+  if (a.status === "rejected" || b.status === "rejected") out._partial = true;
+  if (!read.text) out._partial = true;
   return out;
 }
 
@@ -384,6 +501,23 @@ async function gemini(prompt, site, env) {
     }
   }
   throw new Error("the AI lookup didn't work (" + last + "). Try again in a minute");
+}
+
+function cleanMerit(v) {
+  if (typeof v === "string") { try { v = JSON.parse(v); } catch (e) { return []; } }
+  if (!Array.isArray(v)) return [];
+  const num = x => { const n = parseFloat(String(x == null ? "" : x).replace(/[^0-9.]/g, "")); return isFinite(n) && n > 0 ? n : null; };
+  return v.slice(0, 10).map(s => {
+    if (!s || typeof s !== "object") return null;
+    let gpa = num(s.min_gpa); if (gpa && gpa > 5) gpa = null;
+    let act = num(s.min_act); if (act && act > 36) act = null;
+    let sat = num(s.min_sat); if (sat && (sat > 1600 || sat < 400)) sat = null;
+    const amount = num(s.amount_per_year);
+    if (!amount || amount > 100000) return null;
+    const years = Math.min(Math.max(Math.round(num(s.years) || 4), 1), 6);
+    const res = /^(in|out)$/i.test(String(s.residency)) ? String(s.residency).toLowerCase() : "any";
+    return { name: String(s.name || "Merit scholarship").slice(0, 120), min_gpa: gpa, min_act: act, min_sat: sat, amount_per_year: amount, years, residency: res, renew_rule: String(s.renew_rule || "").slice(0, 160) };
+  }).filter(Boolean);
 }
 
 function sources(cand) {
