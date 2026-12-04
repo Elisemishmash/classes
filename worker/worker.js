@@ -139,10 +139,14 @@ const ROUTES = {
     const codes = await codesMap(env);
     const valid = list.filter(p => ids.some(id => codes[id] === p));
     if (!content || !ids.length) return { teacher: false, content: null, valid };
+    // Students only get what's released: no "draft", and no date still in the future (Central time)
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
+    const live = x => { const r = (x && x.release) || ""; return !r || (r !== "draft" && r <= today); };
     return { teacher: false, valid, content: {
       site: content.site,
-      classes: (content.classes || []).filter(c => ids.includes(c.id)),
-      sims: (content.sims || []).filter(s => !s.classId || ids.includes(s.classId)),
+      classes: (content.classes || []).filter(c => ids.includes(c.id))
+        .map(c => ({ ...c, units: (c.units || []).map(u => ({ ...u, items: (u.items || []).filter(live) })) })),
+      sims: (content.sims || []).filter(s => (!s.classId || ids.includes(s.classId)) && live(s)),
       links: content.links || [],
       v: content.v
     } };
