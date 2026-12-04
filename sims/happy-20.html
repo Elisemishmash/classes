@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>20 Things That Make You Happy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, encouraging, personal; a journal, not a test
+   IDEA: a sticker sheet / planner page: students list 20 things and tag each one with code stickers
+   PICTURE: the live list with sticker codes, and a sticker tally that grows as they code
+   COLOUR and TYPE: sunshine yellow field, deep ink, six sticker colours; Fredoka headings, Nunito body
+   LAYOUT: yellow header band, the list as the main tool, then one band per question, copy-out at the end */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf6,#15130e);--sun:light-dark(#ffd23f,#3a3110);--card:light-dark(#ffffff,#211e16);--ink:light-dark(#1f1b10,#f6f1e2);--mute:light-dark(#6a6352,#b5ad98);--line:light-dark(#ece4cc,#3a3527);--acc:light-dark(#e2493b,#ff7a6b);--ok:light-dark(#1d7a45,#5fd391)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px}p{max-width:68ch}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.in{max-width:1100px;margin:0 auto}
+.num{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);font:600 20px Fredoka;margin-right:10px;vertical-align:4px}
+input,textarea,button{font:inherit;font-size:16px;color:inherit}
+input[type=text],textarea{width:100%;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--card)}
+textarea{min-height:120px;resize:vertical}
+.btn{min-height:44px;padding:8px 20px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:800;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hint{font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a href="../" style="display:block;padding:10px max(5vw,16px);font:700 15px Nunito,system-ui,sans-serif;color:inherit;text-decoration:none;border-bottom:1px solid var(--line)">← Back to the class site</a>
+
+<style>
+.top{background:var(--sun);color:light-dark(#1f1b10,#f6f1e2)}
+.topg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(20px,4vw,48px);align-items:end}
+.top h1{font-size:clamp(38px,6vw,60px)}
+.lt{background:var(--card);border-radius:16px;padding:16px 18px;font-weight:600;box-shadow:0 10px 24px -16px rgba(0,0,0,.4)}
+.lt b{display:block;font:600 15px Fredoka;color:var(--acc)}
+.nm{max-width:360px;margin-top:14px}.nm label{font-weight:800;display:block;margin-bottom:4px}
+@media(max-width:700px){.topg{grid-template-columns:1fr}}
+</style>
+<header class="band top"><div class="in topg">
+ <div>
+  <h1>20 Things That Make You Happy</h1>
+  <p>What you love doing says a lot about the work that might fit you. List it, code it, then look for the patterns.</p>
+  <div class="nm"><label for="name">Name</label><input type="text" id="name" autocomplete="name"></div>
+ </div>
+ <div class="lt"><b>Learning target</b>Determine some career fits by personality and strengths.</div>
+</div></header>
+
+<style>
+.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 22px}
+.lg{display:flex;gap:10px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.3}
+.st{flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;font:600 17px Fredoka;color:#fff}
+.list{display:grid;gap:8px;counter-reset:n}
+.it{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 10px}
+.it .n{font:600 18px Fredoka;color:var(--mute);text-align:center}
+.it input[type=text]{border:0;border-bottom:2px dashed var(--line);border-radius:0;background:transparent;padding:6px 2px}
+.tags{display:flex;gap:5px;flex-wrap:wrap}
+.tg{width:40px;height:40px;border-radius:50%;border:2px dashed var(--line);background:transparent;font:600 16px Fredoka;color:var(--mute);cursor:pointer;transition:transform .15s}
+.tg[aria-pressed=true]{border-style:solid;color:#fff;transform:rotate(-8deg) scale(1.05)}
+.prog{font-weight:800;margin-top:12px}
+@media(max-width:820px){.legend{grid-template-columns:repeat(2,minmax(0,1fr))}.it{grid-template-columns:28px minmax(0,1fr)}.tags{grid-column:2}}
+@media(max-width:420px){.legend{grid-template-columns:1fr}.tg{width:38px;height:38px}}
+</style>
+<section class="band"><div class="in">
+ <h2><span class="num">1</span>What do you like to do?</h2>
+ <p>Write down 20 things that make you happy when you do them. Include interests that relate to your <b>future</b>, not just what you do for entertainment. Then tap the stickers to code each item.</p>
+ <div class="legend" id="legend"></div>
+ <div class="list" id="list"></div>
+ <p class="prog" id="prog" aria-live="polite"></p>
+</div></section>
+
+<style>
+.alt{background:light-dark(#fff6d6,#1c1a12)}
+.tal{display:grid;gap:10px;margin:14px 0 20px;max-width:720px}
+.tr{display:grid;grid-template-columns:36px minmax(0,1fr) 3ch;gap:12px;align-items:center}
+.bar{height:22px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;border-radius:99px;transition:width .4s}
+.tr .c{font:600 18px Fredoka;text-align:right}
+.top1{font:600 clamp(20px,2.6vw,26px) Fredoka;margin:6px 0 14px}
+</style>
+<section class="band alt"><div class="in">
+ <h2><span class="num">2</span>Which category influences you most?</h2>
+ <p>Your sticker count updates as you code your list.</p>
+ <div class="tal" id="tal"></div>
+ <p class="top1" id="top1"></p>
+ <label for="q2" style="font-weight:800">Which category ($, R, F, P, A, 5) influences you most? Why do you think it has the most effect?</label>
+ <textarea id="q2"></textarea>
+</div></section>
+
+<style>
+.pk{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.pb{min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.pb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.pb[aria-pressed=true]::before{content:"♥ "}
+.ex{display:grid;gap:14px}.ex label{font-weight:800;display:block;margin-bottom:4px}
+.empty{color:var(--mute);font-style:italic}
+</style>
+<section class="band"><div class="in">
+ <h2><span class="num">3</span>Narrow it down to your passions</h2>
+ <p>Tap the couple of items you are <b>truly passionate</b> about. Then explain two of your choices.</p>
+ <div class="pk" id="pk"></div>
+ <div class="ex" id="ex"></div>
+ <div id="fit"></div>
+</div></section>
+
+<style>
+.ch{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.cb{min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.cb[aria-pressed=true]{border-color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:var(--acc);text-underline-offset:4px;background:light-dark(#ffe98a,#4a3f12)}
+.add{display:flex;gap:8px;max-width:520px}.add input{flex:1}
+</style>
+<section class="band alt"><div class="in">
+ <h2><span class="num">4</span>Your family and your future</h2>
+ <label for="q4a" style="font-weight:800">When your family thinks of your future, how do they feel? Do they have certain career expectations for you?</label>
+ <textarea id="q4a"></textarea>
+ <p style="margin-top:18px"><b>Underline the expectations you believe your family has for you.</b> Tap to underline, and add any others.</p>
+ <div class="ch" id="ch"></div>
+ <form class="add" id="addF"><input type="text" id="addI" aria-label="Add another expectation" placeholder="Add another expectation"><button class="btn ghost" type="submit">Add</button></form>
+</div></section>
+
+<style>
+.cnt{font-weight:800;margin-top:6px}.cnt.y{color:var(--ok)}
+</style>
+<section class="band"><div class="in">
+ <h2><span class="num">5</span>Does family shape who you are?</h2>
+ <label for="q5" style="font-weight:800">Is family important in shaping who you are? If yes, why? If no, why? (Minimum 4 sentences)</label>
+ <textarea id="q5" style="min-height:170px"></textarea>
+ <p class="cnt" id="q5c" aria-live="polite"></p>
+</div></section>
+
+<style>
+.out{background:var(--ink);color:var(--bg)}
+.out pre{white-space:pre-wrap;background:rgba(127,127,127,.18);border-radius:14px;padding:16px;font:15px/1.5 Nunito;max-height:420px;overflow:auto}
+.out .btn{background:var(--sun);color:#1f1b10;border-color:var(--sun)}
+.out .ghost{background:transparent;color:var(--bg);border-color:var(--bg)}
+.miss{color:light-dark(#ffb4aa,#ff9b8f);font-weight:700}
+</style>
+<section class="band out"><div class="in">
+ <h2>Turn it in</h2>
+ <p>Copy your answers and paste them into the assignment in Google Classroom. Your work is saved in this browser while you work, but only what you turn in in Classroom counts.</p>
+ <p class="miss" id="miss"></p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"><button class="btn" id="cp">Copy my answers</button><button class="btn ghost" id="clr">Clear and start over</button><span id="cpF" style="align-self:center;font-weight:800"></span></div>
+ <pre id="sum"></pre>
+ <div id="confirm" hidden style="margin-top:12px"><p>Erase everything on this page?</p><button class="btn" id="yes">Yes, erase</button> <button class="btn ghost" id="no">Keep my work</button></div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CODES=[['$','Things that cost money to do','#1d9a5b'],['R','Involves risk (physical, intellectual or emotional)','#e2493b'],['F','Someone in your family may have had it on their list at your age','#7a4fd6'],
+['P','Best done with other people','#1f74d6'],['A','Best done alone','#d9822b'],['5','Probably not on your list in 5 years','#5b6170']];
+const EXP=['Doctor','Minister','incredibly successful','President of the United States','independent','just like the rest of your family','perfect','able to support a family','star athlete','the next Bill Gates','do better than they have done','college graduate','millionaire','whatever makes you happy'];
+const KEY='happy20-v1';
+let D={name:'',items:Array.from({length:20},()=>({t:'',c:[]})),q2:'',pas:[],why:{},q4a:'',exp:[],extra:[],q5:''};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.items)D=Object.assign(D,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}renderSum()};
+
+$('legend').innerHTML=CODES.map(c=>`<div class="lg"><span class="st" style="background:${c[2]}">${c[0]}</span>${c[1]}</div>`).join('');
+
+/* list */
+$('list').innerHTML=D.items.map((it,i)=>`<div class="it"><span class="n">${i+1}</span><input type="text" data-i="${i}" aria-label="Thing ${i+1} that makes you happy" maxlength="90"><div class="tags">${CODES.map(c=>`<button class="tg" data-i="${i}" data-c="${c[0]}" data-col="${c[2]}" aria-pressed="false" aria-label="${c[1]}" title="${c[1]}">${c[0]}</button>`).join('')}</div></div>`).join('');
+document.querySelectorAll('#list input').forEach(x=>x.value=D.items[+x.dataset.i].t);
+const paintTags=()=>document.querySelectorAll('.tg').forEach(b=>{const on=D.items[+b.dataset.i].c.includes(b.dataset.c);b.setAttribute('aria-pressed',on);b.style.background=on?b.dataset.col:'';b.style.borderColor=on?b.dataset.col:''});
+$('list').addEventListener('input',e=>{if(e.target.dataset.i==null)return;D.items[+e.target.dataset.i].t=e.target.value;update()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.tg');if(!b)return;const c=D.items[+b.dataset.i].c,k=b.dataset.c,j=c.indexOf(k);j<0?c.push(k):c.splice(j,1);paintTags();update()});
+
+/* tally */
+$('tal').innerHTML=CODES.map(c=>`<div class="tr"><span class="st" style="background:${c[2]}">${c[0]}</span><div class="bar"><i id="b${CODES.indexOf(c)}" style="background:${c[2]}"></i></div><span class="c" id="t${CODES.indexOf(c)}">0</span></div>`).join('');
+const tally=()=>{const n=CODES.map(c=>D.items.filter(it=>it.t.trim()&&it.c.includes(c[0])).length),mx=Math.max(...n);
+ n.forEach((v,i)=>{$('t'+i).textContent=v;$('b'+i).style.width=(v/20*100)+'%'});
+ const tops=CODES.filter((c,i)=>mx>0&&n[i]===mx);
+ $('top1').textContent=tops.length?`Your most-used sticker${tops.length>1?'s':''}: ${tops.map(c=>c[0]+' ('+c[1].toLowerCase()+')').join(' and ')}`:'Code your list to see your pattern.';return n};
+
+/* passions */
+const renderPas=()=>{const filled=D.items.map((it,i)=>[it.t.trim(),i]).filter(x=>x[0]);D.pas=D.pas.filter(i=>D.items[i]&&D.items[i].t.trim());
+ $('pk').innerHTML=filled.length?filled.map(([t,i])=>`<button class="pb" data-p="${i}" aria-pressed="${D.pas.includes(i)}">${esc(t)}</button>`).join(''):'<p class="empty">Your list items will show up here.</p>';
+ const pick=D.pas.slice(0,2);
+ $('ex').innerHTML=pick.map(i=>`<div><label for="w${i}">Why are you passionate about “${esc(D.items[i].t)}”?</label><textarea id="w${i}" data-w="${i}"></textarea></div>`).join('')+(D.pas.length===1?'<p class="hint">Pick at least one more.</p>':'');
+ pick.forEach(i=>$('w'+i).value=D.why[i]||'')};
+$('pk').addEventListener('click',e=>{const b=e.target.closest('.pb');if(!b)return;const i=+b.dataset.p,j=D.pas.indexOf(i);j<0?D.pas.push(i):D.pas.splice(j,1);renderPas();save()});
+$('ex').addEventListener('input',e=>{if(e.target.dataset.w==null)return;D.why[e.target.dataset.w]=e.target.value;save()});
+
+/* expectations */
+const renderExp=()=>{$('ch').innerHTML=EXP.concat(D.extra).map(x=>`<button class="cb" data-e="${esc(x)}" aria-pressed="${D.exp.includes(x)}">${esc(x)}</button>`).join('')};
+$('ch').addEventListener('click',e=>{const b=e.target.closest('.cb');if(!b)return;const x=b.dataset.e,j=D.exp.indexOf(x);j<0?D.exp.push(x):D.exp.splice(j,1);b.setAttribute('aria-pressed',j<0);save()});
+$('addF').addEventListener('submit',e=>{e.preventDefault();const v=$('addI').value.trim();if(!v||EXP.concat(D.extra).includes(v))return;D.extra.push(v);D.exp.push(v);$('addI').value='';renderExp();save()});
+
+/* text fields */
+[['name','name'],['q2','q2'],['q4a','q4a'],['q5','q5']].forEach(([id,k])=>{$(id).value=D[k]||'';$(id).addEventListener('input',()=>{D[k]=$(id).value;if(id==='q5')count();save()})});
+const count=()=>{const n=(D.q5.match(/[^.!?]+[.!?]+/g)||[]).filter(s=>s.trim().split(/\s+/).length>=3).length;$('q5c').className='cnt'+(n>=4?' y':'');$('q5c').textContent=n>=4?`${n} sentences. Minimum met!`:`${n} of 4 sentences so far`};
+
+/* summary */
+const renderSum=()=>{const L=[`Name: ${D.name}`,'','20 Things That Make Me Happy'];const n=tally();
+ D.items.forEach((it,i)=>{if(it.t.trim())L.push(`${i+1}. ${it.t.trim()}${it.c.length?'  ['+CODES.map(c=>c[0]).filter(k=>it.c.includes(k)).join(' ')+']':''}`)});
+ L.push('','Sticker totals: '+CODES.map((c,i)=>`${c[0]}=${n[i]}`).join(', '),'','2. Category that influences me most:',D.q2,'','3. My passions: '+D.pas.map(i=>D.items[i].t.trim()).join(', '));
+ D.pas.slice(0,2).forEach(i=>L.push(`- ${D.items[i].t.trim()}: ${D.why[i]||''}`));
+ L.push('','4. How my family feels about my future:',D.q4a,'Expectations I underlined: '+D.exp.join(', '),'','5. Is family important in shaping who I am?',D.q5);
+ $('sum').textContent=L.join('\n');
+ const filled=D.items.filter(it=>it.t.trim()).length,coded=D.items.filter(it=>it.t.trim()&&it.c.length).length,m=[];
+ if(filled<20)m.push(`${20-filled} list items left`);if(coded<filled)m.push(`${filled-coded} items not coded`);if(!D.q2.trim())m.push('question 2');if(D.pas.length<2)m.push('pick 2 passions');if(!D.q4a.trim())m.push('question 4');
+ if(!(($('q5c').textContent||'').includes('met')))m.push('question 5 (4 sentences)');
+ $('miss').textContent=m.length?'Still to do: '+m.join(' · '):'Everything is filled in. Nice work!';
+ $('prog').textContent=`${filled} of 20 listed · ${coded} coded`};
+
+const update=()=>{renderPas();save()};
+$('cp').onclick=async()=>{try{const t=$('sum').textContent;await (window.copyTable?copyTable(linesToRows(t.split('\n')),t,{title:false}):navigator.clipboard.writeText(t));$('cpF').textContent='Copied! Paste it in Classroom, or in a Google Doc as a table.'}catch(e){$('cpF').textContent='Copy blocked: select the text below and copy it.'}};
+$('clr').onclick=()=>{$('confirm').hidden=false};$('no').onclick=()=>{$('confirm').hidden=true};
+$('yes').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+
+paintTags();renderExp();count();renderPas();renderSum();
+}
+</script>
+</body>
+</html>
