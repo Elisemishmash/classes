@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choose Your College</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, for teens: a college decision should feel exciting but honest about money
+   IDEA a college acceptance packet: school pennant up top, fact sheet, then the bill
+   PICTURE the 4-year bill as one big stacked bar, and a second bar for how it gets paid (red = loans)
+   COLOUR deep teal band, white/ink ground, coral accent, green for free money, red for loans
+   TYPE Barlow Condensed 700 (varsity lettering) + Inter
+   LAYOUT top band: title, your major, search; then school pennant + fact sheet; cost simulator (controls | result); compare table; copy for the assignment */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1619);--ink:light-dark(#13202a,#eaf1f3);--soft:light-dark(#566670,#9fb1b8);--line:light-dark(#dfe6e9,#233237);--card:light-dark(#f3f7f8,#142126);--teal:#0f4c5c;--coral:#ff6b4a;--grn:#1d9a5b;--red:#d7263d;--blu:#2f6fde}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:0}
+.band{padding-block:clamp(22px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;cursor:pointer}
+input,select{font:16px Inter,sans-serif}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn{min-height:44px;padding:10px 16px;border-radius:10px;border:0;background:var(--coral);color:#1a0d08;font-weight:700}
+.btn:hover{filter:brightness(1.05)}.btn:active{transform:translateY(1px)}.btn[disabled]{opacity:.5;cursor:default}
+.btn.alt{background:var(--teal);color:#fff}
+.sub{color:var(--soft);font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:99px;vertical-align:2px;white-space:nowrap}
+.tag.fed{background:color-mix(in srgb,var(--blu) 16%,transparent);color:light-dark(#1f4fa8,#9cc0ff)}
+.tag.ai{background:color-mix(in srgb,var(--coral) 18%,transparent);color:light-dark(#a8371d,#ffb4a2)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="../config.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--teal);color:#fff}
+.top h1{font-size:clamp(40px,6vw,64px);text-transform:uppercase}
+.top p{color:#cfe3e8;margin:8px 0 0;max-width:62ch}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr);gap:14px;margin-top:22px}
+.form label{display:block;font-size:14px;font-weight:600;margin-bottom:5px;color:#e6f1f3}
+.form input{width:100%;min-height:46px;padding:10px 12px;border-radius:10px;border:0;background:#fff;color:#13202a}
+.srch{display:flex;gap:8px}.srch input{flex:1}
+.picks{margin-top:16px;display:grid;gap:8px}
+.picks .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.picks b{font-size:13px;color:#cfe3e8;width:100%;font-weight:600}
+.chip{min-height:36px;padding:5px 12px;border-radius:99px;border:1.5px solid #6aa1ae;background:transparent;color:#fff;font-size:14px}
+.chip:hover{background:#ffffff1f}
+.results{margin-top:12px;display:grid;gap:6px}
+.res{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:10px 14px;border-radius:10px;border:0;background:#ffffff14;color:#fff;min-height:44px}
+.res:hover{background:#ffffff26}
+.res small{color:#cfe3e8;white-space:nowrap}
+.form2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px;max-width:760px}
+.form2 label{display:block;font-size:14px;font-weight:600;margin-bottom:5px;color:#e6f1f3}
+.form2 input{width:100%;min-height:46px;padding:10px 12px;border-radius:10px;border:0;background:#fff;color:#13202a}
+.ferr{color:#ffd7cc;font-size:14px;font-weight:600;min-height:20px;margin-top:4px}
+@media(max-width:520px){.form2{grid-template-columns:minmax(0,1fr)}}
+.status{margin-top:14px;font-weight:600;min-height:24px;color:#ffd7cc}
+.setup{background:#fff3cd;color:#5c4400;border-radius:10px;padding:12px 14px;margin-top:16px;font-size:14px}
+@media(max-width:820px){.form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.form .wide{grid-column:1/-1}}
+@media(max-width:520px){.form{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band top">
+ <div class="wrap">
+  <a href="../" style="display:inline-block;margin-bottom:14px;color:#cfe3e8;font-weight:600;text-decoration:none">← Back to the class site</a>
+  <h1>Choose your college</h1>
+  <p>Pick any college or training program in the U.S. We'll pull its real numbers, then you decide how you'd live and pay for it. See what four years actually costs.</p>
+  <div class="form">
+   <div><label for="stu">Your name</label><input id="stu" autocomplete="name"></div>
+   <div><label for="major">Major or career field</label><input id="major" placeholder="e.g. nursing, welding, business"></div>
+   <div class="wide"><label for="q">Search for a college</label>
+    <div class="srch"><input id="q" placeholder="Type a college name"><button class="btn" id="go" type="button">Search</button></div></div>
+  </div>
+  <div class="form2">
+   <div><label for="gpa">Your GPA</label><input id="gpa" inputmode="decimal" placeholder="e.g. 3.4"></div>
+   <div><label for="act">ACT score (if you have one)</label><input id="act" inputmode="numeric" placeholder="1 to 36"></div>
+   <div><label for="sat">SAT score (if you have one)</label><input id="sat" inputmode="numeric" placeholder="400 to 1600"></div>
+  </div>
+  <div class="ferr" id="scoreErr" aria-live="polite"></div>
+  <div class="results" id="results"></div>
+  <div class="picks" id="picks"></div>
+  <div class="status" id="status" aria-live="polite"></div>
+  <div class="setup hide" id="setup"></div>
+ </div>
+</header>
+
+<style>
+.school{border-bottom:1px solid var(--line)}
+.pennant{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.pen{width:clamp(90px,14vw,140px);aspect-ratio:1.5/1}
+.school h2{font-size:clamp(34px,5vw,52px)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:6px;color:var(--soft)}
+.meta a{color:var(--blu)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
+.stat{background:var(--card);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font:700 30px/1.1 "Barlow Condensed",sans-serif}
+.stat span{font-size:13px;color:var(--soft)}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.fbox{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.fbox h3{font-size:22px;margin-bottom:6px}
+.fbox dl{margin:0;display:grid;gap:7px}
+.fbox dt{font-size:13px;color:var(--soft);font-weight:600}
+.fbox dd{margin:0;font-size:15px}
+.warn{margin-top:14px;font-size:14px;color:var(--soft)}
+</style>
+<section class="band school hide" id="schoolSec">
+ <div class="wrap">
+  <div class="pennant">
+   <svg class="pen" viewBox="0 0 150 100" aria-hidden="true"><rect x="0" y="0" width="8" height="100" rx="3" fill="#7a5a3a"/><path d="M8 8 L146 46 L8 84 Z" fill="var(--coral)"/><path d="M8 8 L146 46 L8 46 Z" fill="#ffffff" opacity=".18"/><text id="penTxt" x="22" y="52" font-family="Barlow Condensed" font-weight="700" font-size="20" fill="#1a0d08"></text></svg>
+   <div>
+    <h2 id="sName"></h2>
+    <div class="meta" id="sMeta"></div>
+   </div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="facts" id="facts"></div>
+  <p class="warn" id="srcs"></p>
+  <p class="warn"><span class="tag fed">Federal data</span> comes from the U.S. Dept. of Education's College Scorecard. <span class="tag ai">AI found</span> info comes from Gemini searching the web. It can be wrong or out of date, so check it on the college's own website before you turn it in.</p>
+ </div>
+</section>
+
+<style>
+.sim{background:var(--card)}
+.sim h2,.cmp h2{font-size:clamp(30px,4vw,42px)}
+.simgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;margin-top:18px;align-items:start}
+.ctl{display:grid;gap:16px}
+.grp{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
+.grp>b{display:block;margin-bottom:8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 130px;min-height:44px;padding:8px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;text-align:left}
+.seg button small{display:block;color:var(--soft);font-size:12.5px}
+.seg button[aria-pressed=true]{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,var(--bg));box-shadow:inset 4px 0 0 var(--teal)}
+.rng{display:grid;gap:4px;margin-top:6px}
+.rng label{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.rng label b{white-space:nowrap;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--teal);height:32px}
+.out{position:sticky;top:12px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
+.big{font:700 clamp(46px,7vw,72px)/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.bar{display:flex;height:46px;border-radius:9px;overflow:hidden;margin:12px 0 6px;background:var(--line)}
+.bar div{height:100%;border-right:2px solid var(--bg);transition:width .4s ease}
+.leg{display:grid;gap:4px;font-size:14px}
+.leg div{display:flex;gap:8px;align-items:center}
+.leg i{width:12px;height:12px;border-radius:3px;flex:none}
+.leg span{flex:1}
+.leg b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.verdict{margin-top:16px;padding:12px 14px;border-radius:10px;font-weight:600}
+.verdict.good{background:color-mix(in srgb,var(--grn) 15%,transparent)}
+.verdict.bad{background:color-mix(in srgb,var(--red) 14%,transparent)}
+.merit{display:grid;gap:8px}
+.mrow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg)}
+.mrow.best{border-color:var(--grn);background:color-mix(in srgb,var(--grn) 10%,var(--bg))}
+.mrow .ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:14px}
+.mrow .ic.yes{background:var(--grn)}.mrow .ic.no{background:var(--red)}.mrow .ic.need{background:#d08a00}
+.mrow b{display:block}.mrow small{display:block;color:var(--soft);font-size:13px}
+.mrow .amt{font-weight:700;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;font-size:12px;font-weight:700;color:var(--grn);margin-top:2px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+@media(max-width:860px){.simgrid{grid-template-columns:minmax(0,1fr)}.out{position:static}}
+</style>
+<section class="band sim hide" id="simSec">
+ <div class="wrap">
+  <h2>What will it cost you?</h2>
+  <p class="sub" style="margin:6px 0 0">Make your choices. Costs are per school year, then multiplied by how many years your program takes.</p>
+  <div class="simgrid">
+   <div class="ctl" id="ctl"></div>
+   <div class="out" aria-live="polite">
+    <div class="sub" id="totLbl">Total cost of your program</div>
+    <div class="big" id="tot">$0</div>
+    <div class="sub" id="perYr"></div>
+    <div class="bar" id="costBar"></div>
+    <div class="leg" id="costLeg"></div>
+    <h3 style="font-size:24px;margin-top:20px">How you'll pay for it</h3>
+    <div class="bar" id="payBar"></div>
+    <div class="leg" id="payLeg"></div>
+    <div class="verdict" id="verdict"></div>
+    <div class="actions"><button class="btn alt" id="add" type="button">Add to my comparison</button></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.cmp{border-top:1px solid var(--line)}
+.scroll{overflow-x:auto;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th:first-child,td:first-child{text-align:left;color:var(--soft);font-weight:600}
+thead th{font:700 20px/1.1 "Barlow Condensed",sans-serif;color:var(--ink)!important}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.x{border:0;background:none;color:var(--red);font-size:13px;min-height:32px;padding:0}
+.copybox{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#copied{color:var(--grn);font-weight:600;font-size:14px}
+#fallback{display:none;width:100%;min-height:150px;margin-top:10px;font:13px/1.4 ui-monospace,monospace;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.empty{color:var(--soft);margin-top:12px}
+.foot{font-size:13px;color:var(--soft);max-width:85ch;margin-top:26px}
+</style>
+<section class="band cmp">
+ <div class="wrap">
+  <h2>Compare your schools</h2>
+  <p class="sub" style="margin:6px 0 0">Your assignment needs 4 schools. Add each one after you set up your choices.</p>
+  <div id="cmpWrap"><p class="empty">No schools added yet.</p></div>
+  <div class="copybox">
+   <button class="btn" id="copy" type="button" disabled>Copy for my assignment sheet</button>
+   <span class="sub">Then click the <b>Location</b> cell in your sheet's first column and paste.</span>
+   <span id="copied"></span>
+  </div>
+  <textarea id="fallback" readonly aria-label="Results to copy"></textarea>
+  <p class="foot">Loan payments assume a 10-year plan at about 6.4% for federal loans and about 9% for private loans. Federal loans for dependent undergrads are capped at $5,500 the first year, $6,500 the second and $7,500 after that, up to $31,000 total. Anything more becomes a private or parent loan. Campus jobs are figured at $14 an hour for 30 weeks a year.</p>
+ </div>
+</section>
+
+<script>
+/* The Worker link comes from config.js in the main folder of the site. */
+const API_URL = String(window.MISHMASH_API || "").replace(/\/+$/, "");
+{
+const PICKS=[
+ ["Minnesota",["University of Minnesota-Twin Cities","Minnesota State University-Mankato","St Cloud State University","Winona State University","University of Minnesota-Duluth","Minnesota State University Moorhead","Metropolitan State University","University of St Thomas","Dunwoody College of Technology","Saint Paul College","Normandale Community College","Hennepin Technical College"]],
+ ["Reciprocity (Wisconsin and North Dakota)",["University of Wisconsin-Madison","University of Wisconsin-Eau Claire","University of Wisconsin-River Falls","University of Wisconsin-Stout","University of Wisconsin-La Crosse","North Dakota State University-Main Campus","University of North Dakota"]],
+ ["Nearby states",["Iowa State University","University of Iowa","South Dakota State University","University of Nebraska-Lincoln"]],
+ ["Popular picks",["University of Michigan-Ann Arbor","University of California-Los Angeles","The University of Texas at Austin","Ohio State University-Main Campus","Arizona State University Campus Immersion","University of Colorado Boulder","Purdue University-Main Campus","Harvard University","Stanford University"]]
+];
+const HOME_STATE="MN",RECIP_STATES=["WI","ND"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const money=n=>n==null||!isFinite(n)?"—":(n<0?"-":"")+"$"+Math.round(Math.abs(n)).toLocaleString("en-US");
+const num=v=>{if(v==null)return null;const n=typeof v==="number"?v:parseFloat(String(v).replace(/[^0-9.]/g,""));return isFinite(n)&&n>0?n:null};
+const txt=v=>v==null||v===""?"Not found - check the college website":String(v);
+const run=async(fn,arg)=>{
+ if(!API_URL)throw new Error("the college lookup isn't connected yet. Your teacher needs to add the Worker link to config.js");
+ let r;try{let tok=null,pws=[];try{tok=localStorage.getItem("mishmash-teacher-session");pws=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+ r=await fetch(API_URL+"/api/"+fn,{method:"POST",headers:{"Content-Type":"application/json","X-Class-Passwords":pws.join(","),...(tok?{Authorization:"Bearer "+tok}:{})},body:JSON.stringify(arg===undefined?null:arg)})}catch(e){throw new Error("couldn't reach the college lookup. Check your internet and try again")}
+ let j={};try{j=await r.json()}catch(e){}
+ if(!r.ok||j.error)throw new Error(j.error||("the lookup failed (error "+r.status+")"));
+ return j.data};
+
+let setup={gemini:true,scorecard:true},cur=null,compare=[];
+const ch={res:"in",house:"dorm",trans:"none",med:"parents",pers:"avg",years:4,grants:0,family:2000,hours:10};
+try{const s=JSON.parse(localStorage.getItem("collegeSim")||"{}");if(s.compare)compare=s.compare;if(s.stu)$("stu").value=s.stu;if(s.major)$("major").value=s.major;["gpa","act","sat"].forEach(k=>{if(s[k])$(k).value=s[k]})}catch(e){}
+const save=()=>{try{localStorage.setItem("collegeSim",JSON.stringify({compare,stu:$("stu").value,major:$("major").value,gpa:$("gpa").value,act:$("act").value,sat:$("sat").value}))}catch(e){}};
+/* GPA and test scores stay on this device. They are never sent anywhere. */
+const LIM={gpa:[0,5,"GPA should be a number from 0 to 5, like 3.4"],act:[1,36,"ACT scores go from 1 to 36"],sat:[400,1600,"SAT scores go from 400 to 1600"]};
+function score(k){const t=$(k).value.trim();if(!t)return null;const v=parseFloat(t);const[lo,hi]=LIM[k];return isFinite(v)&&v>=lo&&v<=hi?v:null}
+function checkScores(){const bad=Object.keys(LIM).filter(k=>$(k).value.trim()&&score(k)===null);$("scoreErr").textContent=bad.map(k=>LIM[k][2]).join(". ");return!bad.length}
+["gpa","act","sat"].forEach(k=>$(k).addEventListener("input",()=>{checkScores();save();if(cur)update()}));
+function meritList(){
+ const L=cur&&cur.ai&&Array.isArray(cur.ai.merit_scholarships)?cur.ai.merit_scholarships:[];
+ const gpa=score("gpa"),act=score("act"),sat=score("sat"),outState=ch.res!=="in"&&!isPrivate();
+ return L.map(m=>{let st="yes";const why=[];const fail=()=>st="no",need=()=>{if(st==="yes")st="need"};
+  if(m.residency==="in"&&outState){fail();why.push("in-state students only")}
+  if(m.residency==="out"&&!outState){fail();why.push("out-of-state students only")}
+  if(m.min_gpa){if(gpa==null){need();why.push("needs a "+m.min_gpa+" GPA")}else if(gpa<m.min_gpa){fail();why.push("needs a "+m.min_gpa+" GPA")}else why.push(m.min_gpa+" GPA ✓")}
+  if(m.min_act||m.min_sat){const req=[m.min_act?"ACT "+m.min_act:"",m.min_sat?"SAT "+m.min_sat:""].filter(Boolean).join(" or ");
+   const has=(m.min_act&&act!=null)||(m.min_sat&&sat!=null),pass=(m.min_act&&act!=null&&act>=m.min_act)||(m.min_sat&&sat!=null&&sat>=m.min_sat);
+   if(pass)why.push(req+" ✓");else if(!has){need();why.push("needs "+req)}else{fail();why.push("needs "+req)}}
+  return Object.assign({},m,{st,why:why.join(" · ")})});
+}
+function bestMerit(){return meritList().filter(m=>m.st==="yes").sort((a,b)=>b.amount_per_year-a.amount_per_year)[0]||null}
+function renderMerit(r){
+ const L=meritList(),box=$("meritBox");if(!box)return;
+ if(!L.length){box.innerHTML='<p class="sub" style="margin:0">No automatic scholarships were found on this college\'s website. Check its scholarships page, then add any you find under Other grants below.</p>';return}
+ const best=r.merit;
+ box.innerHTML=(score("gpa")==null?'<p class="sub" style="margin:0 0 8px">Type your GPA at the top to see which of these you qualify for.</p>':"")+
+  '<div class="merit">'+L.sort((a,b)=>b.amount_per_year-a.amount_per_year).map(m=>{const isBest=best&&m.name===best.name&&m.amount_per_year===best.amount_per_year;
+   return`<div class="mrow${isBest?" best":""}"><span class="ic ${m.st}" aria-label="${m.st==="yes"?"You qualify":m.st==="no"?"You don't qualify":"Not sure yet"}">${m.st==="yes"?"✓":m.st==="no"?"✕":"?"}</span><span><b>${esc(m.name)}</b><small>${esc(m.why||"No GPA or test score listed")}</small>${m.renew_rule?`<small>To keep it: ${esc(m.renew_rule)}</small>`:""}${isBest?'<span class="badge">Counted in your total</span>':""}</span><span class="amt">${money(m.amount_per_year)}/yr<small>${m.years>1?"for "+m.years+" years":"one time"}</small></span></div>`}).join("")+'</div>'+
+  '<p class="sub" style="margin:8px 0 0">Most colleges give you only the highest award you qualify for, so we count just one. A ? means we need your GPA or test score. Check the details on the college\'s scholarship page.</p>';
+}
+$("stu").addEventListener("change",save);$("major").addEventListener("change",save);
+
+$("picks").innerHTML=PICKS.map(([t,l])=>`<div class="row"><b>${t}</b>${l.map(n=>`<button class="chip" type="button" data-n="${esc(n)}">${esc(n.replace(/-Main Campus| Campus Immersion/,""))}</button>`).join("")}</div>`).join("");
+
+function status(m){$("status").textContent=m||""}
+if(!API_URL){$("setup").classList.remove("hide");$("setup").textContent="Teacher setup needed: paste your Cloudflare Worker link into config.js."}
+else run("getSetup").then(s=>{setup=s;const miss=[];if(!s.gemini)miss.push("GEMINI_KEY");if(!s.scorecard)miss.push("SCORECARD_KEY (optional)");if(miss.length){$("setup").classList.remove("hide");$("setup").textContent="Teacher setup needed: add "+miss.join(" and ")+" in your Cloudflare Worker under Settings > Variables and Secrets."}}).catch(e=>{$("setup").classList.remove("hide");$("setup").textContent="The college lookup isn't answering: "+e.message+"."});
+
+async function search(q,auto){
+ q=q.trim();if(!q)return;$("results").innerHTML="";status("Searching…");
+ try{
+  const list=await run("searchColleges",q);
+  if(!list.length){status("No colleges found. Try a shorter name, like \"Iowa State\".");return}
+  if(auto||list.length===1||!setup.scorecard){const exact=list.find(s=>s.name.toLowerCase()===q.toLowerCase())||list[0];return load(exact)}
+  status("Pick your school:");
+  $("results").innerHTML=list.map((s,i)=>`<button class="res" type="button" data-i="${i}"><span>${esc(s.name)}</span><small>${esc(s.city)}${s.city?", ":""}${esc(s.state)}${s.size?" · "+Number(s.size).toLocaleString()+" students":""}</small></button>`).join("");
+  $("results").onclick=e=>{const b=e.target.closest(".res");if(b)load(list[+b.dataset.i])};
+ }catch(err){status("Search didn't work: "+err.message)}
+}
+$("go").addEventListener("click",()=>search($("q").value));
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter")search($("q").value)});
+$("picks").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){$("q").value=b.dataset.n;search(b.dataset.n,true)}});
+
+async function load(s){
+ $("results").innerHTML="";
+ const msgs=["Looking up "+s.name+"…","Reading the college's website…","Checking costs and deadlines…","Almost done…"];let k=0;status(msgs[0]);
+ const t=setInterval(()=>{k=Math.min(k+1,msgs.length-1);status(msgs[k])},6000);
+ try{
+  const d=await run("getCollege",{id:s.id,name:s.name,state:s.state,major:$("major").value});
+  clearInterval(t);
+  if(d.ai&&d.ai._error&&!d.fed){status(d.ai._error);return}
+  status(d.ai&&d.ai._error?"Got the federal data, but the AI lookup failed ("+d.ai._error+"). Try again in a minute for the rest.":"");
+  cur=d;if(!cur.ai||cur.ai._error)cur.ai={};
+  const st=(d.fed&&d.fed.state)||s.state||"";ch.res=(st===HOME_STATE||isPrivate())?"in":RECIP_STATES.includes(st)?"recip":"out";
+  showSchool();renderSim();
+  $("schoolSec").classList.remove("hide");$("simSec").classList.remove("hide");
+  $("schoolSec").scrollIntoView({behavior:"smooth"});
+ }catch(err){clearInterval(t);status("That didn't work: "+err.message)}
+}
+const isPrivate=()=>cur&&cur.fed&&/Private/.test(cur.fed.ownership||"");
+
+function showSchool(){
+ const f=cur.fed||{},a=cur.ai;
+ $("sName").textContent=cur.name;
+ $("penTxt").textContent=cur.name.split(/[\s-]+/).filter(w=>/^[A-Z]/.test(w)&&!/^(Of|The|And|At)$/i.test(w)).map(w=>w[0]).join("").slice(0,5);
+ const loc=f.city?f.city+", "+f.state:txt(a.location);
+ $("sMeta").innerHTML=[esc(loc),f.ownership?esc(f.ownership):"",f.url?`<a href="https://${esc(String(f.url).replace(/^https?:\/\//,""))}" target="_blank" rel="noopener">College website</a>`:"",f.priceCalc?`<a href="https://${esc(String(f.priceCalc).replace(/^https?:\/\//,""))}" target="_blank" rel="noopener">Net price calculator</a>`:""].filter(Boolean).map(x=>`<span>${x}</span>`).join("");
+ const pct=v=>v==null?null:Math.round(v*100)+"%";
+ const stats=[[f.size?Number(f.size).toLocaleString():null,"undergrad students"],[pct(f.admitRate),"of applicants get in"],[pct(f.gradRate),"graduate within 6 years"],[money(f.medianDebt)!=="—"?money(f.medianDebt):null,"typical debt at graduation"],[f.earnings10?money(f.earnings10):null,"typical pay 10 years after starting"]].filter(x=>x[0]);
+ $("stats").innerHTML=stats.length?stats.map(([v,l])=>`<div class="stat"><b>${esc(v)}</b><span>${l} <span class="tag fed">Federal</span></span></div>`).join(""):"";
+ const box=(t,rows)=>`<div class="fbox"><h3>${t}</h3><dl>${rows.map(([l,v])=>`<dt>${l}</dt><dd>${esc(txt(v))}</dd>`).join("")}</dl></div>`;
+ const tag=' <span class="tag ai">AI found</span>';
+ const src=(a._sources||[]).filter(x=>/^https:\/\//.test(x.url));
+ $("srcs").innerHTML=src.length?"<b>Where the AI found this:</b> "+src.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener" style="color:var(--blu)">${esc(x.title||x.url)}</a>`).join(" · "):"";
+ $("facts").innerHTML=[
+  box("Your program"+tag,[["Offers your major?",a.offers_major===true?"Yes":a.offers_major===false?"Not exactly":null],["Program",a.program_notes],["Job outlook",a.employment],["Typical starting salary",num(a.starting_salary)?money(num(a.starting_salary)):null]]),
+  box("Applying"+tag,[["Application fee",a.application_fee],["Deadline",a.application_deadline],["Accept or decline by",a.accept_by],["Admissions phone",a.admissions_phone],["Admissions address",a.admissions_address]]),
+  box("Requirements"+tag,[["SAT",f.satAvg?"Average admitted: "+f.satAvg+". "+(a.sat||""):a.sat],["ACT",f.actMid?"Typical admitted: "+f.actMid+". "+(a.act||""):a.act],["Grades",a.grades],["Essay",a.essay],["Documents",a.documents],["AP / IB credit",[a.ap,a.ib].filter(Boolean).join(" ")]]),
+  box("Paying for it"+tag,[["Financial aid",a.financial_aid],["Scholarships",a.scholarships],["Student jobs",a.student_jobs]]),
+  box("Campus life"+tag,[["Activities",a.activities],["Club sports",a.club_sports],["Greek life",a.greek],["Visiting",a.visits],["Visit contact",a.visit_contact]]),
+  box("The area"+tag,[["Population",a.population],["Median income",a.median_income],["2-bedroom rent",num(a.rent_2br)?money(num(a.rent_2br))+"/month":null],["Top employers",a.top_employers],["Weather",a.weather]])
+ ].join("");
+}
+
+function base(){
+ const f=cur.fed||{},a=cur.ai;
+ const tIn=num(f.tuitionIn)||num(a.tuition_in),tOut=num(f.tuitionOut)||num(a.tuition_out)||tIn;
+ const rb=num(f.roomBoard)||num(a.room_board)||11000;
+ const off=num(f.roomBoardOff)||(num(a.rent_2br)?num(a.rent_2br)/2*12+3600:rb);
+ const st=f.state||"",recipAI=num(a.reciprocity_tuition),ins=num(a.car_insurance_month);
+ const car=ins?Math.round(ins*12+1800+(num(a.parking_permit)||300)):3000;
+ return{st,tRecip:recipAI||tIn,recipEst:!recipAI,car,tIn,tOut,rb,off,books:num(f.books)||num(a.books)||1200,trip:num(a.transportation)||1200,medSchool:num(a.medical)||2500,pers:num(f.otherExp)||num(a.personal)||2500,salary:num(a.starting_salary)};
+}
+function opts(){
+ const b=base(),priv=isPrivate();
+ return[
+  {k:"res",t:"Residency",o:priv?[["in","Private school","Everyone pays the same: "+money(b.tIn)]]:[["in",b.st===HOME_STATE?"In-state (Minnesota)":"In-state","Tuition "+money(b.tIn)+"/yr"]].concat(RECIP_STATES.includes(b.st)?[["recip","Minnesota reciprocity","Tuition "+money(b.tRecip)+"/yr"+(b.recipEst?" (estimate)":"")]]:[]).concat([["out","Out-of-state","Tuition "+money(b.tOut)+"/yr"]])},
+  {k:"house",t:"Where you'll live",o:[["dorm","Dorm + meal plan",money(b.rb)+"/yr"],["off","Apartment with a roommate",money(b.off)+"/yr with food"],["home","Live at home","About $2,000/yr for food"]]},
+  {k:"trans",t:"Getting around",o:[["none","No car","Rides home a few times: $500"],["trips","Travel home on breaks",money(b.trip)+"/yr"],["car","Bring a car","Gas, insurance, parking: "+money(b.car)+"/yr"]]},
+  {k:"med",t:"Health insurance",o:[["parents","Stay on a parent's plan","Copays: about $400"],["school","Buy the student plan",money(b.medSchool)+"/yr"]]},
+  {k:"pers",t:"Personal spending",o:[["low","Thrifty",money(b.pers*.7)+"/yr"],["avg","Average",money(b.pers)+"/yr"],["high","Spender",money(b.pers*1.5)+"/yr"]]},
+  {k:"years",t:"Program length",o:[[1,"1 year","Certificate"],[2,"2 years","Associate / technical"],[4,"4 years","Bachelor's"],[5,"5 years","Many students take this long"]]}
+ ];
+}
+function calc(){
+ const b=base();
+ const items=[
+  ["Tuition and fees","#0f4c5c",(isPrivate()?b.tIn:ch.res==="out"?b.tOut:ch.res==="recip"?b.tRecip:b.tIn)||0],
+  ["Housing and food","#2f6fde",{dorm:b.rb,off:b.off,home:2000}[ch.house]],
+  ["Books and supplies","#8a5cf6",b.books],
+  ["Transportation","#e08a00",{none:500,trips:b.trip,car:b.car}[ch.trans]],
+  ["Health insurance","#c0398b",ch.med==="school"?b.medSchool:400],
+  ["Personal","#7c8a91",b.pers*{low:.7,avg:1,high:1.5}[ch.pers]]
+ ].map(([n,c,v])=>({n,c,v:Math.round(v)}));
+ const year=items.reduce((s,i)=>s+i.v,0),Y=ch.years,total=year*Y;
+ const merit=bestMerit(),meritTotal=merit?merit.amount_per_year*Math.min(merit.years,Y):0,meritAvg=meritTotal/Y;
+ const work=ch.hours*14*30,other=ch.grants*Y,free=other+meritTotal,fam=ch.family*Y,job=work*Y;
+ const gapYr=Math.max(0,year-ch.grants-meritAvg-ch.family-work);
+ const caps=[5500,6500,7500,7500,7500];let fed=0;
+ for(let i=0;i<Y;i++)fed+=Math.min(gapYr,caps[i],Math.max(0,31000-fed));
+ const priv=gapYr*Y-fed;
+ const pay=(P,r)=>P<=0?0:P*(r/12)/(1-Math.pow(1+r/12,-120));
+ const monthly=pay(fed,.064)+pay(priv,.09);
+ const extra=Math.max(0,ch.grants+meritAvg+ch.family+work-year)*Y;
+ return{b,items,year,Y,total,free,other,merit,meritTotal,fam,job,fed,priv,monthly,extra,net:total-free};
+}
+
+function renderSim(){
+ $("ctl").innerHTML=opts().map(g=>`<div class="grp"><b>${g.t}</b><div class="seg">${g.o.map(([v,l,s])=>`<button type="button" data-k="${g.k}" data-v="${v}" aria-pressed="${String(ch[g.k])===String(v)}">${esc(l)}<small>${esc(s)}</small></button>`).join("")}</div></div>`).join("")+
+ `<div class="grp"><b>Scholarships from this college</b><div id="meritBox"></div></div>
+ <div class="grp"><b>Money that helps each year</b>
+  <div class="rng"><label for="grants">Other grants (Pell, state and private scholarships)<b id="gV"></b></label><input type="range" id="grants" min="0" max="40000" step="500" value="${ch.grants}"></div>
+  <div class="rng"><label for="family">Savings or family help<b id="fV"></b></label><input type="range" id="family" min="0" max="40000" step="500" value="${ch.family}"></div>
+  <div class="rng"><label for="hours">Part-time job, hours a week<b id="hV"></b></label><input type="range" id="hours" min="0" max="25" step="1" value="${ch.hours}"></div>
+  <p class="sub" style="margin:8px 0 0">Not sure about other grants? Try the school's net price calculator (link at the top), or ask your counselor about Pell Grants and state scholarships.</p></div>`;
+ ["grants","family","hours"].forEach(id=>$(id).addEventListener("input",e=>{ch[id]=+e.target.value;update()}));
+ update();
+}
+$("ctl").addEventListener("click",e=>{const b=e.target.closest(".seg button");if(!b)return;const k=b.dataset.k;ch[k]=k==="years"?+b.dataset.v:b.dataset.v;renderSim()});
+
+function update(){
+ const r=calc();
+ $("gV").textContent=money(ch.grants)+"/yr";$("fV").textContent=money(ch.family)+"/yr";$("hV").textContent=ch.hours+" hrs = "+money(ch.hours*14*30)+"/yr";
+ $("totLbl").textContent=`Total cost for ${r.Y} year${r.Y>1?"s":""}`;
+ $("tot").textContent=money(r.total);$("perYr").textContent=money(r.year)+" per year";
+ $("costBar").innerHTML=r.items.map(i=>`<div style="width:${i.v/r.year*100}%;background:${i.c}" title="${esc(i.n)}"></div>`).join("");
+ $("costLeg").innerHTML=r.items.map(i=>`<div><i style="background:${i.c}"></i><span>${esc(i.n)}</span><b>${money(i.v)}/yr</b></div>`).join("");
+ renderMerit(r);
+ const meritU=Math.min(r.meritTotal,r.total),otherU=Math.min(r.other,r.total-meritU),used=meritU+otherU,famU=Math.min(r.fam,r.total-used),jobU=Math.min(r.job,r.total-used-famU);
+ const pays=[["Merit scholarship","#0e6e43",meritU],["Other grants","#1d9a5b",otherU],["Savings and family","#4fb3a0",famU],["Your job","#e0b000",jobU],["Federal loans","#ff6b4a",r.fed],["Private or parent loans","#d7263d",r.priv]].filter(p=>p[2]>0);
+ const T=pays.reduce((s,p)=>s+p[2],0)||1;
+ $("payBar").innerHTML=pays.map(p=>`<div style="width:${p[2]/T*100}%;background:${p[1]}"></div>`).join("");
+ $("payLeg").innerHTML=pays.map(p=>`<div><i style="background:${p[1]}"></i><span>${p[0]}</span><b>${money(p[2])}</b></div>`).join("")+(r.extra>0?`<div><i style="background:transparent"></i><span>Money left over</span><b>${money(r.extra)}</b></div>`:"");
+ const debt=r.fed+r.priv,v=$("verdict");
+ if(debt<=0){v.className="verdict good";v.textContent="No loans needed. You'd graduate debt-free!"}
+ else{const sal=r.b.salary;const share=sal?r.monthly/(sal/12):null;
+  v.className="verdict "+(sal&&debt<=sal&&!r.priv?"good":"bad");
+  v.textContent=`You'd borrow ${money(debt)} and pay about ${money(r.monthly)} a month for 10 years after you graduate.`+(sal?` That's ${Math.round(share*100)}% of a typical starting paycheck in your field (${money(sal)}/yr). `+(debt<=sal?"Good sign: your total debt is less than one year's starting pay.":"Warning: your debt is more than a year's starting pay. Experts say that's risky."):"")+(r.priv>0?` ${money(r.priv)} of it is over the federal limit, so it would be a private or parent loan at a higher rate.`:"");
+ }
+}
+
+function sheetRows(){
+ const f=cur.fed||{},a=cur.ai,r=calc(),it=Object.fromEntries(r.items.map(i=>[i.n,i.v]));
+ const resNote=isPrivate()?"private, same for all":ch.res==="in"?"resident":ch.res==="recip"?"Minnesota reciprocity":"non-resident";
+ return [
+  ["Location",f.city?f.city+", "+f.state:a.location],["Size",f.size?Number(f.size).toLocaleString()+" undergrads":a.size],["Colleges and Schools",a.colleges],["Relevant Ranking Info",a.ranking],["Other",a.program_notes],
+  ["Applying",""],["Admissions Address",a.admissions_address],["Admissions Telephone",a.admissions_phone],["Application Fee",a.application_fee],["Applications Due:",a.application_deadline],["Accept or Decline By Date",a.accept_by],
+  ["Requirements",""],["SAT Minimum Score",a.sat],["ACT Minimum Score",a.act],["Other Standardized Tests",a.other_tests],["Grades",a.grades],["Advanced Placement (AP) Scores?",a.ap],["International Baccalaureate (IB) Credit?",a.ib],["Essay Requirements",a.essay],["Personal Document Requirements",a.documents],["Community/volunteer work",a.volunteer],["Other",""],
+  ["Financial",""],["Yearly Tuition* (note if resident/non-resident)",money(it["Tuition and fees"])+" ("+resNote+")"],["Books/Supplies",money(it["Books and supplies"])],["Room and Board",money(it["Housing and food"])],["Transportation",money(it["Transportation"])],["Medical",money(it["Health insurance"])],["Estimated personal expenses",money(it["Personal"])],["Estimated Program Total",money(r.total)+" ("+r.Y+" yrs)"],["Financial Aid information",a.financial_aid],["Scholarship Information",[a.scholarships,r.merit?"I qualify for: "+r.merit.name+" ("+money(r.merit.amount_per_year)+"/yr)":""].filter(Boolean).join(" | ")],["Student Employment Info",a.student_jobs],["Other",""],
+  ["Projected Employment within chosen field",a.employment],["Non-Academic Student Activities",a.activities],["Club sports of interest to me",a.club_sports],["Greek System?",a.greek],["Other",""],
+  ["Campus Visits",""],["When?",a.visits],["How many?",""],["Contact Person/Office",a.visit_contact],["Accomodations?",a.accommodations],
+  ["Surrounding Area",""],["City, State",f.city?f.city+", "+f.state:a.city_state],["Population",a.population],["Median Income",a.median_income],["Average Rental Cost (2 Bedroom)",num(a.rent_2br)?money(num(a.rent_2br))+"/month":a.rent_2br],["Top 5 Employers in General Area",a.top_employers],["Average Weather",a.weather],
+  ["College Cost (All items, multiplied by 4 - include projected student aid/scholarships)",money(r.net)+" after "+money(r.free)+" in grants/scholarships"],["Average student loan of graduating student",f.medianDebt?money(f.medianDebt):a.avg_loan]
+ ].map(([l,v])=>[l,v==null?"":String(v)]);
+}
+
+$("add").addEventListener("click",()=>{
+ if(!cur)return;
+ const r=calc(),f=cur.fed||{};
+ const entry={name:cur.name,loc:f.city?f.city+", "+f.state:(cur.ai.location||""),tuition:r.items[0].v,year:r.year,total:r.total,Y:r.Y,free:r.free,merit:r.meritTotal,debt:r.fed+r.priv,monthly:r.monthly,salary:r.b.salary,rows:sheetRows()};
+ const i=compare.findIndex(c=>c.name===entry.name);
+ if(i>=0)compare[i]=entry;else{if(compare.length>=4){status("You already have 4 schools. Remove one to add another.");$("cmpWrap").scrollIntoView({behavior:"smooth"});return}compare.push(entry)}
+ save();renderCmp();$("add").textContent="Added ✓ (click again to update)";setTimeout(()=>$("add").textContent="Add to my comparison",2500);
+});
+
+function renderCmp(){
+ $("copy").disabled=!compare.length;
+ if(!compare.length){$("cmpWrap").innerHTML='<p class="empty">No schools added yet.</p>';return}
+ const rows=[["Location",c=>esc(c.loc),0],["Tuition per year",c=>money(c.tuition),1],["Total per year",c=>money(c.year),1],["Program total",c=>money(c.total)+` <span class="sub">(${c.Y} yr)</span>`,1],["Merit scholarship (total)",c=>money(c.merit||0),1],["All grants and scholarships",c=>money(c.free),1],["Loans",c=>money(c.debt),1],["Monthly loan payment",c=>money(c.monthly),1],["Starting salary in field",c=>money(c.salary),1]];
+ $("cmpWrap").innerHTML=`<div class="scroll"><table><thead><tr><th></th>${compare.map((c,i)=>`<th>${esc(c.name)}<br><button class="x" type="button" data-i="${i}">Remove</button></th>`).join("")}</tr></thead><tbody>${rows.map(([l,fn,n])=>`<tr><td>${l}</td>${compare.map(c=>`<td class="${n?"n":""}">${fn(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+$("cmpWrap").addEventListener("click",e=>{const b=e.target.closest(".x");if(!b)return;compare.splice(+b.dataset.i,1);save();renderCmp()});
+
+$("copy").addEventListener("click",()=>{
+ const clean=s=>String(s).replace(/[\t\r\n]+/g," ").trim();
+ const labels=compare[0].rows.map(r=>r[0]);
+ const tsv=labels.map((l,i)=>[l].concat(compare.map(c=>(c.rows[i]||["",""])[1])).map(clean).join("\t")).join("\n");
+ const head="My chosen potential major or field of study\t"+clean($("major").value)+"\nGeneral Information\t"+compare.map(c=>clean(c.name)).join("\t")+"\n";
+ const all=tsv;
+ const fb=()=>{const t=$("fallback");t.value=head+all;t.style.display="block";t.focus();t.select();$("copied").textContent="Select all of the text below and copy it."};
+ try{navigator.clipboard.writeText(all).then(()=>{$("copied").textContent="Copied! Your school names go in the top row of your sheet: "+compare.map(c=>c.name).join(", ")},fb)}catch(e){fb()}
+});
+renderCmp();
+}
+</script>
+</body>
+</html>

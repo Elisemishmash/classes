@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ms. Mishmash's Classes</title>
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--green:#0f5c4a;--green-dk:#0a4537;--mint:#eaf5ef;--sun:#ffc94a;--coral:#ff7a59;--ink:#17201c;--muted:#5a6661;--line:#dfe8e3;--card:#fff;--bg:#f5f8f6;--bad:#b3261e;--r:18px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);overflow-x:clip}
+h1,h2,h3,.brand{font-family:Outfit,system-ui,sans-serif;line-height:1.1;margin:0}
+a{color:var(--green)}
+button{font:inherit;cursor:pointer}
+header{background:var(--green);position:sticky;top:0;z-index:10}
+.bar{max-width:1120px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-size:22px;font-weight:800;color:#fff;text-decoration:none;margin-right:auto;letter-spacing:-.01em}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#d6ebe2;text-decoration:none;padding:8px 14px;border-radius:99px;font-weight:600;font-size:15px}
+nav a:hover{color:#fff;background:rgba(255,255,255,.1)}
+nav a.on{background:var(--sun);color:var(--ink)}
+.editbar{background:var(--sun);color:var(--ink)}
+.editbar .in{max-width:1120px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-weight:600}
+.editbar .in span{margin-right:auto}
+.hero{background:var(--green);color:#fff;padding:36px 24px 72px}
+.hero-in{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(34px,5vw,54px);font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.hero p{font-size:18px;color:#d6ebe2;margin:14px 0 24px;max-width:540px}
+.hero svg{width:100%;height:auto;max-height:300px}
+.hero.slim{padding:32px 24px 64px}
+.hero.slim .hero-in{grid-template-columns:1fr}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--sun);color:var(--ink);text-decoration:none;font-weight:700;padding:13px 22px;border-radius:99px;font-size:16px;border:0;min-height:48px}
+.btn:hover{background:#ffd76e}
+.btn.line{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.btn.line:hover{background:rgba(255,255,255,.1)}
+.btn.dark{background:var(--green);color:#fff}
+.btn.dark:hover{background:var(--green-dk)}
+.btn.plain{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.danger{background:var(--bad);color:#fff}
+main{max-width:1120px;margin:-44px auto 0;padding:0 24px 72px;position:relative}
+.note{background:#fff6d8;border:2px solid var(--sun);border-radius:var(--r);padding:16px 20px;display:flex;gap:14px;align-items:flex-start;font-weight:500;margin-bottom:28px;box-shadow:0 10px 30px -18px rgba(15,92,74,.5)}
+.note svg{flex:none;width:28px;height:28px}
+.note b{display:block;font-family:Outfit,sans-serif;font-size:17px}
+.sec{margin-top:40px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.sec-head h2{font-size:26px;font-weight:700}
+.sec-head a{font-weight:600;text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.cw{position:relative;display:flex;flex-direction:column}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);text-decoration:none;color:var(--ink);display:flex;flex-direction:column;overflow:hidden;transition:transform .18s,box-shadow .18s;flex:1}
+a.card:hover{transform:translateY(-4px);box-shadow:0 18px 36px -20px rgba(15,92,74,.45)}
+.card .art{height:120px;display:grid;place-items:center}
+.card .art svg{width:76px;height:76px}
+.card .body{padding:18px 20px 20px;flex:1;display:flex;flex-direction:column}
+.card h3{font-size:21px;font-weight:700;margin-bottom:6px}
+.card p{margin:0;color:var(--muted);font-size:15px;flex:1}
+.card .meta{margin-top:14px;font-size:14px;font-weight:600;color:var(--green)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--mint);color:var(--green);margin-bottom:10px;align-self:flex-start}
+.unit{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:18px;overflow:hidden}
+.unit-head{padding:20px 22px;display:flex;gap:16px;align-items:center;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.unit-head>div:nth-child(2){flex:1}
+.unit-num{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font:800 15px/1 Outfit,sans-serif;color:#fff;text-align:center}
+.unit-head h3{font-size:21px;font-weight:700}
+.unit-head p{margin:2px 0 0;color:var(--muted);font-size:15px}
+.item{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:56px;flex-wrap:wrap}
+.item:last-child{border-bottom:0}
+a.item:hover{background:var(--mint)}
+.kind{flex:none;width:104px;text-align:center;font-size:12px;font-weight:700;padding:5px 0;border-radius:99px}
+.item .label{flex:1}
+.item .label small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.item .go{font-weight:700;color:var(--green);white-space:nowrap;font-size:14px}
+.item.soon{color:var(--muted)}
+.item.soon .go{color:var(--muted);font-weight:500}
+.links{display:flex;flex-wrap:wrap;gap:12px}
+.links a,.links .lk{display:inline-flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:11px 18px;text-decoration:none;color:var(--ink);font-weight:600}
+.links a:hover{border-color:var(--green);color:var(--green)}
+.links svg{width:18px;height:18px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.step{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.step .n{width:44px;height:44px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font:800 20px/1 Outfit,sans-serif;margin-bottom:12px}
+.step h3{font-size:19px;margin-bottom:6px}
+.step p{margin:0;color:var(--muted);font-size:15px}
+.cal{width:100%;height:680px;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+.simframe{width:100%;height:1400px;border:1px solid var(--line);border-radius:var(--r);background:#f6f4ee}
+.empty{background:#fff;border:1.5px dashed var(--line);border-radius:var(--r);padding:28px;text-align:center;color:var(--muted)}
+footer{background:var(--green-dk);color:#bcd8cc;text-align:center;padding:28px 24px;font-size:15px}
+footer a{color:var(--sun)}
+.codebox{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.12);border-radius:14px;padding:8px 12px;margin-top:6px;font-weight:600}
+.codebox b{font:800 22px/1 Outfit,sans-serif;letter-spacing:.08em;color:var(--sun)}
+/* editing */
+.dots{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--ink);font-size:22px;line-height:1;display:grid;place-items:center;flex:none;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.dots:hover,.dots[aria-expanded=true]{background:var(--mint);color:var(--green)}
+.cw>.dots{position:absolute;top:10px;right:10px;z-index:2}
+.irow{position:relative;border-bottom:1px solid var(--line)}
+.irow:last-of-type{border-bottom:0}
+.irow .item{border-bottom:0;padding-right:66px}
+.irow>.dots{position:absolute;right:14px;top:50%;transform:translateY(-50%);box-shadow:none;background:transparent}
+.irow>.dots:hover{background:var(--mint)}
+.unit-head .dots{box-shadow:none;background:transparent}
+.unit-head .dots:hover{background:var(--mint)}
+.lkw{position:relative;display:inline-flex}
+.lkw>a{padding-right:52px!important}
+.lkw>.dots{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;box-shadow:none;background:transparent;font-size:20px}
+.menu{position:absolute;z-index:35;background:#fff;border-radius:12px;box-shadow:0 12px 32px -8px rgba(0,0,0,.3),0 0 0 1px var(--line);padding:6px 0;min-width:190px}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 18px;font-size:15px;color:var(--ink);min-height:42px}
+.menu button:hover,.menu button:focus{background:var(--mint);outline:none}
+.menu button.del{color:var(--bad)}
+.menu .sep{height:1px;background:var(--line);margin:6px 0}
+.create{position:fixed;right:20px;bottom:20px;z-index:20;background:var(--green);color:#fff;border:0;border-radius:99px;padding:14px 24px 14px 18px;font-weight:700;font-size:16px;box-shadow:0 10px 24px -8px rgba(0,0,0,.45);min-height:56px;display:flex;align-items:center;gap:8px}
+.create b{font-size:26px;line-height:1;font-weight:500}
+.create:hover{background:var(--green-dk)}
+.viewbtn{border:1.5px solid rgba(255,255,255,.45);background:transparent;color:#fff;border-radius:99px;padding:7px 14px;font-weight:600;font-size:14px}
+.viewbtn:hover{background:rgba(255,255,255,.12)}
+.studentbar{background:var(--sun);text-align:center;padding:8px 16px;font-weight:600;font-size:15px}
+.toast button{margin-left:14px;background:none;border:0;color:var(--sun);font-weight:800;font-size:15px;padding:4px}
+.toast.show{pointer-events:auto}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.eb{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;min-height:34px}
+.eb:hover{border-color:var(--green);color:var(--green)}
+.eb.del:hover{border-color:var(--bad);color:var(--bad)}
+.hero .eb{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.4);color:#fff}
+.hero .eb:hover{background:rgba(255,255,255,.22);color:#fff}
+.add{border:2px dashed #b9d3c7;background:transparent;color:var(--green);border-radius:var(--r);font-weight:700;padding:18px;min-height:56px;width:100%}
+.add:hover{background:var(--mint);border-color:var(--green)}
+.grid .add{min-height:200px}
+.grid .add,.unit .add{font-size:15px}
+.unit .add{border-radius:0;border-width:2px 0 0;border-style:dashed}
+.fab{position:fixed;right:20px;bottom:20px;z-index:20;background:var(--sun);color:var(--ink);border:0;border-radius:99px;padding:14px 22px;font-weight:800;box-shadow:0 10px 24px -10px rgba(0,0,0,.4);min-height:52px}
+.toast{position:fixed;left:20px;bottom:20px;z-index:40;background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;font-size:15px;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;max-width:calc(100vw - 40px)}
+.toast.show{opacity:1;transform:none}
+.toast.bad{background:var(--bad)}
+.modal-back{position:fixed;inset:0;background:rgba(10,30,24,.5);z-index:30;display:none;align-items:flex-start;justify-content:center;padding:5vh 16px;overflow-y:auto}
+.modal-back.open{display:flex}
+.modal{background:#fff;border-radius:20px;padding:24px;width:100%;max-width:560px}
+.modal h2{font-size:24px;margin-bottom:16px}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:600;margin-bottom:5px;font-size:15px}
+.field small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.field input,.field textarea,.field select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.field textarea{min-height:80px;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px var(--mint)}
+.ferr{color:var(--bad);font-size:13px;margin-top:4px}
+.mbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.mbtns .btn{min-height:44px;padding:10px 20px}
+.mbtns .danger{margin-left:auto}
+.loading{max-width:1120px;margin:0 auto;padding:80px 24px;text-align:center;color:var(--muted);font-weight:600}
+@media (max-width:760px){.hero-in{grid-template-columns:1fr}.hero svg{max-height:200px}}
+@media (max-width:560px){.item{gap:6px 12px}.kind{width:auto;padding:4px 10px}.item .label{flex-basis:100%;order:3}.item .go{margin-left:auto}.unit-head{padding:16px}.item{padding:12px 16px}.item .tools{order:4}}
+@media (prefers-reduced-motion:reduce){a.card,.toast{transition:none}a.card:hover{transform:none}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="#/" id="site-title">Ms. Mishmash's Classes</a>
+  <nav id="nav"></nav><span id="viewtoggle"></span>
+</div></header>
+<div id="editbar"></div>
+<div id="hero"></div>
+<main id="app"><div class="loading">Loading…</div></main>
+<footer id="footer"></footer>
+<div id="fabwrap"></div>
+<div class="modal-back" id="modal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt"></h2><form id="mf" novalidate></form></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ======================================================================
+   This is only the starting content. Your real content is saved by your
+   Cloudflare Worker. Sign in with your teacher account and edit everything
+   with + Create and the ⋮ menus. The Worker link goes in config.js.
+   ====================================================================== */
+const DEFAULT_DATA = {
+  site: {
+    title: "Ms. Mishmash's Classes",
+    welcome: "Slides, worksheets, simulations and links for every class, all in one place.",
+    announcementTitle: "This week",
+    announcement: "Budgeting App Comparison is due Friday. Turn it in on Google Classroom.",
+    classroomUrl: "https://classroom.google.com",
+    email: "",
+    calendarEmbedUrl: ""
+  },
+  classes: [
+    { id: "personal-finance", name: "Personal Finance", color: "green", icon: "coins",
+      blurb: "Budgeting, banking, credit, and making your money work for you.",
+      units: [
+        { title: "Budgeting", about: "Build a budget, compare budgeting apps, and try to make it to payday.", items: [
+          { kind: "Slides", label: "Budgeting apps intro slides", url: "" },
+          { kind: "Activity", label: "Budgeting App Comparison and Recommendation worksheet", url: "" },
+          { kind: "Simulation", label: "Make It to Payday", url: "sims/payday.html" } ] },
+        { title: "Banking", about: "Checking, savings, and how money moves.", items: [
+          { kind: "Slides", label: "Banking basics slides", url: "" },
+          { kind: "Worksheet", label: "Reading a bank statement", url: "" } ] },
+        { title: "Credit", about: "Credit scores, cards, and borrowing.", items: [
+          { kind: "Slides", label: "Credit basics slides", url: "" } ] }
+      ] }
+,
+    { id: "marketing", name: "Marketing", color: "coral", icon: "palette",
+      blurb: "Who's buying, why they buy, and how marketers reach them.",
+      units: [
+        { title: "Marketing Fundamentals (Chapters 1–3)", about: "Markets, B2C and B2B, target markets, market share and the four P's.", items: [
+          { kind: "Activity", label: "Who's Buying? Marketing Fundamentals lesson", url: "sims/marketing-fundamentals.html" },
+          { kind: "Slides", label: "Organizational ad Google Slide template", url: "" } ] }
+      ] }
+  ],
+  sims: [
+    { title: "Make It to Payday", about: "Pick a job, plan your budget, and get through a month of paychecks, bills, surprises, and a credit card statement.",
+      classId: "personal-finance", color: "sun", icon: "wallet", url: "sims/payday.html" },
+    { title: "Can I Afford This Life?", about: "Draw a career, pick a city and build a budget. Then live a whole year of paychecks and surprises and get a report card.",
+      classId: "", color: "sky", icon: "calc", url: "sims/afford.html" },
+    { title: "Choose Your College", about: "Look up any U.S. college, see its real costs, and figure out how you'd pay for it.",
+      classId: "", color: "coral", icon: "book", url: "sims/college.html" }
+  ],
+  links: [ { label: "Google Classroom", url: "https://classroom.google.com" } ]
+};
+
+
+/* ===================== Site code ===================== */
+const API = String(window.MISHMASH_API || "").trim().replace(/\/+$/, "");
+const TOKEN_KEY = "mishmash-teacher-session", PW_KEY = "mishmash-class-passwords";
+let TOKEN = null; try { TOKEN = localStorage.getItem(TOKEN_KEY); } catch (e) {}
+let PASSWORDS = []; try { PASSWORDS = JSON.parse(localStorage.getItem(PW_KEY)) || []; } catch (e) {}
+const savePasswords = () => { try { localStorage.setItem(PW_KEY, JSON.stringify(PASSWORDS)); } catch (e) {} };
+let DATA, CODES = {}, TEACHER = false, EDIT = false, HISTORY = [], saveChain = Promise.resolve();
+
+const COLORS = { green: ["#0f5c4a", "#dff0e7"], coral: ["#e2593a", "#ffe6de"], sky: ["#2f73bd", "#e0edfa"], plum: ["#7448b0", "#efe6fa"], sun: ["#b98200", "#fff2cc"] };
+const COLOR_OPTS = [["green", "Green"], ["coral", "Coral"], ["sky", "Blue"], ["plum", "Purple"], ["sun", "Yellow"]];
+const ICON_OPTS = [["coins", "Coins"], ["wallet", "Wallet"], ["book", "Book"], ["flask", "Science flask"], ["globe", "Globe"], ["calc", "Calculator"], ["palette", "Art palette"]];
+const KINDS = ["Slides", "Worksheet", "Activity", "Simulation", "Video", "Reading", "Quiz", "Link"];
+const KIND_COLORS = { Slides: "coral", Worksheet: "sky", Activity: "plum", Simulation: "green", Video: "coral", Reading: "sky", Quiz: "plum", Link: "sun" };
+const ICONS = {
+  coins: c => `<ellipse cx="38" cy="58" rx="22" ry="7" fill="${c}"/><rect x="16" y="40" width="44" height="18" fill="${c}"/><ellipse cx="38" cy="40" rx="22" ry="7" fill="#fff" stroke="${c}" stroke-width="3"/><ellipse cx="38" cy="30" rx="22" ry="7" fill="${c}" opacity=".55"/><rect x="16" y="22" width="44" height="8" fill="${c}" opacity=".55"/><ellipse cx="38" cy="22" rx="22" ry="7" fill="#fff" stroke="${c}" stroke-width="3"/><text x="38" y="27" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="12" fill="${c}">$</text>`,
+  wallet: c => `<rect x="10" y="22" width="56" height="40" rx="9" fill="${c}"/><rect x="10" y="16" width="44" height="12" rx="5" fill="${c}" opacity=".5"/><rect x="44" y="34" width="26" height="16" rx="6" fill="#fff"/><circle cx="53" cy="42" r="3.5" fill="${c}"/>`,
+  book: c => `<path d="M38 20c-8-6-18-6-26-3v42c8-3 18-3 26 3z" fill="${c}"/><path d="M38 20c8-6 18-6 26-3v42c-8-3-18-3-26 3z" fill="${c}" opacity=".55"/>`,
+  flask: c => `<path d="M30 12h16v18l16 28a5 5 0 0 1-4 7H18a5 5 0 0 1-4-7l16-28z" fill="${c}" opacity=".35"/><path d="M22 46h32l8 12a5 5 0 0 1-4 7H18a5 5 0 0 1-4-7z" fill="${c}"/><rect x="27" y="8" width="22" height="6" rx="3" fill="${c}"/>`,
+  globe: c => `<circle cx="38" cy="38" r="26" fill="${c}" opacity=".3"/><path d="M24 22c8 4 6 10 14 12s4 12 10 14m-26 6c6-6 10-2 14-8" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="38" cy="38" r="26" fill="none" stroke="${c}" stroke-width="4"/>`,
+  calc: c => `<rect x="16" y="10" width="44" height="56" rx="8" fill="${c}"/><rect x="23" y="17" width="30" height="12" rx="3" fill="#fff"/><g fill="#fff">${[0,1,2].map(r=>[0,1,2].map(k=>`<rect x="${23+k*11}" y="${35+r*9}" width="8" height="6" rx="2"/>`).join("")).join("")}</g>`,
+  palette: c => `<path d="M38 12C22 12 12 24 12 38s12 26 24 26c5 0 6-4 4-7s0-7 5-7h7c9 0 16-6 16-15 0-13-13-23-30-23z" fill="${c}"/><circle cx="26" cy="32" r="4" fill="#fff"/><circle cx="36" cy="22" r="4" fill="#fff"/><circle cx="49" cy="25" r="4" fill="#fff"/>`
+};
+const svgIcon = (name, color) => `<svg viewBox="0 0 76 76" aria-hidden="true">${(ICONS[name] || ICONS.book)(color)}</svg>`;
+const LINK_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>`;
+const PIN = `<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#ffc94a"/><path d="M9 15l3 3 7-8" stroke="#17201c" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const HERO_ART = `<svg viewBox="0 0 420 300" role="img" aria-label="Notebook, coins and a rising bar chart">
+  <ellipse cx="210" cy="272" rx="190" ry="16" fill="#0a4537"/>
+  <g transform="rotate(-6 150 160)"><rect x="56" y="60" width="190" height="210" rx="14" fill="#fff"/><rect x="56" y="60" width="28" height="210" rx="10" fill="#ff7a59"/>
+  ${[0,1,2,3,4,5,6].map(i=>`<rect x="100" y="${96+i*22}" width="${[120,96,130,80,110,124,70][i]}" height="7" rx="3.5" fill="#dfe8e3"/>`).join("")}
+  ${[0,1,2,3,4,5].map(i=>`<circle cx="70" cy="${88+i*32}" r="5" fill="#0f5c4a"/>`).join("")}</g>
+  <g>${[[262,70],[302,110],[342,40]].map(([x,h],i)=>`<rect x="${x}" y="${250-h-60}" width="32" height="${h+60}" rx="6" fill="${["#4a90d9","#ffc94a","#ffffff"][i]}"/>`).join("")}
+  <path d="M258 170 L300 140 L338 150 L380 96" stroke="#ff7a59" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M366 92 L382 94 L380 110" stroke="#ff7a59" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g>${[0,1,2,3].map(i=>`<ellipse cx="200" cy="${258-i*13}" rx="34" ry="11" fill="#e5a915"/><rect x="166" y="${246-i*13}" width="68" height="12" fill="#e5a915"/><ellipse cx="200" cy="${246-i*13}" rx="34" ry="11" fill="#ffc94a"/>`).join("")}
+  <text x="200" y="213" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="16" fill="#b98200">$</text></g>
+</svg>`;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const col = c => COLORS[c] || COLORS.green;
+const classOf = id => DATA.classes.find(c => c.id === id);
+const okUrl = u => /^https?:\/\/\S+$/i.test(u) || /^sims\/[\w.-]+\.html$/.test(u);
+
+function linkAttrs(u) {
+  if (typeof SIM_HTML !== "undefined" && /^sims\//.test(u)) return ` href="#/play/${esc(u.slice(5))}"`;
+  return /^https?:\/\//i.test(u) ? ` href="${esc(u)}" target="_blank" rel="noopener"` : ` href="${esc(u)}"`;
+}
+
+/* ---------- Saving ---------- */
+let toastTimer;
+function toast(msg, bad, canUndo) {
+  const t = $("toast"); t.innerHTML = esc(msg) + (canUndo ? `<button data-act="undo">Undo</button>` : ""); t.className = "toast show" + (bad ? " bad" : "");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = "toast" + (bad ? " bad" : ""), bad || canUndo ? 6000 : 2200);
+}
+async function api(path, body) {
+  if (window.MISHMASH_MOCK) return window.MISHMASH_MOCK(path, body || {}, TOKEN);
+  if (!API) throw new Error("the site isn't connected yet. Your teacher needs to paste the Worker link into config.js");
+  let r;
+  try { r = await fetch(API + "/api/" + path, { method: "POST", headers: { "Content-Type": "application/json", ...(TOKEN ? { Authorization: "Bearer " + TOKEN } : {}) }, body: JSON.stringify(body || {}) }); }
+  catch (e) { throw new Error("couldn't reach the class site. Check your internet and try again"); }
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (r.status === 401 && TOKEN && path !== "teacher-login") { signOutLocal(); throw new Error("please sign in again"); }
+  if (!r.ok || j.error) throw new Error(j.error || "something went wrong (error " + r.status + ")");
+  return j.data;
+}
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function persist(msg) {
+  toast("Saving…");
+  const snapshot = clone(DATA);
+  saveChain = saveChain.then(() => api("save-content", { content: snapshot }))
+    .then(r => { CODES = r.codes || CODES; render(true); toast(msg, false, msg !== "Undone" && HISTORY.length > 0); })
+    .catch(e => toast("Couldn't save: " + e.message + ".", true));
+}
+function change(fn, msg) {
+  HISTORY.push(JSON.stringify(DATA)); if (HISTORY.length > 40) HISTORY.shift();
+  fn(); render(true); persist(msg || "Saved");
+}
+function undo() {
+  if (!HISTORY.length) return toast("Nothing to undo");
+  DATA = JSON.parse(HISTORY.pop()); render(true); persist("Undone");
+}
+const move = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
+
+/* ---------- Modal forms ---------- */
+let modalSave = null;
+function closeModal() { $("modal").classList.remove("open"); modalSave = null; }
+function openForm(title, fields, values, onSave, onDelete) {
+  $("mt").textContent = title;
+  $("mf").innerHTML = fields.map(f => {
+    const v = values[f.k] == null ? "" : values[f.k];
+    let input;
+    if (f.type === "textarea") input = `<textarea id="f_${f.k}">${esc(v)}</textarea>`;
+    else if (f.type === "select") input = `<select id="f_${f.k}">${f.options.map(([val, lab]) => `<option value="${esc(val)}" ${String(val) === String(v) ? "selected" : ""}>${esc(lab)}</option>`).join("")}</select>`;
+    else input = `<input id="f_${f.k}" type="${f.type === "email" ? "email" : "text"}" value="${esc(v)}" ${f.ph ? `placeholder="${esc(f.ph)}"` : ""} autocomplete="off">`;
+    return `<div class="field"><label for="f_${f.k}">${esc(f.label)}${f.req ? " *" : ""}</label>${input}${f.help ? `<small>${esc(f.help)}</small>` : ""}<div class="ferr" id="e_${f.k}"></div></div>`;
+  }).join("") + `<div class="mbtns"><button type="submit" class="btn dark">Save</button><button type="button" class="btn plain" id="mcancel">Cancel</button>${onDelete ? `<button type="button" class="btn danger" id="mdel">Delete</button>` : ""}</div>`;
+  fields.forEach(f => { const el = $("f_" + f.k); el.addEventListener("input", () => $("e_" + f.k).textContent = ""); el.addEventListener("change", () => $("e_" + f.k).textContent = ""); });
+  $("mcancel").onclick = closeModal;
+  if (onDelete) $("mdel").onclick = () => { closeModal(); onDelete(); };
+  modalSave = () => {
+    const out = {}; let ok = true;
+    fields.forEach(f => {
+      const val = $("f_" + f.k).value.trim(); out[f.k] = val;
+      let err = "";
+      if (f.req && !val) err = "This is required.";
+      else if (f.type === "url" && val && !okUrl(val)) err = "Paste a full link that starts with https://";
+      else if (f.type === "email" && val && !/^\S+@\S+\.\S+$/.test(val)) err = "Enter a full email address.";
+      if (err) { $("e_" + f.k).textContent = err; ok = false; }
+    });
+    if (!ok) return;
+    const extra = onSave(out);
+    if (extra) { $("e_" + extra.k).textContent = extra.msg; return; }
+    closeModal();
+  };
+  $("modal").classList.add("open");
+  const first = $("mf").querySelector("input,textarea,select"); if (first) first.focus();
+}
+function confirmDelete(what, onYes) {
+  $("mt").textContent = `Delete ${what}?`;
+  $("mf").innerHTML = `<p style="margin:0">Students won't see it anymore. You can press Undo right after if you change your mind.</p>
+    <div class="mbtns"><button type="submit" class="btn danger">Delete</button><button type="button" class="btn plain" id="mcancel">Cancel</button></div>`;
+  $("mcancel").onclick = closeModal;
+  modalSave = () => { closeModal(); onYes(); };
+  $("modal").classList.add("open");
+  $("mcancel").focus();
+}
+function confirmAction(title, text, yes, onYes) {
+  $("mt").textContent = title;
+  $("mf").innerHTML = `<p style="margin:0">${esc(text)}</p><div class="mbtns"><button type="submit" class="btn danger">${esc(yes)}</button><button type="button" class="btn plain" id="mcancel">Cancel</button></div>`;
+  $("mcancel").onclick = closeModal;
+  modalSave = () => { closeModal(); onYes(); };
+  $("modal").classList.add("open"); $("mcancel").focus();
+}
+$("mf").addEventListener("submit", e => { e.preventDefault(); if (modalSave) modalSave(); });
+$("modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("modal").classList.contains("open")) closeModal(); });
+
+/* ---------- Edit actions ---------- */
+const slug = s => (s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "class");
+function uniqueId(name) { let b = slug(name), id = b, n = 2; while (DATA.classes.some(c => c.id === id)) id = b + "-" + n++; return id; }
+const simOptions = () => [["", "None. Use the link above."], ...DATA.sims.map(s => [s.url, s.title])];
+
+const F = {
+  site: [
+    { k: "title", label: "Site name", req: true },
+    { k: "welcome", label: "Welcome message", type: "textarea" },
+    { k: "announcementTitle", label: "Announcement heading", ph: "This week" },
+    { k: "announcement", label: "Announcement", type: "textarea", help: "Leave blank to hide the announcement." },
+    { k: "classroomUrl", label: "Google Classroom link", type: "url", req: true },
+    { k: "email", label: "Your email (optional)", type: "email" },
+    { k: "calendarEmbedUrl", label: "Google Calendar embed link (optional)", type: "url", help: "In Google Calendar: Settings, pick your class calendar, Integrate calendar, copy the Public URL or embed link." }
+  ],
+  cls: [
+    { k: "name", label: "Class name", req: true },
+    { k: "blurb", label: "Short description", type: "textarea" },
+    { k: "color", label: "Color", type: "select", options: COLOR_OPTS },
+    { k: "icon", label: "Picture", type: "select", options: ICON_OPTS }
+  ],
+  unit: [ { k: "title", label: "Unit name", req: true, ph: "Budgeting" }, { k: "about", label: "Short description", type: "textarea" } ],
+  item: () => [
+    { k: "label", label: "Name", req: true, ph: "Budgeting basics slides" },
+    { k: "kind", label: "Type", type: "select", options: KINDS.map(k => [k, k]) },
+    { k: "url", label: "Link", type: "url", ph: "https://docs.google.com/…", help: "Paste a Google Drive, Slides, Docs, Forms or YouTube link. Leave blank to show \"Coming soon\"." },
+    { k: "sim", label: "Or link to a simulation", type: "select", options: simOptions() }
+  ],
+  sim: () => [
+    { k: "title", label: "Simulation name", req: true },
+    { k: "about", label: "Short description", type: "textarea" },
+    { k: "classId", label: "Class", type: "select", options: [["", "No class"], ...DATA.classes.map(c => [c.id, c.name])] },
+    { k: "source", label: "Where is it?", type: "select", options: [["file", "A file in the sims folder of my GitHub site"], ["web", "Another website"]] },
+    { k: "file", label: "File name (for a file in my sims folder)", ph: "afford.html", help: "Upload the file to the sims folder in GitHub first, then type its name here." },
+    { k: "url", label: "Link (for another website)", type: "url" },
+    { k: "color", label: "Color", type: "select", options: COLOR_OPTS },
+    { k: "icon", label: "Picture", type: "select", options: ICON_OPTS }
+  ],
+  link: [ { k: "label", label: "Button text", req: true, ph: "Syllabus" }, { k: "url", label: "Link", type: "url", req: true } ]
+};
+
+function itemSave(target) { return v => { const url = v.sim || v.url; Object.assign(target, { label: v.label, kind: v.kind, url }); }; }
+function simSave(target) {
+  return v => {
+    let url;
+    if (v.source === "file") {
+      const f = v.file.replace(/^\/?sims\//, "").trim();
+      if (!/^[\w.-]+\.html$/.test(f)) return { k: "file", msg: "Type the file name, ending in .html, like afford.html" };
+      url = "sims/" + f;
+    } else {
+      if (!v.url) return { k: "url", msg: "Paste the link to the simulation." };
+      url = v.url;
+    }
+    Object.assign(target, { title: v.title, about: v.about, classId: v.classId, color: v.color, icon: v.icon, url });
+  };
+}
+
+const ACT = {
+  "site": () => openForm("Edit welcome and announcement", F.site, DATA.site, v => change(() => Object.assign(DATA.site, v))),
+  "add-class": () => openForm("Add a class", F.cls, { color: "sky", icon: "book" }, v => change(() => { DATA.classes.push({ id: uniqueId(v.name), name: v.name, blurb: v.blurb, color: v.color, icon: v.icon, units: [] }); }, "Class added")),
+  "edit-class": d => { const c = DATA.classes[d.c]; openForm("Edit class", F.cls, c, v => change(() => Object.assign(c, v)), () => ACT["del-class"](d)); },
+  "del-class": d => confirmDelete(`"${DATA.classes[d.c].name}", everything in it, and its student list`, () => change(() => {
+    const [c] = DATA.classes.splice(d.c, 1); DATA.sims.forEach(s => { if (s.classId === c.id) s.classId = ""; });
+    if (location.hash.includes(c.id)) location.hash = "#/";
+  }, "Class deleted")),
+  "move-class": d => change(() => move(DATA.classes, +d.c, +d.d), "Moved"),
+  "add-unit": d => openForm("Add a unit", F.unit, {}, v => change(() => DATA.classes[d.c].units.push({ title: v.title, about: v.about, items: [] }), "Unit added")),
+  "edit-unit": d => { const u = DATA.classes[d.c].units[d.u]; openForm("Edit unit", F.unit, u, v => change(() => Object.assign(u, v)), () => ACT["del-unit"](d)); },
+  "del-unit": d => confirmDelete(`the unit "${DATA.classes[d.c].units[d.u].title}" and its resources`, () => change(() => DATA.classes[d.c].units.splice(d.u, 1), "Unit deleted")),
+  "move-unit": d => change(() => move(DATA.classes[d.c].units, +d.u, +d.d), "Moved"),
+  "add-item": d => openForm("Add a resource", F.item(), { kind: "Slides" }, v => change(() => { const it = {}; itemSave(it)(v); DATA.classes[d.c].units[d.u].items.push(it); }, "Resource added")),
+  "edit-item": d => { const it = DATA.classes[d.c].units[d.u].items[d.i];
+    const isSim = simOptions().some(([val]) => val && val === it.url);
+    openForm("Edit resource", F.item(), { ...it, url: isSim ? "" : it.url, sim: isSim ? it.url : "" }, v => change(() => itemSave(it)(v)), () => ACT["del-item"](d)); },
+  "del-item": d => confirmDelete(`"${DATA.classes[d.c].units[d.u].items[d.i].label}"`, () => change(() => DATA.classes[d.c].units[d.u].items.splice(d.i, 1), "Resource deleted")),
+  "move-item": d => change(() => move(DATA.classes[d.c].units[d.u].items, +d.i, +d.d), "Moved"),
+  "add-sim": () => { const s = {}; openForm("Add a simulation", F.sim(), { color: "sun", icon: "wallet", source: "file" }, v => { const r = simSave(s)(v); if (r) return r; change(() => DATA.sims.push(s), "Simulation added"); }); },
+  "edit-sim": d => { const s = DATA.sims[d.s]; const isFile = /^sims\//.test(s.url);
+    openForm("Edit simulation", F.sim(), { ...s, source: isFile ? "file" : "web", file: isFile ? s.url.slice(5) : "", url: isFile ? "" : s.url }, v => { const copy = clone(s); const r = simSave(copy)(v); if (r) return r; change(() => Object.assign(s, copy)); }, () => ACT["del-sim"](d)); },
+  "del-sim": d => confirmDelete(`"${DATA.sims[d.s].title}"`, () => change(() => DATA.sims.splice(d.s, 1), "Simulation deleted")),
+  "move-sim": d => change(() => move(DATA.sims, +d.s, +d.d), "Moved"),
+  "add-link": () => openForm("Add a quick link", F.link, {}, v => change(() => DATA.links.push(v), "Link added")),
+  "edit-link": d => { const l = DATA.links[d.l]; openForm("Edit quick link", F.link, l, v => change(() => Object.assign(l, v)), () => ACT["del-link"](d)); },
+  "del-link": d => confirmDelete(`the "${DATA.links[d.l].label}" link`, () => change(() => DATA.links.splice(d.l, 1), "Link deleted")),
+  "move-link": d => change(() => move(DATA.links, +d.l, +d.d), "Moved"),
+  "menu": (d, btn) => {
+    if (openMenuBtn === btn) return closeMenu();
+    const data = {}; Object.keys(d).forEach(k => { if (!["act", "m", "n", "pos", "w", "side"].includes(k)) data[k] = d[k]; });
+    const i = +d.pos, n = +d.n, side = !!d.side;
+    const entries = [{ label: "Edit", act: "edit-" + d.m, data }];
+    if (i > 0) entries.push({ label: side ? "Move left" : "Move up", act: "move-" + d.m, data: { ...data, d: -1 } });
+    if (i < n - 1) entries.push({ label: side ? "Move right" : "Move down", act: "move-" + d.m, data: { ...data, d: 1 } });
+    if (d.m === "class") entries.push({ label: "Open class", act: "open-class", data });
+    entries.push("-", { label: "Delete", act: "del-" + d.m, data, del: true });
+    showMenu(btn, entries);
+  },
+  "open-class": d => { location.hash = "#/class/" + DATA.classes[d.c].id; },
+  "create": (d, btn) => {
+    if (openMenuBtn === btn) return closeMenu();
+    const ci = currentClassIndex();
+    showMenu(btn, [
+      { label: "Resource (slides, worksheet, link…)", act: "create-item" },
+      { label: "Unit", act: "create-unit" },
+      { label: "Class", act: "add-class" },
+      { label: "Simulation", act: "add-sim" },
+      { label: "Quick link", act: "add-link" },
+      "-",
+      { label: "Announcement and welcome", act: "site" }
+    ]);
+  },
+  "create-unit": () => {
+    if (!DATA.classes.length) return toast("Create a class first.");
+    const ci = currentClassIndex();
+    openForm("Add a unit", [{ k: "c", label: "Class", type: "select", options: DATA.classes.map((c, i) => [String(i), c.name]) }, ...F.unit], { c: String(ci >= 0 ? ci : 0) },
+      v => change(() => DATA.classes[+v.c].units.push({ title: v.title, about: v.about, items: [] }), "Unit added"));
+  },
+  "create-item": () => {
+    const locs = locOptions();
+    if (!locs.length) return toast("Create a class and a unit first.");
+    const ci = currentClassIndex(); const def = (locs.find(([v]) => v.startsWith(ci + "/")) || locs[0])[0];
+    openForm("Add a resource", [{ k: "loc", label: "Where should it go?", type: "select", options: locs }, ...F.item()], { loc: def, kind: "Slides" },
+      v => { const [c, u] = v.loc.split("/").map(Number); change(() => { const it = {}; itemSave(it)(v); DATA.classes[c].units[u].items.push(it); }, "Resource added"); });
+  },
+  "account": (d, btn) => {
+    if (openMenuBtn === btn) return closeMenu();
+    showMenu(btn, TEACHER ? [{ label: "Sign out", act: "signout" }]
+      : [{ label: "Add another class", act: "join" }, "-", { label: "Forget my classes on this device", act: "forget" }]);
+  },
+  "join": () => openForm("Add another class", [{ k: "code", label: "Class password", req: true, help: "Your teacher shares each class's password in Google Classroom." }], {}, v => {
+    api("check-password", { password: v.code }).then(async r => {
+      if (!PASSWORDS.includes(r.password)) PASSWORDS.push(r.password); savePasswords();
+      closeModal(); toast("Added " + r.className + "."); await loadContent(); location.hash = "#/class/" + r.classId;
+    }).catch(e => { if ($("e_code")) $("e_code").textContent = cap(e.message) + "."; });
+    return { k: "code", msg: "Checking…" };
+  }),
+  "forget": () => confirmAction("Forget your classes on this device?", "You'll need to type your class passwords again. Do this on a shared computer when you're done.", "Forget classes", () => { PASSWORDS = []; savePasswords(); authScreen("student"); }),
+  "signout": () => { api("logout").catch(() => {}); signOutLocal(); },
+  "copy-code": d => {
+    const c = CODES[d.id] || "";
+    const done = () => toast("Copied " + c + ". Paste it into Google Classroom.");
+    try { navigator.clipboard.writeText(c).then(done, () => toast("The class password is " + c)); } catch (e) { toast("The class password is " + c); }
+  },
+  "set-code": d => {
+    const cls = classOf(d.id);
+    openForm("Class password for " + (cls ? cls.name : "this class"), [{ k: "code", label: "New class password", ph: "FINANCE3", help: "4 to 30 letters or numbers, no spaces. Leave it blank to get a random one. The old password stops working, so students will type the new one." }], { code: CODES[d.id] || "" }, v => {
+      api("set-password", { classId: d.id, password: v.code }).then(r => { CODES = r.codes; closeModal(); render(true); toast("Class password is now " + CODES[d.id] + "."); })
+        .catch(e => { if ($("e_code")) $("e_code").textContent = cap(e.message) + "."; });
+      return { k: "code", msg: "Saving…" };
+    });
+  },
+  "auth": d => authScreen(d.mode),
+  "view-student": () => { EDIT = false; render(true); },
+  "view-teacher": () => { EDIT = true; render(true); },
+  "undo": () => undo()
+};
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  if (b.closest(".menu")) closeMenu();
+  const fn = ACT[b.dataset.act]; if (fn) fn(b.dataset, b);
+});
+
+function tools(act, attrs, i, n, what, sideways) {
+  if (!EDIT) return "";
+  const a = Object.entries(attrs).map(([k, v]) => `data-${k}="${v}"`).join(" ");
+  return `<button class="dots" data-act="menu" data-m="${act}" data-n="${n}" data-pos="${i}" data-w="${esc(what)}" ${sideways ? 'data-side="1"' : ""} ${a} aria-label="Options for this ${esc(what)}" aria-haspopup="true" aria-expanded="false">⋮</button>`;
+}
+let openMenuBtn = null;
+function closeMenu() { const m = document.querySelector(".menu"); if (m) m.remove(); if (openMenuBtn) openMenuBtn.setAttribute("aria-expanded", "false"); openMenuBtn = null; }
+function showMenu(btn, entries) {
+  closeMenu(); openMenuBtn = btn; btn.setAttribute("aria-expanded", "true");
+  const m = document.createElement("div"); m.className = "menu"; m.setAttribute("role", "menu");
+  m.innerHTML = entries.map(e => e === "-" ? `<div class="sep"></div>` : `<button role="menuitem" ${e.del ? 'class="del"' : ""} data-act="${e.act}" ${Object.entries(e.data || {}).map(([k, v]) => `data-${k}="${esc(v)}"`).join(" ")}>${esc(e.label)}</button>`).join("");
+  document.body.appendChild(m);
+  const r = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+  let left = r.right - w + window.scrollX, top = r.bottom + 6 + window.scrollY;
+  if (left < 8) left = 8;
+  if (r.bottom + h + 12 > window.innerHeight && r.top - h - 6 > 0) top = r.top - h - 6 + window.scrollY;
+  m.style.left = left + "px"; m.style.top = top + "px";
+  m.querySelector("button").focus();
+}
+document.addEventListener("click", e => { if (!e.target.closest(".menu") && !e.target.closest("[data-act=menu]")) closeMenu(); }, true);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenu(); });
+function locOptions() { const o = []; DATA.classes.forEach((c, ci) => c.units.forEach((u, ui) => o.push([ci + "/" + ui, c.name + " › " + u.title]))); return o; }
+function currentClassIndex() { const [p, id] = location.hash.replace(/^#\/?/, "").split("/"); return p === "class" ? DATA.classes.findIndex(c => c.id === id) : -1; }
+
+/* ---------- Rendering ---------- */
+function nav(active) {
+  const pages = [["", "Home"]];
+  if (DATA.classes.length === 1 && !TEACHER) pages.push(["class/" + DATA.classes[0].id, DATA.classes[0].name]);
+  else pages.push(["classes", "Classes"]);
+  pages.push(["sims", "Simulations"]);
+  if (DATA.site.calendarEmbedUrl) pages.push(["calendar", "Calendar"]);
+  pages.push(["help", "How it works"]);
+  $("nav").innerHTML = pages.map(([p, l]) => `<a href="#/${p}" class="${active === p.split("/")[0] || (active === "class" && p === "classes") ? "on" : ""}">${esc(l)}</a>`).join("");
+}
+function hero(title, text, opts = {}) {
+  $("hero").innerHTML = `<section class="hero ${opts.art ? "" : "slim"}"><div class="hero-in">
+    <div><h1>${esc(title)}</h1>${text ? `<p>${esc(text)}</p>` : `<div style="height:18px"></div>`}${opts.btns || ""}${EDIT && opts.edit ? `<div class="tools" style="margin-top:16px">${opts.edit}</div>` : ""}</div>
+    ${opts.art ? `<div>${opts.art}</div>` : ""}</div></section>`;
+}
+function classCards() {
+  const n = DATA.classes.length;
+  const cards = DATA.classes.map((c, i) => { const [d, l] = col(c.color); const u = c.units.length; return `<div class="cw">
+    <a class="card" href="#/class/${esc(c.id)}">
+      <div class="art" style="background:${l}">${svgIcon(c.icon, d)}</div>
+      <div class="body"><h3>${esc(c.name)}</h3><p>${esc(c.blurb)}</p><span class="meta">${u} unit${u === 1 ? "" : "s"}${TEACHER && CODES[c.id] ? ` · Password <b style="letter-spacing:.05em">${esc(CODES[c.id])}</b>` : ""} →</span></div>
+    </a>${tools("class", { c: i }, i, n, "class", true)}</div>`; }).join("");
+  if (!n && !TEACHER) return `<div class="empty"><p style="margin:0 0 12px">You haven't added a class yet.</p><button class="btn dark" data-act="join">Add a class</button></div>`;
+  return `<div class="grid">${cards}${EDIT ? `<button class="add" data-act="add-class">+ Add a class</button>` : !TEACHER ? `<button class="add" data-act="join">+ Add another class</button>` : ""}</div>`;
+}
+function simCards(list) {
+  const n = DATA.sims.length;
+  const cards = list.map(s => { const i = DATA.sims.indexOf(s); const [d, l] = col(s.color); const c = classOf(s.classId); return `<div class="cw">
+    <a class="card"${linkAttrs(s.url)}>
+      <div class="art" style="background:${l}">${svgIcon(s.icon, d)}</div>
+      <div class="body">${c ? `<span class="pill">${esc(c.name)}</span>` : ""}<h3>${esc(s.title)}</h3><p>${esc(s.about)}</p><span class="meta">Play simulation →</span></div>
+    </a>${tools("sim", { s: i }, i, n, "simulation", true)}</div>`; }).join("");
+  if (!list.length && !EDIT) return `<div class="empty">No simulations yet.</div>`;
+  return `<div class="grid">${cards}${EDIT ? `<button class="add" data-act="add-sim">+ Add a simulation</button>` : ""}</div>`;
+}
+function itemRow(it, ci, ui, ii, n) {
+  const [d, l] = col(KIND_COLORS[it.kind] || "green");
+  const kind = `<span class="kind" style="background:${l};color:${d}">${esc(it.kind)}</span>`;
+  const row = !it.url ? `<div class="item soon">${kind}<span class="label">${esc(it.label)}</span><span class="go">Coming soon</span></div>`
+    : `<a class="item"${linkAttrs(it.url)}>${kind}<span class="label">${esc(it.label)}</span><span class="go">Open →</span></a>`;
+  return EDIT ? `<div class="irow">${row}${tools("item", { c: ci, u: ui, i: ii }, ii, n, "resource")}</div>` : row;
+}
+const classroomBtn = () => `<a class="btn"${linkAttrs(DATA.site.classroomUrl)}>Open Google Classroom</a>`;
+const spacer = `<div style="padding-top:12px"></div>`;
+
+const pages = {
+  home() {
+    const S = DATA.site;
+    hero(`Welcome to ${S.title}`, S.welcome, { art: HERO_ART,
+      btns: `<div class="btns">${classroomBtn()}<a class="btn line" href="#/sims">Play a simulation</a></div>`,
+      edit: `<button class="eb" data-act="site">✎ Edit welcome</button>` });
+    const links = DATA.links.filter(l => l.url);
+    return `
+      ${S.announcement ? `<div class="note">${PIN}<div><b>${esc(S.announcementTitle || "Announcement")}</b>${esc(S.announcement)}${EDIT ? `<div class="tools" style="margin-top:10px"><button class="eb" data-act="site">✎ Edit announcement</button></div>` : ""}</div></div>`
+        : EDIT ? `<div class="note">${PIN}<div><b>No announcement</b>Students won't see this box. <div class="tools" style="margin-top:10px"><button class="eb" data-act="site">Add an announcement</button></div></div></div>` : spacer}
+      <section class="sec" style="margin-top:0"><div class="sec-head"><h2>Your classes</h2></div>${classCards()}</section>
+      ${DATA.sims.length || EDIT ? `<section class="sec"><div class="sec-head"><h2>Simulations</h2><a href="#/sims">See all →</a></div>${simCards(EDIT ? DATA.sims : DATA.sims.slice(0, 3))}</section>` : ""}
+      ${links.length || EDIT ? `<section class="sec"><div class="sec-head"><h2>Quick links</h2></div><div class="links">${(EDIT ? DATA.links : links).map((l, i) => EDIT
+          ? `<span class="lkw"><a${linkAttrs(l.url)}>${LINK_ICON}${esc(l.label)}</a>${tools("link", { l: i }, i, DATA.links.length, "link", true)}</span>`
+          : `<a${linkAttrs(l.url)}>${LINK_ICON}${esc(l.label)}</a>`).join("")}${EDIT ? `<button class="eb" style="min-height:46px;padding:10px 18px;border-style:dashed" data-act="add-link">+ Add a link</button>` : ""}</div></section>` : ""}`;
+  },
+  classes() { hero("Classes", "Pick your class to see its units and resources."); return spacer + classCards(); },
+  class(id) {
+    const ci = DATA.classes.findIndex(c => c.id === id);
+    if (ci < 0) return pages.notfound();
+    const c = DATA.classes[ci], [d] = col(c.color);
+    hero(c.name, c.blurb, { edit: `<button class="eb" data-act="edit-class" data-c="${ci}">✎ Edit class</button>`,
+      btns: TEACHER && CODES[c.id] ? `<div class="codebox">Class password <b>${esc(CODES[c.id])}</b><button class="eb" data-act="copy-code" data-id="${esc(c.id)}">Copy</button><button class="eb" data-act="set-code" data-id="${esc(c.id)}">Change</button></div>` : "" });
+    const sims = DATA.sims.filter(s => s.classId === c.id);
+    const n = c.units.length;
+    return spacer + (n || EDIT ? "" : `<div class="empty">Resources for this class are coming soon.</div>`) +
+      c.units.map((u, ui) => `
+        <section class="unit">
+          <div class="unit-head"><div class="unit-num" style="background:${d}">Unit<br>${ui + 1}</div>
+            <div><h3>${esc(u.title)}</h3>${u.about ? `<p>${esc(u.about)}</p>` : ""}</div>${tools("unit", { c: ci, u: ui }, ui, n, "unit")}</div>
+          ${u.items.map((it, ii) => itemRow(it, ci, ui, ii, u.items.length)).join("")}
+          ${!u.items.length && !EDIT ? `<div class="item soon"><span class="label">Resources coming soon.</span></div>` : ""}
+          ${EDIT ? `<button class="add" data-act="add-item" data-c="${ci}" data-u="${ui}">+ Add a resource to this unit</button>` : ""}
+        </section>`).join("") +
+      (EDIT ? `<button class="add" data-act="add-unit" data-c="${ci}">+ Add a unit</button>` : "") +
+      (sims.length ? `<section class="sec"><div class="sec-head"><h2>Simulations for this class</h2></div>${simCards(sims)}</section>` : "");
+  },
+  sims() { hero("Simulations", "Play these here, then copy your results and turn them in on Google Classroom."); return spacer + simCards(DATA.sims); },
+  calendar() {
+    hero("Calendar", "Due dates and class events.");
+    return spacer + (/^https:\/\//.test(DATA.site.calendarEmbedUrl) ? `<iframe class="cal" src="${esc(DATA.site.calendarEmbedUrl)}" title="Class calendar"></iframe>` : `<div class="empty">No calendar yet.</div>`);
+  },
+  help() {
+    const S = DATA.site;
+    hero("How this site works", "This site is for learning. Google Classroom is for turning things in.", { btns: `<div class="btns">${classroomBtn()}</div>` });
+    return `${spacer}<div class="steps">
+        <div class="step"><div class="n">1</div><h3>Start in Classroom</h3><p>Each assignment links you to the right page here.</p></div>
+        <div class="step"><div class="n">2</div><h3>Do the activity</h3><p>Work through the slides, worksheet or simulation. Nothing here is saved, so finish in one sitting.</p></div>
+        <div class="step"><div class="n">3</div><h3>Copy your results</h3><p>At the end of a simulation, press <em>Copy my results</em> or take a screenshot.</p></div>
+        <div class="step"><div class="n">4</div><h3>Turn it in</h3><p>Paste your results into the Classroom assignment, answer the questions and press Turn in.</p></div>
+      </div>
+      <section class="sec"><div class="sec-head"><h2>Questions?</h2></div>
+      <p>${S.email ? `Email ${esc(S.email)} or message me in Google Classroom.` : "Message me in Google Classroom."}</p></section>`;
+  },
+  play(file) {
+    const s = DATA.sims.find(x => x.url === "sims/" + file) || { title: "Simulation" };
+    hero(s.title, s.about || "");
+    return `${spacer}<p><a href="#/sims">← All simulations</a></p><iframe class="simframe" id="simframe" data-file="${esc(file)}" title="${esc(s.title)}"></iframe>`;
+  },
+  notfound() { hero("Page not found", "That page doesn't exist."); return `${spacer}<a href="#/">Go home</a>`; }
+};
+
+function render(keepScroll) {
+  const y = window.scrollY;
+  const [page, id] = location.hash.replace(/^#\/?/, "").split("/");
+  document.title = DATA.site.title;
+  $("site-title").textContent = DATA.site.title;
+  $("footer").innerHTML = `${esc(DATA.site.title)} · All assignments are turned in on <a${linkAttrs(DATA.site.classroomUrl)}>Google Classroom</a>`;
+  closeMenu();
+  $("editbar").innerHTML = TEACHER && !EDIT ? `<div class="studentbar">You're seeing the site the way students do.</div>` : "";
+  $("viewtoggle").innerHTML = (TEACHER ? `<button class="viewbtn" data-act="${EDIT ? "view-student" : "view-teacher"}">${EDIT ? "Student view" : "Back to teacher view"}</button> ` : "") +
+    `<button class="viewbtn" data-act="account" aria-haspopup="true" aria-expanded="false">${TEACHER ? "Teacher" : "My classes"} ▾</button>`;
+  $("fabwrap").innerHTML = EDIT ? `<button class="create" data-act="create" aria-haspopup="true" aria-expanded="false"><b>+</b> Create</button>` : "";
+  nav(page || "");
+  const fn = pages[page || "home"];
+  $("app").innerHTML = fn ? fn(id) : pages.notfound();
+  const f = $("simframe"); if (f && typeof SIM_HTML !== "undefined") f.srcdoc = SIM_HTML[f.dataset.file] || "<p style='font:16px sans-serif;padding:20px'>This simulation isn't in the preview.</p>";
+  window.scrollTo(0, keepScroll ? y : 0);
+}
+
+function start(data, teacher) {
+  DATA = data || clone(DEFAULT_DATA);
+  ["site", "classes", "sims", "links"].forEach(k => { if (!DATA[k]) DATA[k] = clone(DEFAULT_DATA[k]); });
+  TEACHER = teacher; EDIT = teacher; HISTORY = [];
+  render(false);
+}
+async function loadContent(stale) {
+  const r = await api("content", { passwords: PASSWORDS });
+  if (r.teacher) {
+    CODES = r.codes || {};
+    if (!r.content) { start(clone(DEFAULT_DATA), true); persist("Your site is ready"); return; }
+    return start(r.content, true);
+  }
+  const before = PASSWORDS.length; PASSWORDS = r.valid || []; savePasswords();
+  if (!r.content) return authScreen("student", before ? "That class password has changed. Type the new one from Google Classroom." : "");
+  start(r.content, false);
+  if (before > PASSWORDS.length) toast("One of your class passwords changed. Add that class again with the new password.", true);
+}
+function signOutLocal() {
+  TOKEN = null; TEACHER = false; EDIT = false;
+  try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+  if (PASSWORDS.length) loadContent().catch(() => authScreen("student")); else authScreen("student");
+}
+function authScreen(mode, note) {
+  closeMenu(); closeModal();
+  if (!DATA) DATA = clone(DEFAULT_DATA);
+  $("nav").innerHTML = ""; $("viewtoggle").innerHTML = ""; $("fabwrap").innerHTML = ""; $("editbar").innerHTML = "";
+  $("site-title").textContent = DATA.site.title; document.title = DATA.site.title;
+  const teacher = mode === "teacher";
+  hero(teacher ? "Teacher sign-in" : `Welcome to ${DATA.site.title}`, teacher ? "Type the teacher password you saved in your Cloudflare Worker." : "Type your class password from Google Classroom.");
+  $("app").innerHTML = `${spacer}<form class="unit" id="authf" style="max-width:520px;padding:24px" novalidate>
+    <div class="field"><label for="a_pw">${teacher ? "Teacher password" : "Class password"}</label>
+    <input id="a_pw" type="${teacher ? "password" : "text"}" autocomplete="${teacher ? "current-password" : "off"}" ${teacher ? "" : 'autocapitalize="characters" style="font-size:20px;letter-spacing:.06em"'}>
+    <div class="ferr" id="ae_form" aria-live="polite">${esc(note || "")}</div></div>
+    <button class="btn dark" type="submit">${teacher ? "Sign in" : "Go to my class"}</button>
+    ${teacher ? `<p style="margin:18px 0 0;font-size:15px"><a href="#" data-act="auth" data-mode="student">Back to the student page</a></p>` : `<p class="sub" style="margin:14px 0 0;font-size:13px;color:var(--muted)">In more than one of my classes? After you're in, use My classes, then Add another class.</p><p style="margin:14px 0 0;font-size:15px">Teacher? <a href="#" data-act="auth" data-mode="teacher">Sign in here</a></p>`}
+    ${window.MISHMASH_MOCK ? `<div class="note" style="margin:18px 0 0;font-size:14px">${PIN}<div><b>Preview passwords</b>Teacher: <b style="display:inline;font-family:inherit;font-size:14px">teacher1</b> · Personal Finance class: <b style="display:inline;font-family:inherit;font-size:14px">PF2026</b><br>Sign in as the teacher once first. The preview resets when you reload it.</div></div>` : ""}
+  </form>`;
+  $("footer").innerHTML = `${esc(DATA.site.title)}` + (!teacher ? ` · <a href="#" data-act="auth" data-mode="teacher" style="color:#8fb5a6">Teacher sign-in</a>` : "");
+  $("a_pw").addEventListener("input", () => $("ae_form").textContent = "");
+  $("a_pw").focus();
+  $("authf").addEventListener("submit", async e => {
+    e.preventDefault();
+    const v = $("a_pw").value.trim();
+    if (!v) { $("ae_form").textContent = "Type the password first."; return; }
+    const btn = $("authf").querySelector("button[type=submit]"); const label = btn.textContent; btn.disabled = true; btn.textContent = "One moment…";
+    try {
+      if (teacher) { const r = await api("teacher-login", { password: v }); TOKEN = r.token; try { localStorage.setItem(TOKEN_KEY, TOKEN); } catch (x) {} }
+      else { const r = await api("check-password", { password: v }); if (!PASSWORDS.includes(r.password)) PASSWORDS.push(r.password); savePasswords(); }
+      location.hash = "#/"; await loadContent();
+      toast(teacher ? "Signed in. You can edit now." : "Welcome!");
+    } catch (x) { $("ae_form").textContent = cap(x.message) + "."; btn.disabled = false; btn.textContent = label; }
+  });
+}
+window.addEventListener("hashchange", () => { if (DATA && (TEACHER || PASSWORDS.length) && !$("authf")) render(false); });
+(async () => {
+  if (!TOKEN && !PASSWORDS.length) return authScreen("student");
+  try { await loadContent(); }
+  catch (e) { DATA = DATA || clone(DEFAULT_DATA); hero("Can't load the class site", cap(e.message) + "."); $("app").innerHTML = `${spacer}<button class="btn dark" onclick="location.reload()">Try again</button>`; }
+})();
+</script>
+</body>
+</html>

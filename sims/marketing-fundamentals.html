@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who's Buying? Marketing Fundamentals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lively classroom magazine, direct, student-facing
+   IDEA: an ad agency's trade magazine: every section is a spread that asks "who is this ad talking to?"
+   PICTURE: one product ad that flips between a consumer version and an organization version
+   COLOUR and TYPE: white paper, ink, consumer orange, organization blue; Archivo Black headlines + Archivo
+   LAYOUT: full-width bands, one activity per band, a sticky section row, score tracker at the end */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10131c);--paper:light-dark(#f4f1ea,#1a1e2b);--ink:light-dark(#15161a,#eef0f6);--mute:light-dark(#5b5e68,#a4a9b8);--line:light-dark(#dedad0,#2d3344);--c:#f07c00;--o:light-dark(#1d3fbf,#6f8dff);--ok:light-dark(#137a3a,#4fd283);--bad:light-dark(#c0262d,#ff7479)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(30px,4.4vw,46px)}h3{font-size:22px}p{max-width:68ch}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.in{max-width:1240px;margin:0 auto}.alt{background:var(--paper)}
+.tag{display:inline-block;font-weight:800;font-size:14px;color:var(--mute);margin-bottom:6px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+.btn{min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid var(--ink);background:transparent;font-weight:800;cursor:pointer}
+.btn:hover{background:var(--ink);color:var(--bg)}.btn.c{border-color:var(--c);color:var(--c)}.btn.c:hover{background:var(--c);color:#fff}.btn.o{border-color:var(--o);color:var(--o)}.btn.o:hover{background:var(--o);color:#fff}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.fb{font-weight:600;min-height:1.6em}.fb.y{color:var(--ok)}.fb.n{color:var(--bad)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="../config.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a href="../" style="display:block;padding:10px max(5vw,16px);font:600 15px Archivo,system-ui,sans-serif;color:inherit;text-decoration:none;border-bottom:1px solid var(--line)">← Back to the class site</a>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(40px,6vw,64px)}.hero h1 span{color:var(--c)}.hero h1 em{font-style:normal;color:var(--o)}
+.lt{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}.lt li{padding-left:28px;position:relative}.lt li::before{content:"";position:absolute;left:0;top:.45em;width:14px;height:14px;border-radius:3px;border:2px solid var(--ink)}
+.ad{border-radius:18px;overflow:hidden;color:#fff;min-height:380px;display:grid;grid-template-rows:auto 1fr auto;transition:background .5s;box-shadow:0 18px 40px -18px rgba(0,0,0,.45)}
+.ad.cons{background:linear-gradient(150deg,#ff9a1f,#e25d00)}.ad.org{background:linear-gradient(150deg,#2a50d6,#0f2477)}
+.adtop{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;font-weight:800}
+.sw{display:flex;background:rgba(0,0,0,.25);border-radius:999px;padding:4px}.sw button{border:0;background:none;color:#fff;font-weight:800;padding:8px 14px;border-radius:999px;cursor:pointer;min-height:40px}.sw button[aria-pressed=true]{background:#fff;color:#111}
+.adbody{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;padding:6px 22px 10px;align-items:center}
+.adbody h3{font-size:clamp(24px,3vw,32px);margin-bottom:10px}.adbody ul{margin:0;padding-left:20px;font-weight:600}
+.adfoot{background:rgba(0,0,0,.22);padding:12px 20px;font-weight:600;font-size:15px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.adbody{grid-template-columns:1fr}.adbody svg{max-height:170px}}
+</style>
+<header class="band">
+ <div class="in hero">
+  <div>
+   <span class="tag">Marketing Fundamentals · Chapters 1–3</span>
+   <h1>Who's <span>buying</span>, and <em>why</em>?</h1>
+   <p>Same product, two very different ads. Today you'll learn how marketers figure out who their market is, and how to talk to each one.</p>
+   <ul class="lt">
+    <li>Describe how marketers use knowledge of the market to sell products.</li>
+    <li>Compare and contrast consumer and organizational markets.</li>
+    <li>Explain the importance of target markets.</li>
+    <li>Identify the four P's of the marketing mix.</li>
+   </ul>
+  </div>
+  <div class="ad cons" id="heroAd">
+   <div class="adtop"><span>Try it: flip the ad</span>
+    <div class="sw" role="group" aria-label="Ad audience"><button id="hC" aria-pressed="true">Consumer</button><button id="hO" aria-pressed="false">Organization</button></div></div>
+   <div class="adbody">
+    <svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="bb" cx=".35" cy=".3"><stop offset="0" stop-color="#ffb466"/><stop offset="1" stop-color="#c24f00"/></radialGradient></defs>
+     <ellipse cx="100" cy="182" rx="62" ry="10" fill="rgba(0,0,0,.25)"/>
+     <circle cx="100" cy="98" r="76" fill="url(#bb)" stroke="#5a2400" stroke-width="3"/>
+     <g fill="none" stroke="#5a2400" stroke-width="4"><path d="M24 98h152"/><path d="M100 22v152"/><path d="M48 40c30 30 30 86 0 116"/><path d="M152 40c-30 30-30 86 0 116"/></g>
+     <ellipse cx="74" cy="62" rx="18" ry="9" fill="#fff" opacity=".3" transform="rotate(-30 74 62)"/></svg>
+    <div><h3 id="adH"></h3><ul id="adL"></ul></div>
+   </div>
+   <div class="adfoot" id="adF"></div>
+  </div>
+ </div>
+</header>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg)}.nav .scroll{display:flex;gap:4px;padding:6px max(5vw,16px)}
+.nav a{color:inherit;text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:8px;white-space:nowrap}.nav a:hover{background:rgba(127,127,127,.3)}
+@media(max-width:900px){.nav{position:static}}
+</style>
+<nav class="nav"><div class="scroll"><a href="#market">1 · Market</a><a href="#sort">2 · B2C or B2B</a><a href="#appeal">3 · Appeals</a><a href="#case">4 · Ad case</a><a href="#stop">STOP check</a><a href="#share">5 · Market share</a><a href="#segment">6 · Target market</a><a href="#cvc">7 · Customer v. consumer</a><a href="#ps">8 · Four P's</a><a href="#lab">Ad lab</a><a href="#score">Score</a></div></nav>
+
+<style>
+.def{font-size:clamp(22px,2.6vw,30px);font-weight:800;line-height:1.3;border-left:8px solid var(--c);padding:6px 0 6px 20px;max-width:30ch;margin:18px 0 26px}
+.def mark{background:none;color:var(--c)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{border:2px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.card p{margin:0}.row{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<section class="band" id="market"><div class="in">
+ <span class="tag">Section 1</span>
+ <h2>What is a market?</h2>
+ <p class="def">All people who share similar <mark>needs and wants</mark> and who have the <mark>ability to purchase</mark> a given product.</p>
+ <p>Both parts matter. Wanting something isn't enough; you also have to be able to buy it. Decide whether each person is in the market for a <b>$120 pair of soccer cleats</b>.</p>
+ <div class="cards" id="mkt"></div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0 26px}
+.side{border-radius:16px;padding:20px;color:#fff}.side.c{background:var(--c)}.side.o{background:var(--o)}.side h3{margin-bottom:4px}.side b{opacity:.9}
+.side ul{margin:8px 0 0;padding-left:20px}
+@media(max-width:600px){.two{grid-template-columns:1fr}}
+.sortbox{border:2px solid var(--line);border-radius:16px;padding:22px;background:var(--bg)}
+.big{font-size:clamp(20px,2.4vw,26px);font-weight:800;margin:6px 0 16px;min-height:2.6em}
+.meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:14px}.meter i{display:block;height:100%;background:var(--ok);width:0;transition:width .4s}
+</style>
+<section class="band alt" id="sort"><div class="in">
+ <span class="tag">Section 2</span>
+ <h2>Two kinds of markets</h2>
+ <div class="two">
+  <div class="side c"><h3>Consumer market</h3><b>B2C · business to consumer</b><p>People buy for <b>personal use</b>. They want products that:</p>
+   <ul><li>Save money</li><li>Make life easier</li><li>Improve their appearance</li><li>Create status</li><li>Provide satisfaction through another motivation</li></ul></div>
+  <div class="side o"><h3>Organizational market</h3><b>B2B · business to business</b><p>A business buys the product <b>for its operation</b>. Its goals:</p>
+   <ul><li>Increase profits</li><li>Improve productivity</li><li>Increase sales</li><li>Decrease expenses</li><li>Improve efficiency</li></ul></div>
+ </div>
+ <div class="sortbox">
+  <h3>Sort it: B2C or B2B?</h3>
+  <div class="tag" id="sN"></div>
+  <div class="big" id="sQ"></div>
+  <div class="row"><button class="btn c" data-s="C">Consumer (B2C)</button><button class="btn o" data-s="O">Organization (B2B)</button></div>
+  <p class="fb" id="sF" aria-live="polite"></p>
+  <div class="meter"><i id="sM"></i></div>
+ </div>
+</div></section>
+
+<style>
+.ap{display:grid;gap:12px}.apr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 34px;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+.apr q{font-weight:600;font-style:italic}.apr select{min-height:44px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg)}
+.mk{font-weight:800;font-size:20px;text-align:center}
+@media(max-width:600px){.apr{grid-template-columns:minmax(0,1fr) 34px}.apr q{grid-column:1/-1}}
+</style>
+<section class="band" id="appeal"><div class="in">
+ <span class="tag">Section 3</span>
+ <h2>Match the ad line to what the buyer wants</h2>
+ <p>Marketers write ads around what the buyer cares about. Pick the motivation (consumer) or goal (organization) each line is aiming at.</p>
+ <div class="ap" id="ap"></div>
+ <div class="row" style="margin-top:16px"><button class="btn" id="apC">Check my answers</button></div>
+ <p class="fb" id="apF" aria-live="polite"></p>
+</div></section>
+
+<style>
+.case{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}
+.mini{border-radius:16px;padding:20px;border:3px solid}.mini.c{border-color:var(--c)}.mini.o{border-color:var(--o)}
+.mini .who{font-weight:800}.mini.c .who{color:var(--c)}.mini.o .who{color:var(--o)}
+.mini blockquote{margin:10px 0;font-size:20px;font-weight:800;line-height:1.25}
+textarea{width:100%;min-height:96px;border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+details{margin-top:10px}summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+@media(max-width:600px){.case{grid-template-columns:1fr}}
+</style>
+<section class="band alt" id="case"><div class="in">
+ <span class="tag">Section 4 · From the slides</span>
+ <h2>One chicken company, two audiences</h2>
+ <p>Perdue sells chicken nuggets to families <i>and</i> to the grocery stores that stock them. Look at how the message changes.</p>
+ <div class="case">
+  <div class="mini c"><div class="who">Consumer ad → talks to parents and kids</div>
+   <blockquote>Fun Shapes nuggets: special kid-friendly shapes that make meals fun.</blockquote>
+   <p>Fun-shaped nuggets are more appealing to children. The appeal is satisfaction and making meal time easier.</p></div>
+  <div class="mini o"><div class="who">Organization ad → talks to store owners</div>
+   <blockquote>Our new packaging is designed to help your business grow.</blockquote>
+   <p>It highlights advantages to businesses that sell the chicken: <b>easier to restock</b>, <b>easier to see</b> on the shelf, and packaging built to grow sales.</p></div>
+ </div>
+ <h3>Your turn</h3>
+ <p>Why would a store owner not care that the nuggets are shaped like dinosaurs? Write 1–2 sentences.</p>
+ <textarea id="caseT" aria-label="Your answer"></textarea>
+ <details><summary>Show a model answer</summary><p>The store owner isn't the one eating them. They care whether the product sells, is easy to stock, and earns profit. Fun shapes only matter to the owner if they help the product sell faster.</p></details>
+</div></section>
+
+<style>
+.stop{background:var(--bad);color:#fff}.stop .in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:start}
+.oct{width:120px;height:120px;background:#fff;color:var(--bad);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);display:grid;place-items:center;font-family:"Archivo Black";font-size:26px}
+.stop .q{background:rgba(255,255,255,.12);border-radius:12px;padding:14px;margin-bottom:10px}.stop .q p{margin:0 0 8px;font-weight:600}
+.stop .btn{border-color:#fff;color:#fff}.stop .btn:hover{background:#fff;color:var(--bad)}.stop .btn.ok{background:#fff;color:#137a3a}.stop .btn.no{opacity:.5;text-decoration:line-through}
+@media(max-width:600px){.stop .in{grid-template-columns:1fr}.oct{width:84px;height:84px;font-size:18px}}
+</style>
+<section class="band stop" id="stop"><div class="in">
+ <div class="oct">STOP</div>
+ <div><h2>Checkpoint</h2><p>Answer these before moving on. Wait for your teacher if you get stuck.</p><div id="stopQ"></div></div>
+</div></section>
+
+<style>
+.shr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.pie{width:min(320px,80vw);aspect-ratio:1;border-radius:50%;margin:0 auto;position:relative;box-shadow:0 14px 30px -14px rgba(0,0,0,.4);transition:background .3s}
+.pie b{position:absolute;inset:22%;border-radius:50%;background:var(--bg);display:grid;place-items:center;text-align:center;font-family:"Archivo Black";font-size:clamp(30px,5vw,44px);line-height:1}
+.pie b small{display:block;font:600 14px Archivo;color:var(--mute);margin-top:4px}
+label{font-weight:600;display:block;margin:12px 0 4px}
+input[type=number],input[type=text]{width:100%;min-height:44px;border:2px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg)}
+input[type=range]{width:100%;accent-color:var(--c);min-height:30px}
+.formula{font-weight:800;background:var(--paper);border-radius:12px;padding:12px 14px;margin:14px 0}
+@media(max-width:760px){.shr{grid-template-columns:1fr}}
+</style>
+<section class="band" id="share"><div class="in">
+ <span class="tag">Section 5</span>
+ <h2>Market share: how big is your slice?</h2>
+ <div class="shr">
+  <div>
+   <p><b>Market share</b> is a company's percentage of the total sales in a market. Think of the market as a pie; your share is your slice.</p>
+   <div class="formula">Market share = your sales ÷ total market sales × 100</div>
+   <label for="ms1">Your company's sales ($)</label><input type="number" id="ms1" value="240000" min="0">
+   <label for="ms2">Total market sales ($)</label><input type="number" id="ms2" value="1200000" min="1">
+   <label for="ms3">Or drag your sales</label><input type="range" id="ms3" min="0" max="1200000" step="10000" value="240000">
+   <p class="fb" id="msF"></p>
+   <p style="font-size:14px;color:var(--mute)">Practice numbers: a lacrosse stick maker in a $1.2 million regional market.</p>
+  </div>
+  <div class="pie" id="pie"><b id="pieT"></b></div>
+ </div>
+</div></section>
+
+<style>
+.seg{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,44px);align-items:start}
+.seg select{width:100%;min-height:44px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg)}
+.crowd{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;background:var(--bg);border-radius:16px;padding:16px;border:2px solid var(--line)}
+.p{aspect-ratio:.62;transition:opacity .3s,transform .3s}.p.off{opacity:.15}.p.on{transform:translateY(-3px)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-top:10px;color:var(--mute)}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.cnt{font-family:"Archivo Black";font-size:clamp(28px,4vw,40px);margin:12px 0 0}
+@media(max-width:760px){.seg{grid-template-columns:1fr}.crowd{grid-template-columns:repeat(8,minmax(0,1fr))}}
+</style>
+<section class="band alt" id="segment"><div class="in">
+ <span class="tag">Section 6</span>
+ <h2>Slice the market, find your target</h2>
+ <p><b>Market segmentation</b> is classifying the people in a market into smaller groups. Its goal is to find a <b>target market</b>: the group most likely to become customers, so you can aim your marketing right at them.</p>
+ <div class="seg">
+  <div>
+   <label for="fA">Age group</label><select id="fA"><option value="">Any age</option><option value="t">Teens</option><option value="a">Adults</option></select>
+   <label for="fS">Plays which sport</label><select id="fS"><option value="">Any sport</option><option value="lacrosse">Lacrosse</option><option value="soccer">Soccer</option><option value="basketball">Basketball</option><option value="none">No sport</option></select>
+   <label for="fL">Lives in</label><select id="fL"><option value="">Anywhere</option><option value="city">City</option><option value="town">Small town</option></select>
+   <p class="cnt" id="segC"></p>
+   <p class="fb" id="segF"></p>
+  </div>
+  <div><div class="crowd" id="crowd" aria-label="Market of 72 people"></div>
+   <div class="legend"><span><i style="background:#7a3fd1"></i>Lacrosse</span><span><i style="background:#13915a"></i>Soccer</span><span><i style="background:#f07c00"></i>Basketball</span><span><i style="background:#8a8f9c"></i>No sport</span><span>Tall figure = adult</span></div>
+   <p style="font-size:14px;color:var(--mute)">A made-up market of 72 people for practice.</p></div>
+ </div>
+ <p><b>Challenge:</b> you sell women's lacrosse sticks to teens. Set the filters to the segment you'd target. How many people are left?</p>
+</div></section>
+
+<style>
+.cv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:18px}.cv div{border:2px solid var(--line);border-radius:14px;padding:16px}.cv h3{margin:0}
+.who2{display:grid;gap:12px}.wq{border:2px solid var(--line);border-radius:14px;padding:16px}.wq p{margin:0 0 10px;font-weight:600}
+.wq .row span{font-weight:800;align-self:center;min-width:92px}
+.pick{min-height:44px;padding:6px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.pick.ok{border-color:var(--ok);color:var(--ok)}.pick.no{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+@media(max-width:600px){.cv{grid-template-columns:1fr}}
+</style>
+<section class="band" id="cvc"><div class="in">
+ <span class="tag">Section 7</span>
+ <h2>Customers v. consumers</h2>
+ <div class="cv"><div><h3 style="color:var(--c)">Customer</h3><p>The person who <b>buys</b> the product.</p></div><div><h3 style="color:var(--o)">Consumer</h3><p>The person who <b>uses</b> the product.</p></div></div>
+ <p>Sometimes they're the same person, sometimes not. Pick the customer and the consumer in each case.</p>
+ <div class="who2" id="who"></div>
+</div></section>
+
+<style>
+.ps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pc{border-radius:14px;padding:18px;min-height:170px;border:0;text-align:left;cursor:pointer;color:#fff;display:flex;flex-direction:column;justify-content:space-between}
+.pc b{font-family:"Archivo Black";font-size:24px;font-weight:400}.pc span{font-size:15px;font-weight:600}
+@media(max-width:900px){.ps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band alt" id="ps"><div class="in">
+ <span class="tag">Section 8 · Preview</span>
+ <h2>The four P's of the marketing mix</h2>
+ <p>Every marketing plan makes four decisions. Tap each card to see it applied to lacrosse sticks sold to a sporting goods store.</p>
+ <div class="ps" id="psG"></div>
+</div></section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,44px);align-items:start}
+.chk{display:grid;gap:4px}.chk label{display:flex;gap:10px;align-items:center;font-weight:400;margin:0;min-height:40px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--o)}
+.preview{border:4px solid #f5d400;border-radius:6px;padding:22px;background:#fff;color:#15161a;min-height:380px}
+.preview h3{color:#5b2ca0;font-size:30px}.preview .pr{color:#5b2ca0;font-weight:800;margin-top:14px}
+.preview ul{padding-left:20px}
+.grade{margin-top:14px;border-radius:12px;padding:14px;background:var(--paper)}.grade li{margin:3px 0}
+pre{white-space:pre-wrap;background:var(--paper);border-radius:12px;padding:14px;font:15px/1.5 Archivo;margin:8px 0}
+.todo{list-style:none;padding:0}.todo li{margin:6px 0}
+@media(max-width:760px){.lab{grid-template-columns:1fr}}
+</style>
+<section class="band" id="lab"><div class="in">
+ <span class="tag">Assignment · Organizational marketing ad</span>
+ <h2>Ad lab: sell it to a business</h2>
+ <p><b>Learning target:</b> I can demonstrate an organizational marketing ad. Use the <b>same sporting equipment</b> from your consumer ad, but this time your reader is a store owner or team buyer. Draft here, then build your final ad in the Google Slide Organizational Template.</p>
+ <div class="lab">
+  <div>
+   <label for="lP">Your sporting equipment</label><input type="text" id="lP" value="Women's Lacrosse Sticks">
+   <label for="lH">Headline for the business buyer</label><input type="text" id="lH" value="Stock the sticks your customers are asking for">
+   <label for="lPr">Bulk price line</label><input type="text" id="lPr" value="Prices start at 10 sets for $950. Each set includes 10!">
+   <label>Business benefits to feature</label>
+   <div class="chk" id="lB"></div>
+   <label for="lX">Your own selling point (optional)</label><input type="text" id="lX" placeholder="e.g. Five colors to fit any team">
+  </div>
+  <div>
+   <div class="preview" id="pv"></div>
+   <div class="grade"><b>Ad check</b><ul id="gr"></ul></div>
+  </div>
+ </div>
+ <h3 style="margin-top:28px">Part 2: make a version with ChatGPT</h3>
+ <p>Log in to ChatGPT so it can make an image. Screenshot your ad, upload it, and paste this prompt (it updates with your draft):</p>
+ <pre id="prm"></pre>
+ <div class="row"><button class="btn o" id="cp">Copy prompt</button><span class="fb" id="cpF"></span></div>
+ <h3 style="margin-top:24px">To turn in (Google Classroom)</h3>
+ <ul class="todo">
+  <li><label style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox"> One organizational ad you made on your own</label></li>
+  <li><label style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox"> One organizational ad made with ChatGPT</label></li>
+  <li><label style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox"> Both on the Google Slide Organizational Template, submitted in Classroom</label></li>
+ </ul>
+ <p style="font-size:14px;color:var(--mute)">The instruction sheet is not submitted, only the template.</p>
+</div></section>
+
+<style>
+.sc{background:var(--ink);color:var(--bg)}.sc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:16px}
+.sc .grid div{border:2px solid rgba(127,127,127,.4);border-radius:14px;padding:14px}.sc .grid b{display:block;font-family:"Archivo Black";font-size:32px;font-weight:400}
+.sc .btn{border-color:var(--bg);color:var(--bg)}.sc .btn:hover{background:var(--bg);color:var(--ink)}
+</style>
+<section class="band sc" id="score"><div class="in">
+ <h2>Your scoreboard</h2>
+ <p>Screenshot this when you finish, if your teacher asks.</p>
+ <div class="grid" id="scG"></div>
+ <div class="row" style="margin-top:18px"><button class="btn" id="rs">Start over</button></div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const S={mkt:[0,4],sort:[0,10],ap:[0,8],stop:[0,3],cvc:[0,4]};
+const renderScore=()=>{const n={mkt:'What is a market',sort:'B2C or B2B',ap:'Appeals',stop:'STOP check',cvc:'Customer v. consumer'};
+ let t=0,m=0;let h=Object.keys(S).map(k=>{t+=S[k][0];m+=S[k][1];return `<div>${n[k]}<b>${S[k][0]}/${S[k][1]}</b></div>`}).join('');
+ $('scG').innerHTML=h+`<div>Total<b>${t}/${m}</b></div>`};
+
+/* hero ad */
+const AD={C:{h:'Play like a pro',l:['Grippy feel for better handles','Looks great on the court','Built to last all season'],f:'For players · $34.99 at your local store',cls:'cons'},
+O:{h:'Bulk basketballs for your store',l:['Wholesale cases of 24: bigger profit margin','Restocks ship next day','Display box sells off the shelf'],f:'For retailers and athletic departments · Case pricing from $360',cls:'org'}};
+const setAd=k=>{const a=AD[k];$('heroAd').className='ad '+a.cls;$('adH').textContent=a.h;$('adL').innerHTML=a.l.map(x=>`<li>${x}</li>`).join('');$('adF').textContent=a.f;$('hC').setAttribute('aria-pressed',k=='C');$('hO').setAttribute('aria-pressed',k=='O')};
+$('hC').onclick=()=>setAd('C');$('hO').onclick=()=>setAd('O');setAd('C');
+
+/* market */
+const MK=[['Maya, 16, plays travel soccer, has saved $150 from her job.',1,'Yes: she needs cleats and can afford them.'],
+['Leo, 15, wants cleats but has $20 and no way to get more.',0,'No: he has the want but not the ability to purchase.'],
+['Coach Davis has a $2,000 team budget and needs cleats for players.',1,'Yes: a need plus the money to buy.'],
+['Grandpa Joe has plenty of money but doesn\'t play or know anyone who does.',0,'No: he can buy but has no need or want.']];
+$('mkt').innerHTML=MK.map((m,i)=>`<div class="card"><p>${m[0]}</p><div class="row"><button class="btn" data-m="${i}" data-v="1">In the market</button><button class="btn" data-m="${i}" data-v="0">Not in it</button></div><p class="fb" id="mk${i}"></p></div>`).join('');
+const mDone=new Set();
+$('mkt').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const i=+b.dataset.m,ok=+b.dataset.v===MK[i][1],f=$('mk'+i);
+ f.className='fb '+(ok?'y':'n');f.textContent=(ok?'Correct. ':'Not quite. ')+MK[i][2];if(!mDone.has(i)){mDone.add(i);if(ok)S.mkt[0]++;renderScore()}});
+
+/* sort */
+const SQ=[['A family buys a trampoline for their backyard.','C','Personal use: a consumer purchase.'],['A gym orders 40 treadmills.','O','The gym uses them to run its business.'],
+['A teen buys a phone case to match her style.','C','Bought for personal use and appearance.'],['A school district buys 500 Chromebooks.','O','An organization buying for its operation.'],
+['A restaurant orders napkins in bulk.','O','Supplies for running the restaurant.'],['You buy a frozen pizza for dinner.','C','Personal use.'],
+['A sporting goods store buys 100 soccer balls to resell.','O','Bought to resell: B2B.'],['A dad buys a lacrosse stick for his daughter\'s birthday.','C','Bought for personal (family) use.'],
+['A hospital buys new X-ray machines.','O','Equipment for the hospital\'s operation.'],['A college student buys noise-canceling headphones.','C','Personal use.']];
+let si=0,sLock=false;
+const showS=()=>{if(si>=SQ.length){$('sQ').textContent=`Done! You got ${S.sort[0]} of ${SQ.length}.`;$('sN').textContent='';return}$('sN').textContent=`Card ${si+1} of ${SQ.length}`;$('sQ').textContent=SQ[si][0];sLock=false};
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(sLock||si>=SQ.length)return;sLock=true;const ok=b.dataset.s===SQ[si][1];if(ok)S.sort[0]++;
+ $('sF').className='fb '+(ok?'y':'n');$('sF').textContent=(ok?'Yes! ':'Not this time. ')+SQ[si][2];si++;$('sM').style.width=si/SQ.length*100+'%';renderScore();setTimeout(showS,1300)});
+showS();
+
+/* appeals */
+const OPT=['Save money','Make life easier','Improve appearance','Create status','Increase profits','Improve productivity','Increase sales','Decrease expenses'];
+const AP=[['"The same sneakers the pros wear."','Create status'],['"Cut your energy bill by 30% with our LED warehouse lights."','Decrease expenses'],
+['"Two-for-one this weekend only!"','Save money'],['"Our scheduling software lets your staff finish payroll in half the time."','Improve productivity'],
+['"Smooth, glowing skin in 7 days."','Improve appearance'],['"Stores that add our display sell 2x more energy drinks."','Increase sales'],
+['"Dinner ready in 10 minutes, no dishes."','Make life easier'],['"Earn a 45% margin on every case you sell."','Increase profits']];
+$('ap').innerHTML=AP.map((a,i)=>`<div class="apr"><q>${a[0].replace(/"/g,'')}</q><select id="ap${i}" aria-label="Appeal for line ${i+1}"><option value="">Choose…</option>${OPT.map(o=>`<option>${o}</option>`).join('')}</select><span class="mk" id="apm${i}"></span></div>`).join('');
+$('apC').onclick=()=>{let c=0,blank=0;AP.forEach((a,i)=>{const v=$('ap'+i).value;if(!v){blank++;$('apm'+i).textContent='';return}const ok=v===a[1];if(ok)c++;$('apm'+i).textContent=ok?'✓':'✗';$('apm'+i).style.color=ok?'var(--ok)':'var(--bad)'});
+ S.ap[0]=c;renderScore();$('apF').className='fb '+(c===8?'y':'');$('apF').textContent=`${c} of 8 correct.`+(blank?` ${blank} still blank.`:'')+(c<8?' Hint: the last four options are organization goals.':' Nice work!')};
+
+/* stop */
+const SP=[['A business buying products for its own operation is part of which market?',['Consumer','Organizational'],1],
+['Which is a typical organizational goal?',['Create status','Improve efficiency','Improve appearance'],1],
+['Fun dinosaur-shaped nuggets in an ad are mostly aimed at…',['Kids and parents','Grocery store managers'],0]];
+$('stopQ').innerHTML=SP.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="row">${q[1].map((o,j)=>`<button class="btn" data-q="${i}" data-a="${j}">${o}</button>`).join('')}</div></div>`).join('');
+const spDone=new Set();
+$('stopQ').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const i=+b.dataset.q,ok=+b.dataset.a===SP[i][2];
+ b.classList.add(ok?'ok':'no');if(!spDone.has(i)){spDone.add(i);if(ok)S.stop[0]++;renderScore()}});
+
+/* market share */
+const fmt=n=>'$'+Math.round(n).toLocaleString();
+const ms=src=>{let a=+$('ms1').value||0,t=+$('ms2').value||1;if(src==='r')a=+$('ms3').value,$('ms1').value=a;$('ms3').max=t;$('ms3').value=Math.min(a,t);
+ if(a>t){$('msF').className='fb n';$('msF').textContent='Your sales can\'t be bigger than the whole market.';return}
+ const p=a/t*100;$('pie').style.background=`conic-gradient(var(--c) 0 ${p}%, var(--o) ${p}% 100%)`;$('pieT').innerHTML=`${p.toFixed(1)}%<small>market share</small>`;
+ $('msF').className='fb';$('msF').textContent=`${fmt(a)} ÷ ${fmt(t)} × 100 = ${p.toFixed(1)}%. Competitors hold the other ${(100-p).toFixed(1)}%.`};
+$('ms1').oninput=()=>ms();$('ms2').oninput=()=>ms();$('ms3').oninput=()=>ms('r');ms();
+
+/* segmentation */
+let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+const SPC={lacrosse:'#7a3fd1',soccer:'#13915a',basketball:'#f07c00',none:'#8a8f9c'};
+const PPL=Array.from({length:72},()=>{const r=rnd();return{a:rnd()<.45?'t':'a',s:r<.2?'lacrosse':r<.45?'soccer':r<.7?'basketball':'none',l:rnd()<.55?'city':'town'}});
+const fig=(p)=>{const h=p.a==='a'?1:.78,c=SPC[p.s];return `<svg viewBox="0 0 20 32" class="p" aria-hidden="true"><g transform="translate(10 32) scale(${h}) translate(-10 -32)"><circle cx="10" cy="7" r="5" fill="${c}"/><path d="M3 32V19a7 7 0 0 1 14 0v13z" fill="${c}"/></g></svg>`};
+$('crowd').innerHTML=PPL.map(fig).join('');
+const seg=()=>{const A=$('fA').value,Sp=$('fS').value,L=$('fL').value;let n=0;const els=$('crowd').children;
+ PPL.forEach((p,i)=>{const on=(!A||p.a===A)&&(!Sp||p.s===Sp)&&(!L||p.l===L);if(on)n++;els[i].classList.toggle('off',!on);els[i].classList.toggle('on',on&&(A||Sp||L))});
+ $('segC').textContent=`${n} of 72 people`;const any=A||Sp||L;
+ $('segF').className='fb'+(A==='t'&&Sp==='lacrosse'?' y':'');
+ $('segF').textContent=A==='t'&&Sp==='lacrosse'?`That's your target market: ${n} teen lacrosse players. Every ad dollar goes to people most likely to buy.`:any?'A smaller group means a message you can aim more precisely.':'This is the whole market. Too broad to aim one ad at.'};
+['fA','fS','fL'].forEach(k=>$(k).onchange=seg);seg();
+
+/* customer v consumer */
+const CV=[['A mom buys baby food for her 1-year-old.',['Mom','Baby'],0,1],['A teen buys a smoothie and drinks it.',['Teen','Teen (same person)'],0,1],
+['A company buys office chairs for its employees.',['Company','Employees'],0,1],['A dog owner buys a chew toy for her puppy.',['Dog owner','Puppy'],0,1]];
+$('who').innerHTML=CV.map((c,i)=>`<div class="wq"><p>${c[0]}</p>${['Customer','Consumer'].map((r,k)=>`<div class="row" style="margin-bottom:6px"><span>${r}:</span>${c[1].map((o,j)=>`<button class="pick" data-c="${i}" data-r="${k}" data-j="${j}">${o}</button>`).join('')}</div>`).join('')}</div>`).join('');
+const cvG={};
+$('who').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const i=+b.dataset.c,r=+b.dataset.r,j=+b.dataset.j,want=CV[i][2+r];
+ const ok=j===want;b.classList.add(ok?'ok':'no');const key=i+'-'+r;if(!(key in cvG))cvG[key]=ok;
+ const both=[0,1].every(k=>(i+'-'+k) in cvG);if(both&&!cvG['s'+i]){cvG['s'+i]=1;if(cvG[i+'-0']&&cvG[i+'-1'])S.cvc[0]++;renderScore()}});
+
+/* four Ps */
+const PS=[['Product','What you sell','Composite women\'s lacrosse sticks in five head colors','#7a3fd1'],['Price','What it costs','$950 for 10 sets of 10, with low bulk shipping','#13915a'],
+['Place','How it gets to the buyer','Shipped direct to stores, next-day if out of stock','#f07c00'],['Promotion','How you get the word out','A trade-magazine ad aimed at store owners','#1d3fbf']];
+$('psG').innerHTML=PS.map((p,i)=>`<button class="pc" style="background:${p[3]}" data-p="${i}" aria-pressed="false"><b>${p[0]}</b><span>${p[1]}</span></button>`).join('');
+$('psG').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=PS[+b.dataset.p],f=b.getAttribute('aria-pressed')==='true';
+ b.setAttribute('aria-pressed',!f);b.querySelector('span').textContent=f?p[1]:'Example: '+p[2]});
+
+/* ad lab */
+const BEN=['Low bulk pricing on sets of 50 or more','Always in stock, or free next-day shipping','Higher profit margin per unit','More colors for your customers to choose from','Display-ready packaging that\'s easy to restock','Popular items that bring new customers into your store'];
+$('lB').innerHTML=BEN.map((b,i)=>`<label><input type="checkbox" value="${i}" ${i<2?'checked':''}> ${b}</label>`).join('');
+const CW=['fun','cool','awesome','love','look great','style','your kids','game day','feel like','dream'],BW=['profit','bulk','stock','restock','margin','customers','store','wholesale','sales','sets','shipping','business'];
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lab=()=>{const P=$('lP').value.trim(),H=$('lH').value.trim(),Pr=$('lPr').value.trim(),X=$('lX').value.trim();
+ const bens=[...$('lB').querySelectorAll('input:checked')].map(c=>BEN[c.value]);if(X)bens.push(X);
+ $('pv').innerHTML=`<h3>${esc(P||'Your product')}</h3><p style="font-weight:800">${esc(H)}</p><ul>${bens.map(b=>`<li>${esc(b)}</li>`).join('')}</ul><p class="pr">${esc(Pr)}</p>`;
+ const all=(H+' '+bens.join(' ')+' '+Pr).toLowerCase(),cw=CW.filter(w=>all.includes(w)),bw=BW.filter(w=>all.includes(w));
+ const g=[[!!P,'Names your sporting equipment'],[bens.length>=3,'Lists at least 3 business benefits'],[/\$\d/.test(Pr)&&/(set|case|bulk|order|\d{2,})/i.test(Pr),'Shows bulk / wholesale pricing'],
+  [bw.length>=3,'Uses business language (profit, stock, customers…)'],[cw.length===0,cw.length?`Remove consumer language: "${cw.join('", "')}"`:'No consumer-only language']];
+ $('gr').innerHTML=g.map(x=>`<li style="color:${x[0]?'var(--ok)':'var(--bad)'}">${x[0]?'✓':'✗'} ${esc(x[1])}</li>`).join('');
+ $('prm').textContent=`Here is a screenshot of my magazine ad for ${P||'my product'}. It is an ORGANIZATIONAL (business-to-business) ad aimed at sporting goods store owners and team buyers, not at players. Please make it look more professional as a one-page magazine ad. Keep the headline "${H}", keep the price "${Pr}", and feature these business benefits: ${bens.join('; ')}. Make sure all the words are spelled correctly.`};
+['lP','lH','lPr','lX'].forEach(k=>$(k).oninput=lab);$('lB').onchange=lab;lab();
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('prm').textContent);$('cpF').textContent='Copied!'}catch(e){$('cpF').textContent='Copy blocked: select the text and copy it.'}};
+
+$('rs').onclick=()=>location.reload();
+renderScore();
+}
+</script>
+</body>
+</html>

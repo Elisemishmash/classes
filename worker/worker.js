@@ -1,0 +1,377 @@
+/**
+ * Ms. Mishmash's Classes: class passwords, site content and college lookup (Cloudflare Worker)
+ *
+ * Settings > Bindings:
+ *   DB                D1 database (create one called "mishmash" under Storage & Databases > D1)
+ * Settings > Variables and Secrets:
+ *   TEACHER_PASSWORD  Secret. Required. The password you use to sign in and edit the site.
+ *   ALLOWED_ORIGINS   Text. Your site, like https://classes.theclasstreasury.com
+ *   GEMINI_KEY        Secret. For Choose Your College. Free key from aistudio.google.com
+ *   SCORECARD_KEY     Secret. For Choose Your College. Free key from api.data.gov/signup
+ *   GEMINI_MODEL      Text. Optional. Only if Google renames its models.
+ *
+ * No student information is stored: there are no student accounts. Each class has a password,
+ * and the site only sends a student the classes whose passwords they typed.
+ */
+const GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3-flash-preview", "gemini-2.5-flash"];
+const CACHE_SECONDS = 6 * 3600;
+const SESSION_DAYS = 30;
+const MAX_FAILS = 10, LOCK_MINUTES = 15;
+const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+class Oops extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+const now = () => Math.floor(Date.now() / 1000);
+
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get("Origin") || "";
+    const allowed = String(env.ALLOWED_ORIGINS || "").split(",").map(s => s.trim().replace(/\/$/, "")).filter(Boolean);
+    const ok = !allowed.length || allowed.includes(origin);
+    const cors = { "Access-Control-Allow-Origin": ok && origin ? origin : allowed[0] || "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Class-Passwords", "Vary": "Origin" };
+    const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+    if (!ok) return json({ error: "this website isn't allowed to use this service" }, 403);
+    if (request.method !== "POST") return json({ error: "this is the service for the class site" }, 405);
+    if (!env.DB) return json({ error: "the teacher needs to connect the D1 database (binding name DB) in the Worker settings" }, 500);
+    const fn = new URL(request.url).pathname.replace(/^\/+|\/+$/g, "").replace(/^api\//, "");
+    let arg = null;
+    try { arg = await request.json(); } catch (e) {}
+    if (arg === null || arg === undefined) arg = {};
+    try {
+      await migrate(env);
+      const route = ROUTES[fn];
+      if (!route) return json({ error: "unknown request" }, 404);
+      const teacher = await isTeacher(request, env);
+      if (route.auth === "teacher" && !teacher) throw new Oops(401, "please sign in again");
+      if (route.auth === "class" && !teacher && !(await validClasses(env, headerPasswords(request))).length) throw new Oops(401, "type your class password on the class site first");
+      return json({ data: await route.run(arg, env, teacher, request) });
+    } catch (e) {
+      return json({ error: e.message || String(e) }, e.status || 500);
+    }
+  }
+};
+
+/* ---------- Database ---------- */
+let migrated = false;
+async function migrate(env) {
+  if (migrated) return;
+  await env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, expires INTEGER NOT NULL, pw TEXT NOT NULL DEFAULT '')"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS class_codes (class_id TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS store (key TEXT PRIMARY KEY, value TEXT NOT NULL, expires INTEGER NOT NULL DEFAULT 0)")
+  ]);
+  migrated = true;
+}
+
+/* ---------- Teacher sign-in ---------- */
+const hex = buf => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+async function sha256(text) { return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))); }
+function sameText(a, b) { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
+async function isTeacher(request, env) {
+  const m = /^Bearer\s+([a-f0-9]{64})$/i.exec(request.headers.get("Authorization") || "");
+  if (!m || !env.TEACHER_PASSWORD) return false;
+  /* A session only works while the teacher password is the same one used to sign in. */
+  return !!(await env.DB.prepare("SELECT 1 FROM sessions WHERE token = ? AND expires > ? AND pw = ?").bind(await sha256(m[1]), now(), await sha256("pw:" + env.TEACHER_PASSWORD)).first());
+}
+
+/* ---------- Class passwords ---------- */
+const cleanCode = v => String(v || "").replace(/\s/g, "").toUpperCase().slice(0, 30);
+function headerPasswords(request) { return String(request.headers.get("X-Class-Passwords") || "").split(",").map(cleanCode).filter(Boolean).slice(0, 20); }
+async function codesMap(env) {
+  const { results } = await env.DB.prepare("SELECT class_id, code FROM class_codes").all();
+  return Object.fromEntries(results.map(r => [r.class_id, r.code]));
+}
+async function validClasses(env, list) {
+  if (!list.length) return [];
+  const codes = await codesMap(env);
+  return Object.keys(codes).filter(id => list.includes(codes[id]));
+}
+async function newCode(env) {
+  for (let t = 0; t < 20; t++) {
+    let c = ""; for (const b of crypto.getRandomValues(new Uint8Array(6))) c += CODE_CHARS[b % CODE_CHARS.length];
+    if (!(await env.DB.prepare("SELECT 1 FROM class_codes WHERE code = ?").bind(c).first())) return c;
+  }
+  throw new Oops(500, "couldn't make a class password. Try again");
+}
+async function loadContent(env) {
+  const r = await env.DB.prepare("SELECT value FROM store WHERE key = 'content'").first();
+  return r ? JSON.parse(r.value) : null;
+}
+async function lockState(env, key) {
+  const r = await env.DB.prepare("SELECT value FROM store WHERE key = ?").bind(key).first();
+  return r ? JSON.parse(r.value) : { n: 0, until: 0 };
+}
+async function setLock(env, key, v) { await env.DB.prepare("INSERT OR REPLACE INTO store (key, value, expires) VALUES (?, ?, 0)").bind(key, JSON.stringify(v)).run(); }
+
+/* ---------- Requests the site can make ---------- */
+const ROUTES = {
+  status: { run: async (a, env) => ({ teacherReady: !!env.TEACHER_PASSWORD }) },
+
+  "teacher-login": { run: async (a, env) => {
+    if (!env.TEACHER_PASSWORD) throw new Oops(400, "add TEACHER_PASSWORD in the Worker settings first");
+    const L = await lockState(env, "teacher-fails");
+    if (L.until > now()) throw new Oops(429, "too many wrong tries. Wait " + LOCK_MINUTES + " minutes");
+    if (!sameText(await sha256(String(a.password || "")), await sha256(env.TEACHER_PASSWORD))) {
+      const n = L.n + 1;
+      await setLock(env, "teacher-fails", n >= MAX_FAILS ? { n: 0, until: now() + LOCK_MINUTES * 60 } : { n, until: 0 });
+      throw new Oops(401, "that teacher password isn't right");
+    }
+    if (L.n) await setLock(env, "teacher-fails", { n: 0, until: 0 });
+    const token = hex(crypto.getRandomValues(new Uint8Array(32)));
+    await env.DB.prepare("INSERT INTO sessions (token, expires, pw) VALUES (?, ?, ?)").bind(await sha256(token), now() + SESSION_DAYS * 86400, await sha256("pw:" + env.TEACHER_PASSWORD)).run();
+    await env.DB.prepare("DELETE FROM sessions WHERE expires < ?").bind(now()).run();
+    return { token };
+  } },
+
+  logout: { run: async (a, env, teacher, request) => {
+    const t = /^Bearer\s+(\S+)$/i.exec(request.headers.get("Authorization") || "");
+    if (t) await env.DB.prepare("DELETE FROM sessions WHERE token = ?").bind(await sha256(t[1])).run();
+    return true;
+  } },
+
+  /* Students send the class passwords they've typed. Teachers get everything. */
+  content: { run: async (a, env, teacher) => {
+    const content = await loadContent(env);
+    if (teacher) return { teacher: true, content, codes: await codesMap(env) };
+    const list = (Array.isArray(a.passwords) ? a.passwords : []).map(cleanCode).filter(Boolean).slice(0, 20);
+    const ids = await validClasses(env, list);
+    const codes = await codesMap(env);
+    const valid = list.filter(p => ids.some(id => codes[id] === p));
+    if (!content || !ids.length) return { teacher: false, content: null, valid };
+    return { teacher: false, valid, content: {
+      site: content.site,
+      classes: (content.classes || []).filter(c => ids.includes(c.id)),
+      sims: (content.sims || []).filter(s => !s.classId || ids.includes(s.classId)),
+      links: content.links || []
+    } };
+  } },
+
+  "check-password": { run: async (a, env) => {
+    const L = await lockState(env, "class-fails");
+    if (L.until > now()) throw new Oops(429, "too many wrong tries on this site. Wait a few minutes");
+    const code = cleanCode(a.password);
+    const row = code && await env.DB.prepare("SELECT class_id FROM class_codes WHERE code = ?").bind(code).first();
+    if (!row) {
+      const n = L.n + 1;
+      await setLock(env, "class-fails", n >= 200 ? { n: 0, until: now() + 120 } : { n, until: 0 });
+      throw new Oops(400, "that class password doesn't match any class. Check Google Classroom");
+    }
+    const c = ((await loadContent(env)) || { classes: [] }).classes.find(x => x.id === row.class_id);
+    return { password: code, classId: row.class_id, className: c ? c.name : "the class" };
+  } },
+
+  "save-content": { auth: "teacher", run: async (a, env) => {
+    const c = a.content;
+    if (!c || typeof c !== "object" || !c.site || !Array.isArray(c.classes) || !Array.isArray(c.sims) || !Array.isArray(c.links)) throw new Oops(400, "that content looks wrong, so it wasn't saved");
+    const text = JSON.stringify(c);
+    if (text.length > 900000) throw new Oops(400, "the site is too big to save");
+    await env.DB.prepare("INSERT OR REPLACE INTO store (key, value, expires) VALUES ('content', ?, 0)").bind(text).run();
+    const ids = c.classes.map(x => String(x.id));
+    const codes = await codesMap(env);
+    for (const id of ids) if (!codes[id]) await env.DB.prepare("INSERT INTO class_codes (class_id, code) VALUES (?, ?)").bind(id, await newCode(env)).run();
+    for (const id of Object.keys(codes)) if (!ids.includes(id)) await env.DB.prepare("DELETE FROM class_codes WHERE class_id = ?").bind(id).run();
+    return { codes: await codesMap(env) };
+  } },
+
+  "set-password": { auth: "teacher", run: async (a, env) => {
+    const id = String(a.classId || "");
+    if (!(await env.DB.prepare("SELECT 1 FROM class_codes WHERE class_id = ?").bind(id).first())) throw new Oops(404, "class not found");
+    let code = a.password === "" || a.password == null ? await newCode(env) : cleanCode(a.password);
+    if (!/^[A-Z0-9_-]{4,30}$/.test(code)) throw new Oops(400, "use 4 to 30 letters or numbers, no spaces");
+    const taken = await env.DB.prepare("SELECT class_id FROM class_codes WHERE code = ?").bind(code).first();
+    if (taken && taken.class_id !== id) throw new Oops(409, "another class already uses that password");
+    await env.DB.prepare("UPDATE class_codes SET code = ? WHERE class_id = ?").bind(code, id).run();
+    return { codes: await codesMap(env) };
+  } },
+
+  /* Choose Your College: works for the teacher or anyone with a class password */
+  getSetup: { auth: "class", run: async (a, env) => ({ gemini: !!env.GEMINI_KEY, scorecard: !!env.SCORECARD_KEY }) },
+  searchColleges: { auth: "class", run: async (a, env) => searchColleges(typeof a === "string" ? a : a.q, env) },
+  getCollege: { auth: "class", run: async (a, env) => getCollege(a, env) }
+};
+
+/* ---------- College Scorecard (U.S. Dept. of Education) ---------- */
+async function scorecard(params, env) {
+  if (!env.SCORECARD_KEY) return null;
+  const qs = new URLSearchParams({ api_key: env.SCORECARD_KEY, ...params });
+  const r = await fetch("https://api.data.gov/ed/collegescorecard/v1/schools?" + qs);
+  if (!r.ok) return null;
+  return (await r.json()).results || [];
+}
+
+async function searchColleges(q, env) {
+  q = String(q || "").trim().slice(0, 100);
+  if (!q) return [];
+  if (!env.SCORECARD_KEY) return [{ id: null, name: q, city: "", state: "", size: null }];
+  const base = { "school.name": q, "school.operating": "1", fields: "id,school.name,school.city,school.state,latest.student.size", per_page: "12" };
+  let rows = await scorecard({ ...base, sort: "latest.student.size:desc" }, env);
+  if (rows === null) rows = await scorecard(base, env);
+  if (rows === null) throw new Error("the college search is down right now. Try again in a minute");
+  return rows.map(r => ({ id: r.id, name: r["school.name"], city: r["school.city"] || "", state: r["school.state"] || "", size: r["latest.student.size"] || null }));
+}
+
+const SC_FIELDS = ["school.name", "school.city", "school.state", "school.ownership", "school.school_url", "school.price_calculator_url",
+  "latest.student.size", "latest.admissions.admission_rate.overall", "latest.completion.completion_rate_4yr_150nt",
+  "latest.completion.completion_rate_less_than_4yr_150nt", "latest.aid.median_debt.completers.overall",
+  "latest.earnings.10_yrs_after_entry.median", "latest.admissions.sat_scores.average.overall",
+  "latest.admissions.act_scores.midpoint.cumulative", "latest.cost.tuition.in_state", "latest.cost.tuition.out_of_state",
+  "latest.cost.roomboard.oncampus", "latest.cost.roomboard.offcampus", "latest.cost.booksupply", "latest.cost.otherexpense.oncampus"].join(",");
+
+async function fedData(id, env) {
+  const rows = await scorecard({ id: String(id), fields: SC_FIELDS }, env);
+  if (!rows || !rows.length) return null;
+  const r = rows[0], g = k => (r[k] === undefined ? null : r[k]);
+  const c4 = g("latest.completion.completion_rate_4yr_150nt");
+  return {
+    name: g("school.name"), city: g("school.city"), state: g("school.state"),
+    ownership: { 1: "Public", 2: "Private nonprofit", 3: "Private for-profit" }[g("school.ownership")] || null,
+    url: g("school.school_url"), priceCalc: g("school.price_calculator_url"),
+    size: g("latest.student.size"), admitRate: g("latest.admissions.admission_rate.overall"),
+    gradRate: c4 != null ? c4 : g("latest.completion.completion_rate_less_than_4yr_150nt"),
+    medianDebt: g("latest.aid.median_debt.completers.overall"), earnings10: g("latest.earnings.10_yrs_after_entry.median"),
+    satAvg: g("latest.admissions.sat_scores.average.overall"), actMid: g("latest.admissions.act_scores.midpoint.cumulative"),
+    tuitionIn: g("latest.cost.tuition.in_state"), tuitionOut: g("latest.cost.tuition.out_of_state"),
+    roomBoard: g("latest.cost.roomboard.oncampus"), roomBoardOff: g("latest.cost.roomboard.offcampus"),
+    books: g("latest.cost.booksupply"), otherExp: g("latest.cost.otherexpense.oncampus")
+  };
+}
+
+/* ---------- One college, with caching ---------- */
+async function getCollege(req, env) {
+  const name = String(req.name || "").trim().slice(0, 150);
+  const major = String(req.major || "").trim().slice(0, 80);
+  if (!name) throw new Error("pick a college first");
+  const key = ("c:" + (req.id || "") + "|" + name + "|" + major).toLowerCase().slice(0, 400);
+  const hit = await env.DB.prepare("SELECT value FROM store WHERE key = ? AND expires > ?").bind(key, now()).first();
+  if (hit) return JSON.parse(hit.value);
+  let fed = null;
+  try { if (req.id) fed = await fedData(req.id, env); } catch (e) {}
+  const place = fed && fed.city ? fed.city + ", " + fed.state : String(req.state || "");
+  const site = fed && fed.url ? "https://" + String(fed.url).replace(/^https?:\/\//, "").replace(/\/+$/, "") : "";
+  const ai = await aiLookup((fed && fed.name) || name, place, major, site, env);
+  const out = { name: (fed && fed.name) || name, fed, ai };
+  if (!ai._error) await env.DB.prepare("INSERT OR REPLACE INTO store (key, value, expires) VALUES (?, ?, ?)").bind(key, JSON.stringify(out), now() + CACHE_SECONDS).run();
+  return out;
+}
+
+/* ---------- Gemini: read the college's website, then search ---------- */
+const AI_FIELDS = {
+  location: "city and state", city_state: "city and state", size: "number of undergraduate students, as text",
+  colleges: "the colleges or schools inside the university", ranking: "one notable national ranking, with the source",
+  offers_major: "true or false: does it offer the major", program_notes: "the closest program or degree for the major and how long it takes",
+  employment: "job outlook for this field over the next 10 years", starting_salary: "typical US starting salary for this field, number only",
+  application_fee: "application fee", application_deadline: "regular application deadline for fall freshmen",
+  accept_by: "date admitted students must accept or decline (often May 1)", admissions_phone: "admissions office phone",
+  admissions_address: "admissions office mailing address", sat: "SAT requirement or typical range (or test-optional)",
+  act: "ACT requirement or typical range (or test-optional)", other_tests: "other tests required, like placement tests",
+  grades: "GPA or class rank requirement or typical GPA", ap: "AP credit policy in one sentence", ib: "IB credit policy in one sentence",
+  essay: "essay requirement", documents: "documents needed, like transcripts or letters", volunteer: "whether volunteer work matters",
+  financial_aid: "how to apply for aid (FAFSA, deadlines)", scholarships: "main scholarships for incoming freshmen and amounts",
+  student_jobs: "student employment and work-study", activities: "a few popular student activities and clubs",
+  club_sports: "some club sports offered", greek: "is there Greek life (fraternities and sororities), how big",
+  visits: "how and when to schedule a campus visit", visit_contact: "the office or contact for visits",
+  accommodations: "places for visiting families to stay nearby", population: "city population",
+  median_income: "city median household income", rent_2br: "average 2-bedroom rent per month in the city, number only",
+  top_employers: "top 5 employers in the area", weather: "average weather by season, one sentence",
+  tuition_in: "yearly in-state tuition and fees, number only", tuition_out: "yearly out-of-state tuition and fees, number only",
+  room_board: "yearly on-campus room and board, number only", books: "yearly books and supplies estimate, number only",
+  transportation: "yearly transportation estimate from the school cost of attendance, number only",
+  medical: "yearly student health insurance plan cost, number only", personal: "yearly personal expenses estimate, number only",
+  avg_loan: "average student loan debt of graduates",
+  reciprocity_tuition: "yearly tuition and fees for a Minnesota resident under Minnesota tuition reciprocity, number only. null unless this is a public college in Wisconsin or North Dakota",
+  car_insurance_month: "average monthly car insurance for a young driver in this college's state, number only",
+  parking_permit: "yearly student parking permit cost at this college, number only",
+  merit_scholarships: "ARRAY of the college's automatic or merit scholarships for incoming freshmen, from its own scholarship pages. " +
+    "Each item: {\"name\": text, \"min_gpa\": number or null, \"min_act\": number or null, \"min_sat\": number or null, " +
+    "\"amount_per_year\": number, \"years\": number of years it renews (1 if one-time), \"residency\": \"in\", \"out\" or \"any\", " +
+    "\"renew_rule\": short text like 'keep a 3.0 GPA'}. Use [] if none are listed. Up to 10 items"
+};
+const AI_NUMBERS = ["reciprocity_tuition", "car_insurance_month", "parking_permit", "starting_salary", "rent_2br", "tuition_in", "tuition_out", "room_board", "books", "transportation", "medical", "personal"];
+
+async function aiLookup(name, place, major, site, env) {
+  if (!env.GEMINI_KEY) return { _error: "the teacher needs to add GEMINI_KEY in the Cloudflare Worker settings" };
+  const prompt =
+    "You are helping a high school student research a college.\n" +
+    "College: " + name + (place ? " (" + place + ")" : "") + "\n" +
+    (site ? "Official website: " + site + "\n" : "") +
+    "Student's intended major or career field: " + (major || "undecided") + "\n\n" +
+    "Get college facts from the college's OWN website first: " + (site ? "start at " + site + " and " : "find its official .edu site, then ") +
+    "read its admissions, tuition and cost of attendance, financial aid, scholarships, campus visit, and the program page for the major. " +
+    "Use Google Search to find those pages on the college's site, and for city facts and job outlook.\n\n" +
+    "Return ONLY one JSON object, no other text, with exactly these keys:\n" +
+    Object.keys(AI_FIELDS).map(k => '"' + k + '": ' + AI_FIELDS[k]).join("\n") +
+    "\n\nRules: keep each text value under 30 words, written for a teenager. Use the most recent year you can find. " +
+    "Number-only fields must be plain numbers like 9500 with no $ or commas. Use null for anything you cannot find. " +
+    "Never make up a phone number, address or date.";
+  let res;
+  try { res = await gemini(prompt, site, env); } catch (e) { return { _error: e.message }; }
+  const a = res.text.indexOf("{"), b = res.text.lastIndexOf("}");
+  let obj;
+  try { obj = JSON.parse(res.text.slice(a, b + 1)); } catch (e) { return { _error: "the AI answer came back garbled. Try again" }; }
+  const out = {};
+  for (const k of Object.keys(AI_FIELDS)) {
+    let v = obj[k];
+    if (v === undefined || v === null || v === "" || /^(null|n\/a|unknown|not found)$/i.test(String(v))) continue;
+    if (k === "merit_scholarships") { out[k] = cleanMerit(v); continue; }
+    if (k === "offers_major") { out[k] = v === true || /^(true|yes)$/i.test(String(v)); continue; }
+    if (AI_NUMBERS.includes(k)) { const n = parseFloat(String(v).replace(/[^0-9.]/g, "")); if (isFinite(n) && n > 0) out[k] = n; continue; }
+    if (typeof v === "object") v = Array.isArray(v) ? v.join(", ") : JSON.stringify(v);
+    out[k] = String(v).slice(0, 400);
+  }
+  out._sources = res.sources;
+  return out;
+}
+
+async function gemini(prompt, site, env) {
+  const models = env.GEMINI_MODEL ? [env.GEMINI_MODEL] : GEMINI_MODELS;
+  const toolSets = site ? [[{ url_context: {} }, { google_search: {} }], [{ google_search: {} }]] : [[{ google_search: {} }]];
+  for (const model of models) {
+    for (const tools of toolSets) {
+      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_KEY },
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], tools, generationConfig: { temperature: 0.2 } })
+      });
+      if (r.status === 404) break; // model name not available: try the next model
+      const body = await r.text();
+      if (r.status === 429) throw new Error("too many students are searching at once. Wait a minute and try again");
+      if (r.status === 400 && /api key/i.test(body)) throw new Error("the AI key was rejected. Your teacher should check GEMINI_KEY");
+      if (r.status === 400 || r.status === 403) { if (tools.length > 1) continue; throw new Error("the AI lookup was refused (error " + r.status + ")"); }
+      if (!r.ok) throw new Error("the AI lookup failed (error " + r.status + "). Try again in a minute");
+      const j = JSON.parse(body);
+      const cand = (j.candidates || [])[0] || {};
+      const text = ((cand.content || {}).parts || []).map(p => p.text || "").join("");
+      if (!text) throw new Error("the AI didn't return an answer. Try again");
+      return { text, sources: sources(cand) };
+    }
+  }
+  throw new Error("the AI model name has changed. Your teacher should set GEMINI_MODEL in the Worker settings");
+}
+
+function cleanMerit(v) {
+  if (typeof v === "string") { try { v = JSON.parse(v); } catch (e) { return []; } }
+  if (!Array.isArray(v)) return [];
+  const num = x => { const n = parseFloat(String(x == null ? "" : x).replace(/[^0-9.]/g, "")); return isFinite(n) && n > 0 ? n : null; };
+  return v.slice(0, 10).map(s => {
+    if (!s || typeof s !== "object") return null;
+    let gpa = num(s.min_gpa); if (gpa && gpa > 5) gpa = null;
+    let act = num(s.min_act); if (act && act > 36) act = null;
+    let sat = num(s.min_sat); if (sat && (sat > 1600 || sat < 400)) sat = null;
+    const amount = num(s.amount_per_year);
+    if (!amount || amount > 100000) return null;
+    const years = Math.min(Math.max(Math.round(num(s.years) || 4), 1), 6);
+    const res = /^(in|out)$/i.test(String(s.residency)) ? String(s.residency).toLowerCase() : "any";
+    return { name: String(s.name || "Merit scholarship").slice(0, 120), min_gpa: gpa, min_act: act, min_sat: sat, amount_per_year: amount, years, residency: res, renew_rule: String(s.renew_rule || "").slice(0, 160) };
+  }).filter(Boolean);
+}
+
+function sources(cand) {
+  const out = [], seen = new Set();
+  const add = (url, title) => { if (!url || seen.has(url) || out.length >= 8) return; seen.add(url); out.push({ url, title: title || hostOf(url) }); };
+  for (const m of ((cand.urlContextMetadata || cand.url_context_metadata || {}).urlMetadata || [])) {
+    if (!m.urlRetrievalStatus || /SUCCESS/.test(m.urlRetrievalStatus)) add(m.retrievedUrl, hostOf(m.retrievedUrl));
+  }
+  for (const c of ((cand.groundingMetadata || {}).groundingChunks || [])) if (c.web) add(c.web.uri, c.web.title);
+  return out;
+}
+function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u; } }

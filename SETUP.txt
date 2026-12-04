@@ -1,0 +1,67 @@
+MS. MISHMASH'S CLASSES: SETUP
+Your site: https://classes.theclasstreasury.com
+Students don't make accounts. Each class has its own password. A student types a
+class's password once on their device and sees only that class.
+
+=== PART 1: PUT THE SITE ON GITHUB (10 min) ===
+1. github.com > + (top right) > New repository. Name: classes. Public. Create.
+2. Click "uploading an existing file". Open the "site" folder from this zip and drag
+   EVERYTHING inside it into the box: index.html, config.js, CNAME and the sims folder.
+   Click "Commit changes".
+   (If you uploaded an older version with content.json, you can delete that file.)
+3. Settings > Pages. Source: Deploy from a branch. Branch: main, / (root). Save.
+
+=== PART 2: CONNECT classes.theclasstreasury.com (10 min + waiting) ===
+4. Where theclasstreasury.com's DNS is managed, add a record:
+     Type: CNAME   Name/Host: classes   Value/Target: YOURUSERNAME.github.io
+5. GitHub: Settings > Pages > Custom domain: classes.theclasstreasury.com > Save.
+   When the check turns green (up to an hour), tick "Enforce HTTPS".
+
+=== PART 3: THE CLOUDFLARE WORKER (20 min) ===
+This free Cloudflare service saves your classes, checks class passwords, and runs
+the college lookup.
+6. Sign up free at dash.cloudflare.com.
+7. Make the database: Storage & Databases > D1 > Create database. Name: mishmash.
+8. Make the Worker: Workers & Pages > Create > Create Worker. Name: mishmash > Deploy.
+   Click "Edit code". Delete everything, paste in all of worker/worker.js, Deploy.
+9. Connect the database: Worker > Settings > Bindings > Add > D1 database.
+     Variable name: DB    Database: mishmash
+10. Worker > Settings > Variables and Secrets > Add:
+     TEACHER_PASSWORD  type Secret  a strong password only you know (you sign in with it)
+     ALLOWED_ORIGINS   type Text    https://classes.theclasstreasury.com
+     GEMINI_KEY        type Secret  free key: aistudio.google.com > Get API key
+     SCORECARD_KEY     type Secret  free key: api.data.gov/signup (arrives by email)
+    Deploy/save.
+11. Copy your Worker's link (like https://mishmash.yourname.workers.dev).
+    In GitHub, open config.js, click the pencil, paste the link between the quotes:
+      window.MISHMASH_API = "https://mishmash.yourname.workers.dev";
+    Commit. Wait a minute for the site to update.
+
+=== PART 4: SIGN IN AND SHARE PASSWORDS ===
+12. Open your site, click "Teacher sign-in" at the bottom, and type your TEACHER_PASSWORD.
+    The first time, your starting classes and simulations are created.
+13. Open each class. At the top you'll see its Class password with Copy and Change.
+    Change lets you pick your own (like FINANCE3), or leave it blank for a random one.
+14. Post each class's password in that class's Google Classroom.
+    Students go to the site, type the password, and see only that class.
+    A student in two of your classes: My classes > Add another class.
+
+=== GOOD TO KNOW ===
+- Changing a class's password makes students in that class type the new one.
+  Good for a new semester, or if a password gets shared outside the class.
+- Shared computers: students can click My classes > Forget my classes on this device.
+- Signing out as the teacher: click Teacher (top right) > Sign out.
+- Only you can edit. Keep TEACHER_PASSWORD to yourself, and don't sign in as the
+  teacher on a student's device (or sign out if you do).
+- Think someone learned your teacher password? Change TEACHER_PASSWORD in the Worker's
+  Variables and Secrets. Every device signed in as the teacher is signed out at once.
+- Everything you add with + Create and the ⋮ menus saves right away.
+- Nothing about students is stored. There are no student names or accounts.
+
+=== ADDING A NEW SIMULATION LATER ===
+- Upload its .html file into the sims folder on GitHub (Add file > Upload files).
+  Add these two lines right before </head> so it's locked like the others
+  (copy them from the top of sims/payday.html): the config.js line and the
+  "Class password check" script.
+- On your site: + Create > Simulation > "A file in the sims folder" and type the file name.
+- A simulation on another website: + Create > Simulation > "Another website" and paste the link.

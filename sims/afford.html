@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can I Afford This Life?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, for teens in a careers class: lively but clear
+   IDEA a pay stub and a monthly bill pile: the paycheck is a bar that the bills eat, then a year you live month by month
+   PICTURE the paycheck bar split by every bill; later a 12-month bank-balance chart (green savings up, red card debt down)
+   COLOUR cobalt band, white/ink ground, sunny yellow accent, red for debt, green for savings
+   TYPE Archivo 800 display + Inter text
+   LAYOUT band: title + career + situation + paycheck; budget cards by group; live the year (chart | month card); report card; reflect */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1220);--ink:light-dark(#141824,#eef0f7);--soft:light-dark(#5a6072,#a7adc0);--line:light-dark(#e2e5ee,#262c40);--card:light-dark(#f5f7fc,#161b2c);--cob:#1f3fd1;--cobd:light-dark(#1a33ad,#14205f);--sun:#ffd23f;--red:#e5383b;--grn:#1d9a5b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;cursor:pointer}
+select,input{font:16px Inter,sans-serif}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn{min-height:44px;padding:10px 16px;border-radius:10px;border:0;background:var(--sun);color:#141824;font-weight:700}
+.btn:hover{filter:brightness(1.05)}.btn:active{transform:translateY(1px)}.btn[disabled]{opacity:.45;cursor:default}
+.btn.blue{background:var(--cob);color:#fff}
+.btn.line{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.sub{font-size:14px;color:var(--soft)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="../config.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a href="../" style="display:inline-block;margin:10px 16px;font:600 15px system-ui,sans-serif;color:#1f3fd1;text-decoration:none">← Back to the class site</a>
+
+<style>
+.top{background:var(--cobd);color:#fff}
+.head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:end}
+.head h1{font-size:clamp(34px,5vw,52px);text-wrap:balance}
+.head p{margin:10px 0 0;color:#d6dcff;max-width:60ch}
+.job{background:#fff;color:#141824;border-radius:14px;padding:18px 20px;display:grid;gap:10px;box-shadow:0 6px 0 #0b1a6b}
+.job .lbl{font-size:13px;color:#5a6072}
+.job .nm{font:800 clamp(22px,3vw,28px)/1.1 Archivo,sans-serif}
+.job .row{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px}
+.jobctl{display:flex;flex-wrap:wrap;gap:8px}
+.jobctl select,.sit select,.custom input{flex:1 1 180px;padding:10px;border-radius:10px;border:1.5px solid #c9cfe0;background:#fff;color:#141824;min-height:44px}
+.custom{display:flex;flex-wrap:wrap;gap:8px}
+.sit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px}
+.sit label{display:block;font-size:13px;font-weight:600;color:#d6dcff;margin-bottom:5px}
+.sit select{width:100%}
+.pay{margin-top:24px;background:#fff;color:#141824;border-radius:16px;padding:20px}
+.payhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 20px}
+.left{font:800 clamp(34px,6vw,60px)/1 Archivo,sans-serif;white-space:nowrap}
+.left.neg{color:var(--red)}.left.pos{color:var(--grn)}
+.verdict{font-weight:600;font-size:17px}
+.pay .sub{color:#5a6072}
+.bar{position:relative;display:flex;height:64px;margin:18px 0 8px;border-radius:10px;overflow:hidden;background:repeating-linear-gradient(135deg,#ffe3e3 0 8px,#fff 8px 16px)}
+.seg{height:100%;transition:width .45s ease;border-right:2px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;overflow:hidden;white-space:nowrap}
+.mark{position:absolute;top:0;bottom:0;width:3px;background:#141824;transition:left .45s ease}
+.markl{position:relative;height:20px;font-size:13px;font-weight:600}
+.markl span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:5px 18px;margin-top:12px;font-size:14px}
+.legend div{display:flex;align-items:center;gap:8px}
+.legend i{width:12px;height:12px;border-radius:3px;flex:none}
+.legend span{flex:1}.legend b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.rule{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.rule div{border:1px solid #e2e5ee;border-radius:10px;padding:10px 12px}
+.rule b{display:block;font:800 26px/1.1 Archivo,sans-serif}
+.rule small{display:block;font-size:13px;color:#5a6072}
+.rule .ok{color:var(--grn)}.rule .no{color:var(--red)}
+.stub{margin-top:14px}
+.stub summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
+.stub table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.stub td{padding:5px 0;border-bottom:1px solid #e2e5ee}
+.stub td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stub tr.t td{font-weight:700;border-bottom:0}
+.mini{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);padding:8px max(5vw,16px);display:none;justify-content:space-between;font-weight:700;font-size:15px}
+@media(max-width:900px){.head{grid-template-columns:minmax(0,1fr)}.sit{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.sit,.rule{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.mini.on{display:flex}}
+</style>
+<header class="band top">
+ <div class="wrap">
+  <div class="head">
+   <div>
+    <h1>Can I afford this life?</h1>
+    <p>Get a career, pick where and how you live, and build a budget. Then live a whole year, month by month, as life throws surprises at you. At the end you get a report card.</p>
+   </div>
+   <div class="job" aria-live="polite">
+    <div class="lbl">Your career</div>
+    <div class="nm" id="jobName">—</div>
+    <div class="row"><span>Salary: <b id="jobPay">—</b>/yr</span><span>Training: <b id="jobEd">—</b></span></div>
+    <div class="jobctl">
+     <button class="btn" id="draw" type="button">Draw a random career</button>
+     <select id="pick" aria-label="Or choose a career"></select>
+    </div>
+    <div class="custom hide" id="customRow">
+     <input id="cName" placeholder="Job title" aria-label="Custom job title">
+     <input id="cPay" type="number" min="10000" max="500000" step="1000" placeholder="Yearly salary" aria-label="Custom yearly salary">
+    </div>
+   </div>
+  </div>
+
+  <div class="sit">
+   <div><label for="city">Where you live</label><select id="city"></select></div>
+   <div><label for="hh">Who lives with you</label><select id="hh"></select></div>
+   <div><label for="pet">Pets</label><select id="pet"><option value="0">No pets</option><option value="1">A dog or cat</option></select></div>
+   <div><label for="goal">Your goal for the year</label><select id="goal"></select></div>
+  </div>
+
+  <div class="pay">
+   <div class="payhead">
+    <div><div class="sub">Left over each month</div><div class="left" id="left">$0</div></div>
+    <div style="text-align:right"><div class="verdict" id="verdict"></div><div class="sub">Take-home: <b id="take">$0</b>/month · Spending and saving: <b id="spend">$0</b></div></div>
+   </div>
+   <div class="bar" id="bar" role="img" aria-label="Paycheck bar"></div>
+   <div class="markl" id="markl"></div>
+   <div class="legend" id="legend"></div>
+   <div class="rule" id="rule"></div>
+   <details class="stub"><summary>See your pay stub: where your salary goes before you get it</summary><table id="stub"></table></details>
+  </div>
+ </div>
+</header>
+<div class="mini" id="mini"><span>Left over each month</span><span id="miniV">$0</span></div>
+
+<style>
+.choices h2,.year h2,.report h2,.more h2{font-size:clamp(26px,3.4vw,36px)}
+.intro{color:var(--soft);margin:8px 0 0;max-width:75ch}
+.grp{margin-top:30px}
+.grp h3{font-size:22px;margin-bottom:12px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.cat h4{font:800 18px/1.15 Archivo,sans-serif;margin:0;display:flex;align-items:center;gap:8px}
+.cat h4 i{width:13px;height:13px;border-radius:4px;flex:none}
+.cat h4 em{font:600 12px Inter,sans-serif;font-style:normal;padding:1px 7px;border-radius:99px;margin-left:auto;white-space:nowrap}
+.n{background:color-mix(in srgb,var(--cob) 15%,transparent);color:light-dark(#1a33ad,#9db0ff)}
+.w{background:color-mix(in srgb,#d6336c 15%,transparent);color:light-dark(#a51d52,#ff9cc0)}
+.s{background:color-mix(in srgb,var(--grn) 16%,transparent);color:light-dark(#137044,#8fe0b6)}
+.cat .q{color:var(--soft);font-size:14px;margin:4px 0 10px}
+.opts{display:grid;gap:7px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;width:100%;min-height:46px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.opt:hover{border-color:var(--cob)}
+.opt[aria-pressed=true]{border-color:var(--cob);background:color-mix(in srgb,var(--cob) 14%,var(--bg));box-shadow:inset 4px 0 0 var(--cob)}
+.opt small{display:block;color:var(--soft);font-size:13px}
+.opt b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.auto{font-size:14px;margin-top:8px;color:var(--soft)}
+</style>
+<main class="band choices">
+ <div class="wrap">
+  <h2>Build your budget</h2>
+  <p class="intro">Every choice is a monthly cost. Tags show whether it's a <span class="n" style="padding:0 6px;border-radius:99px">need</span>, a <span class="w" style="padding:0 6px;border-radius:99px">want</span> or <span class="s" style="padding:0 6px;border-radius:99px">saving</span>. Some choices matter later: skip insurance and a surprise can cost you a lot more.</p>
+  <div id="cats"></div>
+ </div>
+</main>
+
+<style>
+.year{background:var(--card);border-top:1px solid var(--line)}
+.ygrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;margin-top:20px;align-items:start}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px}
+.bals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.bals div{background:var(--card);border-radius:10px;padding:8px 10px}
+.bals b{display:block;font:800 clamp(18px,2.4vw,24px)/1.15 Archivo,sans-serif;white-space:nowrap}
+.bals small{font-size:13px;color:var(--soft)}
+.chart{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;height:230px;margin-top:16px;position:relative}
+.col{display:grid;grid-template-rows:1fr 1fr;height:100%}
+.col .up{display:flex;align-items:flex-end;border-bottom:2px solid var(--ink)}
+.col .dn{display:flex;align-items:flex-start}
+.col .up div{width:100%;background:var(--grn);border-radius:4px 4px 0 0;transition:height .4s ease}
+.col .dn div{width:100%;background:var(--red);border-radius:0 0 4px 4px;transition:height .4s ease}
+.col.now .up{background:color-mix(in srgb,var(--sun) 25%,transparent)}
+.mlab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;font-size:13px;color:var(--soft);text-align:center;margin-top:4px}
+.ckey{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--soft);margin-top:8px}
+.ckey i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.mcard .mo{font-size:14px;font-weight:700;color:var(--cob)}
+.mcard .ev{font:800 24px/1.15 Archivo,sans-serif;margin:4px 0}
+.mcard .amt{font:800 32px/1.1 Archivo,sans-serif}
+.amt.minus{color:var(--red)}.amt.plus{color:var(--grn)}
+.mcard p{margin:6px 0 0}
+.mcard .how{font-size:14px;color:var(--soft)}
+.choicebtns,.ybtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.log{margin-top:16px;max-height:260px;overflow:auto;font-size:14px;border-top:1px solid var(--line)}
+.log div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.log b{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:900px){.ygrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.bals{grid-template-columns:repeat(2,minmax(0,1fr))}.chart{height:180px}.mlab span:nth-child(even){visibility:hidden}}
+</style>
+<section class="band year" id="yearSec">
+ <div class="wrap">
+  <h2>Live the year</h2>
+  <p class="intro">Each month your paycheck comes in, your bills go out, and something happens. Money you don't have comes out of savings first, then goes on a credit card at 24% interest. You can change your budget between months.</p>
+  <div class="ygrid">
+   <div class="panel">
+    <div class="bals">
+     <div><small>Checking</small><b id="bChk">$0</b></div>
+     <div><small>Savings</small><b id="bSav">$0</b></div>
+     <div><small>Credit card debt</small><b id="bCC">$0</b></div>
+     <div><small>Credit score</small><b id="bCS">680</b></div>
+    </div>
+    <div class="chart" id="chart" role="img" aria-label="Savings and credit card debt by month"></div>
+    <div class="mlab" id="mlab"></div>
+    <div class="ckey"><span><i style="background:var(--grn)"></i>Savings + checking at month's end</span><span><i style="background:var(--red)"></i>Credit card debt</span></div>
+   </div>
+   <div class="panel mcard" aria-live="polite">
+    <div id="mcard"><div class="mo">Ready?</div><div class="ev">Your year starts with $500 in checking.</div><p class="how">Set your budget above, then start January. Your credit card limit is $3,000.</p></div>
+    <div class="choicebtns" id="choiceBtns"></div>
+    <div class="ybtns"><button class="btn blue" id="next" type="button">Start January</button><button class="btn line" id="fast" type="button">Skip to December</button><button class="btn line" id="reset" type="button">Restart year</button></div>
+    <div class="log" id="log"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.report{border-top:1px solid var(--line)}
+.grades{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin-top:18px}
+.gr{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
+.gr .L{grid-row:span 2;font:800 52px/1 Archivo,sans-serif;width:56px;text-align:center}
+.gr b{font-size:15px}
+.gr span{font-size:14px;color:var(--soft)}
+.gA,.gB{color:var(--grn)}.gC{color:#d08a00}.gD,.gF{color:var(--red)}
+.nw{margin-top:18px;font-size:18px}
+</style>
+<section class="band report hide" id="reportSec">
+ <div class="wrap">
+  <h2>Your year-end report card</h2>
+  <div class="grades" id="grades"></div>
+  <p class="nw" id="nw"></p>
+ </div>
+</section>
+
+<style>
+.more{background:var(--card);border-top:1px solid var(--line)}
+.refl{max-width:820px}
+.refl label{display:block;font-weight:600;margin:14px 0 6px}
+.refl textarea{width:100%;min-height:76px;font:16px/1.4 Inter,sans-serif;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.copyrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+#copied{font-size:14px;color:var(--grn);font-weight:600}
+#fallback{display:none;width:100%;min-height:180px;margin-top:10px;font:14px/1.4 Inter,sans-serif;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.note{font-size:13px;color:var(--soft);margin-top:28px;max-width:85ch}
+</style>
+<section class="band more">
+ <div class="wrap">
+  <div class="refl">
+   <h2>Reflect and turn in</h2>
+   <label for="r1">1. What was the hardest budget choice to make, and why?</label><textarea id="r1"></textarea>
+   <label for="r2">2. Which surprise during the year hurt the most? How could you have been ready for it?</label><textarea id="r2"></textarea>
+   <label for="r3">3. Look at your report card. What would you change about your career, city or budget to do better next year?</label><textarea id="r3"></textarea>
+   <div class="copyrow"><button class="btn blue" id="copy" type="button">Copy my results</button><span class="sub">Then paste into your Google Classroom assignment.</span><span id="copied"></span></div>
+   <textarea id="fallback" aria-label="Your results to copy" readonly></textarea>
+  </div>
+  <p class="note">Salaries are rounded, typical U.S. yearly pay. Costs are 2026 averages for the Twin Cities (Minneapolis-St. Paul) and scaled for other cities: rent from RentCafe and Rentometer, Minnesota car insurance from Experian (about $164 a month), and child care from Twin Cities cost reports (about $19,500 a year). Real prices vary. Taxes are estimates: 2026 federal brackets and standard deduction, the $2,200 child tax credit, 7.65% Social Security and Medicare, and a rough state rate (about 5.5% for Minnesota; South Dakota, Texas, Tennessee and Washington have no state income tax). Health premiums and 401(k) money come out before taxes. The employer adds 50 cents for every dollar you put in your 401(k), up to 6% of your pay.</p>
+ </div>
+</section>
+
+<script>
+{
+const careers=[
+ ["Fast food crew member",29000,"None",0],["Retail sales associate",33000,"High school diploma",0],["Childcare worker",31000,"High school diploma",0],["Hairstylist",36000,"Cosmetology license",60],["Certified nursing assistant",39000,"Certificate (a few weeks)",0],["Warehouse worker",38000,"High school diploma",0],["Bank teller",39000,"High school diploma",0],["Pharmacy technician",41000,"Certificate",0],["Medical assistant",42000,"Certificate (about 1 year)",60],["Auto mechanic",49000,"Technical program",120],["Welder",51000,"Certificate",60],["Truck driver",57000,"CDL training",60],["Graphic designer",58000,"Bachelor's degree",320],["HVAC technician",58000,"Technical program",120],["Electrician",61000,"Paid apprenticeship",0],["Plumber",61000,"Paid apprenticeship",0],["Firefighter",59000,"Fire academy + EMT",0],["Social worker",58000,"Bachelor's degree",320],["Elementary teacher",63000,"Bachelor's degree",320],["Diesel technician",60000,"Technical program",120],["Radiologic technologist",73000,"Associate degree",150],["Police officer",74000,"Police academy",0],["Accountant",79000,"Bachelor's degree",320],["Registered nurse",86000,"Bachelor's degree",320],["Dental hygienist",87000,"Associate degree",150],["Civil engineer",95000,"Bachelor's degree",320],["Physical therapist",99000,"Doctorate degree",900],["Software developer",130000,"Bachelor's degree",320],["Pharmacist",136000,"Doctorate degree",1100],["Physician",230000,"Medical school + residency",1900]
+];
+const cities=[["Minneapolis-St. Paul, MN",1,.055],["Twin Cities suburbs, MN",1.05,.055],["Rochester, MN",.85,.055],["St. Cloud, MN",.75,.055],["Duluth, MN",.8,.055],["Small town, MN",.65,.055],["Sioux Falls, SD",.8,0],["Chicago, IL",1.15,.0495],["Denver, CO",1.25,.044],["Dallas, TX",1.05,0],["Nashville, TN",1.1,0],["Seattle, WA",1.55,0],["Los Angeles, CA",1.7,.06],["New York City, NY",1.9,.09]];
+const hhs=[{n:"Just me",food:1,ph:1,hp:1,kids:0,partner:0,file:"s"},{n:"Married, partner works too",food:1.8,ph:2,hp:2.2,kids:0,partner:38000,file:"m"},{n:"Single parent with 1 child",food:1.5,ph:1,hp:2,kids:1,partner:0,file:"h"},{n:"Married with 1 child",food:2.2,ph:2,hp:3,kids:1,partner:38000,file:"m"}];
+const goals=[["fund","Build an emergency fund of 3 months of bills"],["car","Save $5,000 to buy a car with cash"],["trip","Save $2,000 for a vacation"],["nodebt","Finish the year with $0 credit card debt"],["big","Have $10,000 saved by December"]];
+/* cats: id, group, name, type n/w/s, colour, question, options [label, note, cost], m = multiplier kind */
+const cats=[
+ {g:"Home",id:"house",name:"Housing",t:"n",col:"#1f3fd1",m:"city",q:"Where will you live?",o:[["Live with family","Help with bills",400],["Apartment with roommates","Your own room",950],["Studio apartment","Small, all yours",1230],["One-bedroom apartment","Room to spread out",1480],["Two-bedroom apartment","Space for a family",1950],["Rent a house","Yard and garage",2250],["Buy a starter home","Mortgage, taxes, insurance",2500]]},
+ {g:"Home",id:"util",name:"Utilities",t:"n",col:"#4c6ef5",q:"Electric, heat, water, trash. How do you set the thermostat?",o:[["Energy saver","Sweaters in winter",.8],["Normal","",1],["Always comfy","AC blasting",1.3]]},
+ {g:"Home",id:"rins",name:"Renters insurance",t:"n",col:"#748ffc",q:"Covers your stuff if it's stolen or ruined.",o:[["Get it","$500 deductible",18],["Skip it","You pay for everything",0]]},
+ {g:"Getting around",id:"car",name:"Transportation",t:"n",col:"#7b2ff7",q:"Payment + insurance + gas",o:[["Bus and bike","Transit pass",76],["Older used car, paid off","More repairs",340],["Newer used car","$380 payment",700],["Brand-new car","$620 payment",1000],["New pickup truck","$820 payment",1290]]},
+ {g:"Food",id:"groc",name:"Groceries",t:"n",col:"#e07a00",m:"food",q:"How do you shop?",o:[["Budget","Store brands, meal prep",280],["Average","",400],["Premium","Organic, name brands",550]]},
+ {g:"Food",id:"eat",name:"Eating out",t:"w",col:"#f59f00",q:"Restaurants, takeout, coffee",o:[["Rarely","A treat now and then",50],["Weekly","Takeout once a week",180],["Most days","Drive-thru and delivery",450]]},
+ {g:"Tech and fun",id:"phone",name:"Phone",t:"n",col:"#0d9488",m:"ph",q:"Per person in your home",o:[["Prepaid, older phone","",35],["Standard plan","",70],["Unlimited + newest phone","Paying off the phone",140]]},
+ {g:"Tech and fun",id:"net",name:"Internet",t:"n",col:"#20c997",q:"Home Wi-Fi",o:[["Use phone hotspot","Slow, data limits",0],["Basic","",55],["Fast gaming speed","",85]]},
+ {g:"Tech and fun",id:"subs",name:"Streaming and apps",t:"w",col:"#d6336c",q:"Netflix, Spotify, games...",o:[["None","",0],["A couple","",25],["All of them","",90]]},
+ {g:"Tech and fun",id:"fun",name:"Going out and hobbies",t:"w",col:"#e64980",q:"Movies, concerts, games, hobbies",o:[["Low-key","Free hangouts",40],["Average","",150],["Big spender","",400]]},
+ {g:"Tech and fun",id:"clothes",name:"Clothes",t:"w",col:"#8a6d00",q:"",o:[["Basics only","Thrift and sales",40],["Average","",100],["Name brands","",250]]},
+ {g:"Tech and fun",id:"care",name:"Personal care and gym",t:"w",col:"#b08900",q:"Haircuts, toiletries, gym",o:[["Basics","",25],["Average","Gym membership",70],["Premium","Salon, trainer",160]]},
+ {g:"Tech and fun",id:"gift",name:"Gifts and holidays",t:"w",col:"#c2255c",q:"Birthdays, holidays, weddings",o:[["Small","",25],["Average","",75],["Generous","",200]]},
+ {g:"Future you",id:"give",name:"Giving",t:"w",col:"#5c940d",q:"Church, charity, helping others",o:[["None right now","",0],["A little","",25],["A tenth of my pay","",-0.1]]},
+ {g:"Future you",id:"save",name:"Savings account",t:"s",col:"#1d9a5b",q:"Pay yourself first: a share of take-home pay. Earns 4% interest.",o:[["Nothing","",0],["5%","",-0.05],["10%","",-0.10],["15%","",-0.15],["20%","",-0.20]]},
+ {g:"Future you",id:"k",name:"401(k) retirement",t:"s",col:"#2b8a3e",q:"Comes out before taxes. Your employer adds 50¢ per $1, up to 6%.",pre:1,o:[["Nothing","You miss free money",0],["3%","",.03],["6%","Get the full match",.06],["10%","",.10]]},
+ {g:"Future you",id:"hp",name:"Health insurance",t:"n",col:"#c92a2a",q:"Comes out before taxes. A cheaper plan means you pay more when you get sick.",pre:1,o:[["Basic plan","Pay the first $3,000 of bills",60],["Standard plan","Pay the first $1,000 of bills",150]]}
+];
+const $=id=>document.getElementById(id);
+const money=n=>(n<0?"-":"")+"$"+Math.round(Math.abs(n)).toLocaleString("en-US");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],MONL=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const st={c:10,city:0,hh:0,pet:0,goal:"fund",custom:null,p:{house:1,util:1,rins:0,car:1,groc:1,eat:1,phone:1,net:1,subs:1,fun:1,clothes:1,care:1,gift:1,give:0,save:2,k:2,hp:1}};
+
+function fedTax(t,file,kids){const B={s:[12400,50400,105700,201775],m:[24800,100800,211400,403550],h:[17700,67450,105700,201750]}[file];const sd={s:16100,m:32200,h:24150}[file];const x=Math.max(0,t-sd);const r=[.10,.12,.22,.24,.32];let tax=0,lo=0;[...B,1e12].forEach((hi,i)=>{if(x>lo)tax+=(Math.min(x,hi)-lo)*r[i];lo=hi});return{tax:Math.max(0,tax-2200*kids),sd}}
+function job(){return st.c===-1?(st.custom||["Your own job",45000,"Your choice",0]):careers[st.c]}
+function calc(raise){
+ const [nm,sal0,ed,loan]=job();const sal=sal0*(raise||1);const city=cities[st.city],hh=hhs[st.hh];
+ const gross=sal+hh.partner;const kPct=cats.find(c=>c.id==="k").o[st.p.k][2];
+ const k=sal*kPct,match=sal*Math.min(kPct,.06)*.5;
+ const hpBase=cats.find(c=>c.id==="hp").o[st.p.hp][2];const prem=hpBase*hh.hp*12;
+ const f=fedTax(gross-k-prem,hh.file,hh.kids);const fica=gross*.0765;const state=Math.max(0,gross-k-prem-f.sd)*city[2];
+ const take=(gross-k-prem-f.tax-fica-state)/12;
+ const om=1+(city[1]-1)*.3;
+ const items=[];
+ for(const c of cats){if(c.pre)continue;let v=c.o[st.p[c.id]][2];
+  if(c.id==="util"){v=v*[0,90,130,160,200,280,300][st.p.house]*om}
+  else if(v<0)v=-v*take;
+  else if(c.m==="city")v*=city[1];
+  else if(c.m==="food")v*=hh.food*om;
+  else if(c.m==="ph")v*=hh.ph;
+  else v*=om;
+  items.push({id:c.id,name:c.name,t:c.t,col:c.col,cost:Math.round(v)})}
+ if(st.pet)items.splice(3,0,{id:"pet",name:"Pet food and care",t:"n",col:"#a61e4d",cost:Math.round(120*om)});
+ if(hh.kids)items.splice(3,0,{id:"kid",name:"Childcare",t:"n",col:"#862e9c",cost:Math.round(1625*city[1])});
+ if(loan)items.push({id:"loan",name:"Student loan",t:"n",col:"#5a6072",cost:loan});
+ const spend=items.reduce((a,b)=>a+b.cost,0);
+ const sv=items.find(i=>i.id==="save").cost;
+ return{nm,sal,ed,loan,gross,partner:hh.partner,k,match,prem,fed:f.tax,fica,state,take,items,spend,sv,left:take-spend,city,hh};
+}
+
+function renderTop(){
+ const r=calc();
+ $("jobName").textContent=r.nm;$("jobPay").textContent=money(r.sal);$("jobEd").textContent=r.ed;$("pick").value=st.c;
+ $("customRow").classList.toggle("hide",st.c!==-1);
+ $("take").textContent=money(r.take);$("spend").textContent=money(r.spend);
+ const L=$("left");L.textContent=money(r.left);L.className="left "+(r.left<0?"neg":"pos");$("miniV").textContent=money(r.left);
+ $("verdict").textContent=r.left<0?"You're short every month. Something has to change.":r.left<150?(r.sv?"You make it, barely. One surprise could sink you.":"You make it, barely, with nothing saved."):r.sv?"You can afford this life, and you're saving.":"You can afford it, but you're not saving anything.";
+ const scale=Math.max(r.take,r.spend);
+ $("bar").innerHTML=r.items.filter(i=>i.cost>0).map(i=>{const w=i.cost/scale*100;return`<div class="seg" style="width:${w}%;background:${i.col}" title="${esc(i.name)}: ${money(i.cost)}">${w>9?money(i.cost):""}</div>`}).join("")+`<div class="mark" style="left:calc(${r.take/scale*100}% - 1.5px)"></div>`;
+ $("bar").setAttribute("aria-label",`Take-home ${money(r.take)}, spending ${money(r.spend)}`);
+ $("markl").innerHTML=`<span style="left:${Math.min(Math.max(r.take/scale*100,16),84)}%">Paycheck runs out here</span>`;
+ $("legend").innerHTML=r.items.filter(i=>i.cost>0).map(i=>`<div><i style="background:${i.col}"></i><span>${esc(i.name)}</span><b>${money(i.cost)}</b></div>`).join("");
+ const sum=t=>r.items.filter(i=>i.t===t).reduce((a,b)=>a+b.cost,0);
+ const base=r.take+r.k/12;const needs=sum("n")/base,wants=sum("w")/base,saves=(sum("s")+r.k/12)/base;
+ const pc=x=>Math.round(x*100)+"%";
+ $("rule").innerHTML=[["Needs",needs,needs<=.5,"Goal: 50% or less"],["Wants",wants,wants<=.3,"Goal: 30% or less"],["Saving",saves,saves>=.2,"Goal: 20% or more"]].map(([n,v,ok,g])=>`<div><small>${n}</small><b class="${ok?"ok":"no"}">${pc(v)}</b><small>${g} (the 50/30/20 rule)</small></div>`).join("");
+ const m=n=>money(n/12);
+ $("stub").innerHTML=`<tr><td>Your gross pay (salary ÷ 12)</td><td>${m(r.sal)}</td></tr>`+(r.partner?`<tr><td>Partner's gross pay</td><td>${m(r.partner)}</td></tr>`:"")+`<tr><td>401(k) retirement (before taxes)</td><td>−${m(r.k)}</td></tr><tr><td>Health insurance (before taxes)</td><td>−${m(r.prem)}</td></tr><tr><td>Federal income tax${r.hh.kids?" (after child tax credit)":""}</td><td>−${m(r.fed)}</td></tr><tr><td>Social Security and Medicare (7.65%)</td><td>−${m(r.fica)}</td></tr><tr><td>State income tax (${r.city[2]?(r.city[2]*100).toFixed(1)+"%":"none in this state"})</td><td>−${m(r.state)}</td></tr><tr class="t"><td>Take-home pay</td><td>${money(r.take)}</td></tr>`+(r.match?`<tr><td>Free money: employer 401(k) match</td><td>+${m(r.match)}</td></tr>`:"");
+ return r;
+}
+function renderCats(){
+ const r=calc();const groups=[...new Set(cats.map(c=>c.g))];
+ const extra=[];if(r.hh.kids)extra.push(`Childcare for your child adds about ${money(r.items.find(i=>i.id==="kid").cost)} a month.`);if(st.pet)extra.push(`Your pet adds about ${money(r.items.find(i=>i.id==="pet").cost)} a month for food and care.`);if(r.loan)extra.push(`Your training (${r.ed.toLowerCase()}) comes with a student loan payment of about ${money(r.loan)} a month. You can't skip it.`);
+ $("cats").innerHTML=groups.map(g=>`<div class="grp"><h3>${g}</h3><div class="grid">${cats.filter(c=>c.g===g).map(c=>{const it=r.items.find(i=>i.id===c.id);
+  return`<div class="cat"><h4><i style="background:${c.col}"></i>${c.name}<em class="${c.t}">${{n:"need",w:"want",s:"saving"}[c.t]}</em></h4>${c.q?`<div class="q">${c.q}</div>`:'<div class="q"></div>'}<div class="opts">${c.o.map((o,k)=>`<button type="button" class="opt" data-c="${c.id}" data-k="${k}" aria-pressed="${st.p[c.id]===k}"><span>${o[0]}${o[1]?`<small>${o[1]}</small>`:""}</span><b>${optCost(c,o,r)}</b></button>`).join("")}</div></div>`}).join("")}</div>${g==="Home"&&extra.length?`<p class="auto">${extra.join(" ")}</p>`:""}</div>`).join("");
+}
+function optCost(c,o,r){const v=o[2];const om=1+(r.city[1]-1)*.3;
+ if(c.id==="util")return money(v*[0,90,130,160,200,280,300][st.p.house]*om);
+ if(c.id==="k")return v?money(r.sal*v/12)+" pre-tax":"$0";
+ if(c.id==="hp")return money(v*r.hh.hp)+" pre-tax";
+ if(v<0)return money(-v*r.take);
+ if(c.m==="city")return money(v*r.city[1]);if(c.m==="food")return money(v*r.hh.food*om);if(c.m==="ph")return money(v*r.hh.ph);return money(v*om)}
+function render(){renderTop();renderCats()}
+
+/* ---------- the year ---------- */
+let Y;
+function newYear(){Y={m:0,chk:500,sav:0,cc:0,cs:680,k:0,raise:1,hist:[],log:[],pending:null,done:false,worst:null,interest:0}}
+function payCost(x){let left=x;const a=Math.min(Math.max(Y.chk,0),left);Y.chk-=a;left-=a;const b=Math.min(Y.sav,left);Y.sav-=b;left-=b;Y.cc+=left;const parts=[];if(a)parts.push(money(a)+" from checking");if(b)parts.push(money(b)+" from savings");if(left)parts.push(money(left)+" on your credit card");return parts.join(", ")}
+function evPool(r){
+ const car=st.p.car,ded=st.p.hp===0?3000:1000,ins=st.p.rins===0;const day=r.sal/260;
+ const P=[
+  {w:2,f:()=>car===0?{t:"Your bike gets stolen",c:350,d:"You need a new one to get to the bus stop."}:{t:"Your car breaks down",c:[0,1400,650,250,300][car],d:["","Old cars need big repairs: new transmission parts.","Brakes and a new battery.","Under warranty, but you pay for tires.","Under warranty, but you pay for tires."][car]}},
+  {w:1.4,f:()=>({t:"Trip to the emergency room",c:Math.min(ded,2600),d:`A bad sprain. Your plan makes you pay the first ${money(ded)} of medical bills.`})},
+  {w:1,f:()=>({t:"Someone breaks into your place",c:ins?2200:500,d:ins?"No renters insurance, so you replace your laptop and TV yourself.":"Renters insurance covers it after your $500 deductible."})},
+  {w:1,f:()=>({t:"Your phone screen shatters",c:280,d:"Dropped it in the parking lot."})},
+  {w:.8,f:()=>({t:"Your laptop dies",c:650,d:"You need it for work and school."})},
+  {w:.8,f:()=>({t:"A friend's wedding",c:300,d:"Gift, outfit and gas to get there."})},
+  {w:car?1:0,f:()=>({t:"Speeding ticket",c:180,d:"15 over in a school zone."})},
+  {w:st.pet?1.2:0,f:()=>({t:"Emergency vet visit",c:800,d:"Your pet ate something it shouldn't have."})},
+  {w:r.hh.kids?1.4:0,f:()=>({t:"Your child is sick for a week",c:Math.round(day*3),d:"No paid sick days left, so you miss 3 days of pay."})},
+  {w:1,f:()=>({t:"Bonus at work!",c:-Math.round(r.sal*.015/10)*10,d:"Your boss noticed your hard work."})},
+  {w:.7,f:()=>({t:"Birthday money",c:-100,d:"Thanks, Grandma!"})},
+  {w:1,f:()=>({t:"Overtime is offered",ch:[["Work 20 extra hours",-Math.round(day/8*1.5*20*.75)],["Skip it, I need rest",0]],d:"Time-and-a-half pay (after taxes) if you give up two weekends."})},
+  {w:1.1,f:()=>({t:"Friends plan a road trip",ch:[["Go!",650],["Stay home",0]],d:"Gas, hotel and food for 4 days."})},
+  {w:1,f:()=>({t:"Big sale on a 75-inch TV",ch:[["Buy it",700],["Pass",0]],d:"It's a really good deal..."})},
+  {w:1,f:()=>({t:"Concert tickets",ch:[["Buy two tickets",240],["Skip it",0]],d:"Your favorite artist is coming to town."})},
+  {w:.9,f:()=>({t:"Quiet month",c:0,d:"Nothing unusual happened. Enjoy it!"})}
+ ].filter(e=>e.w>0);
+ let t=P.reduce((a,e)=>a+e.w,0)*Math.random();for(const e of P){t-=e.w;if(t<=0)return e.f()}return P[0].f();
+}
+function fixedEvent(m,r){
+ if(m===3){const refund=Math.round((r.fed*.07)/10)*10+150;return{t:"Tax refund!",c:-refund,d:"Too much tax came out of your checks last year, so you get some back."}}
+ if(m===6)return{t:"Performance review: 3% raise",c:0,d:"Your pay goes up 3% for the rest of the year.",raise:1};
+ if(m===11)return{t:"The holidays",c:Math.round([150,350,700][st.p.gift]*(1+r.hh.kids*.6)),d:"Gifts, travel and food on top of your normal gift budget."};
+ return null;
+}
+function stepMonth(){
+ if(Y.done||Y.pending)return;
+ const r=calc(Y.raise);const m=Y.m;
+ const ccInt=Y.cc*.02;if(ccInt>0){Y.cc+=ccInt;Y.interest+=ccInt}
+ Y.chk+=r.take-(r.spend-r.sv);Y.sav=Y.sav*(1+.04/12)+r.sv;Y.k+=(r.k+r.match)/12;
+ let how="";if(Y.chk<0){const short=-Y.chk;Y.chk=0;how=payCost(short);Y.log.unshift([MON[m]+": short on bills",-short])}
+ let e=fixedEvent(m,r)||evPool(r);
+ if(e.raise)Y.raise=1.03;
+ if(e.ch){Y.pending={e,m};showMonth(e,null,how);return}
+ finishMonth(e,e.c,how);
+}
+function finishMonth(e,cost,how){
+ const m=Y.m;let msg="";
+ if(cost>0)msg=payCost(cost);else if(cost<0){Y.chk+=-cost;msg="Added to checking."}
+ // pay down card with extra checking above a $300 cushion
+ if(Y.cc>0&&Y.chk>300){const p=Math.min(Y.cc,Y.chk-300);Y.cc-=p;Y.chk-=p}
+ Y.cs+=Y.cc===0?5:Y.cc<900?-2:Y.cc<3000?-12:-35;
+ if(Y.cc>3000)msg+=" You went over your $3,000 card limit: fees and a big credit score drop.";
+ Y.cs=Math.max(300,Math.min(850,Math.round(Y.cs)));
+ if(cost>0&&(!Y.worst||cost>Y.worst[1]))Y.worst=[e.t,cost];
+ Y.log.unshift([MON[m]+": "+e.t,-cost]);
+ Y.hist.push({up:Y.chk+Y.sav,dn:Y.cc});
+ Y.m++;if(Y.m>=12)Y.done=true;
+ showMonth(e,cost,(how?"Bills were short: "+how+". ":"")+msg);
+ drawYear();if(Y.done)report();
+}
+function showMonth(e,cost,how){
+ const m=Y.pending?Y.pending.m:Y.m-1;
+ const amt=cost==null?"":cost>0?`<div class="amt minus">−${money(cost)}</div>`:cost<0?`<div class="amt plus">+${money(-cost)}</div>`:"";
+ $("mcard").innerHTML=`<div class="mo">${MONL[m]}</div><div class="ev">${esc(e.t)}</div>${amt}<p>${esc(e.d)}</p>${how?`<p class="how">${esc(how)}</p>`:""}`;
+ $("choiceBtns").innerHTML=e.ch&&cost==null?e.ch.map((c,i)=>`<button class="btn ${i?"line":"blue"}" type="button" data-i="${i}">${esc(c[0])}${c[1]>0?" ("+money(c[1])+")":c[1]<0?" (+"+money(-c[1])+")":""}</button>`).join(""):"";
+ drawYear();
+}
+$("choiceBtns").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!Y.pending)return;const {e:ev}=Y.pending;const c=ev.ch[+b.dataset.i];Y.pending=null;finishMonth({t:ev.t+": "+c[0].toLowerCase(),d:ev.d},c[1],"")});
+function drawYear(){
+ $("bChk").textContent=money(Y.chk);$("bSav").textContent=money(Y.sav);$("bCC").textContent=money(Y.cc);$("bCS").textContent=Y.cs;
+ $("bCC").style.color=Y.cc>0?"var(--red)":"";
+ const mx=Math.max(1000,...Y.hist.map(h=>Math.max(h.up,h.dn)));
+ $("chart").innerHTML=MON.map((_,i)=>{const h=Y.hist[i];return`<div class="col${i===Y.m&&!Y.done?" now":""}"><div class="up"><div style="height:${h?Math.max(h.up/mx*100,h.up>0?2:0):0}%"></div></div><div class="dn"><div style="height:${h?h.dn/mx*100:0}%"></div></div></div>`}).join("");
+ $("mlab").innerHTML=MON.map(x=>`<span>${x}</span>`).join("");
+ $("log").innerHTML=Y.log.map(([t,v])=>`<div><span>${esc(t)}</span><b style="color:${v<0?"var(--red)":v>0?"var(--grn)":"inherit"}">${v?(v>0?"+":"−")+money(Math.abs(v)):"$0"}</b></div>`).join("");
+ $("next").textContent=Y.done?"Year complete":Y.m===0?"Start January":"Next: "+MONL[Y.m];
+ $("next").disabled=Y.done||!!Y.pending;$("fast").disabled=Y.done||!!Y.pending;
+}
+$("next").addEventListener("click",stepMonth);
+$("fast").addEventListener("click",()=>{let n=0;while(!Y.done&&!Y.pending&&n++<12)stepMonth()});
+$("reset").addEventListener("click",()=>{newYear();$("mcard").innerHTML='<div class="mo">Ready?</div><div class="ev">Your year starts with $500 in checking.</div><p class="how">Set your budget above, then start January. Your credit card limit is $3,000.</p>';$("choiceBtns").innerHTML="";$("reportSec").classList.add("hide");drawYear()});
+
+function grade(x,cuts){return["A","B","C","D"][cuts.findIndex(c=>x>=c)]||"F"}
+function report(){
+ const r=calc(Y.raise);const bills=r.spend-r.sv-r.items.filter(i=>i.t==="w").reduce((a,b)=>a+b.cost,0);
+ const cash=Y.sav+Y.chk-Y.cc;const months=Math.max(0,cash)/bills;
+ const g=goals.find(x=>x[0]===st.goal);
+ const goalMet={fund:months>=3,car:cash>=5000,trip:cash>=2000,nodebt:Y.cc<1,big:cash>=10000}[st.goal];
+ const base=r.take+r.k/12;const sv=(r.sv+r.k/12)/base;
+ const G=[
+  ["Emergency fund",grade(months,[3,2,1,.25]),`${months.toFixed(1)} months of bills saved (goal: 3)`],
+  ["Credit score",grade(Y.cs,[740,700,660,620]),`${Y.cs}: ${Y.cs>=740?"excellent":Y.cs>=670?"good":Y.cs>=580?"fair":"poor"}`],
+  ["Debt",Y.cc<1?"A":Y.cc<500?"C":Y.cc<2000?"D":"F",Y.cc<1?"No credit card debt":`${money(Y.cc)} on your card. Interest cost you ${money(Y.interest)} this year.`],
+  ["Saving rate",grade(sv,[.2,.15,.1,.05]),`${Math.round(sv*100)}% of your pay went to savings and retirement`],
+  ["Your goal",goalMet?"A":"F",(goalMet?"Reached: ":"Missed: ")+g[1]]
+ ];
+ $("grades").innerHTML=G.map(([n,L,d])=>`<div class="gr"><div class="L g${L}">${L}</div><b>${n}</b><span>${esc(d)}</span></div>`).join("");
+ $("nw").innerHTML=`You ended the year with <b>${money(cash)}</b> in the bank after paying off your card${cash<0?" (that's negative: you owe more than you have)":""}, plus <b>${money(Y.k)}</b> in your 401(k) retirement account.${Y.worst?` Your most expensive surprise was <b>${esc(Y.worst[0].toLowerCase())}</b> (${money(Y.worst[1])}).`:""}`;
+ $("reportSec").classList.remove("hide");
+}
+
+/* ---------- setup ---------- */
+$("pick").innerHTML=careers.map((c,i)=>`<option value="${i}">${c[0]} (${money(c[1])})</option>`).join("")+'<option value="-1">My own career (type it in)</option>';
+$("city").innerHTML=cities.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join("");
+$("hh").innerHTML=hhs.map((h,i)=>`<option value="${i}">${h.n}</option>`).join("");
+$("goal").innerHTML=goals.map(g=>`<option value="${g[0]}">${g[1]}</option>`).join("");
+$("pick").addEventListener("change",e=>{st.c=+e.target.value;render()});
+const cust=()=>{const n=$("cName").value.trim()||"Your own job",p=Math.min(500000,Math.max(10000,+$("cPay").value||45000));st.custom=[n,p,"Your choice",0];render()};
+$("cName").addEventListener("input",cust);$("cPay").addEventListener("input",cust);
+$("city").addEventListener("change",e=>{st.city=+e.target.value;render()});
+$("hh").addEventListener("change",e=>{st.hh=+e.target.value;render()});
+$("pet").addEventListener("change",e=>{st.pet=+e.target.value;render()});
+$("goal").addEventListener("change",e=>{st.goal=e.target.value});
+$("draw").addEventListener("click",()=>{let n;do n=Math.floor(Math.random()*careers.length);while(n===st.c);st.c=n;render()});
+$("cats").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;st.p[b.dataset.c]=+b.dataset.k;render()});
+const io=new IntersectionObserver(es=>{for(const x of es)$("mini").classList.toggle("on",!x.isIntersecting)});io.observe(document.querySelector(".pay"));
+
+$("copy").addEventListener("click",()=>{
+ const r=calc(Y.raise);
+ const lines=[`CAN I AFFORD THIS LIFE? — my results`,`Career: ${r.nm} (${money(r.sal)}/yr, ${r.ed})`,`City: ${r.city[0]} | Household: ${r.hh.n}${st.pet?" + a pet":""}`,`Goal: ${goals.find(g=>g[0]===st.goal)[1]}`,`Take-home pay: ${money(r.take)}/month`,``,`MY BUDGET`,...cats.filter(c=>!c.pre).map(c=>`${c.name}: ${c.o[st.p[c.id]][0]} — ${money(r.items.find(i=>i.id===c.id).cost)}`),...r.items.filter(i=>["kid","pet","loan"].includes(i.id)).map(i=>`${i.name}: ${money(i.cost)}`),`401(k): ${cats.find(c=>c.id==="k").o[st.p.k][0]} | Health plan: ${cats.find(c=>c.id==="hp").o[st.p.hp][0]}`,`Left over each month: ${money(r.left)}`];
+ if(Y.done){lines.push(``,`MY YEAR`,...Y.log.slice().reverse().map(([t,v])=>`${t}: ${v>0?"+":v<0?"-":""}${money(Math.abs(v))}`),``,`REPORT CARD`,...[...$("grades").querySelectorAll(".gr")].map(g=>`${g.querySelector("b").textContent}: ${g.querySelector(".L").textContent} — ${g.querySelector("span").textContent}`),$("nw").textContent)}
+ else lines.push(``,`(I haven't finished living the year yet.)`);
+ lines.push(``,`1. ${$("r1").value||"(no answer)"}`,`2. ${$("r2").value||"(no answer)"}`,`3. ${$("r3").value||"(no answer)"}`);
+ const txt=lines.join("\n");
+ const fb=()=>{const t=$("fallback");t.value=txt;t.style.display="block";t.focus();t.select();$("copied").textContent="Select all and copy the text below."};
+ try{navigator.clipboard.writeText(txt).then(()=>{$("copied").textContent="Copied! Paste it into Google Classroom."},fb)}catch(e){fb()}
+});
+
+newYear();render();drawYear();
+}
+</script>
+</body>
+</html>
