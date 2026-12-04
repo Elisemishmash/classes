@@ -76,6 +76,30 @@ a.card:hover{transform:translateY(-4px);box-shadow:0 18px 36px -20px rgba(15,92,
 .ctab:hover{background:#f3f5f8}
 .ctab.on{background:#0f5c4a;color:#fff}.ctab.on span{background:rgba(255,255,255,.2);color:#fff}
 .tabnote{margin:6px 4px 14px;color:#667;font-size:15px}
+.day{border-bottom:1px solid var(--line);scroll-margin-top:90px}
+.day:last-of-type{border-bottom:0}
+.dayhead{display:flex;align-items:center;gap:12px;padding:14px 22px 8px;flex-wrap:wrap}
+.daynum{flex:none;font:800 13px/1 Outfit,sans-serif;text-transform:uppercase;letter-spacing:.04em;background:var(--mint);color:var(--green);border-radius:99px;padding:6px 11px}
+.daytitle{flex:1;min-width:160px}.daytitle b{font-size:17px}.daytitle small{color:var(--muted);font-size:13px;margin-left:6px;white-space:nowrap}
+.daynote{margin:0 22px 10px;color:var(--muted);font-size:15px;white-space:pre-line}
+.day .item{padding-left:34px}
+.day.today{background:#fffaf0;box-shadow:inset 4px 0 0 var(--sun)}
+.day.today .daynum{background:var(--sun);color:var(--ink)}
+.todaytag{display:inline-block;font-size:12px;font-weight:800;background:var(--sun);color:var(--ink);border-radius:99px;padding:2px 9px;margin-left:8px;vertical-align:2px}
+.daybtns{display:flex;gap:8px;flex-wrap:wrap;padding:4px 22px 14px 34px}
+.dayrow{border-bottom:1px solid var(--line)}.dayrow .irow{border-bottom:0}
+.daysel{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:0 22px 10px;font-size:13px;font-weight:600;color:var(--muted)}
+.daysel select{font:inherit;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:5px 8px;background:#fff;max-width:260px}
+.plansetup{padding:16px 22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--muted);border-bottom:1px solid var(--line);font-size:15px}
+.subhead{padding:12px 22px 4px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.daytag{display:inline-block;font-size:12px;font-weight:700;background:#eef1f5;color:#4b5563;border-radius:99px;padding:2px 9px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+.todaybar{display:flex;width:100%;align-items:center;gap:12px;background:#fff6d8;border:2px solid var(--sun);border-radius:var(--r);padding:14px 18px;margin:0 0 16px;font:inherit;font-weight:700;color:var(--ink);text-align:left;cursor:pointer}
+.todaybar span{flex:1}
+.qotd{margin:4px 22px 12px 34px;background:#f3f8ff;border:1.5px solid #cfe0f5;border-radius:14px;padding:14px 16px}
+.qotd h4{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#2a5d93}
+.qotd p{margin:0 0 10px;font-weight:600;white-space:pre-line}
+.qotd textarea{width:100%;min-height:80px;font:inherit;border:1.5px solid #cfe0f5;border-radius:10px;padding:10px;background:#fff;box-sizing:border-box}
+.qotd .qrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.qotd .qrow small{color:var(--muted)}
 .uchips{margin-top:8px}.uchips .chip{font-size:13px;padding:6px 12px;min-height:36px}
 .ugroup{margin:6px 0 22px}.uhead{font-size:18px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
 .uhead span{font-size:12px;font-weight:800;background:#e9eef3;border-radius:99px;padding:2px 9px;color:#4b5563}
@@ -295,6 +319,13 @@ function releaseFrom(v, old) {
   const o = old || ""; return o && o !== "draft" && o <= todayStr() ? o : todayStr();   // already out: keep its date
 }
 /* Due dates (assignments): "2026-12-12" or "" */
+/* Unit plans: a unit can be broken into days or weeks. Each day: { id, title, note, date }. Items and assignments point at a day by id. */
+const planDays = u => u && (u.plan === "days" || u.plan === "weeks") ? (u.days || []) : [];
+const dayWord = u => u && u.plan === "weeks" ? "Week" : "Day";
+function dayName(u, yi) { return dayWord(u) + " " + (yi + 1); }
+function dayIsToday(u, d) { if (!d.date) return false; const n = -daysUntil(d.date); return u.plan === "weeks" ? n >= 0 && n < 7 : n === 0; }
+function dayDate(u, d) { return d.date ? (u.plan === "weeks" ? "Week of " + niceDate(d.date).replace(/^\w+, /, "") : niceDate(d.date)) : ""; }
+function dayTag(u, id) { const days = planDays(u), yi = days.findIndex(d => d.id === id); return yi < 0 ? "" : `<span class="daytag">${dayName(u, yi)}</span>`; }
 const daysUntil = d => Math.round((new Date(d + "T12:00:00") - new Date(todayStr() + "T12:00:00")) / 864e5);
 function dueBadge(x) {
   if (!x.due) return "";
@@ -441,6 +472,10 @@ function confirmAction(title, text, yes, onYes) {
 $("mf").addEventListener("submit", e => { e.preventDefault(); if (modalSave) modalSave(); });
 $("modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("modal").classList.contains("open")) closeModal(); });
+/* Unit plan tab: the "Day" dropdown on each item puts it on a day */
+document.addEventListener("change", e => { const sel = e.target.closest && e.target.closest("select[data-day]"); if (!sel || !EDIT) return;
+  const d = sel.dataset, x = d.m === "sim" ? DATA.sims[d.s] : DATA.classes[d.c].units[d.u].items[d.i]; if (!x) return;
+  change(() => { x.day = sel.value; }, sel.value ? "Moved to " + sel.options[sel.selectedIndex].text.split(" · ")[0] : "Taken off its day"); });
 
 /* ---------- Edit actions ---------- */
 const slug = s => (s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "class");
@@ -449,6 +484,12 @@ const simOptions = () => [["", "None. Use the link above."], ...DATA.sims.map(s 
 /* Units of every class, for placing an assignment in its class's curriculum */
 const unitOptions = () => [["", "Not in a unit (listed under the class's assignments)"], ...DATA.classes.flatMap(c => c.units.map(u => [u.id, c.name + " › " + u.title]))];
 
+function unitSave(u, v) {
+  const n = v.count === "" ? 0 : Number(v.count);
+  if (!Number.isInteger(n) || n < 0 || n > 60) return { k: "count", msg: "Type a whole number from 0 to 60." };
+  u.title = v.title; u.about = v.about; u.plan = v.plan || "";
+  if (u.plan) { u.days = u.days || []; while (u.days.length < (n || (u.days.length ? 0 : 5))) u.days.push({ id: newId(), title: "", note: "", date: "" }); }
+}
 const F = {
   site: [
     { k: "title", label: "Site name", req: true },
@@ -465,7 +506,13 @@ const F = {
     { k: "color", label: "Color", type: "select", options: COLOR_OPTS },
     { k: "icon", label: "Picture", type: "select", options: ICON_OPTS }
   ],
-  unit: [ { k: "title", label: "Unit name", req: true, ph: "Budgeting" }, { k: "about", label: "Short description", type: "textarea" } ],
+  unit: [ { k: "title", label: "Unit name", req: true, ph: "Budgeting" }, { k: "about", label: "Short description", type: "textarea" },
+    { k: "plan", label: "Break this unit into", type: "select", options: [["", "Nothing. Keep one list."], ["days", "Days"], ["weeks", "Weeks"]], help: "Days or weeks show up on the class's Unit plan tab." },
+    { k: "count", label: "How many days or weeks?", ph: "10", help: "You can add, name, date and reorder them after. A smaller number here never deletes any." } ],
+  day: w => [ { k: "title", label: "What's this " + w.toLowerCase() + " about?", ph: w === "Week" ? "Building a budget" : "Needs vs. wants" },
+    { k: "date", label: w === "Week" ? "Week of (optional)" : "Date (optional)", type: "date", help: w === "Week" ? "Pick the Monday. Students see \u201cThis week\u201d during it." : "Students see \u201cToday\u201d on this day." },
+    { k: "note", label: "Plan or agenda (students see this)", type: "textarea", help: "For example: Bell ringer, notes slides 10–18, start the budget sort." },
+    { k: "question", label: "Question of the day (optional)", type: "textarea", ph: "What's one thing you spent money on this week that you didn't plan to?", help: "Students type an answer here, then copy it into Google Classroom. Answers aren't saved on this site." } ],
   item: () => [
     { k: "label", label: "Name", req: true, ph: "Budgeting basics slides" },
     { k: "kind", label: "Type", type: "select", options: KINDS.map(k => [k, k]) },
@@ -525,19 +572,35 @@ const ACT = {
     if (location.hash.includes(c.id)) location.hash = "#/";
   }, "Class deleted")),
   "move-class": d => change(() => move(DATA.classes, +d.c, +d.d), "Moved"),
-  "add-unit": d => openForm("Add a unit", F.unit, {}, v => change(() => DATA.classes[d.c].units.push({ id: newId(), title: v.title, about: v.about, items: [] }), "Unit added")),
-  "edit-unit": d => { const u = DATA.classes[d.c].units[d.u]; openForm("Edit unit", F.unit, u, v => change(() => Object.assign(u, v)), () => ACT["del-unit"](d)); },
+  "add-unit": d => openForm("Add a unit", F.unit, {}, v => { const u = { id: newId(), title: "", about: "", items: [] }, r = unitSave(u, v); if (r) return r; change(() => DATA.classes[d.c].units.push(u), "Unit added"); }),
+  "edit-unit": d => { const u = DATA.classes[d.c].units[d.u]; openForm("Edit unit", F.unit, { ...u, plan: u.plan || "", count: planDays(u).length || "" }, v => { const copy = clone(u), r = unitSave(copy, v); if (r) return r; change(() => Object.assign(u, copy)); }, () => ACT["del-unit"](d)); },
+  "set-plan": d => { const u = DATA.classes[d.c].units[d.u]; change(() => { u.plan = d.p; u.days = u.days || []; if (!u.days.length) for (let k = 0; k < 5; k++) u.days.push({ id: newId(), title: "", note: "", date: "" }); }, "Broken into " + d.p + ". Add a title, date or note to each one."); },
+  "add-day": d => { const u = DATA.classes[d.c].units[d.u], w = dayWord(u); openForm("Add " + w.toLowerCase() + " " + (planDays(u).length + 1), F.day(w), {}, v => { if (v.date && !/^\d{4}-\d{2}-\d{2}$/.test(v.date)) return { k: "date", msg: "Pick a date." }; change(() => { u.days = u.days || []; u.days.push({ id: newId(), ...v }); }, w + " added"); }); },
+  "edit-day": d => { const u = DATA.classes[d.c].units[d.u], day = u.days[d.y]; openForm("Edit " + dayName(u, +d.y), F.day(dayWord(u)), day, v => { if (v.date && !/^\d{4}-\d{2}-\d{2}$/.test(v.date)) return { k: "date", msg: "Pick a date." }; change(() => Object.assign(day, v)); }, () => ACT["del-day"](d)); },
+  "del-day": d => { const c = DATA.classes[d.c], u = c.units[d.u], day = u.days[d.y];
+    confirmDelete(dayName(u, +d.y) + (day.title ? ` ("${day.title}")` : ""), () => change(() => { u.days.splice(d.y, 1);
+      u.items.concat(DATA.sims.filter(s => s.classId === c.id && s.unit === u.id)).forEach(x => { if (x.day === day.id) x.day = ""; }); }, dayWord(u) + " deleted. Its items are still in the unit.")); },
+  "move-day": d => change(() => move(DATA.classes[d.c].units[d.u].days, +d.y, +d.d), "Moved"),
+  "day-rel": d => { const c = DATA.classes[d.c], u = c.units[d.u], day = u.days[d.y];
+    const things = u.items.concat(DATA.sims.filter(s => s.classId === c.id && s.unit === u.id)).filter(x => x.day === day.id);
+    if (!things.length) return toast("Nothing is on this " + dayWord(u).toLowerCase() + " yet.");
+    change(() => things.forEach(x => { x.release = d.how === "draft" ? "draft" : (isLive(x) && x.release ? x.release : todayStr()); }), d.how === "draft" ? "Hidden" : "Released"); },
+  "copy-q": d => { const f = findDay(d.id); if (f) clip(f.d.question, "Question copied"); },
+  "copy-qa": d => { const f = findDay(d.id); if (!f) return; const a = (document.querySelector(`[data-qa="${CSS.escape(d.id)}"]`) || {}).value || "";
+    if (!a.trim()) return toast("Type your answer first.", true);
+    clip(`${f.u.title}, ${dayName(f.u, f.yi)}${f.d.title ? ": " + f.d.title : ""}\nQuestion: ${f.d.question}\nMy answer: ${a.trim()}`, "Copied. Paste it into Google Classroom."); },
+  "jump-today": d => { const el = document.getElementById(d.id); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); },
   "del-unit": d => confirmDelete(`the unit "${DATA.classes[d.c].units[d.u].title}" and its resources`, () => change(() => {
     const [u] = DATA.classes[d.c].units.splice(d.u, 1); DATA.sims.forEach(s => { if (s.unit === u.id) s.unit = ""; });   // its assignments stay in the class
   }, "Unit deleted")),
   "move-unit": d => change(() => move(DATA.classes[d.c].units, +d.u, +d.d), "Moved"),
-  "add-item": d => openForm("Add a resource", F.item(), { kind: "Slides", when: "now" }, v => { const it = {}; const r = itemSave(it)(v); if (r) return r; change(() => DATA.classes[d.c].units[d.u].items.push(it), "Resource added"); }),
+  "add-item": d => openForm("Add a resource", F.item(), { kind: "Slides", when: "now" }, v => { const it = d.day ? { day: d.day } : {}; const r = itemSave(it)(v); if (r) return r; change(() => DATA.classes[d.c].units[d.u].items.push(it), "Resource added"); }),
   "edit-item": d => { const it = DATA.classes[d.c].units[d.u].items[d.i];
     const isSim = simOptions().some(([val]) => val && val === it.url);
     openForm("Edit resource", F.item(), { ...it, ...releaseValues(it), url: isSim ? "" : it.url, sim: isSim ? it.url : "" }, v => { const copy = clone(it); const r = itemSave(copy)(v); if (r) return r; change(() => Object.assign(it, copy)); }, () => ACT["del-item"](d)); },
   "del-item": d => confirmDelete(`"${DATA.classes[d.c].units[d.u].items[d.i].label}"`, () => change(() => DATA.classes[d.c].units[d.u].items.splice(d.i, 1), "Resource deleted")),
   "move-item": d => change(() => move(DATA.classes[d.c].units[d.u].items, +d.i, +d.d), "Moved"),
-  "add-sim": d => { const s = {}; const ci = d && d.c != null ? +d.c : currentClassIndex(); const c = DATA.classes[ci];
+  "add-sim": d => { const s = d && d.day ? { day: d.day } : {}; const ci = d && d.c != null ? +d.c : currentClassIndex(); const c = DATA.classes[ci];
     openForm("Add an assignment", F.sim(), { type: "Simulation", when: "now", color: "sun", icon: "wallet", source: "file", classId: c ? c.id : (DATA.classes[0] || {}).id || "", unit: d && d.unit || "" },
       v => { const r = simSave(s)(v); if (r) return r; change(() => DATA.sims.push(s), "Assignment added"); }); },
   "edit-sim": d => { const s = DATA.sims[d.s]; const isFile = /^sims\//.test(s.url);
@@ -566,6 +629,7 @@ const ACT = {
       entries.push({ label: "Release on a date…", act: "rel-date", data: { ...data, m: d.m } });
       if (d.m === "sim") entries.push({ label: x.due ? "Change due date…" : "Set a due date…", act: "set-due", data });
     }
+    if (d.m === "day") entries.push("-", { label: "Release everything on this one", act: "day-rel", data: { ...data, how: "now" } }, { label: "Hide everything on this one", act: "day-rel", data: { ...data, how: "draft" } });
     if (d.m === "unit") entries.push("-", { label: "Release everything in this unit", act: "unit-rel", data: { ...data, how: "now" } }, { label: "Hide everything in this unit", act: "unit-rel", data: { ...data, how: "draft" } });
     entries.push("-", { label: "Delete", act: "del-" + d.m, data, del: true });
     showMenu(btn, entries);
@@ -591,9 +655,11 @@ const ACT = {
     openForm("Start a new trimester in " + c.name, [
       { k: "term", label: "Trimester name", req: true, ph: "Trimester 2, 2026–27", help: "Shown on the class page." },
       { k: "hide", label: "Assignments and resources", type: "select", options: [["yes", "Hide them all again (keep them as drafts to release as you go)"], ["no", "Leave them as they are"]] },
+      { k: "dates", label: "Dates in unit plans", type: "select", options: [["clear", "Clear them so I can set this trimester's dates"], ["keep", "Keep them"]] },
       { k: "pw", label: "Class password", type: "select", options: [["yes", "Make a new password (last trimester's students lose access)"], ["no", "Keep the same password"]] }
-    ], { term: c.term || "", hide: "yes", pw: "yes" }, v => {
+    ], { term: c.term || "", hide: "yes", dates: "clear", pw: "yes" }, v => {
       change(() => { c.term = v.term;
+        if (v.dates === "clear") c.units.forEach(u => (u.days || []).forEach(day => { day.date = ""; }));
         if (v.hide === "yes") { c.units.forEach(u => u.items.forEach(it => { it.release = "draft"; })); DATA.sims.forEach(s => { if (s.classId === c.id) s.release = "draft"; }); }
       }, "New trimester started");
       if (v.pw === "yes") api("set-password", { classId: c.id, password: "" }).then(r => { CODES = r.codes; render(true); toast("New class password: " + CODES[c.id] + ". Share it in Google Classroom."); }).catch(e => toast(cap(e.message) + ".", true));
@@ -616,7 +682,7 @@ const ACT = {
     if (!DATA.classes.length) return toast("Create a class first.");
     const ci = currentClassIndex();
     openForm("Add a unit", [{ k: "c", label: "Class", type: "select", options: DATA.classes.map((c, i) => [String(i), c.name]) }, ...F.unit], { c: String(ci >= 0 ? ci : 0) },
-      v => change(() => DATA.classes[+v.c].units.push({ id: newId(), title: v.title, about: v.about, items: [] }), "Unit added"));
+      v => { const u = { id: newId(), title: "", about: "", items: [] }, r = unitSave(u, v); if (r) return r; change(() => DATA.classes[+v.c].units.push(u), "Unit added"); });
   },
   "create-item": () => {
     const locs = locOptions();
@@ -720,6 +786,47 @@ function classCards() {
 let AFILTER = "", UFILTER = "";
 const TAB_A = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 3h7l5 5v13H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 13l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const TAB_R = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
+const TAB_P = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+/* One unit on the Unit plan tab: its days or weeks, with the resources and assignments put on each */
+function planUnit(c, ci, u, ui, show, head) {
+  const days = planDays(u), ids = new Set(days.map(d => d.id));
+  const things = [...u.items.map((it, ii) => ({ x: it, html: () => itemRow(it, ci, ui, ii, u.items.length, true), sel: { m: "item", c: ci, u: ui, i: ii } })),
+    ...DATA.sims.filter(s => s.classId === c.id && u.id && s.unit === u.id).map(s => ({ x: s, html: () => assignRow(s, ci, u.id, true), sel: { m: "sim", s: DATA.sims.indexOf(s) } }))].filter(t => show(t.x));
+  const dayOf = x => ids.has(x.day) ? x.day : "";
+  const opts = cur => `<option value="">Not on a ${dayWord(u).toLowerCase()} yet</option>` + days.map((d, yi) => `<option value="${esc(d.id)}" ${cur === d.id ? "selected" : ""}>${esc(dayName(u, yi) + (d.title ? " · " + d.title : ""))}</option>`).join("");
+  const row = t => !EDIT || !days.length ? t.html() : `<div class="dayrow">${t.html()}<label class="daysel">${dayWord(u)} <select data-day="1" ${Object.entries(t.sel).map(([k, v]) => `data-${k}="${v}"`).join(" ")}>${opts(dayOf(t.x))}</select></label></div>`;
+  let today = "";
+  const blocks = days.map((d, yi) => {
+    const mine = things.filter(t => dayOf(t.x) === d.id), isToday = dayIsToday(u, d);
+    // Students see a day once it has something released on it, once its date comes, or (with no date) once it has a note or question
+    if (!EDIT && !mine.length && !(d.date ? d.date <= todayStr() : d.note || d.question)) return "";
+    const elId = "day-" + d.id;
+    if (isToday) today = `<button class="todaybar" data-act="jump-today" data-id="${esc(elId)}"><span>${u.plan === "weeks" ? "This week" : "Today"}: ${esc(u.title)}, ${dayName(u, yi)}${d.title ? " · " + esc(d.title) : ""}</span>Go →</button>`;
+    return `<div class="day ${isToday ? "today" : ""}" id="${esc(elId)}"><div class="dayhead"><span class="daynum">${dayName(u, yi)}</span>
+      <div class="daytitle"><b>${esc(d.title || (EDIT ? "No title yet" : ""))}</b>${d.date ? `<small>${esc(dayDate(u, d))}</small>` : ""}${isToday ? `<span class="todaytag">${u.plan === "weeks" ? "This week" : "Today"}</span>` : ""}</div>${tools("day", { c: ci, u: ui, y: yi }, yi, days.length, dayWord(u).toLowerCase())}</div>
+      ${d.note ? `<p class="daynote">${esc(d.note)}</p>` : ""}${qotd(u, yi, d)}${mine.map(row).join("")}
+      ${EDIT ? `<div class="daybtns">${mine.length ? "" : `<span style="color:var(--muted);font-size:14px;align-self:center">Nothing on this ${dayWord(u).toLowerCase()} yet. Pick it from the ${dayWord(u)} menu on an item, or</span>`}<button class="eb" data-act="add-sim" data-c="${ci}" data-unit="${esc(u.id || "")}" data-day="${esc(d.id)}">+ Assignment</button><button class="eb" data-act="add-item" data-c="${ci}" data-u="${ui}" data-day="${esc(d.id)}">+ Resource</button></div>` : ""}</div>`;
+  }).join("");
+  const loose = things.filter(t => !dayOf(t.x));
+  if (!EDIT && !blocks && !loose.length) return { html: "" };
+  const setup = EDIT && !days.length ? `<div class="plansetup">Break this unit into <button class="eb" data-act="set-plan" data-c="${ci}" data-u="${ui}" data-p="days">Days</button><button class="eb" data-act="set-plan" data-c="${ci}" data-u="${ui}" data-p="weeks">Weeks</button></div>` : "";
+  const looseHtml = loose.length ? (days.length ? `<div class="subhead">${EDIT ? "Not on a " + dayWord(u).toLowerCase() + " yet" : "Also in this unit"}</div>` : "") + loose.map(row).join("") : "";
+  const addDay = EDIT && days.length ? `<div class="daybtns" style="padding-left:22px"><button class="eb" data-act="add-day" data-c="${ci}" data-u="${ui}">+ Add a ${dayWord(u).toLowerCase()}</button></div>` : "";
+  return { html: `<section class="unit">${head(u, ui)}${setup}${blocks}${addDay}${looseHtml}${!blocks && !looseHtml && EDIT && days.length === 0 ? `<div class="item soon"><span class="label">Nothing in this unit yet.</span></div>` : ""}</section>`, today };
+}
+/* Question of the day: students answer here and copy it into Google Classroom. The answer stays on their own device only. */
+const QKEY = id => "mishmash-qotd-" + id;
+function qGet(id) { try { return localStorage.getItem(QKEY(id)) || ""; } catch (e) { return ""; } }
+function qotd(u, yi, d) {
+  if (!d.question) return "";
+  const head = `<h4>Question of the day</h4><p>${esc(d.question)}</p>`;
+  if (TEACHER) return `<div class="qotd">${head}<div class="qrow"><button class="eb" data-act="copy-q" data-id="${esc(d.id)}">Copy question</button><small>Paste it into a Question post in Google Classroom, or show it here.</small></div></div>`;
+  return `<div class="qotd">${head}<label class="sr" for="qa-${esc(d.id)}" style="position:absolute;left:-9999px">Your answer</label><textarea id="qa-${esc(d.id)}" data-qa="${esc(d.id)}" placeholder="Type your answer…">${esc(qGet(d.id))}</textarea>
+    <div class="qrow"><button class="btn dark" style="min-height:40px;padding:8px 16px;font-size:14px" data-act="copy-qa" data-id="${esc(d.id)}">Copy my answer</button><small>Then paste it into Google Classroom to turn it in.</small></div></div>`;
+}
+function findDay(id) { for (const c of DATA.classes) for (const u of c.units) { const yi = (u.days || []).findIndex(d => d.id === id); if (yi >= 0) return { c, u, yi, d: u.days[yi] }; } return null; }
+function clip(text, ok) { try { navigator.clipboard.writeText(text).then(() => toast(ok), () => toast("Couldn't copy. Select the text and copy it yourself.", true)); } catch (e) { toast("Couldn't copy. Select the text and copy it yourself.", true); } }
+document.addEventListener("input", e => { const id = e.target.dataset && e.target.dataset.qa; if (!id) return; try { localStorage.setItem(QKEY(id), e.target.value); } catch (er) {} });
 const typeOf = s => s.type || "Simulation";
 function typePill(t) { const [d, l] = col(KIND_COLORS[t] || "green"); return `<span class="pill" style="background:${l};color:${d}">${esc(t)}</span>`; }
 function simCards(list, opts = {}) {
@@ -737,21 +844,23 @@ function simCards(list, opts = {}) {
   return `<div class="grid">${cards}${EDIT ? `<button class="add" data-act="add-sim" ${opts.c != null ? `data-c="${opts.c}"` : ""} ${opts.unit ? `data-unit="${esc(opts.unit)}"` : ""}>+ Add an assignment</button>` : ""}</div>`;
 }
 /* An assignment shown as a row inside its unit */
-function assignRow(s, ci, uid) {
+function assignRow(s, ci, uid, noDay) {
   const i = DATA.sims.indexOf(s), t = typeOf(s), [d, l] = col(KIND_COLORS[t] || "green");
+  const tag = noDay ? "" : dayTag(unitById(DATA.classes[ci], uid), s.day);
   const kind = `<span class="kind" style="background:${l};color:${d}">${esc(t)}</span>`;
-  const inner = `${kind}<span class="label"><b>${esc(s.title)}${relBadge(s)}${dueBadge(s)}</b>${s.about ? `<small>${esc(s.about)}</small>` : ""}</span>`;
+  const inner = `${kind}<span class="label"><b>${esc(s.title)}${tag}${relBadge(s)}${dueBadge(s)}</b>${s.about ? `<small>${esc(s.about)}</small>` : ""}</span>`;
   const dim = TEACHER && !isLive(s) ? " unreleased" : "";
   const row = s.url ? `<a class="item assign${dim}"${linkAttrs(openUrl(s))}>${inner}<span class="go">${t === "Simulation" ? "Play" : "Open"} →</span></a>`
     : `<div class="item assign soon${dim}">${inner}<span class="go">Coming soon</span></div>`;
   return EDIT ? `<div class="irow">${row}${tools("sim", { s: i }, i, DATA.sims.length, "assignment")}</div>` : row;
 }
-function itemRow(it, ci, ui, ii, n) {
+function itemRow(it, ci, ui, ii, n, noDay) {
   const [d, l] = col(KIND_COLORS[it.kind] || "green");
+  const tag = noDay ? "" : dayTag(DATA.classes[ci].units[ui], it.day);
   const kind = `<span class="kind" style="background:${l};color:${d}">${esc(it.kind)}</span>`;
   const dim = TEACHER && !isLive(it) ? " unreleased" : "";
-  const row = !it.url ? `<div class="item soon${dim}">${kind}<span class="label">${esc(it.label)}${relBadge(it)}</span><span class="go">Coming soon</span></div>`
-    : `<a class="item${dim}"${linkAttrs(openUrl(it))}>${kind}<span class="label">${esc(it.label)}${relBadge(it)}</span><span class="go">Open →</span></a>`;
+  const row = !it.url ? `<div class="item soon${dim}">${kind}<span class="label">${esc(it.label)}${tag}${relBadge(it)}</span><span class="go">Coming soon</span></div>`
+    : `<a class="item${dim}"${linkAttrs(openUrl(it))}>${kind}<span class="label">${esc(it.label)}${tag}${relBadge(it)}</span><span class="go">Open →</span></a>`;
   return EDIT ? `<div class="irow">${row}${tools("item", { c: ci, u: ui, i: ii }, ii, n, "resource")}</div>` : row;
 }
 /* Students: assignments due in the next 7 days (and today), soonest first */
@@ -805,16 +914,23 @@ const pages = {
     const inUnit = (s, u) => s.classId === c.id && u.id && s.unit === u.id;
     const loose = mine.filter(s => !c.units.some(u => inUnit(s, u)));
     const nRes = c.units.reduce((a, u) => a + u.items.filter(show).length, 0);
-    tab = tab === "resources" ? "resources" : "assignments";
+    const hasPlan = c.units.some(u => planDays(u).length);
+    tab = ["resources", "assignments", "plan"].includes(tab) ? tab : hasPlan ? "plan" : "assignments";
     const n = c.units.length;
     const head = (u, ui) => `<div class="unit-head"><div class="unit-num" style="background:${d}">Unit<br>${ui + 1}</div>
       <div><h3>${esc(u.title)}</h3>${u.about ? `<p>${esc(u.about)}</p>` : ""}</div>${tools("unit", { c: ci, u: ui }, ui, n, "unit")}</div>`;
     const tabs = `<div class="ctabs" role="tablist">
+      <a role="tab" aria-selected="${tab === "plan"}" class="ctab ${tab === "plan" ? "on" : ""}" href="#/class/${esc(c.id)}/plan">${TAB_P}Unit plan</a>
       <a role="tab" aria-selected="${tab === "assignments"}" class="ctab ${tab === "assignments" ? "on" : ""}" href="#/class/${esc(c.id)}/assignments">${TAB_A}Assignments <span>${mine.length}</span></a>
       <a role="tab" aria-selected="${tab === "resources"}" class="ctab ${tab === "resources" ? "on" : ""}" href="#/class/${esc(c.id)}/resources">${TAB_R}Resources <span>${nRes}</span></a></div>
-      <p class="tabnote">${tab === "assignments" ? "Do these, copy your results, and turn them in on Google Classroom." : "Slides, notes, readings and videos to help you learn. Nothing to turn in here."}</p>`;
+      <p class="tabnote">${tab === "plan" ? "Each unit, day by day: what we're doing and what to open." : tab === "assignments" ? "Do these, copy your results, and turn them in on Google Classroom." : "Slides, notes, readings and videos to help you learn. Nothing to turn in here."}</p>`;
     let body = "";
-    if (tab === "assignments") {
+    if (tab === "plan") {
+      let todayBar = "";
+      body = c.units.map((u, ui) => { const r = planUnit(c, ci, u, ui, show, head); if (r.today && !todayBar) todayBar = r.today; return r.html; }).join("");
+      if (!body && !EDIT) body = `<div class="empty">Nothing here yet. Check back soon.</div>`;
+      body = todayBar + body;
+    } else if (tab === "assignments") {
       body = c.units.map((u, ui) => { const list = mine.filter(s => inUnit(s, u)); if (!list.length && !EDIT) return "";
         return `<section class="unit">${head(u, ui)}${list.map(s => assignRow(s, ci, u.id)).join("")}
           ${!list.length ? `<div class="item soon"><span class="label">No assignments in this unit yet.</span></div>` : ""}
