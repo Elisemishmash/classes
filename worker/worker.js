@@ -15,7 +15,7 @@
  */
 /* Tried in order. If one isn't available on your free plan, or is busy, the next one is used. */
 const GEMINI_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.7-flash", "gemini-3.8-flash", "gemini-2.5-flash", "gemini-3.5-flash-lite"];
-const CACHE_SECONDS = 6 * 3600;
+const CACHE_SECONDS = 7 * 86400; // a college looked up once is shared with every student for a week
 const SESSION_DAYS = 30;
 const MAX_FAILS = 10, LOCK_MINUTES = 15;
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -368,7 +368,8 @@ async function geminiLookup(name, place, major, site, env) {
 
 
 /* ---------- Free lookup: Cloudflare Workers AI reads the college's website ---------- */
-const WAI_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
+/* Cloudflare retires models over time, so several are tried in order. */
+const WAI_MODELS = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.2-3b-instruct"];
 const PAGE_TOPICS = [
   ["admissions", /first-year|freshman|undergraduate-admission|admissions?\b|apply/i],
   ["requirements", /requirement|criteria|test-optional|act|sat\b/i],
@@ -431,17 +432,21 @@ async function readCollegeSite(site, major) {
   const got = await Promise.all(links.map(l => getPage(l.url, 8000).then(p => p && { ...l, text: htmlText(p.html), url: p.url })));
   const pages = [{ topic: "home page", url: home.url, text: htmlText(home.html) }].concat(got.filter(Boolean));
   let text = "";
-  for (const p of pages) text += "\n### " + p.topic.toUpperCase() + " (" + p.url + ")\n" + keepUseful(p.text, 2200);
-  return { text: text.slice(0, 22000), pages: pages.map(p => ({ url: p.url, title: p.topic === "home page" ? hostOf(p.url) : hostOf(p.url) + ": " + p.topic })) };
+  for (const p of pages) text += "\n### " + p.topic.toUpperCase() + " (" + p.url + ")\n" + keepUseful(p.text, 1300);
+  return { text: text.slice(0, 12000), pages: pages.map(p => ({ url: p.url, title: p.topic === "home page" ? hostOf(p.url) : hostOf(p.url) + ": " + p.topic })) };
 }
 async function waiJSON(env, system, user, keys, maxTokens) {
-  let r;
-  try { r = await env.AI.run(WAI_MODEL, { messages: [{ role: "system", content: system }, { role: "user", content: user }], max_tokens: maxTokens, temperature: 0.1 }); }
-  catch (e) {
-    const m = String(e && e.message || e);
-    if (/4006|neuron|daily|limit|quota|exceeded/i.test(m)) throw new Error("the free AI limit for today is used up. It resets at 6 PM Central time");
-    throw new Error("the free AI didn't answer (" + m.slice(0, 120) + "). Try again in a minute");
+  let r, last = "";
+  const models = env.WAI_MODEL ? [env.WAI_MODEL] : WAI_MODELS;
+  for (const model of models) {
+    try { r = await env.AI.run(model, { messages: [{ role: "system", content: system }, { role: "user", content: user }], max_tokens: maxTokens, temperature: 0.1 }); break; }
+    catch (e) {
+      const m = String(e && e.message || e);
+      if (/4006|neuron|daily|free allocation|quota|exceeded/i.test(m)) throw new Error("the free AI limit for today is used up. It resets at 6 PM Central time, and colleges already looked up still work");
+      last = m.slice(0, 120); r = null;   // model retired or busy: try the next one
+    }
   }
+  if (!r) throw new Error("the free AI didn't answer (" + last + "). Try again in a minute");
   let text = r && (r.response !== undefined ? r.response : r.result && r.result.response);
   if (text && typeof text === "object") return cleanAI(text, keys);
   text = String(text || "");
@@ -457,13 +462,13 @@ const GENERAL_KEYS = ["ranking", "employment", "starting_salary", "avg_loan", "l
 const fieldList = keys => keys.map(k => '"' + k + '": ' + AI_FIELDS[k]).join("\n");
 async function freeLookup(name, place, major, site, env) {
   const read = await readCollegeSite(site, major);
-  const sys = "You fill in facts for a high school student's college research worksheet. Reply with ONE JSON object and nothing else. Keep text values under 30 words. Number-only fields are plain numbers like 9500, no $ or commas. Use null when you don't know. Never invent phone numbers, addresses, dates or scholarships.";
+  const sys = "You fill in facts for a high school student's college research worksheet. Reply with ONE JSON object and nothing else. Keep text values short: under 15 words. Number-only fields are plain numbers like 9500, no $ or commas. Use null when you don't know. Never invent phone numbers, addresses, dates or scholarships.";
   const siteAsk = "College: " + name + (place ? " (" + place + ")" : "") + "\nStudent's major or career field: " + (major || "undecided") + "\n\n" +
     (read.text ? "Here is text from the college's own website. Use it as your main source:\n" + read.text + "\n\n" : "The college's website couldn't be read, so use what you reliably know, and null when unsure.\n\n") +
     "Return a JSON object with exactly these keys:\n" + fieldList(SITE_KEYS);
   const generalAsk = "College: " + name + (place ? " (" + place + ")" : "") + "\nStudent's major or career field: " + (major || "undecided") + "\n\n" +
     "Using your general knowledge of U.S. colleges, cities and careers, give typical recent values (best estimates are fine). Return a JSON object with exactly these keys:\n" + fieldList(GENERAL_KEYS);
-  const [a, b] = await Promise.allSettled([waiJSON(env, sys, siteAsk, SITE_KEYS, 2600), waiJSON(env, sys, generalAsk, GENERAL_KEYS, 900)]);
+  const [a, b] = await Promise.allSettled([waiJSON(env, sys, siteAsk, SITE_KEYS, 1800), waiJSON(env, sys, generalAsk, GENERAL_KEYS, 700)]);
   if (a.status === "rejected" && b.status === "rejected") throw a.reason;
   const out = Object.assign({}, a.status === "fulfilled" ? a.value : {}, b.status === "fulfilled" ? b.value : {});
   out._sources = read.pages.slice(0, 10);
