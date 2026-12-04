@@ -480,7 +480,7 @@ $("copy").addEventListener("click",()=>{
  lines.push(``,`1. ${$("r1").value||"(no answer)"}`,`2. ${$("r2").value||"(no answer)"}`,`3. ${$("r3").value||"(no answer)"}`);
  const txt=lines.join("\n");
  const fb=()=>{const t=$("fallback");t.value=txt;t.style.display="block";t.focus();t.select();$("copied").textContent="Select all and copy the text below."};
- try{copyTable(linesToRows(lines),txt).then(()=>{$("copied").textContent="Copied! Paste it into Google Classroom, or into a Google Sheet and it fills the cells."},fb)}catch(e){fb()}
+ try{copyTable(linesToRows(lines),txt,{title:true}).then(()=>{$("copied").textContent="Copied! Paste it into Google Classroom, a Google Doc (as a table) or a Google Sheet."},fb)}catch(e){fb()}
 });
 
 newYear();render();drawYear();

@@ -595,8 +595,8 @@ function results() {
   $("#box").value = t;
   $("#box").onclick = () => $("#box").select();
   $("#copy").onclick = async () => {
-    const ok = "Copied. Paste it into your Google Classroom assignment, or into a Google Sheet and it fills the cells.";
-    try { await copyTable(linesToRows(t.split("\n")), t); $("#msg").textContent = ok; }
+    const ok = "Copied. Paste it into your Google Classroom assignment, a Google Doc (as a table) or a Google Sheet.";
+    try { await copyTable(linesToRows(t.split("\n")), t, { title: true }); $("#msg").textContent = ok; }
     catch (e) {
       $("#box").select();
       try { if (!document.execCommand("copy")) throw 0; $("#msg").textContent = ok; }
