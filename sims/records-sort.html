@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Records Sort</title>
+<link rel="stylesheet" href="mm.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+
+  <h1>records sort</h1>
+  <p class="sub">Money Management · Day 3 · How long do you keep it?</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0">Sort 12 documents into <b>Keep forever</b>, <b>Keep for years</b>, or <b>Keep until checked</b>. Then copy your results into Google Classroom.</p></div>
+  <div class="card" id="game"></div>
+  <div class="card" id="store" hidden></div>
+<script src="mm.js"></script>
+<script>
+const nm = document.getElementById("nm"); nm.value = nameField(); nm.oninput = () => saveName(nm.value);
+const BINS = ["Keep forever", "Keep for years", "Keep until checked"];
+const ITEMS = [
+ ["Birth certificate", 0, "You'll need it for a passport, a license, and jobs your whole life."],
+ ["Social Security card", 0, "Keep it forever, somewhere safe. Never carry it in your wallet."],
+ ["Passport", 0, "Keep it forever and renew it when it expires."],
+ ["Marriage license", 0, "It's an official record you may need for name changes and benefits."],
+ ["Car title", 0, "Keep it as long as you own the car. You need it to sell the car."],
+ ["Last year's tax return", 1, "Keep tax returns and records at least 3 years. Many experts say 7."],
+ ["Investment statement (yearly)", 1, "Keep it for years to track your investments and for taxes."],
+ ["Pay stub", 2, "Keep it until it matches your W-2 at the end of the year."],
+ ["Bank statement", 2, "Check it against your records, then shred it (keep it if you need it for taxes)."],
+ ["Credit card statement", 2, "Check every charge, then shred it."],
+ ["Receipt for headphones", 2, "Keep it until the return window or warranty ends."],
+ ["Electric bill (paid)", 2, "Once the next bill shows it paid, you can shred it."]
+];
+let sortLog = [];
+sorter(document.getElementById("game"), ITEMS, BINS, log => { sortLog = log; done(); });
+const STORE = [
+ ["Your Social Security card", ["In your wallet", "In a fireproof box or safe deposit box", "Taped inside your locker"], 1, "Losing it can lead to identity theft. Keep it locked up at home or at the bank."],
+ ["A pay stub you'll check against your W-2", ["A labeled folder at home or a scanned copy", "A safe deposit box", "Throw it away today"], 0, "You'll use it often, so keep it easy to reach."],
+ ["Photos of every important document, only on your phone", ["That's enough", "Also back them up to the cloud and keep the originals safe", "Delete the originals"], 1, "Phones get lost and broken. Keep a backup and the originals."]
+];
+let storeLog = [];
+function done() {
+  const g = document.getElementById("game");
+  g.innerHTML = `<h2>Part 1 results</h2>` + sortResults(sortLog);
+  const s = document.getElementById("store"); s.hidden = false; let i = 0;
+  const ask = () => {
+    const q = STORE[i];
+    s.innerHTML = `<h2>Part 2: Where would you keep it?</h2><p class="note">${i + 1} of ${STORE.length}</p><div class="item" style="font-size:24px">${esc(q[0])}</div>
+      <div class="bins">${q[1].map((o, k) => `<button class="bin" data-k="${k}">${esc(o)}</button>`).join("")}</div><div id="fb2"></div>`;
+    s.querySelectorAll(".bin").forEach(b => b.onclick = () => {
+      const k = +b.dataset.k, ok = k === q[2]; storeLog.push({ name: q[0], pick: q[1][k], right: q[1][q[2]], ok, why: q[3] });
+      s.querySelectorAll(".bin").forEach(x => { x.disabled = true; const j = +x.dataset.k; if (j === q[2]) x.classList.add("right"); else if (j === k) x.classList.add("wrong"); });
+      s.querySelector("#fb2").innerHTML = `<div class="fb ${ok ? "ok" : "no"}"><strong>${ok ? "Nice!" : "Not quite."}</strong>${esc(q[3])}</div><div class="row"><button class="btn dark" id="n2">${i + 1 < STORE.length ? "Next →" : "Finish"}</button></div>`;
+      s.querySelector("#n2").onclick = () => { i++; i < STORE.length ? ask() : finish(); };
+    });
+  };
+  ask();
+}
+function finish() {
+  const s = document.getElementById("store"), a = sortLog.filter(l => l.ok).length, b = storeLog.filter(l => l.ok).length;
+  s.innerHTML = `<h2>All done!</h2><p>Sorting: <b>${a} of ${sortLog.length}</b> · Storing: <b>${b} of ${storeLog.length}</b></p>
+    <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span><button class="btn ghost" onclick="location.reload()">Try again</button></div>`;
+  document.getElementById("cp").onclick = e => copyRows([["Records Sort"], ["Name", nm.value], ["Sorting score", a + " of " + sortLog.length], ["Storing score", b + " of " + storeLog.length]]
+    .concat(sortLog.filter(l => !l.ok).map(l => ["Missed: " + l.name, "Answer: " + l.right])), e.target);
+}
+</script>
+</div>
+</body>
+</html>

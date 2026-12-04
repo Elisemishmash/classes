@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMART Goal Builder</title>
+<link rel="stylesheet" href="mm.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+
+  <h1>smart goal builder</h1>
+  <p class="sub">Money Management · Day 6 · Turn a wish into a plan</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <div class="grid2"><div class="f"><label for="pay">How often do you get paid?</label><select id="pay"><option value="52">Every week</option><option value="26" selected>Every 2 weeks</option><option value="12">Once a month</option></select></div>
+  <div class="f"><label for="can">About how much could you save each month?</label><input id="can" inputmode="decimal" placeholder="$100"></div></div>
+  <p class="note" style="margin:0">Build one short-term, one medium-term and one long-term goal. The checklist turns green as each goal becomes SMART.</p></div>
+  <div id="goals"></div>
+  <div class="card"><div class="row" style="margin-top:0"><button class="btn" id="cp">Copy my goals</button><span style="font-weight:700"></span></div></div>
+<script src="mm.js"></script>
+<script>
+const nm = document.getElementById("nm"); nm.value = nameField(); nm.oninput = () => saveName(nm.value);
+const SLOTS = [["Short-term goal", "within a year", 0, 12, "Concert tickets, a new phone, prom"], ["Medium-term goal", "1 to 5 years", 12, 60, "A car, a first apartment deposit, college costs"], ["Long-term goal", "more than 5 years", 60, 1200, "A house, a business, retirement"]];
+const G = SLOTS.map(() => ({ what: "", why: "", cost: "", saved: "", when: "", how: "" }));
+const today = new Date();
+const monthsUntil = v => { if (!v) return 0; const [y, m] = v.split("-").map(Number); return (y - today.getFullYear()) * 12 + (m - 1 - today.getMonth()); };
+const fmtMonth = v => { if (!v) return "(by when?)"; const [y, m] = v.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" }); };
+function draw() {
+  document.getElementById("goals").innerHTML = SLOTS.map((s, i) => `<div class="goal" data-g="${i}"><h2 style="font-size:20px">${s[0]} <span class="note">(${s[1]})</span></h2>
+    <div class="grid2">
+      <div class="f"><label>What do you want? (Specific)</label><input data-f="what" placeholder="${esc(s[4])}"></div>
+      <div class="f"><label>Why does it matter to you? (Relevant)</label><input data-f="why"></div>
+      <div class="f"><label>How much will it cost? (Measurable)</label><input data-f="cost" inputmode="decimal" placeholder="$"></div>
+      <div class="f"><label>Already saved</label><input data-f="saved" inputmode="decimal" placeholder="$0"></div>
+      <div class="f"><label>By when? (Time-bound)</label><input data-f="when" type="month"></div>
+      <div class="f"><label>How will you save for it?</label><input data-f="how" placeholder="Part of every paycheck into savings"></div>
+    </div><div data-out></div></div>`).join("");
+  document.querySelectorAll(".goal").forEach(el => { const g = G[+el.dataset.g]; el.querySelectorAll("[data-f]").forEach(inp => inp.value = g[inp.dataset.f]); out(+el.dataset.g); });
+}
+function calc(i) {
+  const g = G[i], s = SLOTS[i], cost = num(g.cost), left = Math.max(0, cost - num(g.saved)), mo = monthsUntil(g.when), per = num(document.getElementById("pay").value), can = num(document.getElementById("can").value);
+  const monthly = mo > 0 ? left / mo : 0, perPay = mo > 0 ? left / (mo / 12 * per) : 0;
+  const share = can ? can / 3 : 0;  // the monthly amount split across 3 goals
+  const checks = { S: g.what.trim().length > 3, M: cost > 0, A: mo > 0 && (!can || monthly <= can), R: g.why.trim().length > 3, T: mo > 0 };
+  const fits = mo > s[2] - (i ? 0 : 1) && mo <= s[3];
+  return { cost, left, mo, monthly, perPay, per, checks, fits, can, share };
+}
+function out(i) {
+  const g = G[i], c = calc(i), s = SLOTS[i], el = document.querySelector(`.goal[data-g="${i}"] [data-out]`);
+  const L = { S: "Specific: says exactly what", M: "Measurable: has a dollar amount", A: "Achievable: fits what you can save", R: "Relevant: says why it matters", T: "Time-bound: has a date in the future" };
+  const payWord = { 52: "weekly paycheck", 26: "paycheck (every 2 weeks)", 12: "monthly paycheck" }[c.per];
+  el.innerHTML = `<ul class="check">${Object.keys(L).map(k => `<li class="${c.checks[k] ? "on" : "off"}">${L[k]}</li>`).join("")}</ul>
+    ${c.mo > 0 && c.cost ? `<p style="margin:4px 0"><b>Goal math:</b> ${money(c.left)} ÷ ${c.mo} months = <b>${money(c.monthly)} a month</b> (about ${money(c.perPay)} per ${payWord}).</p>` : ""}
+    ${c.mo > 0 && !c.fits ? `<p class="neg" style="margin:4px 0;font-weight:700">This date is ${c.mo} months away, which doesn't match a ${s[0].toLowerCase()} (${s[1]}). Change the date or move the goal.</p>` : ""}
+    ${c.mo > 0 && c.can && c.monthly > c.can ? `<p class="neg" style="margin:4px 0;font-weight:700">That's more than the ${money(c.can)} a month you said you could save. Push the date back, lower the cost, or find more money.</p>` : ""}
+    ${c.mo <= 0 && g.when ? `<p class="neg" style="margin:4px 0;font-weight:700">Pick a date in the future.</p>` : ""}
+    <div class="sentence">${sentence(i)}</div>`;
+}
+function sentence(i) {
+  const g = G[i], c = calc(i);
+  return `I will save ${c.cost ? money(c.cost) : "$___"} for ${esc(g.what.trim() || "___")} by ${fmtMonth(g.when)}${c.mo > 0 && c.cost ? ` by saving ${money(c.monthly)} a month` : ""}${g.how.trim() ? ` (${esc(g.how.trim())})` : ""}${g.why.trim() ? `, because ${esc(g.why.trim())}` : ""}.`;
+}
+document.getElementById("goals").addEventListener("input", e => { const f = e.target.dataset.f; if (!f) return; const i = +e.target.closest(".goal").dataset.g; G[i][f] = e.target.value; out(i); });
+["pay", "can"].forEach(id => document.getElementById(id).addEventListener("input", () => SLOTS.forEach((_, i) => out(i))));
+document.getElementById("pay").addEventListener("change", () => SLOTS.forEach((_, i) => out(i)));
+document.getElementById("cp").onclick = e => {
+  const rows = [["SMART Goal Builder"], ["Name", nm.value]];
+  SLOTS.forEach((s, i) => { const c = calc(i); rows.push([s[0], sentence(i).replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')]); rows.push(["SMART checklist", Object.keys(c.checks).map(k => k + (c.checks[k] ? " ✓" : " ✗")).join("  ")]); });
+  copyRows(rows, e.target);
+};
+draw();
+</script>
+</div>
+</body>
+</html>

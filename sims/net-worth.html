@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Net Worth Builder</title>
+<link rel="stylesheet" href="mm.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+
+  <h1>net worth builder</h1>
+  <p class="sub">Money Management · Day 4 · What you own vs. what you owe</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0"><b>Part 1:</b> sort 12 items into assets and liabilities. <b>Part 2:</b> build a balance sheet and find the net worth.</p></div>
+  <div class="card" id="game"></div>
+  <div class="card" id="bs" hidden>
+    <h2>Part 2: Build a balance sheet</h2>
+    <p class="note">Use Jordan's numbers to start, or press "Use my own" and type your real or made-up numbers. Net worth = assets − liabilities.</p>
+    <div class="row" style="margin-top:0"><button class="btn small dark" id="jordan">Use Jordan's</button><button class="btn small ghost" id="blank">Use my own</button></div>
+    <div class="grid2" style="margin-top:14px">
+      <div><h3 style="margin:0">Assets (what you own)</h3><table class="t" id="A"></table><button class="btn small ghost" data-add="A" style="margin-top:8px">+ Add an asset</button></div>
+      <div><h3 style="margin:0">Liabilities (what you owe)</h3><table class="t" id="L"></table><button class="btn small ghost" data-add="L" style="margin-top:8px">+ Add a liability</button></div>
+    </div>
+    <div class="card" style="background:var(--pink2);box-shadow:none;margin:16px 0 0">
+      <div id="sum"></div>
+      <div class="f" style="margin-top:12px"><label for="raise">One way I could raise this net worth:</label><textarea id="raise" rows="2"></textarea></div>
+      <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+    </div>
+  </div>
+<script src="mm.js"></script>
+<script>
+const nm = document.getElementById("nm"); nm.value = nameField(); nm.oninput = () => saveName(nm.value);
+const ITEMS = [
+ ["Savings account", 0, "Money you own. It's a liquid asset."], ["Car loan", 1, "Money you owe the lender."], ["Used car", 0, "You own it. List it at what it would sell for today."],
+ ["Phone bill due this month", 1, "A current liability: due within a year."], ["Laptop", 0, "A personal possession worth what it would sell for."], ["Student loan", 1, "A long-term liability."],
+ ["Checking account", 0, "Cash you can use right away."], ["Credit card balance", 1, "Money you owe. Pay it in full to avoid interest."], ["Retirement account (401(k))", 0, "An investment asset that grows over time."],
+ ["Medical bill", 1, "A current liability until it's paid."], ["House", 0, "Real estate, listed at market value."], ["Mortgage", 1, "The loan you owe on a house."]
+];
+let sortLog = [];
+sorter(document.getElementById("game"), ITEMS, ["Asset", "Liability"], log => { sortLog = log; document.getElementById("game").innerHTML = "<h2>Part 1 results</h2>" + sortResults(log); document.getElementById("bs").hidden = false; });
+const JORDAN = { A: [["Checking account", 650], ["Savings account", 1200], ["Used car (market value)", 6500], ["Phone and laptop", 900], ["Roth IRA", 1000]], L: [["Car loan", 4800], ["Credit card balance", 350], ["Phone payment plan", 300]] };
+let data = JSON.parse(JSON.stringify(JORDAN));
+function draw() {
+  for (const k of ["A", "L"]) {
+    document.getElementById(k).innerHTML = `<tr><th>Item</th><th class="num">Value</th><th></th></tr>` + data[k].map((r, i) =>
+      `<tr><td><input data-k="${k}" data-i="${i}" data-c="0" value="${esc(r[0])}" aria-label="Item name"></td><td style="width:130px"><input data-k="${k}" data-i="${i}" data-c="1" value="${r[1] || ""}" inputmode="decimal" aria-label="Value"></td><td style="width:40px"><button class="x" data-del="${k}" data-i="${i}" aria-label="Remove">×</button></td></tr>`).join("");
+  }
+  total();
+}
+function total() {
+  const A = data.A.reduce((s, r) => s + num(r[1]), 0), L = data.L.reduce((s, r) => s + num(r[1]), 0), N = A - L;
+  document.getElementById("sum").innerHTML = `<div class="grid2"><div><p class="note" style="margin:0">Total assets</p><b style="font-size:24px">${money(A)}</b></div><div><p class="note" style="margin:0">Total liabilities</p><b style="font-size:24px">${money(L)}</b></div></div>
+    <p class="note" style="margin:12px 0 0">Net worth = ${money(A)} − ${money(L)}</p><div class="big ${N >= 0 ? "pos" : "neg"}">${money(N)}</div>
+    <p style="margin:6px 0 0;font-weight:600">${N >= 0 ? "Positive net worth: you own more than you owe." : "Negative net worth: you owe more than you own. That's common when you're young with a car or student loan. The goal is to make it go up every year."}</p>`;
+  return { A, L, N };
+}
+document.getElementById("bs").addEventListener("input", e => { const t = e.target; if (t.dataset.k) { data[t.dataset.k][+t.dataset.i][+t.dataset.c] = t.value; total(); } });
+document.getElementById("bs").addEventListener("click", e => {
+  const t = e.target;
+  if (t.dataset.add) { data[t.dataset.add].push(["", ""]); draw(); document.querySelector(`#${t.dataset.add} tr:last-child input`).focus(); }
+  if (t.dataset.del) { data[t.dataset.del].splice(+t.dataset.i, 1); draw(); }
+});
+document.getElementById("jordan").onclick = () => { data = JSON.parse(JSON.stringify(JORDAN)); draw(); };
+document.getElementById("blank").onclick = () => { data = { A: [["", ""], ["", ""], ["", ""]], L: [["", ""], ["", ""]] }; draw(); };
+document.getElementById("cp").onclick = e => { const t = total(); copyRows([["Net Worth Builder"], ["Name", nm.value], ["Sorting score", sortLog.filter(l => l.ok).length + " of " + sortLog.length], ["ASSETS"]]
+  .concat(data.A.filter(r => r[0] || r[1]).map(r => [r[0], money(num(r[1]))])).concat([["Total assets", money(t.A)], ["LIABILITIES"]])
+  .concat(data.L.filter(r => r[0] || r[1]).map(r => [r[0], money(num(r[1]))])).concat([["Total liabilities", money(t.L)], ["Net worth", money(t.N)], ["How I could raise it", document.getElementById("raise").value]]), e.target); };
+draw();
+</script>
+</div>
+</body>
+</html>
