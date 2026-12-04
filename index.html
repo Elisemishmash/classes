@@ -207,6 +207,7 @@ const DEFAULT_DATA = {
       blurb: "Budgeting, banking, credit, and making your money work for you.",
       units: [
         { id: "pf-money-mgmt", title: "Money Management", about: "Money mindset, records, net worth, cash flow, goals and budgeting.", items: [] },
+        { id: "pf-investing", title: "Investing", about: "Stocks, the stock market, and saving for retirement.", items: [] },
         { id: "pf-budgeting", title: "Budgeting", about: "Build a budget, compare budgeting apps, and try to make it to payday.", items: [
           { kind: "Slides", label: "Budgeting apps intro slides", url: "" },
           { kind: "Activity", label: "Budgeting App Comparison and Recommendation worksheet", url: "" },
@@ -897,6 +898,13 @@ const MM_ACTIVITIES = [
   { title: "Cash Flow Lab", type: "Activity", about: "Day 5: find Jordan's cash flow, then pick a life, run a month with surprises, and check it against 50/30/20.", icon: "wallet", color: "sky", url: "sims/cash-flow.html" },
   { title: "SMART Goal Builder", type: "Activity", about: "Day 6: turn three goals into SMART goals with automatic goal math.", icon: "calc", color: "sun", url: "sims/smart-goals.html" }
 ];
+const INV_ACTIVITIES = [
+  { title: "Stock Split Lab", type: "Activity", about: "Lesson 1: watch a split happen, practice splits with new numbers, and see who gets paid in a bankruptcy.", icon: "calc", color: "sky", url: "sims/split-lab.html" },
+  { title: "Stock Type Sorter", type: "Activity", about: "Lesson 3: sort stocks into types, calculate market cap, and match investors to the right stocks.", icon: "coins", color: "green", url: "sims/stock-types.html" },
+  { title: "Legal or Illegal? Insider Trading", type: "Activity", about: "Lesson 4: judge 8 cases, give the reason, and defend a claim.", icon: "book", color: "plum", url: "sims/insider-trading.html" },
+  { title: "Stock Math Trainer", type: "Activity", about: "Lesson 5: unlimited current yield, total return, EPS and P/E practice with step-by-step feedback.", icon: "calc", color: "coral", url: "sims/stock-math.html" },
+  { title: "Start Early Retirement Lab", type: "Activity", about: "Lesson 7: see how starting age changes your retirement, compare Roth and Traditional, and find your employer match.", icon: "wallet", color: "sun", url: "sims/retirement-lab.html" }
+];
 /* Older sites stored "simulations". They are assignments now: give each a type, give units ids,
    and add the Marketing lesson as an assignment the first time. Saved the next time the teacher changes anything. */
 function migrate(D, teacher) {
@@ -946,6 +954,17 @@ function migrate(D, teacher) {
       D.sims.forEach(s => { if (/money-review\.html$/.test(s.url) && s.classId === c.id && !s.unit) s.unit = u.id; });
     }
     D.v = 5; changed = true;
+  }
+  // v6: an Investing unit in Personal Finance with the stocks unit's interactive activities (drafts)
+  if (teacher && D.v < 6) {
+    const c = D.classes.find(c => c.id === "personal-finance") || D.classes.find(c => /financ/i.test(c.name));
+    if (c) {
+      let u = c.units.find(u => /invest|stock/i.test(u.title));
+      if (!u) { u = { id: "pf-investing", title: "Investing", about: "Stocks, the stock market, and saving for retirement.", items: [] };
+        const mi = c.units.findIndex(x => /money management/i.test(x.title)); c.units.splice(mi + 1, 0, u); }
+      INV_ACTIVITIES.forEach(a => { if (!D.sims.some(s => s.url === a.url)) D.sims.push({ ...a, classId: c.id, unit: u.id, release: "draft" }); });
+    }
+    D.v = 6; changed = true;
   }
   return changed;
 }

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock Type Sorter</title>
+<link rel="stylesheet" href="mm.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+
+  <h1>stock type sorter</h1>
+  <p class="sub">Investing · Lesson 3 · What kind of stock is it?</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0"><b>Part 1:</b> sort 12 stocks by how they behave. <b>Part 2:</b> calculate market cap and size. <b>Part 3:</b> match each investor to a stock type.</p></div>
+  <div class="card" id="game"></div>
+  <div class="card" id="cap" hidden>
+    <h2>Part 2: Market cap calculator</h2>
+    <p class="note">Market cap = share price × number of shares. Large cap: over $10 billion. Mid cap: about $2 billion to $10 billion. Small cap: about $300 million to $2 billion.</p>
+    <div id="capq"></div>
+  </div>
+  <div class="card" id="inv" hidden></div>
+<script src="mm.js"></script>
+<script>
+const $ = id => document.getElementById(id); const nm = $("nm"); nm.value = nameField(); nm.oninput = () => saveName(nm.value);
+const TYPES = ["Blue chip", "Income", "Growth", "Cyclical", "Defensive", "Penny"];
+const ITEMS = [
+ ["A huge, famous company with decades of steady profits (like Microsoft)", 0, "Blue chip: large, well-known and financially strong."],
+ ["A phone company that pays a big dividend every quarter (like Verizon)", 1, "Income: bought mainly for its higher-than-average dividends."],
+ ["A chip maker whose earnings grew much faster than most companies and pays almost no dividend (like NVIDIA)", 2, "Growth: profits go back into the business to grow fast."],
+ ["A car maker whose sales jump when the economy is strong (like Ford)", 3, "Cyclical: people buy cars when times are good and wait when they're not."],
+ ["A company that makes toothpaste and laundry soap (like Procter & Gamble)", 4, "Defensive: people buy these no matter what the economy does."],
+ ["A tiny company trading at $0.40 a share that a social media post says will 'go to the moon'", 5, "Penny: under $5 a share, little information, and a common pump-and-dump target."],
+ ["A hotel chain that fills up when people have money for vacations (like Marriott)", 3, "Cyclical: travel is one of the first things people cut in a recession."],
+ ["An electric utility that people pay every month in good times and bad", 4, "Defensive: everyone needs electricity."],
+ ["A soft drink company known for paying and raising its dividend for decades (like Coca-Cola)", 1, "Income: steady, higher-than-average dividends. (It's also a blue chip.)"],
+ ["A streaming company that grew subscribers fast and paid no dividend (like Netflix)", 2, "Growth: rising earnings, profits reinvested, bigger price swings."],
+ ["A giant health care company with a long record of steady profits (like Johnson & Johnson)", 0, "Blue chip: big, steady, financially strong."],
+ ["A home improvement store whose sales rise when people have money to remodel (like Home Depot)", 3, "Cyclical: big projects get put off when the economy slows."]
+];
+let log1 = [], log2 = [], log3 = [];
+sorter($("game"), ITEMS, TYPES, log => { log1 = log; $("game").innerHTML = "<h2>Part 1 results</h2>" + sortResults(log); $("cap").hidden = false; capQ(0); });
+const CAPS = [["Summit Sports", 40, 500e6], ["Pixel Pet Co.", 12, 75e6], ["Harbor Bank", 25, 200e6], ["Rocket Rides", 90, 300e6], ["Maple Snacks", 8, 100e6]];
+const sizeOf = v => v > 10e9 ? "Large cap" : v >= 2e9 ? "Mid cap" : v >= 300e6 ? "Small cap" : "Micro cap (under $300 million)";
+const big = v => v >= 1e9 ? "$" + (v / 1e9).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " billion" : "$" + (v / 1e6).toLocaleString("en-US", { maximumFractionDigits: 1 }) + " million";
+function capQ(i) {
+  if (i >= CAPS.length) return invest();
+  const [n, p, s] = CAPS[i], v = p * s;
+  $("capq").innerHTML = `<p style="font-size:20px;font-weight:700;margin:6px 0">${n}: ${money(p)} a share × ${(s / 1e6).toLocaleString()} million shares</p>
+    <div class="grid2"><div class="f"><label for="c1">Market cap (in millions of dollars)</label><input id="c1" inputmode="decimal" placeholder="for $1.5 billion type 1500"></div>
+    <div class="f"><label for="c2">Size</label><select id="c2"><option value="">Pick one</option>${["Large cap", "Mid cap", "Small cap", "Micro cap (under $300 million)"].map(o => `<option>${o}</option>`).join("")}</select></div></div>
+    <div class="row" style="margin-top:0"><button class="btn dark" id="cc">Check</button><span class="note">${i + 1} of ${CAPS.length}</span></div><div id="cfb"></div>`;
+  $("cc").onclick = () => {
+    const ok = Math.abs(num($("c1").value) * 1e6 - v) < 1e5 && $("c2").value === sizeOf(v); log2.push({ name: n, ok, right: big(v) + ", " + sizeOf(v) });
+    $("cfb").innerHTML = `<div class="fb ${ok ? "ok" : "no"}"><strong>${ok ? "Correct!" : "Not quite."}</strong>${money(p)} × ${(s / 1e6).toLocaleString()} million = ${big(v)}: ${sizeOf(v)}.</div><div class="row"><button class="btn dark" id="cn">Next →</button></div>`;
+    $("cn").onclick = () => capQ(i + 1); $("cn").focus();
+  };
+}
+const INV = [["Rosa, 68, is retired and wants steady cash every few months to help pay bills.", 1, "Income stocks pay regular dividends."],
+ ["Dev, 19, won't need this money for 30 years and can handle big price swings.", 2, "Growth stocks have higher possible reward, and Dev has time to ride out the swings."],
+ ["Mr. Kim thinks a recession is coming and wants stocks that will hold up.", 4, "Defensive stocks stay steadier because people keep buying the basics."],
+ ["Aaliyah thinks the economy is about to boom and people will buy cars and vacations again.", 3, "Cyclical stocks rise most when the economy is strong."],
+ ["Jordan wants a big, safe company to hold for a long time without worrying.", 0, "Blue chip stocks are large, steady companies with long records of profit."]];
+function invest() {
+  $("inv").hidden = false; let i = 0;
+  const ask = () => {
+    if (i >= INV.length) return finish();
+    const q = INV[i];
+    $("inv").innerHTML = `<h2>Part 3: Match the investor</h2><p class="note">${i + 1} of ${INV.length}</p><p style="font-size:20px;font-weight:700">${esc(q[0])}</p><div class="bins">${TYPES.slice(0, 5).map((t, k) => `<button class="bin" data-k="${k}">${t}</button>`).join("")}</div><div id="ifb"></div>`;
+    $("inv").querySelectorAll(".bin").forEach(b => b.onclick = () => {
+      const k = +b.dataset.k, ok = k === q[1]; log3.push({ name: q[0], ok, right: TYPES[q[1]] });
+      $("inv").querySelectorAll(".bin").forEach(x => { x.disabled = true; const j = +x.dataset.k; if (j === q[1]) x.classList.add("right"); else if (j === k) x.classList.add("wrong"); });
+      $("ifb").innerHTML = `<div class="fb ${ok ? "ok" : "no"}"><strong>${ok ? "Nice!" : "Better: " + TYPES[q[1]] + "."}</strong>${esc(q[2])}</div><div class="row"><button class="btn dark" id="in">Next →</button></div>`;
+      $("in").onclick = () => { i++; ask(); }; $("in").focus();
+    });
+  };
+  ask();
+}
+function finish() {
+  const sc = l => l.filter(x => x.ok).length + " of " + l.length;
+  $("inv").innerHTML = `<h2>All done!</h2><p>Sorting: <b>${sc(log1)}</b> · Market cap: <b>${sc(log2)}</b> · Investors: <b>${sc(log3)}</b></p>
+    <div class="f"><label for="me">Which type of stock are you most likely to own someday, and why?</label><textarea id="me" rows="3"></textarea></div>
+    <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span><button class="btn ghost" onclick="location.reload()">Try again</button></div>`;
+  $("cp").onclick = e => copyRows([["Stock Type Sorter"], ["Name", nm.value], ["Sorting", sc(log1)], ["Market cap", sc(log2)], ["Match the investor", sc(log3)], ["The type I'd own", $("me").value]]
+    .concat(log1.concat(log2, log3).filter(l => !l.ok).map(l => ["Missed: " + l.name, "Answer: " + l.right])), e.target);
+}
+</script>
+</div>
+</body>
+</html>

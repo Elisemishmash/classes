@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legal or Illegal? Insider Trading</title>
+<link rel="stylesheet" href="mm.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+
+  <h1>legal or illegal?</h1>
+  <p class="sub">Investing · Lesson 4 · Insider trading</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0">For each case, decide if the trade is legal or illegal, then pick the reason. <b>The test:</b> was the information secret, important, and would it move the stock price?</p></div>
+  <div class="card" id="game"></div>
+<script src="mm.js"></script>
+<script>
+const $ = id => document.getElementById(id); const nm = $("nm"); nm.value = nameField(); nm.oninput = () => saveName(nm.value);
+const WHY = ["It used secret, important company information", "Someone passed on secret information (tipping)", "It used public information or the person's own observations", "An insider traded their own company's stock and reported it to the SEC"];
+const CASES = [
+ ["Maya's mom is an executive at a public tech company. Maya overhears her on a call: \"Our new AI app passed approval. We announce Friday.\" The next morning Maya buys 50 shares.", false, 0, "The approval was secret and important, and it would move the price. Using it to trade is illegal, even for a family member."],
+ ["Liam works part-time at a mall clothing store. For months he sees empty aisles, overflowing clearance racks and cut hours. He sells his shares and tells friends to sell too.", true, 2, "Liam used things anyone in the store could see. That's his own research, not secret company information."],
+ ["Ethan's sister audits a drug company. At dinner she says, \"Don't tell anyone, the FDA just rejected their main drug.\" Ethan doesn't trade, but tells his friend Noah, who sells before the news breaks.", false, 1, "Passing secret information so someone else can trade (tipping) is illegal for the tipper and the trader."],
+ ["The CEO of a shoe company buys 10,000 shares of her own company and files the report with the SEC.", true, 3, "Executives may trade their own company's stock if they aren't using secret information and they report it."],
+ ["Ava reads a company's quarterly earnings report the morning it's released to the public and buys shares.", true, 2, "Once a report is public, anyone can trade on it."],
+ ["An intern at a bank sees a file saying two companies will merge next month. He buys stock in the company being bought.", false, 0, "The merger is secret, important information that would move the price."],
+ ["Chris sees a post claiming a penny stock will \"10x this week\" and buys it.", true, 2, "Trading on a public rumor isn't insider trading. It's still very risky: posts like this are often pump-and-dump scams."],
+ ["A board member learns profits will be much lower than expected. Before the announcement, she tells her brother, who sells all his shares.", false, 1, "She tipped secret information and her brother traded on it. Both broke the law."]
+];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const list = shuffle(CASES); let at = 0, log = [], call = null;
+function ask() {
+  const c = list[at]; call = null;
+  $("game").innerHTML = `<div class="meta"><span>Case ${at + 1} of ${list.length}</span><span>${log.filter(l => l.ok).length} right</span></div><div class="bar"><i style="width:${at / list.length * 100}%"></i></div>
+    <p style="font-size:20px;font-weight:700;line-height:1.4">${esc(c[0])}</p>
+    <p style="font-weight:700;margin:12px 0 0">1. Is the trade legal or illegal?</p><div class="bins"><button class="bin" data-l="1">Legal</button><button class="bin" data-l="0">Illegal</button></div>
+    <p style="font-weight:700;margin:14px 0 0">2. Why?</p><div class="bins" id="whys">${WHY.map((w, k) => `<button class="bin" data-w="${k}" style="font-weight:600">${esc(w)}</button>`).join("")}</div><div id="fb"></div>`;
+  $("game").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { call = b.dataset.l === "1"; $("game").querySelectorAll("[data-l]").forEach(x => x.style.background = x === b ? "var(--pink2)" : ""); });
+  $("whys").querySelectorAll("[data-w]").forEach(b => b.onclick = () => {
+    if (call === null) { $("fb").innerHTML = `<div class="fb no">Pick Legal or Illegal first.</div>`; return; }
+    const w = +b.dataset.w, okL = call === c[1], okW = w === c[2], ok = okL && okW;
+    log.push({ name: c[0].slice(0, 60) + "…", ok, right: (c[1] ? "Legal" : "Illegal") + ": " + WHY[c[2]] });
+    $("game").querySelectorAll(".bin").forEach(x => x.disabled = true);
+    $("game").querySelector(`[data-l="${c[1] ? 1 : 0}"]`).classList.add("right"); $("whys").querySelector(`[data-w="${c[2]}"]`).classList.add("right");
+    if (!okL) $("game").querySelector(`[data-l="${call ? 1 : 0}"]`).classList.add("wrong"); if (!okW) b.classList.add("wrong");
+    $("fb").innerHTML = `<div class="fb ${ok ? "ok" : "no"}"><strong>${ok ? "Correct!" : okL ? "Right call, different reason." : "Not quite. It's " + (c[1] ? "legal" : "illegal") + "."}</strong>${esc(c[3])}</div><div class="row"><button class="btn dark" id="nx">${at + 1 < list.length ? "Next case →" : "See results"}</button></div>`;
+    $("nx").onclick = () => { at++; at < list.length ? ask() : finish(); }; $("nx").focus();
+  });
+}
+function finish() {
+  const r = log.filter(l => l.ok).length;
+  $("game").innerHTML = `<h2>Your verdicts</h2><div class="big">${r}/${log.length}</div>
+    <div class="f" style="margin-top:12px"><label for="claim">Claim: should Liam's trade be legal? Defend your answer with facts and at least two vocabulary words (insider trading, material information, SEC, public information, tipping).</label><textarea id="claim" rows="4"></textarea></div>
+    <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span><button class="btn ghost" onclick="location.reload()">Try again</button></div>`;
+  $("cp").onclick = e => copyRows([["Legal or Illegal? Insider Trading"], ["Name", nm.value], ["Score", r + " of " + log.length]].concat(log.filter(l => !l.ok).map(l => ["Missed: " + l.name, l.right])).concat([["My claim about Liam", $("claim").value]]), e.target);
+}
+ask();
+</script>
+</div>
+</body>
+</html>

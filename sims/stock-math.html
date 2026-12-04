@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock Math Trainer</title>
+<link rel="stylesheet" href="mm.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+
+  <h1>stock math trainer</h1>
+  <p class="sub">Investing · Lesson 5 · Current yield, total return, EPS and P/E</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="font-weight:700;margin:0 0 6px">Practice:</p><div class="row" style="margin-top:0" id="modes"></div>
+  <p class="note" style="margin:8px 0 0">New numbers every time. Round money to the cent and percents to one decimal place.</p></div>
+  <div class="card" id="q"></div>
+  <div class="card"><h2>Your progress</h2><table class="t" id="prog"></table>
+    <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div></div>
+<script src="mm.js"></script>
+<script>
+const $ = id => document.getElementById(id); const nm = $("nm"); nm.value = nameField(); nm.oninput = () => saveName(nm.value);
+const R = a => a[Math.floor(Math.random() * a.length)];
+const CO = ["BrightPath Foods", "Riverbend Tech", "PlayZone", "Green Energy Co.", "Summit Sports", "Z-Tech", "Maple Snacks", "Harbor Bank", "Pixel Pet Co.", "Rocket Rides"];
+const pct = v => (Math.round(v * 1000) / 10).toFixed(1) + "%";
+const GEN = {
+  "Current yield": () => { const d = R([0.8, 1.2, 1.5, 2, 2.4, 3, 3.6, 4]), p = R([20, 25, 30, 40, 48, 50, 60, 80, 100, 120]); const c = R(CO);
+    return { q: `${c} pays an annual dividend of ${money(d)} per share. The stock sells for ${money(p)}. What is the current yield?`, ans: d / p * 100, unit: "%", steps: `${money(d)} ÷ ${money(p)} = ${(d / p).toFixed(4)} = ${pct(d / p)}`, formula: "Annual dividend ÷ Current price" }; },
+  "Total return": () => { const n = R([10, 20, 25, 30, 40, 50, 100]), b = R([15, 20, 25, 30, 40, 50]), s = b + R([-4, -3, -2, 2, 3, 4, 6, 8]), d = R([0, 0.5, 0.8, 1, 1.5, 2]); const c = R(CO);
+    const div = n * d, gain = n * (s - b), tot = div + gain;
+    return { q: `You buy ${n} shares of ${c} at ${money(b)}. You get ${money(d)} per share in dividends. Then you sell all ${n} shares at ${money(s)}. What is your total return in dollars? (Use a minus sign if you lost money.)`, ans: tot, unit: "$",
+      steps: `Dividends: ${n} × ${money(d)} = ${money(div)}. Price change: ${n} × (${money(s)} − ${money(b)}) = ${money(gain)}. Total return: ${money(div)} + ${money(gain)} = ${money(tot)}${tot < 0 ? " (a loss)" : ""}. That's ${pct(tot / (n * b))} of the ${money(n * b)} you paid.`, formula: "Dividends + (Selling price − Buying price)" }; },
+  "EPS": () => { const sh = R([2, 3, 4, 5, 8, 10, 20]), e = R([1.5, 2, 2.5, 3, 4, 5, 6]) * sh; const c = R(CO);
+    return { q: `${c} earned $${e.toLocaleString()} million in profit last year. It has ${sh} million shares. What is its earnings per share (EPS)?`, ans: e / sh, unit: "$", steps: `$${e.toLocaleString()},000,000 ÷ ${sh},000,000 = ${money(e / sh)} per share`, formula: "Net income ÷ Number of shares" }; },
+  "P/E ratio": () => { const eps = R([1.5, 2, 2.5, 3, 4, 5, 6]), pe = R([8, 10, 12, 15, 20, 25, 30, 40, 50]), p = eps * pe; const c = R(CO);
+    return { q: `${c}'s stock sells for ${money(p)} per share. Its EPS over the last 12 months was ${money(eps)}. What is its P/E ratio?`, ans: pe, unit: "", steps: `${money(p)} ÷ ${money(eps)} = ${pe}. Investors pay $${pe} for every $1 of yearly profit. ${pe >= 30 ? "That's high: investors expect fast growth." : pe <= 15 ? "That's low: it may be a bargain, or a slow-growing company." : "That's in the middle."}`, formula: "Share price ÷ EPS" }; }
+};
+const stats = {}; Object.keys(GEN).forEach(k => stats[k] = { right: 0, tries: 0, streak: 0 });
+let mode = "Mixed", cur, curType;
+$("modes").innerHTML = ["Mixed"].concat(Object.keys(GEN)).map(m => `<button class="btn small ghost" data-m="${m}">${m}</button>`).join("");
+$("modes").onclick = e => { const b = e.target.closest("[data-m]"); if (b) { mode = b.dataset.m; next(); } };
+function next() {
+  document.querySelectorAll("#modes [data-m]").forEach(b => b.className = "btn small " + (b.dataset.m === mode ? "dark" : "ghost"));
+  curType = mode === "Mixed" ? R(Object.keys(GEN)) : mode; cur = GEN[curType]();
+  $("q").innerHTML = `<span class="tag">${curType}</span><p style="font-size:20px;font-weight:700;line-height:1.4">${cur.q}</p><p class="note">Formula: ${cur.formula}</p>
+    <div class="row" style="margin-top:0"><input id="a" inputmode="decimal" style="max-width:220px;font:inherit;font-size:20px;padding:10px;border:2px solid var(--line);border-radius:12px" placeholder="${cur.unit === "%" ? "answer in %" : cur.unit === "$" ? "$" : "answer"}" aria-label="Your answer"><button class="btn dark" id="go">Check</button></div><div id="fb"></div>`;
+  $("go").onclick = check; $("a").onkeydown = e => { if (e.key === "Enter") check(); }; $("a").focus(); prog();
+}
+function check() {
+  if ($("go").disabled) return;
+  const v = num($("a").value.replace("%", "")), tol = cur.unit === "%" ? 0.051 : 0.011, ok = Math.abs(v - cur.ans) <= tol, s = stats[curType];
+  s.tries++; if (ok) { s.right++; s.streak++; } else s.streak = 0; $("go").disabled = true;
+  $("fb").innerHTML = `<div class="fb ${ok ? "ok" : "no"}"><strong>${ok ? (s.streak >= 3 ? s.streak + " in a row!" : "Correct!") : "Not quite."}</strong>${cur.steps}</div><div class="row"><button class="btn dark" id="nx">Next problem →</button></div>`;
+  $("nx").onclick = next; $("nx").focus(); prog();
+}
+function prog() { $("prog").innerHTML = "<tr><th>Skill</th><th>Right</th><th>Streak</th></tr>" + Object.keys(stats).map(k => `<tr><td>${k}</td><td>${stats[k].right} of ${stats[k].tries}</td><td>${stats[k].streak}</td></tr>`).join(""); }
+$("cp").onclick = e => copyRows([["Stock Math Trainer"], ["Name", nm.value]].concat(Object.keys(stats).map(k => [k, stats[k].right + " of " + stats[k].tries + " right"])), e.target);
+next();
+</script>
+</div>
+</body>
+</html>

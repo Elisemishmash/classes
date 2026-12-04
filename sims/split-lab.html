@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock Split and Bankruptcy Lab</title>
+<link rel="stylesheet" href="mm.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+
+  <h1>stock split lab</h1>
+  <p class="sub">Investing · Lesson 1 · More slices, same pizza</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div></div>
+  <div class="card">
+    <h2>Part 1: Watch a split</h2>
+    <div class="grid2">
+      <div class="f"><label for="sh">Shares you own</label><input id="sh" inputmode="numeric" value="5"></div>
+      <div class="f"><label for="pr">Price per share</label><input id="pr" inputmode="decimal" value="150"></div>
+    </div>
+    <p style="font-weight:700;margin:4px 0">Pick a split:</p>
+    <div class="row" style="margin-top:0" id="ratios"></div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="goal"><b>Before</b><div id="bv"></div></div>
+      <div class="goal"><b>After the split</b><div id="av"></div></div>
+    </div>
+    <p class="note" id="msg"></p>
+  </div>
+  <div class="card">
+    <h2>Part 2: Your turn</h2>
+    <p class="note">New numbers every time. Get 5 right in a row.</p>
+    <div id="q"></div>
+  </div>
+  <div class="card">
+    <h2>Part 3: The bankruptcy waterfall</h2>
+    <p class="note">Titan-GPU goes bankrupt. It owes the bank $8 million and preferred stockholders $3 million. Drag the slider to change how much the sale raises.</p>
+    <div class="f"><label for="sale">The sale raises: <span id="saleV"></span></label><input id="sale" type="range" min="0" max="20" step="0.5" value="10" style="padding:0"></div>
+    <div id="fall"></div>
+    <div class="f" style="max-width:300px"><label for="pct">You own this % of all common stock</label><input id="pct" inputmode="decimal" value="1"></div>
+    <p id="you" style="font-weight:700"></p>
+  </div>
+  <div class="card"><div class="f"><label for="why">In your own words: why doesn't a split make you richer?</label><textarea id="why" rows="3"></textarea></div>
+    <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div></div>
+<script src="mm.js"></script>
+<script>
+const $ = id => document.getElementById(id); const nm = $("nm"); nm.value = nameField(); nm.oninput = () => saveName(nm.value);
+const RATIOS = [2, 3, 5, 10, 20, 50]; let ratio = 3;
+$("ratios").innerHTML = RATIOS.map(r => `<button class="chip btn small ghost" data-r="${r}">${r}-for-1</button>`).join("");
+$("ratios").onclick = e => { const b = e.target.closest("[data-r]"); if (b) { ratio = +b.dataset.r; show(); } };
+const blocks = (n, color) => { const cap = 100, k = Math.min(n, cap); return `<div style="display:flex;flex-wrap:wrap;gap:3px;margin:8px 0">${Array.from({ length: k }, () => `<span style="width:14px;height:14px;border-radius:3px;background:${color}"></span>`).join("")}${n > cap ? `<span class="note">+${n - cap} more</span>` : ""}</div>`; };
+function show() {
+  const s = Math.max(0, Math.round(num($("sh").value))), p = num($("pr").value), t = s * p;
+  document.querySelectorAll("#ratios [data-r]").forEach(b => b.className = "btn small " + (+b.dataset.r === ratio ? "dark" : "ghost"));
+  $("bv").innerHTML = blocks(s, "#19150a") + `<p style="margin:0">${s} shares × ${money(p)} = <b>${money(t)}</b></p>`;
+  $("av").innerHTML = blocks(s * ratio, "#c91f93") + `<p style="margin:0">${s * ratio} shares × ${money(p / ratio)} = <b>${money(t)}</b></p>`;
+  $("msg").textContent = `A ${ratio}-for-1 split multiplies your shares by ${ratio} and divides the price by ${ratio}. Your total value stays ${money(t)}.`;
+}
+["sh", "pr"].forEach(id => $(id).oninput = show); show();
+// practice
+let streak = 0, best = 0, tries = 0, right = 0, cur;
+function newQ() {
+  const r = [2, 3, 4, 5, 10][Math.floor(Math.random() * 5)], s = [1, 2, 4, 5, 6, 8, 10, 12, 20, 25][Math.floor(Math.random() * 10)], p = r * [10, 12, 15, 20, 25, 30, 40, 50, 60, 80][Math.floor(Math.random() * 10)];
+  cur = { r, s, p };
+  $("q").innerHTML = `<p style="font-size:20px;font-weight:700;margin:6px 0">You own <b>${s}</b> share${s > 1 ? "s" : ""} at <b>${money(p)}</b>. The company does a <b>${r}-for-1</b> split.</p>
+    <div class="grid2"><div class="f"><label for="a1">Shares after</label><input id="a1" inputmode="numeric"></div><div class="f"><label for="a2">Price after</label><input id="a2" inputmode="decimal" placeholder="$"></div><div class="f"><label for="a3">Total value after</label><input id="a3" inputmode="decimal" placeholder="$"></div></div>
+    <div class="row" style="margin-top:0"><button class="btn dark" id="chk">Check</button><span class="note">Streak: <b>${streak}</b> · Best: <b>${best}</b> · ${right} of ${tries} right</span></div><div id="qfb"></div>`;
+  $("chk").onclick = check; $("a1").focus();
+}
+function check() {
+  const { r, s, p } = cur, ok = [num($("a1").value) === s * r, Math.abs(num($("a2").value) - p / r) < 0.01, Math.abs(num($("a3").value) - s * p) < 0.01];
+  tries++; const all = ok.every(Boolean); if (all) { right++; streak++; best = Math.max(best, streak); } else streak = 0;
+  ["a1", "a2", "a3"].forEach((id, i) => $(id).style.borderColor = ok[i] ? "var(--green)" : "var(--red)");
+  $("qfb").innerHTML = `<div class="fb ${all ? "ok" : "no"}"><strong>${all ? (streak >= 5 ? "5 in a row! You've got splits down." : "Correct!") : "Not quite."}</strong>Shares: ${s} × ${r} = ${s * r}. Price: ${money(p)} ÷ ${r} = ${money(p / r)}. Total: ${s * r} × ${money(p / r)} = ${money(s * p)}, the same as before.</div><div class="row"><button class="btn dark" id="nx">Next problem →</button></div>`;
+  $("nx").onclick = newQ; $("nx").focus();
+}
+newQ();
+// waterfall
+function fall() {
+  const sale = num($("sale").value), bank = Math.min(sale, 8), pref = Math.min(Math.max(sale - 8, 0), 3), com = Math.max(sale - 11, 0), mine = com * num($("pct").value) / 100;
+  $("saleV").textContent = "$" + sale + " million";
+  const row = (name, owed, paid, color) => `<div style="margin:8px 0"><b>${name}</b> <span class="note">${owed}</span><div class="stack" style="height:26px"><span style="width:${Math.min(100, paid / 20 * 100)}%;background:${color}"></span></div><span style="font-weight:700">Paid: $${paid.toFixed(1)} million</span></div>`;
+  $("fall").innerHTML = row("1. Bank (creditors)", "owed $8 million", bank, "#19150a") + row("2. Preferred stockholders", "owed $3 million", pref, "#3a9ab4") + row("3. Common stockholders", "get whatever is left", com, "#c91f93");
+  $("you").innerHTML = com > 0 ? `You get ${money(mine * 1e6)}.` : `Common stockholders get nothing. ${sale < 8 ? "The bank isn't even paid in full." : pref < 3 ? "Preferred stockholders only get " + Math.round(pref / 3 * 100) + "% of what they're owed." : ""}`;
+}
+["sale", "pct"].forEach(id => $(id).oninput = fall); fall();
+$("cp").onclick = e => copyRows([["Stock Split Lab"], ["Name", nm.value], ["Split practice", right + " of " + tries + " right (best streak " + best + ")"], ["Why a split doesn't make you richer", $("why").value]], e.target);
+</script>
+</div>
+</body>
+</html>

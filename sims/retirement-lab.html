@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start Early Retirement Lab</title>
+<link rel="stylesheet" href="mm.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+
+  <h1>start early lab</h1>
+  <p class="sub">Investing · Lesson 7 · Retirement accounts and time</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p class="note" style="margin:0">These are examples, not promises. Real returns go up and down every year.</p></div>
+  <div class="card">
+    <h2>Part 1: The power of starting early</h2>
+    <div class="grid2">
+      <div class="f"><label for="amt">Invest each month: <span id="amtV"></span></label><input id="amt" type="range" min="25" max="500" step="25" value="100" style="padding:0"></div>
+      <div class="f"><label for="age">Start at age: <span id="ageV"></span></label><input id="age" type="range" min="16" max="50" step="1" value="18" style="padding:0"></div>
+      <div class="f"><label for="ret">Average yearly return: <span id="retV"></span></label><input id="ret" type="range" min="3" max="10" step="0.5" value="7" style="padding:0"></div>
+    </div>
+    <div class="grid2"><div><p class="note" style="margin:0">At age 65 you'd have about</p><div class="big pos" id="fv"></div></div><div id="split"></div></div>
+    <svg id="chart" viewBox="0 0 640 260" style="width:100%;height:auto;margin-top:10px" role="img" aria-label="Growth chart"></svg>
+    <div class="legend"><span><i style="background:#c91f93"></i>Starting at your age</span><span><i style="background:#3a9ab4"></i>Waiting 10 more years</span><span><i style="background:#19150a"></i>Money you put in</span></div>
+    <p id="wait" style="font-weight:700"></p>
+  </div>
+  <div class="card">
+    <h2>Part 2: Roth or Traditional?</h2>
+    <p class="note">You put money in this year. It grows until retirement. Which account leaves you more after taxes?</p>
+    <div class="grid2">
+      <div class="f"><label for="put">Amount you put in this year</label><input id="put" inputmode="decimal" value="3000"></div>
+      <div class="f"><label for="grow">It grows to (at retirement)</label><input id="grow" inputmode="decimal" value="30000"></div>
+      <div class="f"><label for="now">Your tax bracket now</label><select id="now"><option>10%</option><option selected>12%</option><option>22%</option><option>24%</option><option>32%</option></select></div>
+      <div class="f"><label for="later">Your tax bracket in retirement</label><select id="later"><option>10%</option><option>12%</option><option selected>22%</option><option>24%</option><option>32%</option></select></div>
+    </div>
+    <div id="rt"></div>
+  </div>
+  <div class="card">
+    <h2>Part 3: Don't leave free money on the table</h2>
+    <div class="grid2">
+      <div class="f"><label for="sal">Your salary</label><input id="sal" inputmode="decimal" value="40000"></div>
+      <div class="f"><label for="you">You contribute (% of pay): <span id="youV"></span></label><input id="you" type="range" min="0" max="15" step="1" value="6" style="padding:0"></div>
+      <div class="f"><label for="mt">Employer matches</label><select id="mt"><option value="0.5">50% of what you put in</option><option value="1">100% of what you put in</option></select></div>
+      <div class="f"><label for="cap2">…up to this % of your pay</label><select id="cap2"><option>3</option><option>4</option><option>5</option><option selected>6</option></select></div>
+    </div>
+    <div id="match"></div>
+  </div>
+  <div class="card"><div class="f"><label for="plan">If you got your first full-time job tomorrow, which account would you open first, and how much would you put in? Use your numbers.</label><textarea id="plan" rows="3"></textarea></div>
+    <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div></div>
+<script src="mm.js"></script>
+<script>
+const $ = id => document.getElementById(id); const nm = $("nm"); nm.value = nameField(); nm.oninput = () => saveName(nm.value);
+const whole = n => "$" + Math.round(n).toLocaleString("en-US");
+const fv = (m, years, r) => { const i = r / 100 / 12, n = Math.max(0, years) * 12; return i ? m * (Math.pow(1 + i, n) - 1) / i : m * n; };
+let last = {};
+function part1() {
+  const m = num($("amt").value), a = num($("age").value), r = num($("ret").value), yrs = 65 - a, total = fv(m, yrs, r), put = m * yrs * 12, late = fv(m, yrs - 10, r);
+  $("amtV").textContent = whole(m); $("ageV").textContent = a; $("retV").textContent = r + "%";
+  $("fv").textContent = whole(total);
+  $("split").innerHTML = `<p style="margin:0"><b>You put in:</b> ${whole(put)}</p><p style="margin:4px 0 0"><b>Growth earned:</b> ${whole(total - put)}</p><p class="note" style="margin:4px 0 0">${put ? Math.round((total - put) / total * 100) : 0}% of the total is growth, not your own money.</p>`;
+  $("wait").textContent = yrs > 10 ? `If you wait until ${a + 10} to start, you'd have about ${whole(late)}: ${whole(total - late)} less, even though you'd only put in ${whole(m * 120)} less.` : "";
+  // chart
+  const W = 640, H = 260, L = 50, B = 30, maxY = Math.max(total, 1), ages = []; for (let x = a; x <= 65; x++) ages.push(x);
+  const X = age => L + (age - a) / Math.max(1, yrs) * (W - L - 10), Y = v => H - B - v / maxY * (H - B - 10);
+  const line = (f, col) => `<polyline fill="none" stroke="${col}" stroke-width="3" points="${ages.map(g => X(g).toFixed(1) + "," + Y(f(g)).toFixed(1)).join(" ")}"/>`;
+  let grid = ""; for (let k = 0; k <= 4; k++) { const v = maxY * k / 4; grid += `<line x1="${L}" x2="${W - 10}" y1="${Y(v)}" y2="${Y(v)}" stroke="#efc6d7"/><text x="${L - 6}" y="${Y(v) + 4}" font-size="11" text-anchor="end" fill="#5f4f57">${v >= 1000 ? "$" + Math.round(v / 1000) + "k" : "$0"}</text>`; }
+  const stepA = Math.max(5, Math.round(yrs / 6)); for (let g = a; g <= 65; g += stepA) if (g === a || 65 - g >= stepA / 2) grid += `<text x="${X(g)}" y="${H - 10}" font-size="11" text-anchor="middle" fill="#5f4f57">${g}</text>`;
+  grid += `<text x="${X(65)}" y="${H - 10}" font-size="11" text-anchor="end" fill="#5f4f57">65</text>`;
+  $("chart").innerHTML = grid + line(g => m * (g - a) * 12, "#19150a") + line(g => g - a <= 10 ? 0 : fv(m, g - a - 10, r), "#3a9ab4") + line(g => fv(m, g - a, r), "#c91f93");
+  last.p1 = { m, a, r, total, put, late };
+}
+function part2() {
+  const put = num($("put").value), grow = num($("grow").value), now = num($("now").value) / 100, later = num($("later").value) / 100;
+  const tradSave = put * now, tradTax = grow * later, rothTax = 0, tradKeep = grow - tradTax, rothKeep = grow - put * now * 0;
+  const better = now < later ? "Roth" : now > later ? "Traditional" : "Either (about the same)";
+  $("rt").innerHTML = `<table class="t"><tr><th></th><th>Roth IRA</th><th>Traditional IRA</th></tr>
+    <tr><td>Tax this year on the ${money(put)}</td><td>You pay ${money(put * now)}</td><td>You save ${money(tradSave)}</td></tr>
+    <tr><td>Tax when you take out ${money(grow)}</td><td>${money(rothTax)} (tax-free)</td><td>${money(tradTax)}</td></tr>
+    <tr><td>Total tax, now and later</td><td>${money(put * now)}</td><td>${money(tradTax - tradSave)}</td></tr>
+    <tr><td><b>You keep in retirement</b></td><td><b>${money(rothKeep)}</b></td><td><b>${money(tradKeep)}</b></td></tr></table>
+    <p style="font-weight:700">Better choice here: ${better}. ${now < later ? "Your tax rate is lower now than it will be later, so paying the tax now (Roth) costs less." : now > later ? "Your tax rate is higher now, so taking the tax break now (Traditional) helps more." : "With the same rate now and later, the two come out close."}</p>`;
+  last.p2 = { better };
+}
+function part3() {
+  const sal = num($("sal").value), you = num($("you").value) / 100, mt = num($("mt").value), cap = num($("cap2").value) / 100;
+  const yours = sal * you, theirs = sal * Math.min(you, cap) * mt, full = sal * cap * mt;
+  $("youV").textContent = Math.round(you * 100) + "%";
+  $("match").innerHTML = `<p style="margin:0"><b>You put in:</b> ${whole(yours)} a year · <b>Your employer adds:</b> <span class="pos" style="font-weight:800">${whole(theirs)}</span></p>
+    <p style="font-weight:700;margin:6px 0 0">${you < cap ? `You're missing ${whole(full - theirs)} of free money a year. Contribute at least ${Math.round(cap * 100)}% to get the full match.` : "You're getting the full match. Nice!"}</p>`;
+  last.p3 = { yours, theirs };
+}
+["amt", "age", "ret"].forEach(id => $(id).oninput = part1);
+["put", "grow", "now", "later"].forEach(id => { $(id).oninput = part2; $(id).onchange = part2; });
+["sal", "you", "mt", "cap2"].forEach(id => { $(id).oninput = part3; $(id).onchange = part3; });
+part1(); part2(); part3();
+$("cp").onclick = e => { const p = last.p1; copyRows([["Start Early Retirement Lab"], ["Name", nm.value], ["My plan", whole(p.m) + " a month from age " + p.a + " at " + p.r + "%"], ["Total at 65", whole(p.total) + " (I put in " + whole(p.put) + ")"],
+  ["If I waited 10 years", whole(p.late)], ["Roth or Traditional for my example", last.p2.better], ["401(k): me / employer match", whole(last.p3.yours) + " / " + whole(last.p3.theirs)], ["First account I'd open", $("plan").value]], e.target); };
+</script>
+</div>
+</body>
+</html>

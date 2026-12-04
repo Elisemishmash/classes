@@ -35,5 +35,6 @@ table.t{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}.t td,
 .check{list-style:none;padding:0;margin:8px 0}.check li{padding:3px 0;font-weight:600}.check li.on::before{content:"✓ ";color:var(--green)}.check li.off::before{content:"○ ";color:var(--mute)}
 .goal{border:2px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;background:#fff}
 .sentence{background:var(--pink2);border-radius:12px;padding:12px 14px;font-weight:700;margin-top:8px}
+input[type=range]{accent-color:var(--hot)}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
