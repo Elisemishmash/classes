@@ -512,7 +512,8 @@ const F = {
     { k: "announcement", label: "Announcement", type: "textarea", help: "Leave blank to hide the announcement." },
     { k: "classroomUrl", label: "Google Classroom link", type: "url", req: true },
     { k: "email", label: "Your email (optional)", type: "email" },
-    { k: "calendarEmbedUrl", label: "Google Calendar embed link (optional)", type: "url", help: "In Google Calendar: Settings, pick your class calendar, Integrate calendar, copy the Public URL or embed link." }
+    { k: "calendarEmbedUrl", label: "Google Calendar embed link (optional)", type: "url", help: "In Google Calendar: Settings, pick your class calendar, Integrate calendar, copy the Public URL or embed link." },
+    { k: "order", label: "Order of units and days", type: "select", options: [["", "Newest at the top (Unit 1 and Day 1 at the bottom)"], ["first", "Unit 1 and Day 1 at the top"]] }
   ],
   cls: [
     { k: "name", label: "Class name", req: true },
@@ -680,9 +681,9 @@ const ACT = {
     if (openMenuBtn === btn) return closeMenu();
     const data = {}; Object.keys(d).forEach(k => { if (!["act", "m", "n", "pos", "w", "side"].includes(k)) data[k] = d[k]; });
     const i = +d.pos, n = +d.n, side = !!d.side;
-    const entries = [{ label: "Edit", act: "edit-" + d.m, data }];
-    if (i > 0) entries.push({ label: side ? "Move left" : "Move up", act: "move-" + d.m, data: { ...data, d: -1 } });
-    if (i < n - 1) entries.push({ label: side ? "Move right" : "Move down", act: "move-" + d.m, data: { ...data, d: 1 } });
+    const entries = [{ label: "Edit", act: "edit-" + d.m, data }], sg = d.rev ? -1 : 1; delete data.rev;
+    if (i > 0) entries.push({ label: side ? "Move left" : "Move up", act: "move-" + d.m, data: { ...data, d: -1 * sg } });
+    if (i < n - 1) entries.push({ label: side ? "Move right" : "Move down", act: "move-" + d.m, data: { ...data, d: 1 * sg } });
     if (d.m === "class") entries.push({ label: "Open class", act: "open-class", data }, { label: "Start a new trimester", act: "new-term", data });
     if (d.m === "item") entries.push({ label: "Move to Assignments", act: "item-to-assign", data });
     if (d.m === "sim" && DATA.sims[d.s] && DATA.sims[d.s].unit && DATA.sims[d.s].classId) entries.push({ label: "Move to Resources", act: "assign-to-item", data });
@@ -741,7 +742,7 @@ const ACT = {
       { label: "Class", act: "add-class" },
       { label: "Quick link", act: "add-link" },
       "-",
-      { label: "Announcement and welcome", act: "site" }
+      { label: "Site settings (welcome, announcement, order)", act: "site" }
     ]);
   },
   "create-unit": () => {
@@ -862,14 +863,14 @@ function planUnit(c, ci, u, ui, show, head) {
   const opts = cur => `<option value="">Not on a ${dayWord(u).toLowerCase()} yet</option>` + days.map((d, yi) => `<option value="${esc(d.id)}" ${cur === d.id ? "selected" : ""}>${esc(dayName(u, yi) + (d.title ? " · " + d.title : ""))}</option>`).join("");
   const row = t => !EDIT || !days.length ? t.html() : `<div class="dayrow">${t.html()}<label class="daysel">${dayWord(u)} <select data-day="1" ${Object.entries(t.sel).map(([k, v]) => `data-${k}="${v}"`).join(" ")}>${opts(dayOf(t.x))}</select></label></div>`;
   let today = "";
-  const blocks = days.map((d, yi) => {
+  const blocks = inOrder(days).map(([d, yi]) => {
     const mine = things.filter(t => dayOf(t.x) === d.id), isToday = dayIsToday(u, d);
     // Students see a day once it has something released on it, once its date comes, or (with no date) once it has a note or question
     if (!EDIT && !mine.length && !(d.date ? d.date <= todayStr() : d.note || d.question)) return "";
     const elId = "day-" + d.id;
     if (isToday) today = `<button class="todaybar" data-act="jump-today" data-id="${esc(elId)}"><span>${u.plan === "weeks" ? "This week" : "Today"}: ${esc(u.title)}, ${dayName(u, yi)}${d.title ? " · " + esc(d.title) : ""}</span>Go →</button>`;
     return `<div class="day ${isToday ? "today" : ""}${cz("d:" + d.id)}" id="${esc(elId)}" data-ck="d:${esc(d.id)}"><div class="dayhead"><span class="daynum">${dayName(u, yi)}</span>
-      <div class="daytitle"><b>${esc(d.title || (EDIT ? "No title yet" : ""))}</b>${d.date ? `<small>${esc(dayDate(u, d))}</small>` : ""}${isToday ? `<span class="todaytag">${u.plan === "weeks" ? "This week" : "Today"}</span>` : ""}</div>${tools("day", { c: ci, u: ui, y: yi }, yi, days.length, dayWord(u).toLowerCase())}${CHEV("d:" + d.id)}</div>
+      <div class="daytitle"><b>${esc(d.title || (EDIT ? "No title yet" : ""))}</b>${d.date ? `<small>${esc(dayDate(u, d))}</small>` : ""}${isToday ? `<span class="todaytag">${u.plan === "weeks" ? "This week" : "Today"}</span>` : ""}</div>${tools("day", { c: ci, u: ui, y: yi, ...revAttrs() }, shownPos(yi, days.length), days.length, dayWord(u).toLowerCase())}${CHEV("d:" + d.id)}</div>
       ${d.note ? `<p class="daynote">${esc(d.note)}</p>` : ""}${qotd(u, yi, d)}${mine.map(row).join("")}
       ${EDIT ? `<div class="daybtns">${mine.length ? "" : `<span style="color:var(--muted);font-size:14px;align-self:center">Nothing on this ${dayWord(u).toLowerCase()} yet. Pick it from the ${dayWord(u)} menu on an item, or</span>`}<button class="eb" data-act="add-sim" data-c="${ci}" data-unit="${esc(u.id || "")}" data-day="${esc(d.id)}">+ Assignment</button><button class="eb" data-act="add-item" data-c="${ci}" data-u="${ui}" data-day="${esc(d.id)}">+ Resource</button><button class="eb" data-act="add-many" data-c="${ci}" data-u="${ui}" data-day="${esc(d.id)}">+ Several at once</button></div>` : ""}</div>`;
   }).join("");
@@ -878,7 +879,7 @@ function planUnit(c, ci, u, ui, show, head) {
   const setup = EDIT && !days.length ? `<div class="plansetup">Break this unit into <button class="eb" data-act="set-plan" data-c="${ci}" data-u="${ui}" data-p="days">Days</button><button class="eb" data-act="set-plan" data-c="${ci}" data-u="${ui}" data-p="weeks">Weeks</button></div>` : "";
   const looseHtml = loose.length ? (days.length ? `<div class="subhead">${EDIT ? "Not on a " + dayWord(u).toLowerCase() + " yet" : "Also in this unit"}</div>` : "") + loose.map(row).join("") : "";
   const addDay = EDIT && days.length ? `<div class="daybtns" style="padding-left:22px"><button class="eb" data-act="add-day" data-c="${ci}" data-u="${ui}">+ Add a ${dayWord(u).toLowerCase()}</button></div>` : "";
-  return { html: `<section class="unit${cz(ukey(u))}" data-ck="${esc(ukey(u))}">${head(u, ui)}${setup}${blocks}${addDay}${looseHtml}${!blocks && !looseHtml && EDIT && days.length === 0 ? `<div class="item soon"><span class="label">Nothing in this unit yet.</span></div>` : ""}</section>`, today };
+  return { html: `<section class="unit${cz(ukey(u))}" data-ck="${esc(ukey(u))}">${head(u, ui)}${setup}${NEWEST() ? addDay + blocks : blocks + addDay}${looseHtml}${!blocks && !looseHtml && EDIT && days.length === 0 ? `<div class="item soon"><span class="label">Nothing in this unit yet.</span></div>` : ""}</section>`, today };
 }
 /* Question of the day: students answer here and copy it into Google Classroom. The answer stays on their own device only. */
 const QKEY = id => "mishmash-qotd-" + id;
@@ -897,6 +898,11 @@ document.addEventListener("input", e => { const id = e.target.dataset && e.targe
 let COLL = new Set(); try { COLL = new Set(JSON.parse(localStorage.getItem("mishmash-collapsed")) || []); } catch (e) {}
 const cz = k => COLL.has(k) ? " collapsed" : "";
 const CHEV = k => `<button class="chev" data-act="toggle" aria-label="Show or hide" aria-expanded="${!COLL.has(k)}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+/* Newest first: the latest unit (and day) sits at the top and Unit 1 / Day 1 at the bottom, so the page builds up. */
+const NEWEST = () => DATA.site.order !== "first";
+const inOrder = arr => { const a = arr.map((x, i) => [x, i]); return NEWEST() ? a.reverse() : a; };
+const revAttrs = () => NEWEST() ? { rev: 1 } : {};
+const shownPos = (i, n) => NEWEST() ? n - 1 - i : i;
 const ukey = u => "u:" + (u.id || u.title);
 function setColl(el, on) {
   const k = el.dataset.ck; if (!k) return;
@@ -1002,7 +1008,7 @@ const pages = {
     tab = ["resources", "assignments", "plan"].includes(tab) ? tab : hasPlan ? "plan" : "assignments";
     const n = c.units.length;
     const head = (u, ui) => `<div class="unit-head"><div class="unit-num" style="background:${d}">Unit<br>${ui + 1}</div>
-      <div><h3>${esc(u.title)}</h3>${u.about ? `<p>${esc(u.about)}</p>` : ""}</div>${tools("unit", { c: ci, u: ui }, ui, n, "unit")}${CHEV(ukey(u))}</div>`;
+      <div><h3>${esc(u.title)}</h3>${u.about ? `<p>${esc(u.about)}</p>` : ""}</div>${tools("unit", { c: ci, u: ui, ...revAttrs() }, shownPos(ui, n), n, "unit")}${CHEV(ukey(u))}</div>`;
     const tabs = `<div class="ctabs" role="tablist">
       <a role="tab" aria-selected="${tab === "plan"}" class="ctab ${tab === "plan" ? "on" : ""}" href="#/class/${esc(c.id)}/plan">${TAB_P}Unit plan</a>
       <a role="tab" aria-selected="${tab === "assignments"}" class="ctab ${tab === "assignments" ? "on" : ""}" href="#/class/${esc(c.id)}/assignments">${TAB_A}Assignments <span>${mine.length}</span></a>
@@ -1011,11 +1017,11 @@ const pages = {
     let body = "";
     if (tab === "plan") {
       let todayBar = "";
-      body = c.units.map((u, ui) => { const r = planUnit(c, ci, u, ui, show, head); if (r.today && !todayBar) todayBar = r.today; return r.html; }).join("");
+      body = inOrder(c.units).map(([u, ui]) => { const r = planUnit(c, ci, u, ui, show, head); if (r.today && !todayBar) todayBar = r.today; return r.html; }).join("");
       if (!body && !EDIT) body = `<div class="empty">Nothing here yet. Check back soon.</div>`;
       body = todayBar + body;
     } else if (tab === "assignments") {
-      body = c.units.map((u, ui) => { const list = mine.filter(s => inUnit(s, u)); if (!list.length && !EDIT) return "";
+      body = inOrder(c.units).map(([u, ui]) => { const list = mine.filter(s => inUnit(s, u)); if (!list.length && !EDIT) return "";
         return `<section class="unit${cz(ukey(u))}" data-ck="${esc(ukey(u))}">${head(u, ui)}${list.map(s => assignRow(s, ci, u.id)).join("")}
           ${!list.length ? `<div class="item soon"><span class="label">No assignments in this unit yet.</span></div>` : ""}
           ${EDIT ? `<div class="addrow" style="padding:12px 22px"><button class="add" data-act="add-sim" data-c="${ci}" data-unit="${esc(u.id || "")}">+ Add an assignment to this unit</button><button class="add" data-act="add-many" data-c="${ci}" data-u="${ui}">+ Add several at once</button></div>` : ""}</section>`; }).join("") +
@@ -1023,7 +1029,7 @@ const pages = {
           ${loose.map(s => assignRow(s, ci, "")).join("")}${EDIT ? `<button class="add" data-act="add-sim" data-c="${ci}">+ Add an assignment</button>` : ""}</section>` : "");
       if (!mine.length && !EDIT) body = `<div class="empty">No assignments yet. Check back soon.</div>`;
     } else {
-      body = c.units.map((u, ui) => { const list = u.items.map((it, ii) => show(it) ? itemRow(it, ci, ui, ii, u.items.length) : "").join(""); if (!list && !EDIT) return "";
+      body = inOrder(c.units).map(([u, ui]) => { const list = u.items.map((it, ii) => show(it) ? itemRow(it, ci, ui, ii, u.items.length) : "").join(""); if (!list && !EDIT) return "";
         return `<section class="unit${cz(ukey(u))}" data-ck="${esc(ukey(u))}">${head(u, ui)}${list || `<div class="item soon"><span class="label">No resources in this unit yet.</span></div>`}
           ${EDIT ? `<button class="add" data-act="add-item" data-c="${ci}" data-u="${ui}">+ Add a resource to this unit</button>` : ""}</section>`; }).join("");
       if (!nRes && !EDIT) body = `<div class="empty">No resources yet. Check back soon.</div>`;
@@ -1046,7 +1052,7 @@ const pages = {
       if (!list.some(show) && !EDIT) return "";
       const ci = DATA.classes.indexOf(c);
       // one block per unit (in the class's unit order), then anything not in a unit
-      const blocks = c.units.filter(u => !UFILTER || u.id === UFILTER).map(u => {
+      const blocks = inOrder(c.units).map(([u]) => u).filter(u => !UFILTER || u.id === UFILTER).map(u => {
         const inU = list.filter(s => u.id && s.unit === u.id);
         if (!inU.some(show)) return "";
         const gk = "g:" + c.id + ":" + u.id;
