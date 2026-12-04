@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Money Management Quiz Review</title>
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+<style>
+:root{--pink:#fcd9e6;--pink2:#fdeef4;--ink:#19150a;--hot:#c91f93;--green:#2e7d32;--red:#c62828;--card:#fff;--mute:#5f4f57;--line:#efc6d7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--pink);color:var(--ink);font:17px/1.5 Arial,Helvetica,sans-serif}
+a.back{display:block;padding:10px max(5vw,16px);font-weight:700;color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
+.wrap{max-width:860px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:clamp(34px,6vw,56px);line-height:1;margin:10px 0 6px;letter-spacing:-.02em;text-transform:lowercase}
+.sub{color:var(--hot);font-weight:700;margin:0 0 22px}
+.card{background:var(--card);border-radius:18px;padding:22px;box-shadow:0 10px 26px -18px rgba(0,0,0,.45);margin-bottom:16px}
+label.f{display:block;font-weight:700;margin-bottom:6px}
+input[type=text]{width:100%;max-width:360px;font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:12px}
+.topics{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.chip{border:2px solid var(--ink);background:#fff;border-radius:99px;padding:8px 14px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;min-height:44px}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.len{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.btn{border:0;background:var(--hot);color:#fff;font:inherit;font-weight:800;border-radius:99px;padding:12px 22px;cursor:pointer;min-height:46px}
+.btn.dark{background:var(--ink)}.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.bar{height:10px;background:#fff;border-radius:99px;overflow:hidden;margin:4px 0 16px}.bar i{display:block;height:100%;background:var(--hot);width:0;transition:width .3s}
+.meta{display:flex;justify-content:space-between;font-weight:700;color:var(--mute);font-size:15px}
+.tag{display:inline-block;background:var(--pink2);color:var(--hot);font-weight:800;font-size:13px;border-radius:99px;padding:3px 10px;margin-bottom:10px}
+.q{font-size:clamp(20px,3vw,26px);font-weight:700;line-height:1.3;margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;cursor:pointer;min-height:52px}
+.opt b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--pink);display:grid;place-items:center;font-size:15px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.right{border-color:var(--green);background:#e8f5e9}.opt.right b{background:var(--green);color:#fff}
+.opt.wrong{border-color:var(--red);background:#fdecea}.opt.wrong b{background:var(--red);color:#fff}
+.opt:disabled{cursor:default;color:inherit;opacity:1}
+.fb{margin-top:16px;padding:14px 16px;border-radius:14px;font-weight:600}
+.fb.ok{background:#e8f5e9}.fb.no{background:#fdecea}
+.fb strong{display:block;font-size:18px;margin-bottom:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.score{font-size:clamp(48px,10vw,80px);font-weight:800;line-height:1;margin:6px 0}
+.tbl{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}.tbl td,.tbl th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.tbl th{background:var(--ink);color:#fff}
+.miss{color:var(--red);font-weight:700}.hit{color:var(--green);font-weight:700}
+.note{color:var(--mute);font-size:14px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>money management review</h1>
+  <p class="sub">Personal Business Finance · Unit 1 quiz review</p>
+  <div id="app"></div>
+</div>
+<script>
+const TOPICS = { mind: "Mindset & myths", rec: "Money management & records", nw: "Net worth", cf: "Cash flow", goal: "Goals", bud: "Budgeting" };
+/* [topic, question, options, index of the right answer, why] */
+const BANK = [
+ ["mind","About how many millionaires received no inheritance at all?",["About 1 in 5","About half","About 8 in 10","Almost all of them"],2,"In the National Study of Millionaires, 79% got no inheritance at all."],
+ ["mind","Myth or fact: Most millionaires started with extremely high-paying jobs.",["Myth","Fact"],0,"Myth. One in three millionaires never had a six-figure household income."],
+ ["mind","Myth or fact: Typical millionaires drive reliable used cars instead of luxury brands.",["Myth","Fact"],1,"Fact. Most drive paid-for used cars."],
+ ["mind","Which kind of debt do Americans owe the most money on?",["Credit cards","Mortgages","Student loans","Car loans"],1,"Mortgages: about $13.4 trillion of the $19.1 trillion total."],
+ ["mind","What habit do wealth builders have most in common?",["They spend less than they earn","They buy the newest car","They avoid all investing","They wait for an inheritance"],0,"94% of millionaires in the study said they live on less than they make."],
+ ["rec","Money management is…",["Only paying your bills","The day-to-day financial activities needed to get the most out of your money","Picking stocks","Earning a higher salary"],1,"It's the everyday planning and organizing of your money."],
+ ["rec","Opportunity cost is…",["The price on the tag","What you give up when you make a choice","A late fee","Money you earn on savings"],1,"Example: a $60 concert ticket could have been two tanks of gas."],
+ ["rec","Which document should you keep forever?",["A pay stub","A receipt for headphones","Your birth certificate","A bank statement you already checked"],2,"Birth certificates, Social Security cards and passports are kept forever."],
+ ["rec","At least how long should you keep tax records?",["1 month","1 year","3 years","They can be thrown out right away"],2,"Keep tax returns and records at least 3 years. Many experts say 7."],
+ ["rec","A safe deposit box is…",["A savings account","A secure box you rent at a bank for a yearly fee","A fireproof box at home","An app for scanning documents"],1,"It's good for original documents that are hard to replace."],
+ ["rec","Which is NOT a reason to organize financial records?",["Pay bills on time","File taxes","Know where you stand","Spend more without noticing"],3,"Organized records help you plan, not spend without noticing."],
+ ["nw","What is the formula for net worth?",["Income − expenses","Assets − liabilities","Assets + liabilities","Gross pay − taxes"],1,"Net worth = what you own − what you owe."],
+ ["nw","Assets $12,000. Liabilities $7,500. What is the net worth?",["$19,500","$4,500","−$4,500","$7,500"],1,"$12,000 − $7,500 = $4,500."],
+ ["nw","Assets $8,000. Liabilities $9,500. What is the net worth?",["$1,500","$17,500","−$1,500","$0"],2,"$8,000 − $9,500 = −$1,500. Net worth can be negative."],
+ ["nw","Which is a liquid asset?",["A savings account","A house","A car","A retirement account"],0,"Liquid assets are cash or things you can turn into cash quickly."],
+ ["nw","Which is a liability?",["A laptop","A car loan","A checking account","Stocks"],1,"Liabilities are money you owe."],
+ ["nw","A current liability is due…",["Within a year","In more than 5 years","Never","Only at tax time"],0,"Current liabilities (phone bill, credit card balance) are due within a year."],
+ ["nw","Insolvency means…",["Having a lot of savings","Not being able to pay your debts when they are due","Owning a house","Paying cash for everything"],1,"Insolvency is being unable to pay debts on time."],
+ ["nw","Real estate is listed on a balance sheet at its…",["Purchase price","Market value: what it would sell for today","Tax value","Insurance value"],1,"Market value is the price it would sell for today."],
+ ["nw","You use $500 from savings to pay off a $500 credit card. What happens to your net worth?",["It goes up $500","It goes down $500","It stays the same","It doubles"],2,"Assets −$500 and liabilities −$500, so net worth doesn't change."],
+ ["cf","A cash flow statement shows…",["What you own and owe on one day","Money coming in and going out over a period of time","Your credit score","Only your paychecks"],1,"Cash flow is like a movie of a month; a balance sheet is a snapshot."],
+ ["cf","Take-home pay (net income) is…",["Pay before taxes","Pay after taxes and deductions","Money left after essentials","Your yearly salary"],1,"Gross pay − taxes and deductions = take-home pay."],
+ ["cf","Discretionary income is…",["Money left after paying for essentials","Money before taxes","Money you owe","Your savings account balance"],0,"It's what's left to save or spend after rent, food, transportation and other essentials."],
+ ["cf","Income $1,200. Expenses $1,350. What is the result?",["Surplus of $150","Deficit of $150","Surplus of $2,550","Break even"],1,"$1,200 − $1,350 = −$150, a deficit."],
+ ["cf","Income $900. Expenses $750. What is the result?",["Surplus of $150","Deficit of $150","Surplus of $1,650","Deficit of $750"],0,"$900 − $750 = $150 left over, a surplus."],
+ ["cf","What's the best thing to do with a surplus?",["Ignore it","Give it a job, like an emergency fund or a goal","Spend it before the month ends","Borrow more money"],1,"Plan your surplus, or it tends to disappear."],
+ ["goal","In a SMART goal, the T stands for…",["Tiny","Time-bound","Total","Trackable"],1,"Specific, Measurable, Achievable, Relevant, Time-bound."],
+ ["goal","Which goal is SMART?",["I want to save money.","I'll save for a car someday.","I will save $1,200 for a car down payment by June 1 by saving $150 a month.","I want to be rich."],2,"It says what, how much, how, and by when."],
+ ["goal","A medium-term goal is about…",["Less than a month away","1 to 5 years away","More than 20 years away","Already done"],1,"Short term: within a year. Medium: 1–5 years. Long term: more than 5 years."],
+ ["goal","You want $1,200 in 8 months. How much should you save each month?",["$100","$120","$150","$200"],2,"$1,200 ÷ 8 = $150 a month."],
+ ["goal","You want $480 for prom in 6 months. How much each month?",["$48","$80","$60","$96"],1,"$480 ÷ 6 = $80 a month."],
+ ["bud","A budget is…",["A list of things you bought","A plan for spending, saving and investing your money","A bank account","A credit score"],1,"A budget is a plan, made before you spend."],
+ ["bud","Which is a fixed expense?",["Groceries","Rent","Gas","Eating out"],1,"Fixed expenses cost the same each month."],
+ ["bud","Which is a variable expense?",["Car payment","Phone plan","Groceries","Rent"],2,"Variable expenses change from month to month."],
+ ["bud","You budgeted $300 for food and spent $360. What is the budget variance?",["$60 under","$60 over","$660","On target"],1,"$360 − $300 = $60 over budget."],
+ ["bud","Using 50/30/20, how much of a $2,000 take-home pay goes to savings?",["$200","$300","$400","$1,000"],2,"20% of $2,000 = $400."],
+ ["bud","In 50/30/20, what percent goes to wants?",["50%","30%","20%","10%"],1,"50% needs, 30% wants, 20% savings and extra debt payments."],
+ ["bud","Zero-based budgeting means…",["You spend every dollar","Every dollar gets a job, so income − planned dollars = $0","You save nothing","You don't track anything"],1,"Saving counts as a job too."],
+ ["bud","Pay yourself first means…",["Buy something fun on payday","Move money to savings first, then pay bills and spend the rest","Pay friends back first","Skip your bills"],1,"Savings comes out automatically before you spend."],
+ ["bud","Alex earns $42,500 a year with a 12% tax rate. What is Alex's monthly take-home pay?",["$3,541.67","$3,116.67","$3,020.00","$37,400.00"],1,"$42,500 × 0.88 = $37,400. $37,400 ÷ 12 = $3,116.67."],
+ ["bud","A $30,000 salary with a 10% tax rate. Monthly take-home pay?",["$2,500","$2,250","$2,700","$27,000"],1,"$30,000 × 0.90 = $27,000. $27,000 ÷ 12 = $2,250."],
+ ["bud","When comparing places to live, what is usually the biggest cost difference?",["Housing","Movie tickets","Phone cases","Gym shoes"],0,"Housing usually changes the most from place to place."],
+ ["bud","Why do you budget for unexpected expenses early?",["So one surprise doesn't wreck the whole plan","Because they never happen","To spend more on wants","It isn't needed"],0,"An emergency fund covers a car repair or medical bill."],
+ ["bud","When picking a budgeting app, what should you check about privacy?",["Its icon color","Whether it links to your bank and what it does with your data","How many ads it has","Nothing"],1,"Know who sees your financial data."]
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let picked = new Set(Object.keys(TOPICS)), size = 15, name = "", Q = [], at = 0, log = [];
+try { name = localStorage.getItem("money-review-name") || ""; } catch (e) {}
+
+function home() {
+  const avail = BANK.filter(q => picked.has(q[0])).length;
+  $("app").innerHTML = `<div class="card">
+    <label class="f" for="nm">Your name</label><input type="text" id="nm" value="${esc(name)}" autocomplete="name">
+    <p class="f" style="font-weight:700;margin:18px 0 0">Topics to review</p>
+    <div class="topics">${Object.entries(TOPICS).map(([k, v]) => `<button class="chip" data-t="${k}" aria-pressed="${picked.has(k)}">${v}</button>`).join("")}</div>
+    <p class="f" style="font-weight:700;margin:18px 0 0">How many questions?</p>
+    <div class="len">${[10, 15, 25].map(n => `<button class="chip" data-n="${n}" aria-pressed="${size === n}">${n}</button>`).join("")}<button class="chip" data-n="999" aria-pressed="${size === 999}">All (${avail})</button></div>
+    <div class="row"><button class="btn" id="go" ${avail ? "" : "disabled"}>Start review</button><span class="note">${avail} questions in the topics you picked. They come in a new order every time.</span></div></div>
+    <p class="note">Practice as many times as you like. When you finish, copy your results into Google Classroom.</p>`;
+  $("nm").oninput = e => { name = e.target.value; try { localStorage.setItem("money-review-name", name); } catch (x) {} };
+  $("app").querySelectorAll("[data-t]").forEach(b => b.onclick = () => { const k = b.dataset.t; picked.has(k) ? picked.delete(k) : picked.add(k); home(); });
+  $("app").querySelectorAll("[data-n]").forEach(b => b.onclick = () => { size = +b.dataset.n; home(); });
+  $("go").onclick = () => start(shuffle(BANK.filter(q => picked.has(q[0]))).slice(0, size));
+}
+function start(list) { Q = list.map(q => { const order = shuffle(q[2].map((_, i) => i)); const yn = q[2].length === 2; const o = yn ? [0, 1] : order; return { t: q[0], q: q[1], opts: o.map(i => q[2][i]), ans: o.indexOf(q[3]), why: q[4] }; }); at = 0; log = []; ask(); }
+function ask() {
+  const q = Q[at], done = log.filter(l => l.ok).length;
+  $("app").innerHTML = `<div class="meta"><span>Question ${at + 1} of ${Q.length}</span><span>${done} right so far</span></div>
+    <div class="bar"><i style="width:${at / Q.length * 100}%"></i></div>
+    <div class="card"><span class="tag">${TOPICS[q.t]}</span><p class="q">${esc(q.q)}</p>
+    <div class="opts">${q.opts.map((o, i) => `<button class="opt" data-i="${i}"><b>${"ABCD"[i]}</b><span>${esc(o)}</span></button>`).join("")}</div>
+    <div id="fb" aria-live="polite"></div></div>`;
+  $("app").querySelectorAll(".opt").forEach(b => b.onclick = () => answer(+b.dataset.i));
+  $("app").querySelector(".opt").focus();
+}
+function answer(i) {
+  const q = Q[at], ok = i === q.ans; log.push({ q, pick: i, ok });
+  $("app").querySelectorAll(".opt").forEach(b => { const k = +b.dataset.i; b.disabled = true; if (k === q.ans) b.classList.add("right"); else if (k === i) b.classList.add("wrong"); });
+  $("fb").innerHTML = `<div class="fb ${ok ? "ok" : "no"}"><strong>${ok ? "Nice!" : "Not quite."}</strong>${ok ? "" : `The answer is: ${esc(q.opts[q.ans])}. `}${esc(q.why)}</div>
+    <div class="row"><button class="btn dark" id="next">${at + 1 < Q.length ? "Next question →" : "See my results"}</button></div>`;
+  $("next").focus(); $("next").onclick = () => { at++; at < Q.length ? ask() : results(); };
+}
+function results() {
+  const right = log.filter(l => l.ok).length, pct = Math.round(right / log.length * 100), missed = log.filter(l => !l.ok);
+  const byTopic = Object.keys(TOPICS).map(k => { const l = log.filter(x => x.q.t === k); return l.length ? [TOPICS[k], l.filter(x => x.ok).length, l.length] : null; }).filter(Boolean);
+  const weak = byTopic.filter(t => t[1] / t[2] < 0.7).map(t => t[0]);
+  $("app").innerHTML = `<div class="card"><p style="margin:0;font-weight:700">${name ? esc(name) + "'s" : "Your"} score</p><div class="score">${right}/${log.length}</div>
+    <p style="margin:0 0 6px;font-weight:700;color:var(--hot)">${pct}% · ${pct >= 90 ? "Quiz ready!" : pct >= 70 ? "Close. Review what you missed." : "Keep practicing. Go back over the slides for your weak topics."}</p>
+    ${weak.length ? `<p class="note">Study more: ${weak.map(esc).join(", ")}</p>` : ""}
+    <table class="tbl"><tr><th>Topic</th><th>Right</th></tr>${byTopic.map(t => `<tr><td>${esc(t[0])}</td><td>${t[1]} of ${t[2]}</td></tr>`).join("")}</table>
+    <div class="row"><button class="btn" id="cp">Copy my results</button>${missed.length ? `<button class="btn dark" id="redo">Practice what I missed (${missed.length})</button>` : ""}<button class="btn ghost" id="again">New review</button><span id="cpF" style="font-weight:700"></span></div></div>
+    ${missed.length ? `<div class="card"><h2 style="margin:0 0 6px;font-size:22px">What you missed</h2><table class="tbl"><tr><th>Question</th><th>Right answer</th></tr>${missed.map(m => `<tr><td>${esc(m.q.q)}<br><span class="miss">You picked: ${esc(m.q.opts[m.pick])}</span></td><td><span class="hit">${esc(m.q.opts[m.q.ans])}</span><br><span class="note">${esc(m.q.why)}</span></td></tr>`).join("")}</table></div>` : ""}`;
+  $("again").onclick = home;
+  if ($("redo")) $("redo").onclick = () => start(missed.map(m => [m.q.t, m.q.q, m.q.opts, m.q.ans, m.q.why]));
+  $("cp").onclick = async () => {
+    const rows = [["Money Management Quiz Review"], ["Name", name], ["Score", `${right} of ${log.length} (${pct}%)`]].concat(byTopic.map(t => [t[0], `${t[1]} of ${t[2]}`]));
+    if (missed.length) rows.push(["MISSED QUESTIONS"]), missed.forEach(m => rows.push([m.q.q, "Answer: " + m.q.opts[m.q.ans]]));
+    const text = rows.map(r => r.join(": ")).join("\n");
+    try { await (window.copyTable ? copyTable(rows, text, { title: true }) : navigator.clipboard.writeText(text)); $("cpF").textContent = "Copied! Paste it in Google Classroom."; }
+    catch (e) { $("cpF").textContent = "Copy didn't work. Take a screenshot instead."; }
+  };
+  $("cp").focus();
+}
+home();
+</script>
+</body>
+</html>

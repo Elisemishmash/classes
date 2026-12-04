@@ -233,6 +233,8 @@ const DEFAULT_DATA = {
   sims: [
     { title: "20 Things That Make You Happy", type: "Activity", about: "List 20 things you love doing, code them with stickers, and look for patterns that point to careers that fit you.",
       classId: "careers", unit: "cr-know-yourself", color: "sun", icon: "globe", url: "sims/happy-20.html" },
+    { title: "Money Management Quiz Review", type: "Quiz", about: "Practice questions from the Money Management unit, with instant feedback. Retry what you miss, then copy your score.",
+      classId: "personal-finance", unit: "", color: "coral", icon: "calc", url: "sims/money-review.html", release: "draft" },
     { title: "Make It to Payday", type: "Simulation", about: "Pick a job, plan your budget, and get through a month of paychecks, bills, surprises, and a credit card statement.",
       classId: "personal-finance", unit: "pf-budgeting", color: "sun", icon: "wallet", url: "sims/payday.html" },
     { title: "Can I Afford This Life?", type: "Simulation", about: "Draw a career, pick a city and build a budget. Then live a whole year of paychecks and surprises and get a report card.",
@@ -918,6 +920,14 @@ function migrate(D, teacher) {
       D.sims.push({ ...clone(DEFAULT_DATA.sims.find(s => /happy-20/.test(s.url))), classId: c.id, unit: u.id || "", release: todayStr() });
     }
     D.v = 3; changed = true;
+  }
+  // v4: add the Money Management quiz review as a draft Personal Finance assignment
+  if (teacher && D.v < 4) {
+    if (!D.sims.some(s => /money-review\.html$/.test(s.url))) {
+      const c = D.classes.find(c => c.id === "personal-finance") || D.classes.find(c => /financ/i.test(c.name));
+      if (c) D.sims.push({ ...clone(DEFAULT_DATA.sims.find(s => /money-review/.test(s.url))), classId: c.id });
+    }
+    D.v = 4; changed = true;
   }
   return changed;
 }
