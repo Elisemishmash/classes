@@ -15,9 +15,7 @@
     {
       "binding": "DB",
       "database_name": "mishmash",
-      /* Replace with the Database ID from Cloudflare: Storage & databases > D1 > mishmash.
-         Until it's filled in, Cloudflare's build stops here on purpose, so nothing wrong gets deployed. */
-      "database_id": "PASTE-DATABASE-ID-HERE"
+      "database_id": "59ebbe80-5c4f-4087-bda3-356553ecbebf"
     }
   ]
 }
