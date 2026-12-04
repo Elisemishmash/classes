@@ -13,7 +13,8 @@
  * No student information is stored: there are no student accounts. Each class has a password,
  * and the site only sends a student the classes whose passwords they typed.
  */
-const GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3-flash-preview", "gemini-2.5-flash"];
+/* Tried in order. If one isn't available on your free plan, or is busy, the next one is used. */
+const GEMINI_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.7-flash", "gemini-3.8-flash", "gemini-2.5-flash", "gemini-3.5-flash-lite"];
 const CACHE_SECONDS = 6 * 3600;
 const SESSION_DAYS = 30;
 const MAX_FAILS = 10, LOCK_MINUTES = 15;
@@ -358,6 +359,7 @@ async function aiLookup(name, place, major, site, env) {
 async function gemini(prompt, site, env) {
   const models = env.GEMINI_MODEL ? [env.GEMINI_MODEL] : GEMINI_MODELS;
   const toolSets = site ? [[{ url_context: {} }, { google_search: {} }], [{ google_search: {} }]] : [[{ google_search: {} }]];
+  let last = "";
   for (const model of models) {
     for (const tools of toolSets) {
       const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
@@ -365,37 +367,23 @@ async function gemini(prompt, site, env) {
         headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_KEY },
         body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], tools, generationConfig: { temperature: 0.2, maxOutputTokens: 8192 } })
       });
-      if (r.status === 404) break; // model name not available: try the next model
       const body = await r.text();
-      if (r.status === 429) throw new Error("too many students are searching at once. Wait a minute and try again");
-      if (r.status === 400 && /api key/i.test(body)) throw new Error("the AI key was rejected. Your teacher should check GEMINI_KEY");
-      if (r.status === 400 || r.status === 403) { if (tools.length > 1) continue; throw new Error("the AI lookup was refused (error " + r.status + ")"); }
-      if (!r.ok) throw new Error("the AI lookup failed (error " + r.status + "). Try again in a minute");
+      let msg = ""; try { msg = (JSON.parse(body).error || {}).message || ""; } catch (e) {}
+      if (r.status === 400 && /api key/i.test(msg + body)) throw new Error("the AI key was rejected. Your teacher should check GEMINI_KEY in Cloudflare");
+      if (r.status === 403 && /api.*(not been used|disabled)|SERVICE_DISABLED/i.test(body)) throw new Error("the Gemini API isn't turned on for this key's Google project. Your teacher should open aistudio.google.com/apikey and make a new key");
+      if (!r.ok) {
+        last = model + ": " + (msg || "error " + r.status).slice(0, 160);
+        if (r.status === 400 && tools.length > 1) continue;  // this model can't read pages directly: try search only
+        break;                                               // not available, busy, or refused: try the next model
+      }
       const j = JSON.parse(body);
       const cand = (j.candidates || [])[0] || {};
       const text = ((cand.content || {}).parts || []).map(p => p.text || "").join("");
-      if (!text) throw new Error("the AI didn't return an answer. Try again");
+      if (!text) { last = model + ": empty answer"; break; }
       return { text, sources: sources(cand) };
     }
   }
-  throw new Error("the AI model name has changed. Your teacher should set GEMINI_MODEL in the Worker settings");
-}
-
-function cleanMerit(v) {
-  if (typeof v === "string") { try { v = JSON.parse(v); } catch (e) { return []; } }
-  if (!Array.isArray(v)) return [];
-  const num = x => { const n = parseFloat(String(x == null ? "" : x).replace(/[^0-9.]/g, "")); return isFinite(n) && n > 0 ? n : null; };
-  return v.slice(0, 10).map(s => {
-    if (!s || typeof s !== "object") return null;
-    let gpa = num(s.min_gpa); if (gpa && gpa > 5) gpa = null;
-    let act = num(s.min_act); if (act && act > 36) act = null;
-    let sat = num(s.min_sat); if (sat && (sat > 1600 || sat < 400)) sat = null;
-    const amount = num(s.amount_per_year);
-    if (!amount || amount > 100000) return null;
-    const years = Math.min(Math.max(Math.round(num(s.years) || 4), 1), 6);
-    const res = /^(in|out)$/i.test(String(s.residency)) ? String(s.residency).toLowerCase() : "any";
-    return { name: String(s.name || "Merit scholarship").slice(0, 120), min_gpa: gpa, min_act: act, min_sat: sat, amount_per_year: amount, years, residency: res, renew_rule: String(s.renew_rule || "").slice(0, 160) };
-  }).filter(Boolean);
+  throw new Error("the AI lookup didn't work (" + last + "). Try again in a minute");
 }
 
 function sources(cand) {
