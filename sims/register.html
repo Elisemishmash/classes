@@ -27,15 +27,15 @@ if(!t&&!p.length)location.replace("../");})();
 <script src="mm.js"></script>
 <script>
 const $ = id => document.getElementById(id); const nm = $("nm"); nm.value = nameField(); nm.oninput = () => saveName(nm.value);
-const MONTH1 = { start: 700, tx: [["Check 1041", "Food Mart", -50], ["Deposit", "Paycheck (direct deposit)", 200], ["Debit card", "Gas station", -38.75], ["ATM", "Cash withdrawal", -40], ["Fee", "Out-of-network ATM fee", -3], ["Check 1042", "Springfield Power Co.", -84.5],
-  ["Mobile deposit", "Birthday check from Grandma", 125], ["Debit card", "Concert tickets", -95.4], ["Automatic payment", "Phone bill", -65], ["Interest", "Interest earned", 0.42]] };
-const POOL = [["Debit card", "Groceries", -1], ["Debit card", "Fast food", -1], ["Check", "Rent share", -1], ["Automatic payment", "Streaming service", -1], ["Deposit", "Paycheck (direct deposit)", 1], ["ATM", "Cash withdrawal", -1], ["Debit card", "Gas station", -1], ["Mobile deposit", "Babysitting check", 1], ["Payment app", "Sent to a friend for pizza", -1], ["Fee", "Monthly service fee", -1]];
-const AMT = { "Groceries": [42.18, 67.35, 88.9], "Fast food": [9.47, 12.85, 15.2], "Rent share": [325, 350, 400], "Streaming service": [10.99, 15.49, 7.99], "Paycheck (direct deposit)": [212.4, 286.75, 340.1], "Cash withdrawal": [20, 40, 60], "Gas station": [31.5, 44.12, 52.8], "Babysitting check": [45, 60, 75], "Sent to a friend for pizza": [8.5, 12, 15], "Monthly service fee": [5, 7, 12] };
+const MONTH1 = { start: 412.35, tx: [["Check 2201", "Corner Market", -46.82], ["Deposit", "Paycheck (direct deposit)", 238.6], ["Debit card", "Quick Fuel gas station", -29.47], ["ATM", "Cash withdrawal", -20], ["Fee", "Out-of-network ATM fee", -2.5], ["Check 2202", "Riverside Water & Light", -71.18],
+  ["Mobile deposit", "Lawn-mowing check from a neighbor", 55], ["Debit card", "Movie night tickets", -27.9], ["Automatic payment", "Phone bill", -58.99], ["Interest", "Interest earned", 0.31]] };
+const POOL = [["Debit card", "Groceries", -1], ["Debit card", "Fast food", -1], ["Check", "Rent share", -1], ["Automatic payment", "Streaming service", -1], ["Deposit", "Paycheck (direct deposit)", 1], ["ATM", "Cash withdrawal", -1], ["Debit card", "Gas station", -1], ["Mobile deposit", "Babysitting check", 1], ["Payment app", "Sent to a friend for tacos", -1], ["Fee", "Monthly service fee", -1]];
+const AMT = { "Groceries": [42.18, 67.35, 88.9], "Fast food": [9.47, 12.85, 15.2], "Rent share": [275, 312.5, 380], "Streaming service": [10.99, 15.49, 7.99], "Paycheck (direct deposit)": [212.4, 286.75, 340.1], "Cash withdrawal": [20, 40, 60], "Gas station": [31.5, 44.12, 52.8], "Babysitting check": [45, 60, 75], "Sent to a friend for tacos": [8.5, 12, 15], "Monthly service fee": [5, 7, 12] };
 let month = 1, data = MONTH1, at = 0, bal, right = 0, tries = 0, done = [];
-function randomMonth() { const n = 9, tx = []; let checkNo = 1050;
+function randomMonth() { const n = 9, tx = []; let checkNo = 2210;
   for (let i = 0; i < n; i++) { const p = POOL[Math.floor(Math.random() * POOL.length)], a = AMT[p[1]][Math.floor(Math.random() * 3)]; tx.push([p[0] === "Check" ? "Check " + (checkNo++) : p[0], p[1], p[2] * a]); }
   if (!tx.some(t => t[2] > 0)) tx[2] = ["Deposit", "Paycheck (direct deposit)", 286.75];
-  return { start: [150, 220, 310, 480][Math.floor(Math.random() * 4)], tx }; }
+  return { start: [165.4, 236.8, 318.25, 455.6][Math.floor(Math.random() * 4)], tx }; }
 function draw() {
   $("mt").textContent = "Month " + month;
   let rows = `<tr><th>Type</th><th>Description</th><th class="num">Debit (−)</th><th class="num">Credit (+)</th><th class="num">Balance</th></tr><tr><td></td><td><b>Starting balance</b></td><td></td><td></td><td class="num"><b>${money(data.start)}</b></td></tr>`;
