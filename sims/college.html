@@ -304,7 +304,7 @@ async function load(s){
   clearInterval(t);
   if(d.ai&&d.ai._error&&!d.fed){status(d.ai._error);return}
   status(d.ai&&d.ai._error?"Got the federal data, but the AI lookup failed ("+d.ai._error+"). Try again in a minute for the rest.":"");
-  cur=d;if(!cur.ai||cur.ai._error)cur.ai={};
+  cur=d;cur.aiError=d.ai&&d.ai._error?d.ai._error:(!d.ai||Object.keys(d.ai).filter(k=>k[0]!=="_").length===0?"the AI answered but didn't find any facts":"");if(!cur.ai||cur.ai._error)cur.ai={};
   const st=(d.fed&&d.fed.state)||s.state||"";ch.res=(st===HOME_STATE||isPrivate())?"in":RECIP_STATES.includes(st)?"recip":"out";
   showSchool();renderSim();
   $("schoolSec").classList.remove("hide");$("simSec").classList.remove("hide");
@@ -325,7 +325,8 @@ function showSchool(){
  const box=(t,rows)=>`<div class="fbox"><h3>${t}</h3><dl>${rows.map(([l,v])=>`<dt>${l}</dt><dd>${esc(txt(v))}</dd>`).join("")}</dl></div>`;
  const tag=' <span class="tag ai">AI found</span>';
  const src=(a._sources||[]).filter(x=>/^https:\/\//.test(x.url));
- $("srcs").innerHTML=src.length?"<b>Where the AI found this:</b> "+src.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener" style="color:var(--blu)">${esc(x.title||x.url)}</a>`).join(" · "):"";
+ if(cur.aiError){$("srcs").innerHTML=`<span style="display:block;background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--ink);border-radius:10px;padding:12px 14px;font-weight:600">The AI lookup didn't work: ${esc(cur.aiError)}. The boxes below that say "Not found" are waiting on it. Try searching again in a minute.</span>`;}
+ else $("srcs").innerHTML=src.length?"<b>Where the AI found this:</b> "+src.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener" style="color:var(--blu)">${esc(x.title||x.url)}</a>`).join(" · "):"";
  $("facts").innerHTML=[
   box("Your program"+tag,[["Offers your major?",a.offers_major===true?"Yes":a.offers_major===false?"Not exactly":null],["Program",a.program_notes],["Job outlook",a.employment],["Typical starting salary",num(a.starting_salary)?money(num(a.starting_salary)):null]]),
   box("Applying"+tag,[["Application fee",a.application_fee],["Deadline",a.application_deadline],["Accept or decline by",a.accept_by],["Admissions phone",a.admissions_phone],["Admissions address",a.admissions_address]]),
