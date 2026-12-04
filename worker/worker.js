@@ -435,6 +435,75 @@ async function readCollegeSite(site, major) {
   for (const p of pages) text += "\n### " + p.topic.toUpperCase() + " (" + p.url + ")\n" + keepUseful(p.text, 1300);
   return { text: text.slice(0, 12000), pages: pages.map(p => ({ url: p.url, title: p.topic === "home page" ? hostOf(p.url) : hostOf(p.url) + ": " + p.topic })) };
 }
+/* ---------- Web search backup: used when the college's own site blocks the reader or gives too little ----------
+   Free, no key: DuckDuckGo's plain results page and Wikipedia. Optional TAVILY_KEY secret (free plan, no card) is more reliable. */
+const SKIP_SITES = /(^|\.)(reddit|facebook|instagram|tiktok|youtube|x|twitter|quora|pinterest|linkedin|indeed|glassdoor)\.com$/i;
+function ddgLink(href) {
+  try { const u = new URL(href.replace(/&amp;/g, "&"), "https://duckduckgo.com"); return u.searchParams.get("uddg") || (u.hostname.endsWith("duckduckgo.com") ? "" : u.href); } catch (e) { return ""; }
+}
+async function searchWeb(q, env) {
+  if (env.TAVILY_KEY) {
+    try {
+      const r = await fetch("https://api.tavily.com/search", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + env.TAVILY_KEY },
+        body: JSON.stringify({ query: q, max_results: 5, search_depth: "basic", include_raw_content: true }) });
+      if (r.ok) { const j = await r.json(); return (j.results || []).map(x => ({ url: x.url, title: x.title || "", text: x.raw_content || x.content || "", ready: true })); }
+    } catch (e) {}
+  }
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const r = await fetch("https://html.duckduckgo.com/html/", { method: "POST", signal: ctl.signal,
+      headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36" },
+      body: "q=" + encodeURIComponent(q) + "&kl=us-en" });
+    if (!r.ok) return [];
+    const html = await r.text(), out = [];
+    const hits = [...html.matchAll(/<a[^>]*class="[^"]*result__a[^"]*"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)];
+    hits.forEach((m, i) => {
+      const block = html.slice(m.index + m[0].length, i + 1 < hits.length ? hits[i + 1].index : undefined);
+      const sn = block.match(/class="[^"]*result__snippet[^"]*"[^>]*>([\s\S]*?)<\/a>/i);
+      const url = ddgLink(m[1]); if (url && out.length < 6) out.push({ url, title: htmlText(m[2]), text: htmlText(sn ? sn[1] : "") });
+    });
+    return out;
+  } catch (e) { return []; } finally { clearTimeout(t); }
+}
+async function wikiText(name) {
+  try {
+    const r = await fetch("https://en.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrlimit=1&prop=extracts&explaintext=1&gsrsearch=" + encodeURIComponent(name),
+      { headers: { "User-Agent": LOOKUP_UA } });
+    if (!r.ok) return null;
+    const pg = Object.values(((await r.json()).query || {}).pages || {})[0];
+    if (!pg || !pg.extract) return null;
+    return { url: "https://en.wikipedia.org/wiki/" + encodeURIComponent(pg.title.replace(/ /g, "_")), title: "Wikipedia: " + pg.title, text: pg.extract };
+  } catch (e) { return null; }
+}
+async function searchCollege(name, place, major, site, env) {
+  const who = name + (place ? " " + place : "");
+  const qs = [who + " tuition cost of attendance", who + " admissions requirements application deadline", who + " merit scholarships GPA"];
+  if (major) qs.push(who + " " + major + " program");
+  const lists = await Promise.all(qs.map(q => searchWeb(q, env)));
+  let root = ""; try { root = site ? rootDomain(new URL(site).hostname) : ""; } catch (e) {}
+  const rank = u => { try { const h = new URL(u).hostname; return root && h.endsWith(root) ? 0 : /\.edu$/.test(h) ? 1 : 2; } catch (e) { return 9; } };
+  const seen = new Set(), picks = [];
+  for (let i = 0; i < 6; i++) for (const list of lists) {          // take results round-robin so every question gets pages
+    const x = list[i]; if (!x || seen.has(x.url)) continue;
+    let h = ""; try { h = new URL(x.url).hostname; } catch (e) { continue; }
+    if (SKIP_SITES.test(h)) continue;
+    seen.add(x.url); picks.push(x);
+  }
+  picks.sort((a, b) => rank(a.url) - rank(b.url));
+  const chosen = picks.slice(0, 7);
+  const pages = await Promise.all(chosen.map(async x => {
+    if (x.ready && x.text) return { url: x.url, title: hostOf(x.url) + ": web search", text: x.text };
+    const pg = await getPage(x.url, 7000);
+    const text = pg ? htmlText(pg.html) : x.text;                  // page blocked too: keep the search snippet
+    return text ? { url: x.url, title: hostOf(x.url) + ": web search", text } : null;
+  }));
+  const wiki = await wikiText(name + (place ? " " + place : ""));
+  const all = pages.filter(Boolean).concat(wiki ? [wiki] : []);
+  let text = "";
+  for (const p of all) text += "\n### " + p.title.toUpperCase() + " (" + p.url + ")\n" + keepUseful(p.text, 1300);
+  return { text: text.slice(0, 10000), pages: all.map(p => ({ url: p.url, title: p.title })) };
+}
+
 async function waiJSON(env, system, user, keys, maxTokens) {
   let r, last = "";
   const models = env.WAI_MODEL ? [env.WAI_MODEL] : WAI_MODELS;
@@ -462,16 +531,22 @@ const GENERAL_KEYS = ["ranking", "employment", "starting_salary", "avg_loan", "l
 const fieldList = keys => keys.map(k => '"' + k + '": ' + AI_FIELDS[k]).join("\n");
 async function freeLookup(name, place, major, site, env) {
   const read = await readCollegeSite(site, major);
+  if (read.pages.length < 4 || read.text.length < 2500) {         // the site blocked us or gave too little: search the web too
+    const web = await searchCollege(name, place, major, site, env);
+    read.text = (read.text + web.text).slice(0, 14000);
+    read.pages = read.pages.concat(web.pages);
+    read.searched = web.pages.length > 0;
+  }
   const sys = "You fill in facts for a high school student's college research worksheet. Reply with ONE JSON object and nothing else. Keep text values short: under 15 words. Number-only fields are plain numbers like 9500, no $ or commas. Use null when you don't know. Never invent phone numbers, addresses, dates or scholarships.";
   const siteAsk = "College: " + name + (place ? " (" + place + ")" : "") + "\nStudent's major or career field: " + (major || "undecided") + "\n\n" +
-    (read.text ? "Here is text from the college's own website. Use it as your main source:\n" + read.text + "\n\n" : "The college's website couldn't be read, so use what you reliably know, and null when unsure.\n\n") +
+    (read.text ? (read.searched ? "Here is text from the college's website and from web search results. Pages on the college's own website are the most reliable; for costs, use the newest year shown:\n" : "Here is text from the college's own website. Use it as your main source:\n") + read.text + "\n\n" : "The college's website couldn't be read, so use what you reliably know, and null when unsure.\n\n") +
     "Return a JSON object with exactly these keys:\n" + fieldList(SITE_KEYS);
   const generalAsk = "College: " + name + (place ? " (" + place + ")" : "") + "\nStudent's major or career field: " + (major || "undecided") + "\n\n" +
     "Using your general knowledge of U.S. colleges, cities and careers, give typical recent values (best estimates are fine). Return a JSON object with exactly these keys:\n" + fieldList(GENERAL_KEYS);
   const [a, b] = await Promise.allSettled([waiJSON(env, sys, siteAsk, SITE_KEYS, 1800), waiJSON(env, sys, generalAsk, GENERAL_KEYS, 700)]);
   if (a.status === "rejected" && b.status === "rejected") throw a.reason;
   const out = Object.assign({}, a.status === "fulfilled" ? a.value : {}, b.status === "fulfilled" ? b.value : {});
-  out._sources = read.pages.slice(0, 10);
+  out._sources = read.pages.slice(0, 14);
   out._filled = Object.keys(out).filter(k => !k.startsWith("_")).length;
   if (a.status === "rejected" || b.status === "rejected") out._partial = true;
   if (!read.text) out._partial = true;

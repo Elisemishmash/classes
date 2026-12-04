@@ -33,6 +33,7 @@ input,select{font:16px Inter,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="../config.js"></script>
+<script src="copy.js"></script>
 <script>
 /* Class password check: students have to enter a class password on the class site first. */
 (function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
@@ -208,7 +209,8 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
   <p class="sub" style="margin:6px 0 0">Your assignment needs 4 schools. Add each one after you set up your choices.</p>
   <div id="cmpWrap"><p class="empty">No schools added yet.</p></div>
   <div class="copybox">
-   <button class="btn" id="copy" type="button" disabled>Copy for my assignment sheet</button>
+   <button class="btn" id="copy" type="button" disabled>Copy answers for my assignment sheet</button>
+   <button class="btn ghost" id="copyAll" type="button" disabled>Copy with labels</button>
    <span class="sub">Then click the <b>Location</b> cell in your sheet's first column and paste.</span>
    <span id="copied"></span>
   </div>
@@ -439,22 +441,26 @@ $("add").addEventListener("click",()=>{
 });
 
 function renderCmp(){
- $("copy").disabled=!compare.length;
+ $("copy").disabled=$("copyAll").disabled=!compare.length;
  if(!compare.length){$("cmpWrap").innerHTML='<p class="empty">No schools added yet.</p>';return}
  const rows=[["Location",c=>esc(c.loc),0],["Tuition per year",c=>money(c.tuition),1],["Total per year",c=>money(c.year),1],["Program total",c=>money(c.total)+` <span class="sub">(${c.Y} yr)</span>`,1],["Merit scholarship (total)",c=>money(c.merit||0),1],["All grants and scholarships",c=>money(c.free),1],["Loans",c=>money(c.debt),1],["Monthly loan payment",c=>money(c.monthly),1],["Starting salary in field",c=>money(c.salary),1]];
  $("cmpWrap").innerHTML=`<div class="scroll"><table><thead><tr><th></th>${compare.map((c,i)=>`<th>${esc(c.name)}<br><button class="x" type="button" data-i="${i}">Remove</button></th>`).join("")}</tr></thead><tbody>${rows.map(([l,fn,n])=>`<tr><td>${l}</td>${compare.map(c=>`<td class="${n?"n":""}">${fn(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 $("cmpWrap").addEventListener("click",e=>{const b=e.target.closest(".x");if(!b)return;compare.splice(+b.dataset.i,1);save();renderCmp()});
 
-$("copy").addEventListener("click",()=>{
- const clean=s=>String(s).replace(/[\t\r\n]+/g," ").trim();
+function copySheet(withLabels){
  const labels=compare[0].rows.map(r=>r[0]);
- const tsv=labels.map((l,i)=>[l].concat(compare.map(c=>(c.rows[i]||["",""])[1])).map(clean).join("\t")).join("\n");
- const head="My chosen potential major or field of study\t"+clean($("major").value)+"\nGeneral Information\t"+compare.map(c=>clean(c.name)).join("\t")+"\n";
- const all=tsv;
- const fb=()=>{const t=$("fallback");t.value=head+all;t.style.display="block";t.focus();t.select();$("copied").textContent="Select all of the text below and copy it."};
- try{navigator.clipboard.writeText(all).then(()=>{$("copied").textContent="Copied! Your school names go in the top row of your sheet: "+compare.map(c=>c.name).join(", ")},fb)}catch(e){fb()}
-});
+ // one column per school, in the same row order as the assignment sheet
+ const body=labels.map((l,i)=>(withLabels?[l]:[]).concat(compare.map(c=>(c.rows[i]||["",""])[1])));
+ const rows=withLabels?[["My chosen potential major or field of study",$("major").value],["General Information"].concat(compare.map(c=>c.name))].concat(body)
+   :[compare.map(c=>c.name)].concat(body);
+ const tsv=rows.map(r=>r.map(v=>String(v==null?"":v).replace(/[\t\r\n]+/g," ").trim()).join("\t")).join("\n");
+ const fb=()=>{const t=$("fallback");t.value=tsv;t.style.display="block";t.focus();t.select();$("copied").textContent="Select all of the text below and copy it."};
+ const ok=withLabels?"Copied! Click cell A1 of an empty sheet and paste (Ctrl+V).":"Copied! In your assignment sheet, click the cell where your first school's name goes (next to General Information), then paste (Ctrl+V).";
+ try{copyTable(rows).then(()=>{$("copied").textContent=ok},fb)}catch(e){fb()}
+}
+$("copy").addEventListener("click",()=>copySheet(false));
+$("copyAll").addEventListener("click",()=>copySheet(true));
 renderCmp();
 }
 </script>

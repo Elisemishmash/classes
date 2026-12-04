@@ -68,6 +68,7 @@ ol.q li{margin-bottom:6px}
 @media (max-width:600px){.money{grid-template-columns:repeat(2,minmax(0,1fr))}.stat b{font-size:17px}h1{font-size:24px}}
 </style>
 <script src="../config.js"></script>
+<script src="copy.js"></script>
 <script>
 /* Class password check: students have to enter a class password on the class site first. */
 (function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
@@ -594,8 +595,8 @@ function results() {
   $("#box").value = t;
   $("#box").onclick = () => $("#box").select();
   $("#copy").onclick = async () => {
-    const ok = "Copied. Now paste it into your Google Classroom assignment.";
-    try { await navigator.clipboard.writeText(t); $("#msg").textContent = ok; }
+    const ok = "Copied. Paste it into your Google Classroom assignment, or into a Google Sheet and it fills the cells.";
+    try { await copyTable(linesToRows(t.split("\n")), t); $("#msg").textContent = ok; }
     catch (e) {
       $("#box").select();
       try { if (!document.execCommand("copy")) throw 0; $("#msg").textContent = ok; }
