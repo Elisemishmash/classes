@@ -174,6 +174,10 @@ $('list').innerHTML=D.items.map((it,i)=>`<div class="it"><span class="n">${i+1}<
 document.querySelectorAll('#list input').forEach(x=>x.value=D.items[+x.dataset.i].t);
 const paintTags=()=>document.querySelectorAll('.tg').forEach(b=>{const on=D.items[+b.dataset.i].c.includes(b.dataset.c);b.setAttribute('aria-pressed',on);b.style.background=on?b.dataset.col:'';b.style.borderColor=on?b.dataset.col:''});
 $('list').addEventListener('input',e=>{if(e.target.dataset.i==null)return;D.items[+e.target.dataset.i].t=e.target.value;update()});
+/* Enter moves to the next line (Shift+Enter goes back up) */
+$('list').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.dataset.i==null||e.target.type!=='text')return;e.preventDefault();
+ const i=+e.target.dataset.i+(e.shiftKey?-1:1),next=document.querySelector(`#list input[type=text][data-i="${i}"]`);
+ if(next){next.focus();next.select()}else if(i>=20){const p=$('pk');p&&p.scrollIntoView({behavior:'smooth',block:'center'})}});
 $('list').addEventListener('click',e=>{const b=e.target.closest('.tg');if(!b)return;const c=D.items[+b.dataset.i].c,k=b.dataset.c,j=c.indexOf(k);j<0?c.push(k):c.splice(j,1);paintTags();update()});
 
 /* tally */
