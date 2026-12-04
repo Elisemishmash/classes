@@ -76,6 +76,9 @@ a.card:hover{transform:translateY(-4px);box-shadow:0 18px 36px -20px rgba(15,92,
 .ctab:hover{background:#f3f5f8}
 .ctab.on{background:#0f5c4a;color:#fff}.ctab.on span{background:rgba(255,255,255,.2);color:#fff}
 .tabnote{margin:6px 4px 14px;color:#667;font-size:15px}
+.uchips{margin-top:8px}.uchips .chip{font-size:13px;padding:6px 12px;min-height:36px}
+.ugroup{margin:6px 0 22px}.uhead{font-size:18px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.uhead span{font-size:12px;font-weight:800;background:#e9eef3;border-radius:99px;padding:2px 9px;color:#4b5563}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}
 .chip{border:1.5px solid #d5dbe3;background:#fff;border-radius:99px;padding:8px 16px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;color:inherit}
 .chip.on{background:#1f3a5f;border-color:#1f3a5f;color:#fff}
@@ -652,7 +655,8 @@ const ACT = {
   "auth": d => authScreen(d.mode),
   "view-student": () => { EDIT = false; render(true); },
   "view-teacher": () => { EDIT = true; render(true); },
-  "afilter": d => { AFILTER = d.id || ""; render(true); },
+  "afilter": d => { AFILTER = d.id || ""; UFILTER = ""; render(true); },
+  "ufilter": d => { UFILTER = d.id || ""; render(true); },
   "undo": () => undo()
 };
 document.addEventListener("click", e => {
@@ -713,7 +717,7 @@ function classCards() {
   if (!n && !TEACHER) return `<div class="empty"><p style="margin:0 0 12px">You haven't added a class yet.</p><button class="btn dark" data-act="join">Add a class</button></div>`;
   return `<div class="grid">${cards}${EDIT ? `<button class="add" data-act="add-class">+ Add a class</button>` : !TEACHER ? `<button class="add" data-act="join">+ Add another class</button>` : ""}</div>`;
 }
-let AFILTER = "";
+let AFILTER = "", UFILTER = "";
 const TAB_A = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 3h7l5 5v13H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 13l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const TAB_R = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
 const typeOf = s => s.type || "Simulation";
@@ -727,10 +731,10 @@ function simCards(list, opts = {}) {
     <a class="card${TEACHER && !isLive(s) ? " unreleased" : ""}"${linkAttrs(openUrl(s))}>
       <div class="art" style="background:${l}">${svgIcon(s.icon, d)}</div>
       <div class="body"><div class="pills">${typePill(t)}${relBadge(s)}${dueBadge(s)}${!opts.noClass ? (c ? `<span class="pill">${esc(c.name)}</span>` : `<span class="pill">Every class</span>`) : ""}</div>
-        <h3>${esc(s.title)}</h3><p>${esc(s.about)}</p>${u ? `<p class="unitnote">Unit: ${esc(u.title)}</p>` : ""}<span class="meta">${t === "Simulation" ? "Play simulation" : "Open assignment"} →</span></div>
+        <h3>${esc(s.title)}</h3><p>${esc(s.about)}</p>${u && !opts.unit ? `<p class="unitnote">Unit: ${esc(u.title)}</p>` : ""}<span class="meta">${t === "Simulation" ? "Play simulation" : "Open assignment"} →</span></div>
     </a>${tools("sim", { s: i }, i, n, "assignment", true)}</div>`; }).join("");
   if (!list.length && !EDIT) return `<div class="empty">No assignments yet.</div>`;
-  return `<div class="grid">${cards}${EDIT ? `<button class="add" data-act="add-sim" ${opts.c != null ? `data-c="${opts.c}"` : ""}>+ Add an assignment</button>` : ""}</div>`;
+  return `<div class="grid">${cards}${EDIT ? `<button class="add" data-act="add-sim" ${opts.c != null ? `data-c="${opts.c}"` : ""} ${opts.unit ? `data-unit="${esc(opts.unit)}"` : ""}>+ Add an assignment</button>` : ""}</div>`;
 }
 /* An assignment shown as a row inside its unit */
 function assignRow(s, ci, uid) {
@@ -831,15 +835,29 @@ const pages = {
     const cls = DATA.classes.filter(c => DATA.sims.some(s => s.classId === c.id) || EDIT);
     if (AFILTER && !cls.some(c => c.id === AFILTER)) AFILTER = "";
     const chips = cls.length > 1 ? `<div class="chips"><button class="chip ${AFILTER ? "" : "on"}" data-act="afilter" data-id="">All classes</button>${cls.map(c => `<button class="chip ${AFILTER === c.id ? "on" : ""}" data-act="afilter" data-id="${esc(c.id)}">${esc(c.name)}</button>`).join("")}</div>` : "";
+    const show = s => TEACHER || isLive(s);
+    // Units of the picked class that have assignments, for the unit filter buttons
+    const pickedClass = AFILTER ? DATA.classes.find(c => c.id === AFILTER) : null;
+    const unitsWith = c => c.units.filter(u => u.id && DATA.sims.some(s => s.classId === c.id && s.unit === u.id && show(s)));
+    if (UFILTER && (!pickedClass || !unitsWith(pickedClass).some(u => u.id === UFILTER))) UFILTER = "";
+    const uchips = pickedClass && unitsWith(pickedClass).length > 1 ? `<div class="chips uchips"><button class="chip ${UFILTER ? "" : "on"}" data-act="ufilter" data-id="">All units</button>${unitsWith(pickedClass).map(u => `<button class="chip ${UFILTER === u.id ? "on" : ""}" data-act="ufilter" data-id="${esc(u.id)}">${esc(u.title)}</button>`).join("")}</div>` : "";
     const groups = cls.filter(c => !AFILTER || c.id === AFILTER).map(c => {
       const list = DATA.sims.filter(s => s.classId === c.id);
-      if (!list.length && !EDIT) return "";
+      if (!list.some(show) && !EDIT) return "";
       const ci = DATA.classes.indexOf(c);
-      return `<section class="sec"><div class="sec-head"><h2>${esc(c.name)}</h2><a href="#/class/${esc(c.id)}">Open class →</a></div>${simCards(list, { noClass: true, c: ci })}</section>`;
+      // one block per unit (in the class's unit order), then anything not in a unit
+      const blocks = c.units.filter(u => !UFILTER || u.id === UFILTER).map(u => {
+        const inU = list.filter(s => u.id && s.unit === u.id);
+        if (!inU.some(show)) return "";
+        return `<div class="ugroup"><h3 class="uhead">${esc(u.title)} <span>${inU.filter(show).length}</span></h3>${simCards(inU, { noClass: true, c: ci, unit: u.id })}</div>`;
+      }).join("");
+      const loose = UFILTER ? [] : list.filter(s => !c.units.some(u => u.id && s.unit === u.id));
+      const looseBlock = loose.some(show) || (EDIT && !blocks) ? `<div class="ugroup"><h3 class="uhead">${c.units.length ? "Not in a unit" : "Assignments"} <span>${loose.filter(show).length}</span></h3>${simCards(loose, { noClass: true, c: ci })}</div>` : "";
+      return `<section class="sec"><div class="sec-head"><h2>${esc(c.name)}</h2><a href="#/class/${esc(c.id)}">Open class →</a></div>${blocks}${looseBlock}</section>`;
     }).join("");
     const every = DATA.sims.filter(s => !s.classId || !classOf(s.classId));
     const extra = every.length && !AFILTER ? `<section class="sec"><div class="sec-head"><h2>${EDIT ? "Every class, or no class" : "For every class"}</h2></div>${simCards(every, { noClass: true })}</section>` : "";
-    return spacer + chips + (groups + extra || simCards([]));
+    return spacer + chips + uchips + (groups + extra || simCards([]));
   },
   sims() { location.replace("#/assignments"); return ""; },
   calendar() {
