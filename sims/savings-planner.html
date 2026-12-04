@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Savings Planner</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+
+  <h1>Savings Planner</h1>
+  <p class="sub">Banking · Lessons 3 and 7 · Where to save and how to get there</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0"><b>Part 1:</b> pick the best place to save for 5 goals. <b>Part 2:</b> watch your money grow with APY. <b>Part 3:</b> make your own savings plan.</p></div>
+  <div class="card" id="game"></div>
+  <div class="card"><h2>Part 2: APY growth</h2>
+    <div class="grid2"><div class="f"><label for="dep">Starting deposit</label><input id="dep" inputmode="decimal" value="1000"></div><div class="f"><label for="add">Add each month</label><input id="add" inputmode="decimal" value="0"></div>
+    <div class="f"><label for="apy">APY: <span id="apyV"></span></label><input id="apy" type="range" min="0.5" max="6" step="0.25" value="4" style="padding:0"></div><div class="f"><label for="yrs">Years: <span id="yrsV"></span></label><input id="yrs" type="range" min="1" max="20" step="1" value="10" style="padding:0"></div></div>
+    <div class="grid2"><div><p class="note" style="margin:0">Ending balance</p><div class="big pos" id="end"></div></div><div id="gsplit"></div></div><table class="t" id="yr"></table></div>
+  <div class="card"><h2>Part 3: My savings plan</h2>
+    <div class="grid2"><div class="f"><label for="gw">What are you saving for?</label><input id="gw" placeholder="Used car down payment"></div><div class="f"><label for="ga">Goal amount</label><input id="ga" inputmode="decimal" value="1800"></div>
+    <div class="f"><label for="gm">Months until you need it</label><input id="gm" inputmode="numeric" value="12"></div><div class="f"><label for="gp">Where will you keep it?</label><select id="gp"><option>Savings account</option><option>Money market account</option><option>Certificate of deposit (CD)</option><option>U.S. savings bond</option></select></div></div>
+    <div class="sentence" id="gmath"></div>
+    <p style="font-weight:700;margin:14px 0 4px">My saving rules (pick at least 2):</p><div id="rules"></div>
+    <div class="row"><button class="btn" id="cp">Copy my plan</button><span style="font-weight:700"></span></div></div>
+<script src="mm.js"></script>
+<script>
+const $ = id => document.getElementById(id); const nm = $("nm"); nm.value = nameField(); nm.oninput = () => saveName(nm.value);
+const PLACES = ["Savings account", "Money market account", "Certificate of deposit (CD)", "U.S. savings bond"];
+const ITEMS = [["An emergency fund you might need any day", 0, "A savings account lets you take money out any time, and it's insured."], ["$1,800 for a car in 2 years that you won't touch until then", 2, "A CD pays a guaranteed, higher rate for the term. You won't need the money early, so the penalty won't matter."],
+ ["$5,000 you want a better rate on, while still writing a few checks", 1, "A money market account pays more than savings and allows some check writing, but needs a higher minimum."], ["A gift from Grandma you'll hold 5+ years, backed by the U.S. government", 3, "Savings bonds are backed by the U.S. government; cashing in before 5 years costs a penalty."],
+ ["Prom in 3 months", 0, "Short-term money belongs where you can get it any time: a savings account."]];
+let log = [];
+sorter($("game"), ITEMS, PLACES, l => { log = l; $("game").innerHTML = "<h2>Part 1 results</h2>" + sortResults(l); });
+function grow() {
+  const d = num($("dep").value), a = num($("add").value), r = num($("apy").value) / 100, y = num($("yrs").value), mr = Math.pow(1 + r, 1 / 12) - 1;
+  $("apyV").textContent = r * 100 + "%"; $("yrsV").textContent = y;
+  let b = d, rows = ""; for (let k = 1; k <= y; k++) { for (let m = 0; m < 12; m++) b = b * (1 + mr) + a; if (k <= 5 || k === y || k % 5 === 0) rows += `<tr><td>Year ${k}</td><td class="num">${money(b)}</td></tr>`; }
+  const put = d + a * 12 * y; $("end").textContent = money(b);
+  $("gsplit").innerHTML = `<p style="margin:0"><b>You put in:</b> ${money(put)}</p><p style="margin:4px 0 0"><b>Interest earned:</b> ${money(b - put)}</p><p class="note">Compounding: you earn interest on your interest.</p>`;
+  $("yr").innerHTML = `<tr><th>Year</th><th class="num">Balance</th></tr>` + rows; return { b, put };
+}
+["dep", "add", "apy", "yrs"].forEach(id => $(id).oninput = grow); grow();
+const RULES = ["Pay yourself first", "Set it and forget it (automatic transfer)", "Round up purchases", "24-hour rule for anything over $50", "Save the raise", "Emergency first"];
+$("rules").innerHTML = RULES.map((r, i) => `<label style="display:flex;gap:8px;align-items:center;margin:4px 0;font-weight:600"><input type="checkbox" value="${esc(r)}" style="width:20px;height:20px"> ${esc(r)}</label>`).join("");
+function plan() { const g = num($("ga").value), m = Math.max(1, num($("gm").value)), per = g / m;
+  $("gmath").textContent = `${money(g)} ÷ ${m} months = ${money(per)} a month (about ${money(per / 4.33)} a week). I'll keep it in a ${$("gp").value.toLowerCase()}.${m > 12 && $("gp").value === "Savings account" ? "" : m <= 12 && $("gp").value.includes("bond") ? " Careful: savings bonds must be held at least 1 year." : ""}`; return per; }
+["ga", "gm", "gp", "gw"].forEach(id => { $(id).oninput = plan; $(id).onchange = plan; }); plan();
+$("cp").onclick = e => { const g = grow(), per = plan(), rules = [...document.querySelectorAll("#rules input:checked")].map(x => x.value);
+  copyRows([["Savings Planner"], ["Name", nm.value], ["Where to save (Part 1)", log.filter(l => l.ok).length + " of " + log.length], ["APY example", money(num($("dep").value)) + " at " + $("apy").value + "% for " + $("yrs").value + " years = " + money(g.b)],
+    ["My goal", ($("gw").value || "(goal)") + ": " + money(num($("ga").value)) + " in " + $("gm").value + " months"], ["Save per month", money(per)], ["Where I'll keep it", $("gp").value], ["My saving rules", rules.join(", ") || "(none picked)"]], e.target); };
+</script>
+</div>
+</body>
+</html>

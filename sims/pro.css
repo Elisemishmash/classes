@@ -1,0 +1,52 @@
+/* Professional look for the Banking activities (navy, slate and teal) */
+:root{--pink:#f3f5f8;--pink2:#e8f1f8;--ink:#0f2a44;--hot:#0f766e;--green:#1e7b45;--red:#b42318;--mute:#55657a;--line:#d6dee8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--pink);color:var(--ink);font:17px/1.55 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#1f2937}
+a.back{display:block;padding:10px max(5vw,16px);font-weight:700;color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
+.wrap{max-width:900px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:clamp(32px,6vw,52px);line-height:1;margin:10px 0 6px;letter-spacing:-.02em;color:var(--ink)}
+h2{font-size:24px;margin:0 0 8px}
+.sub{color:var(--hot);font-weight:700;margin:0 0 20px}
+.card{background:#fff;border-radius:18px;padding:22px;box-shadow:0 10px 26px -18px rgba(0,0,0,.45);margin-bottom:16px}
+.btn{border:0;background:var(--hot);color:#fff;font:inherit;font-weight:800;border-radius:99px;padding:12px 22px;cursor:pointer;min-height:46px}
+.btn.dark{background:var(--ink)}.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}.btn.small{padding:6px 14px;min-height:36px;font-size:15px}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
+.bin{border:2px solid var(--ink);background:#fff;border-radius:14px;padding:14px;font:inherit;font-weight:800;cursor:pointer;min-height:64px}
+.bin:hover:not(:disabled){background:var(--pink2)}.bin:disabled{cursor:default;opacity:1;color:inherit}
+.bin.right{border-color:var(--green);background:#e8f5e9}.bin.wrong{border-color:var(--red);background:#fdecea}
+.item{font-size:clamp(24px,4vw,34px);font-weight:800;margin:6px 0 4px}
+.tag{display:inline-block;background:var(--pink2);color:var(--hot);font-weight:800;font-size:13px;border-radius:99px;padding:3px 10px}
+.fb{margin-top:14px;padding:12px 16px;border-radius:14px;font-weight:600}.fb.ok{background:#e8f5e9}.fb.no{background:#fdecea}.fb strong{display:block}
+.bar{height:10px;background:var(--pink2);border-radius:99px;overflow:hidden;margin:6px 0 14px}.bar i{display:block;height:100%;background:var(--hot);transition:width .3s}
+.meta{display:flex;justify-content:space-between;font-weight:700;color:var(--mute);font-size:15px}
+table.t{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}.t td,.t th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:middle}.t th{background:var(--ink);color:#fff}
+.t input,.t select,.f input,.f select,.f textarea{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;color:inherit}
+.t td.num,.t th.num{text-align:right;white-space:nowrap}
+.f{display:grid;gap:4px;margin-bottom:12px}.f label{font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.big{font-size:clamp(40px,8vw,64px);font-weight:800;line-height:1}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.note{color:var(--mute);font-size:14px}
+.x{border:0;background:none;color:var(--red);font-weight:800;font-size:20px;cursor:pointer;min-width:36px;min-height:36px}
+.stack{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:10px 0 4px;background:var(--pink2)}.stack span{display:block;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;font-weight:700}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.check{list-style:none;padding:0;margin:8px 0}.check li{padding:3px 0;font-weight:600}.check li.on::before{content:"✓ ";color:var(--green)}.check li.off::before{content:"○ ";color:var(--mute)}
+.goal{border:2px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;background:#fff}
+.sentence{background:var(--pink2);border-radius:12px;padding:12px 14px;font-weight:700;margin-top:8px}
+input[type=range]{accent-color:var(--hot)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Professional banking look */
+a.back{background:var(--ink);color:#fff;border-bottom:0;font-weight:600}
+h1{font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--hot);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:14px}
+.card{border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,42,68,.06)}
+.btn{border-radius:8px;font-weight:700}.btn.small{border-radius:8px}
+.bin{border-radius:10px;border-color:var(--line);font-weight:600}.bin:hover:not(:disabled){border-color:var(--ink);background:var(--pink2)}
+.tag{background:var(--pink2);color:var(--ink)}
+.t th{background:var(--ink)}
+.goal{border-color:var(--line)}
+.big{color:var(--ink)}
+.big.pos{color:var(--green)}.big.neg{color:var(--red)}

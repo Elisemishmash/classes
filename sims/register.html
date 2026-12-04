@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check Register Simulator</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+
+  <h1>Check Register Simulator</h1>
+  <p class="sub">Banking · Lesson 4 · Recording transactions</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0"><b>New balance = Old balance − Debits + Credits.</b> Record each transaction, then type the new balance. Debits are money out; credits are money in.</p></div>
+  <div class="card"><div class="row" style="margin-top:0;justify-content:space-between"><h2 style="margin:0" id="mt">Month 1</h2><span class="note" id="score"></span></div>
+    <div style="overflow-x:auto"><table class="t" id="reg"></table></div><div id="fb"></div></div>
+  <div class="card"><div class="row" style="margin-top:0"><button class="btn small ghost" id="newm">Try a new month</button><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div></div>
+<script src="mm.js"></script>
+<script>
+const $ = id => document.getElementById(id); const nm = $("nm"); nm.value = nameField(); nm.oninput = () => saveName(nm.value);
+const MONTH1 = { start: 700, tx: [["Check 1041", "Food Mart", -50], ["Deposit", "Paycheck (direct deposit)", 200], ["Debit card", "Gas station", -38.75], ["ATM", "Cash withdrawal", -40], ["Fee", "Out-of-network ATM fee", -3], ["Check 1042", "Springfield Power Co.", -84.5],
+  ["Mobile deposit", "Birthday check from Grandma", 125], ["Debit card", "Concert tickets", -95.4], ["Automatic payment", "Phone bill", -65], ["Interest", "Interest earned", 0.42]] };
+const POOL = [["Debit card", "Groceries", -1], ["Debit card", "Fast food", -1], ["Check", "Rent share", -1], ["Automatic payment", "Streaming service", -1], ["Deposit", "Paycheck (direct deposit)", 1], ["ATM", "Cash withdrawal", -1], ["Debit card", "Gas station", -1], ["Mobile deposit", "Babysitting check", 1], ["Payment app", "Sent to a friend for pizza", -1], ["Fee", "Monthly service fee", -1]];
+const AMT = { "Groceries": [42.18, 67.35, 88.9], "Fast food": [9.47, 12.85, 15.2], "Rent share": [325, 350, 400], "Streaming service": [10.99, 15.49, 7.99], "Paycheck (direct deposit)": [212.4, 286.75, 340.1], "Cash withdrawal": [20, 40, 60], "Gas station": [31.5, 44.12, 52.8], "Babysitting check": [45, 60, 75], "Sent to a friend for pizza": [8.5, 12, 15], "Monthly service fee": [5, 7, 12] };
+let month = 1, data = MONTH1, at = 0, bal, right = 0, tries = 0, done = [];
+function randomMonth() { const n = 9, tx = []; let checkNo = 1050;
+  for (let i = 0; i < n; i++) { const p = POOL[Math.floor(Math.random() * POOL.length)], a = AMT[p[1]][Math.floor(Math.random() * 3)]; tx.push([p[0] === "Check" ? "Check " + (checkNo++) : p[0], p[1], p[2] * a]); }
+  if (!tx.some(t => t[2] > 0)) tx[2] = ["Deposit", "Paycheck (direct deposit)", 286.75];
+  return { start: [150, 220, 310, 480][Math.floor(Math.random() * 4)], tx }; }
+function draw() {
+  $("mt").textContent = "Month " + month;
+  let rows = `<tr><th>Type</th><th>Description</th><th class="num">Debit (−)</th><th class="num">Credit (+)</th><th class="num">Balance</th></tr><tr><td></td><td><b>Starting balance</b></td><td></td><td></td><td class="num"><b>${money(data.start)}</b></td></tr>`;
+  data.tx.forEach((t, i) => {
+    const cell = i < at ? `<td class="num">${money(done[i])}</td>` : i === at ? `<td class="num" style="width:150px"><input id="nb" inputmode="decimal" placeholder="new balance" aria-label="New balance"></td>` : `<td></td>`;
+    if (i <= at) rows += `<tr${i === at ? ' style="background:var(--pink2)"' : ""}><td>${esc(t[0])}</td><td>${esc(t[1])}</td><td class="num">${t[2] < 0 ? money(-t[2]) : ""}</td><td class="num">${t[2] > 0 ? money(t[2]) : ""}</td>${cell}</tr>`;
+  });
+  $("reg").innerHTML = rows; $("score").textContent = `${right} of ${tries} right`;
+  const nb = $("nb"); if (nb) { nb.focus(); nb.onkeydown = e => { if (e.key === "Enter") check(); };
+    $("fb").innerHTML = `<div class="row"><button class="btn dark" id="go">Record it</button><span class="note">${data.tx[at][2] < 0 ? "Money out: subtract it." : "Money in: add it."}</span></div>`; $("go").onclick = check; }
+}
+function check() {
+  const prev = at ? done[at - 1] : data.start, t = data.tx[at], want = Math.round((prev + t[2]) * 100) / 100, got = num($("nb").value), ok = Math.abs(got - want) < 0.005; tries++;
+  if (ok) { right++; done[at] = want; at++;
+    if (at >= data.tx.length) { draw(); $("fb").innerHTML = `<div class="fb ok"><strong>Month complete! Ending balance: ${money(want)}.</strong>Compare this to your bank statement every month to catch mistakes and fraud.</div>`; return; }
+    draw(); if (want < 0) $("fb").insertAdjacentHTML("afterbegin", `<div class="fb no"><strong>Overdraft!</strong>Your balance went below $0. The bank could decline the purchase or charge an overdraft fee, often $25–$35.</div>`);
+  } else $("fb").innerHTML = `<div class="fb no"><strong>Not quite.</strong>${money(prev)} ${t[2] < 0 ? "− " + money(-t[2]) : "+ " + money(t[2])} = ? Try again.</div><div class="row"><button class="btn dark" id="go">Record it</button></div>`, $("go").onclick = check, $("nb").focus(), $("score").textContent = `${right} of ${tries} right`;
+}
+$("newm").onclick = () => { month++; data = randomMonth(); at = 0; done = []; $("fb").innerHTML = ""; draw(); };
+$("cp").onclick = e => copyRows([["Check Register Simulator"], ["Name", nm.value], ["Months worked", String(month)], ["Entries right on the first try", right + " of " + tries], ["Ending balance (current month)", at ? money(done[at - 1]) : money(data.start)]], e.target);
+draw();
+</script>
+</div>
+</body>
+</html>

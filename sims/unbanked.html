@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Cost of Being Unbanked</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+
+  <h1>The Cost of Being Unbanked</h1>
+  <p class="sub">Banking · Lesson 5 · What does living without a bank account cost?</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0">Start with Maria from the slides, then change the numbers. <b>Yearly cost = fee per time × number of times a year.</b></p></div>
+  <div class="card"><h2>Maria's year without a bank account</h2>
+    <div class="grid2">
+      <div class="f"><label for="pay">Paycheck amount</label><input id="pay" inputmode="decimal" value="600"></div>
+      <div class="f"><label for="freq">How often she's paid</label><select id="freq"><option value="52">Every week</option><option value="26" selected>Every 2 weeks</option><option value="24">Twice a month</option><option value="12">Once a month</option></select></div>
+      <div class="f"><label for="cash">Check-cashing fee (%)</label><input id="cash" inputmode="decimal" value="3"></div>
+      <div class="f"><label for="mo">Money orders bought per month (rent, bills)</label><input id="mo" inputmode="numeric" value="2"></div>
+      <div class="f"><label for="mof">Fee per money order</label><input id="mof" inputmode="decimal" value="1.50"></div>
+      <div class="f"><label for="pp">Prepaid card monthly fee</label><input id="pp" inputmode="decimal" value="0"></div>
+    </div>
+    <div class="grid2" style="margin-top:10px"><div><p class="note" style="margin:0">Cost of being unbanked, per year</p><div class="big neg" id="tot"></div></div><div><p class="note" style="margin:0">Free checking with direct deposit</p><div class="big pos">$0.00</div></div></div>
+    <table class="t" id="brk"></table><p id="what" style="font-weight:700"></p></div>
+  <div class="card"><h2>Think it through</h2>
+    <div class="f"><label for="q1">Name two reasons a person might be unbanked.</label><textarea id="q1" rows="2"></textarea></div>
+    <div class="f"><label for="q2">What could help Maria start using a bank? Think about free accounts, credit unions and second-chance checking.</label><textarea id="q2" rows="2"></textarea></div>
+    <div class="f"><label for="q3">Is there ever a situation where being unbanked makes sense? Explain.</label><textarea id="q3" rows="2"></textarea></div>
+    <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div></div>
+<script src="mm.js"></script>
+<script>
+const $ = id => document.getElementById(id); const nm = $("nm"); nm.value = nameField(); nm.oninput = () => saveName(nm.value);
+function calc() {
+  const pay = num($("pay").value), f = num($("freq").value), pct = num($("cash").value) / 100, mo = num($("mo").value), mof = num($("mof").value), pp = num($("pp").value);
+  const per = pay * pct, cashY = per * f, moY = mo * mof * 12, ppY = pp * 12, tot = cashY + moY + ppY;
+  $("tot").textContent = money(tot);
+  $("brk").innerHTML = `<tr><th>Cost</th><th>Math</th><th class="num">Per year</th></tr><tr><td>Check cashing</td><td>${money(pay)} × ${(pct * 100).toFixed(1)}% = ${money(per)} × ${f} paychecks</td><td class="num">${money(cashY)}</td></tr>
+    <tr><td>Money orders</td><td>${mo} × ${money(mof)} × 12 months</td><td class="num">${money(moY)}</td></tr><tr><td>Prepaid card</td><td>${money(pp)} × 12 months</td><td class="num">${money(ppY)}</td></tr><tr><td><b>Total</b></td><td></td><td class="num"><b>${money(tot)}</b></td></tr>`;
+  $("what").textContent = tot > 0 ? `That's ${(tot / (pay * f) * 100).toFixed(1)}% of a year's pay, or about ${Math.round(tot / 100)} weeks of $100 grocery trips, spent just to use her own money.` : "";
+  return { tot, cashY, moY, ppY };
+}
+["pay", "freq", "cash", "mo", "mof", "pp"].forEach(id => { $(id).oninput = calc; $(id).onchange = calc; }); calc();
+$("cp").onclick = e => { const r = calc(); copyRows([["The Cost of Being Unbanked"], ["Name", nm.value], ["Yearly cost of being unbanked", money(r.tot)], ["Check cashing / money orders / prepaid", money(r.cashY) + " / " + money(r.moY) + " / " + money(r.ppY)],
+  ["Reasons people are unbanked", $("q1").value], ["What could help Maria", $("q2").value], ["When being unbanked might make sense", $("q3").value]], e.target); };
+</script>
+</div>
+</body>
+</html>

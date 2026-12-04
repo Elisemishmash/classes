@@ -905,6 +905,14 @@ const INV_ACTIVITIES = [
   { title: "Stock Math Trainer", type: "Activity", about: "Lesson 5: unlimited current yield, total return, EPS and P/E practice with step-by-step feedback.", icon: "calc", color: "coral", url: "sims/stock-math.html" },
   { title: "Start Early Retirement Lab", type: "Activity", about: "Lesson 7: see how starting age changes your retirement, compare Roth and Traditional, and find your employer match.", icon: "wallet", color: "sun", url: "sims/retirement-lab.html" }
 ];
+const BANK_ACTIVITIES = [
+  { title: "Bank or Credit Union?", type: "Activity", about: "Lesson 1: sort bank and credit union features, then find which account costs you less.", icon: "coins", color: "sky", url: "sims/bank-or-cu.html" },
+  { title: "Savings Planner", type: "Activity", about: "Lessons 3 and 7: choose where to save, watch APY growth, and build a savings plan with saving rules.", icon: "wallet", color: "green", url: "sims/savings-planner.html" },
+  { title: "Check Writing Lab", type: "Activity", about: "Lesson 4: name the parts of a check, write checks that get checked for you, and choose endorsements.", icon: "book", color: "plum", url: "sims/check-lab.html" },
+  { title: "Check Register Simulator", type: "Activity", about: "Lesson 4: record a month of transactions line by line with instant balance checks.", icon: "calc", color: "sky", url: "sims/register.html" },
+  { title: "The Cost of Being Unbanked", type: "Activity", about: "Lesson 5: calculate a year of check-cashing and money order fees compared to free checking.", icon: "coins", color: "coral", url: "sims/unbanked.html" },
+  { title: "Reconcile Your Account", type: "Activity", about: "Lesson 6: unlimited bank statement practice. Find the true balance and spot register mistakes.", icon: "calc", color: "green", url: "sims/reconcile.html" }
+];
 /* Older sites stored "simulations". They are assignments now: give each a type, give units ids,
    and add the Marketing lesson as an assignment the first time. Saved the next time the teacher changes anything. */
 function migrate(D, teacher) {
@@ -965,6 +973,17 @@ function migrate(D, teacher) {
       INV_ACTIVITIES.forEach(a => { if (!D.sims.some(s => s.url === a.url)) D.sims.push({ ...a, classId: c.id, unit: u.id, release: "draft" }); });
     }
     D.v = 6; changed = true;
+  }
+  // v7: the Banking unit's interactive activities (drafts)
+  if (teacher && D.v < 7) {
+    const c = D.classes.find(c => c.id === "personal-finance") || D.classes.find(c => /financ/i.test(c.name));
+    if (c) {
+      let u = c.units.find(u => /bank/i.test(u.title));
+      if (!u) { u = { id: "pf-banking", title: "Banking", about: "Banks, credit unions, checking, saving and keeping your money safe.", items: [] }; c.units.push(u); }
+      if (!u.id) u.id = newId();
+      BANK_ACTIVITIES.forEach(a => { if (!D.sims.some(s => s.url === a.url)) D.sims.push({ ...a, classId: c.id, unit: u.id, release: "draft" }); });
+    }
+    D.v = 7; changed = true;
   }
   return changed;
 }

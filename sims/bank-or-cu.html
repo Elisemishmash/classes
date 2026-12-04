@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bank or Credit Union?</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+
+  <h1>Bank or Credit Union?</h1>
+  <p class="sub">Banking · Lesson 1 · Where should you keep your money?</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0"><b>Part 1:</b> sort each feature: bank, credit union, or both. <b>Part 2:</b> find which account costs you less based on how you'd use it.</p></div>
+  <div class="card" id="game"></div>
+  <div class="card" id="calc" hidden>
+    <h2>Part 2: Which account is cheaper for you?</h2>
+    <table class="t"><tr><th></th><th>Hometown Bank</th><th>Prairie Credit Union</th></tr>
+      <tr><td>Monthly fee</td><td>$7, waived with a $2,000 minimum balance</td><td>$0</td></tr>
+      <tr><td>Out-of-network ATM fee</td><td>$3</td><td>$1.50</td></tr><tr><td>Savings rate</td><td>0.50% APY</td><td>1.50% APY</td></tr><tr><td>Car loan rate</td><td>8.5%</td><td>6.9%</td></tr></table>
+    <div class="grid2" style="margin-top:14px">
+      <div class="f"><label for="bal">Your usual checking balance</label><input id="bal" inputmode="decimal" value="600"></div>
+      <div class="f"><label for="atm">Out-of-network ATM uses per month</label><input id="atm" inputmode="numeric" value="2"></div>
+      <div class="f"><label for="sav">Money in savings for the year</label><input id="sav" inputmode="decimal" value="1000"></div>
+    </div>
+    <div id="res"></div>
+    <div class="f" style="margin-top:12px"><label for="pick">Which would you choose, and why? Name one thing besides cost that matters to you (branches, app, loans, joining rules).</label><textarea id="pick" rows="3"></textarea></div>
+    <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+  </div>
+<script src="mm.js"></script>
+<script>
+const $ = id => document.getElementById(id); const nm = $("nm"); nm.value = nameField(); nm.oninput = () => saveName(nm.value);
+const ITEMS = [["Owned by its members", 1, "Credit unions are not-for-profit and owned by the people who bank there."], ["For-profit, owned by stockholders", 0, "Banks are businesses that earn profits for their stockholders."],
+ ["Insured by the FDIC up to $250,000", 0, "The FDIC insures banks."], ["Insured by the NCUA up to $250,000", 1, "The NCUA insures credit unions."], ["You must qualify to join", 1, "Credit unions require a link like where you live, work, go to school, or family."],
+ ["Can have a mobile app", 2, "Both banks and credit unions offer apps and mobile deposit."], ["Offers car loans", 2, "Both lend money for cars, homes and more."], ["Usually lower fees and loan rates", 1, "Credit unions return profits to members as lower fees and better rates."],
+ ["Usually more branches and ATMs nationwide", 0, "Big banks often have the largest branch and ATM networks."], ["Checking and savings accounts", 2, "Both offer the basic accounts."]];
+let log = [];
+sorter($("game"), ITEMS, ["Bank", "Credit union", "Both"], l => { log = l; $("game").innerHTML = "<h2>Part 1 results</h2>" + sortResults(l); $("calc").hidden = false; calc(); });
+function calc() {
+  const bal = num($("bal").value), atm = num($("atm").value), sav = num($("sav").value);
+  const hb = { fee: bal >= 2000 ? 0 : 84, atm: atm * 3 * 12, int: sav * 0.005 }, cu = { fee: 0, atm: atm * 1.5 * 12, int: sav * 0.015 };
+  hb.net = hb.int - hb.fee - hb.atm; cu.net = cu.int - cu.fee - cu.atm;
+  const row = (l, a, b) => `<tr><td>${l}</td><td class="num">${a}</td><td class="num">${b}</td></tr>`;
+  $("res").innerHTML = `<table class="t"><tr><th>For one year</th><th class="num">Hometown Bank</th><th class="num">Prairie CU</th></tr>
+    ${row("Monthly fees", "−" + money(hb.fee), "−" + money(cu.fee))}${row("ATM fees", "−" + money(hb.atm), "−" + money(cu.atm))}${row("Interest earned on savings", "+" + money(hb.int), "+" + money(cu.int))}
+    ${row("<b>You come out</b>", "<b>" + money(hb.net) + "</b>", "<b>" + money(cu.net) + "</b>")}</table>
+    <p style="font-weight:700">${cu.net > hb.net ? "Prairie Credit Union saves you " + money(cu.net - hb.net) + " a year." : hb.net > cu.net ? "Hometown Bank saves you " + money(hb.net - cu.net) + " a year." : "They come out the same."} ${bal < 2000 ? "Hometown's $7 fee applies because your balance is under $2,000." : "Your balance waives Hometown's monthly fee."}</p>`;
+  return { hb, cu };
+}
+["bal", "atm", "sav"].forEach(id => $(id).oninput = calc);
+$("cp").onclick = e => { const r = calc(); copyRows([["Bank or Credit Union?"], ["Name", nm.value], ["Sorting score", log.filter(l => l.ok).length + " of " + log.length], ["Hometown Bank, one year", money(r.hb.net)], ["Prairie Credit Union, one year", money(r.cu.net)], ["My choice and why", $("pick").value]], e.target); };
+</script>
+</div>
+</body>
+</html>

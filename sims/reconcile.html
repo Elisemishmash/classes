@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reconcile Your Account</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+
+  <h1>Reconcile Your Account</h1>
+  <p class="sub">Banking · Lesson 6 · Bank statements</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0"><b>Statement balance + deposits not shown − checks not cleared = true balance.</b> Your register should match the true balance. New numbers every time.</p></div>
+  <div class="card" id="q"></div>
+<script src="mm.js"></script>
+<script>
+const $ = id => document.getElementById(id); const nm = $("nm"); nm.value = nameField(); nm.oninput = () => saveName(nm.value);
+const R = a => a[Math.floor(Math.random() * a.length)]; let right = 0, tries = 0, streak = 0, cur;
+function make() {
+  const st = R([412.6, 640, 518.25, 1022.1, 287.9, 755.4]), deps = Array.from({ length: R([1, 1, 2]) }, () => R([75, 120, 200, 150.5, 64.25])), chks = Array.from({ length: R([2, 2, 3]) }, (_, i) => ({ n: 1080 + i, a: R([40, 75, 18.6, 125, 33.4, 92.15]) }));
+  const tb = Math.round((st + deps.reduce((s, d) => s + d, 0) - chks.reduce((s, c) => s + c.a, 0)) * 100) / 100;
+  const fee = Math.random() < 0.4 ? R([5, 7, 12]) : 0; return { st, deps, chks, tb, fee, reg: Math.round((tb + fee) * 100) / 100 };
+}
+function ask() {
+  cur = make(); const c = cur;
+  $("q").innerHTML = `<div class="grid2"><div class="goal"><b>Bank statement</b><p style="margin:6px 0">Ending balance: <b>${money(c.st)}</b>${c.fee ? `<br><span class="note">Includes a ${money(c.fee)} monthly service fee</span>` : ""}</p></div>
+    <div class="goal"><b>Your register</b><p style="margin:6px 0">Your balance: <b>${money(c.reg)}</b></p></div></div>
+    <p style="font-weight:700;margin:10px 0 4px">Not on the statement yet:</p><ul style="margin:0">${c.deps.map(d => `<li>Deposit of ${money(d)}</li>`).join("")}${c.chks.map(k => `<li>Check ${k.n} for ${money(k.a)}</li>`).join("")}</ul>
+    <div class="grid2" style="margin-top:12px"><div class="f"><label for="a1">True balance</label><input id="a1" inputmode="decimal" placeholder="$"></div>
+    <div class="f"><label for="a2">Does your register match?</label><select id="a2"><option value="">Pick one</option><option value="y">Yes, it matches</option><option value="n">No, it's off</option></select></div></div>
+    <div class="row" style="margin-top:0"><button class="btn dark" id="go">Check</button><span class="note">${right} of ${tries} right · streak ${streak}</span></div><div id="fb"></div>`;
+  $("go").onclick = check; $("a1").focus();
+}
+function check() {
+  const c = cur, ok1 = Math.abs(num($("a1").value) - c.tb) < 0.005, ok2 = $("a2").value === (c.fee ? "n" : "y"), ok = ok1 && ok2; tries++; if (ok) { right++; streak++; } else streak = 0;
+  $("a1").style.borderColor = ok1 ? "var(--green)" : "var(--red)"; $("a2").style.borderColor = ok2 ? "var(--green)" : "var(--red)";
+  $("fb").innerHTML = `<div class="fb ${ok ? "ok" : "no"}"><strong>${ok ? "Correct!" : "Not quite."}</strong>${money(c.st)}${c.deps.map(d => " + " + money(d)).join("")}${c.chks.map(k => " − " + money(k.a)).join("")} = ${money(c.tb)}.
+    ${c.fee ? `Your register says ${money(c.reg)}, ${money(c.fee)} more: you forgot to record the monthly fee. Subtract it in your register.` : "Your register matches. Nice bookkeeping!"}</div><div class="row"><button class="btn dark" id="nx">Next statement →</button><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>`;
+  $("nx").onclick = ask; $("cp").onclick = e => copyRows([["Reconcile Your Account"], ["Name", nm.value], ["Statements reconciled correctly", right + " of " + tries]], e.target);
+}
+ask();
+</script>
+</div>
+</body>
+</html>

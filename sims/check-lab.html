@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check Writing Lab</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+
+  <h1>Check Writing Lab</h1>
+  <p class="sub">Banking · Lesson 4 · Reading and writing a check</p>
+  <style>
+  .chk{background:#fbfcfe;border:2px solid #b9c7d8;border-radius:10px;padding:16px 18px;font-size:15px;position:relative;display:grid;gap:10px;max-width:760px}
+  .chk .r{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.chk label{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);font-weight:700}
+  .chk input{font:inherit;border:0;border-bottom:2px solid #9fb0c4;background:transparent;padding:4px 2px;min-width:0}
+  .chk .micr{font-family:"Courier New",monospace;letter-spacing:.08em;color:#334}
+  .chk .lt{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:700;margin-right:4px}
+  </style>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div></div>
+  <div class="card">
+    <h2>Part 1: Name the parts</h2>
+    <div class="chk" aria-label="Sample check">
+      <div class="r" style="justify-content:space-between"><div><b>JORDAN LEE</b><br>123 Maple St., Springfield</div><div><span class="lt">A</span>1042</div></div>
+      <div class="r" style="justify-content:flex-end"><span class="lt">B</span>Date: Dec. 4, 2026</div>
+      <div class="r"><span class="lt">C</span>Pay to the order of: <b>Springfield Power Co.</b><span style="margin-left:auto"><span class="lt">D</span>$ 84.50</span></div>
+      <div class="r"><span class="lt">E</span>Eighty-four and 50/100 ———— Dollars</div>
+      <div class="r" style="justify-content:space-between"><span><span class="lt">F</span>Memo: Electric bill</span><span><span class="lt">G</span><i>Jordan Lee</i></span></div>
+      <div class="micr"><span class="lt">H</span>⑆073000228⑆ <span class="lt">I</span>1234567890⑈ 1042</div>
+    </div>
+    <div class="grid2" style="margin-top:14px" id="parts"></div>
+    <div class="row"><button class="btn dark" id="chk1">Check my labels</button></div><div id="fb1"></div>
+  </div>
+  <div class="card">
+    <h2>Part 2: Write a check</h2>
+    <p id="task" style="font-weight:700"></p>
+    <div class="chk">
+      <div class="r" style="justify-content:space-between"><div><b id="who">YOUR NAME</b><br>Account holder</div><div>1043</div></div>
+      <div class="r" style="justify-content:flex-end"><label for="w_date">Date</label><input id="w_date" style="width:170px"></div>
+      <div class="r"><label for="w_payee">Pay to the order of</label><input id="w_payee" style="flex:1"><label for="w_num">$</label><input id="w_num" style="width:110px" inputmode="decimal"></div>
+      <div class="r"><input id="w_words" style="flex:1" aria-label="Amount in words" placeholder="amount in words, like: Forty-two and 15/100"><span>Dollars</span></div>
+      <div class="r"><label for="w_memo">Memo</label><input id="w_memo" style="flex:1"><label for="w_sig">Signature</label><input id="w_sig" style="flex:1;font-style:italic"></div>
+      <div class="micr">⑆073000228⑆ 1234567890⑈ 1043</div>
+    </div>
+    <div class="row"><button class="btn dark" id="chk2">Check my check</button><button class="btn small ghost" id="new2">New check</button></div><div id="fb2"></div>
+  </div>
+  <div class="card" id="endo"></div>
+  <div class="card"><div class="row" style="margin-top:0"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div></div>
+<script src="mm.js"></script>
+<script>
+const $ = id => document.getElementById(id); const nm = $("nm"); nm.value = nameField(); nm.oninput = () => { saveName(nm.value); $("who").textContent = (nm.value || "YOUR NAME").toUpperCase(); };
+$("who").textContent = (nm.value || "YOUR NAME").toUpperCase();
+const NAMES = ["Check number", "Date", "Payee", "Amount in numbers", "Amount in words", "Memo", "Signature", "Routing number", "Account number"];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const opts = shuffle(NAMES);
+$("parts").innerHTML = "ABCDEFGHI".split("").map((L, i) => `<div class="f"><label for="p${i}">${L}</label><select id="p${i}"><option value="">Pick a part</option>${opts.map(o => `<option>${o}</option>`).join("")}</select></div>`).join("");
+let s1 = 0, s2 = [], s3 = [];
+$("chk1").onclick = () => {
+  let n = 0; NAMES.forEach((nmz, i) => { const ok = $("p" + i).value === nmz; if (ok) n++; $("p" + i).style.borderColor = ok ? "var(--green)" : "var(--red)"; }); s1 = n;
+  $("fb1").innerHTML = `<div class="fb ${n === 9 ? "ok" : "no"}"><strong>${n} of 9 correct.</strong>${n === 9 ? "You know every part of a check." : "Red ones need another look. Tip: the routing number (9 digits) names the bank; the account number is yours."}</div>`;
+};
+// number to words
+const ONES = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"], TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+const w99 = n => n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? "-" + ONES[n % 10] : "");
+const w999 = n => (n >= 100 ? ONES[Math.floor(n / 100)] + " hundred" + (n % 100 ? " " : "") : "") + (n % 100 ? w99(n % 100) : "");
+const words = amt => { const d = Math.floor(amt), c = Math.round((amt - d) * 100); const t = Math.floor(d / 1000), r = d % 1000;
+  let s = (t ? w999(t) + " thousand" + (r ? " " : "") : "") + (r ? w999(r) : "") || "zero"; s = s.charAt(0).toUpperCase() + s.slice(1); return s + " and " + String(c).padStart(2, "0") + "/100"; };
+const norm = s => s.toLowerCase().replace(/[^a-z0-9/]+/g, " ").replace(/\band\b/g, " ").replace(/\s+/g, " ").trim();
+const TASKS = [["Hy-Vee", "groceries", 127.45], ["Mankato Apartments", "December rent", 875], ["Springfield Power Co.", "electric bill", 63.08], ["Dr. Patel's Office", "dental visit", 210.5], ["City of Mankato", "water bill", 48.2], ["Jordan Lee", "concert ticket payback", 35.75], ["Northstar Auto", "car repair", 1240.99]];
+let task;
+function newTask() { const t = TASKS[Math.floor(Math.random() * TASKS.length)]; task = { payee: t[0], memo: t[1], amt: t[2] }; $("task").textContent = `Write a check to ${t[0]} for ${money(t[2])} for ${t[1]}. Date it today.`;
+  ["w_date", "w_payee", "w_num", "w_words", "w_memo", "w_sig"].forEach(id => { $(id).value = ""; $(id).style.borderBottomColor = ""; }); $("fb2").innerHTML = ""; }
+$("new2").onclick = newTask;
+$("chk2").onclick = () => {
+  const c = { w_date: $("w_date").value.trim().length >= 4, w_payee: norm($("w_payee").value) === norm(task.payee), w_num: Math.abs(num($("w_num").value) - task.amt) < 0.001,
+    w_words: norm($("w_words").value) === norm(words(task.amt)) || norm($("w_words").value) === norm(words(task.amt).replace(" and ", " ")), w_memo: $("w_memo").value.trim().length > 1, w_sig: $("w_sig").value.trim().length > 2 };
+  const tips = { w_date: "Add today's date.", w_payee: `The payee is exactly "${task.payee}".`, w_num: `Write ${money(task.amt).replace("$", "")} in the $ box.`, w_words: `In words: "${words(task.amt)}" Dollars.`, w_memo: "Add a memo so you remember what it was for.", w_sig: "Sign it. A check isn't valid without a signature." };
+  Object.keys(c).forEach(k => $(k).style.borderBottomColor = c[k] ? "var(--green)" : "var(--red)");
+  const n = Object.values(c).filter(Boolean).length; s2.push(n === 6);
+  $("fb2").innerHTML = `<div class="fb ${n === 6 ? "ok" : "no"}"><strong>${n === 6 ? "That check is ready to send." : n + " of 6 parts are right."}</strong>${Object.keys(c).filter(k => !c[k]).map(k => "• " + tips[k]).join("<br>")}${n === 6 ? "Remember to draw a line through the empty space after the words." : ""}</div>`;
+};
+newTask();
+// endorsements
+const EN = [["You're depositing a check with your bank's mobile app.", 1, "Restrictive (\"For deposit only\") is safest and required for most mobile deposits."], ["You're at the bank counter, cashing a check right now.", 0, "A blank endorsement (just your signature) works at the counter. Don't sign until you're there."], ["You want to sign your paycheck over to your roommate for rent.", 2, "A special endorsement (\"Pay to the order of…\") transfers the check to someone else."]];
+const EK = ["Blank: signature only", "Restrictive: \"For deposit only\" + signature", "Special: \"Pay to the order of [name]\" + signature"];
+let ei = 0;
+function endo() {
+  if (ei >= EN.length) { $("endo").innerHTML = `<h2>Part 3: Endorse it</h2><p><b>${s3.filter(Boolean).length} of ${EN.length}</b> endorsements right.</p>`; return; }
+  const q = EN[ei]; $("endo").innerHTML = `<h2>Part 3: Endorse it</h2><p class="note">${ei + 1} of ${EN.length}</p><p style="font-weight:700;font-size:19px">${q[0]}</p><div class="bins">${EK.map((k, j) => `<button class="bin" data-j="${j}">${esc(k)}</button>`).join("")}</div><div id="fb3"></div>`;
+  $("endo").querySelectorAll(".bin").forEach(b => b.onclick = () => { const j = +b.dataset.j, ok = j === q[1]; s3.push(ok);
+    $("endo").querySelectorAll(".bin").forEach(x => { x.disabled = true; const k = +x.dataset.j; if (k === q[1]) x.classList.add("right"); else if (k === j) x.classList.add("wrong"); });
+    $("fb3").innerHTML = `<div class="fb ${ok ? "ok" : "no"}"><strong>${ok ? "Correct!" : "Not quite."}</strong>${esc(q[2])}</div><div class="row"><button class="btn dark" id="en">Next →</button></div>`; $("en").onclick = () => { ei++; endo(); }; });
+}
+endo();
+$("cp").onclick = e => copyRows([["Check Writing Lab"], ["Name", nm.value], ["Parts of a check", s1 + " of 9"], ["Checks written correctly", s2.filter(Boolean).length + " of " + s2.length + " tries"], ["Endorsements", s3.filter(Boolean).length + " of " + s3.length]], e.target);
+</script>
+</div>
+</body>
+</html>
