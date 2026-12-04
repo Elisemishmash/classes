@@ -20,7 +20,7 @@ if(!t&&!p.length)location.replace("../");})();
   <h1>cash flow lab</h1>
   <p class="sub">Money Management · Day 5 · Money in, money out</p>
   <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
-  <p style="margin:0"><b>Part 1:</b> find Jordan's cash flow for the month. <b>Part 2:</b> build your own cash flow statement.</p></div>
+  <p style="margin:0"><b>Part 1:</b> find Jordan's cash flow for the month. <b>Part 2:</b> pick a life, run a month, and see what happens when life happens.</p></div>
   <div class="card">
     <h2>Part 1: Jordan's month</h2>
     <p class="note">Sort each line into income or expenses in your head, then fill in the totals.</p>
@@ -34,10 +34,14 @@ if(!t&&!p.length)location.replace("../");})();
     <div class="row"><button class="btn dark" id="chk">Check my answers</button></div><div id="fb1" aria-live="polite"></div>
   </div>
   <div class="card">
-    <h2>Part 2: My cash flow statement</h2>
-    <p class="note">Use a real month or a month you imagine at age 19. Mark each expense as a Need, a Want, or Savings to see how it compares to 50/30/20.</p>
+    <h2>Part 2: Run a month</h2>
+    <p class="note" style="margin-bottom:6px">Pick a life to manage. The bills are filled in; you decide the amounts marked "you decide". Then press <b>Life happens</b> to see how surprises change your cash flow.</p>
+    <div class="bins" id="lives"></div>
+    <p id="lifeinfo" style="font-weight:700;margin:12px 0 0"></p>
     <h3 style="margin:10px 0 0">Money in</h3><table class="t" id="I"></table><button class="btn small ghost" data-add="I" style="margin-top:8px">+ Add income</button>
-    <h3 style="margin:16px 0 0">Money out</h3><table class="t" id="E"></table><button class="btn small ghost" data-add="E" style="margin-top:8px">+ Add an expense</button>
+    <h3 style="margin:16px 0 0">Money out</h3><table class="t" id="E"></table>
+    <div class="row" style="margin-top:8px"><button class="btn small ghost" data-add="E">+ Add an expense</button><button class="btn small" id="happen">Life happens!</button></div>
+    <div id="events" aria-live="polite"></div>
     <div class="card" style="background:var(--pink2);box-shadow:none;margin:16px 0 0"><div id="sum"></div>
       <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div></div>
   </div>
@@ -56,11 +60,44 @@ document.getElementById("chk").onclick = () => {
   document.getElementById("fb1").innerHTML = `<div class="fb ${n === 4 ? "ok" : "no"}"><strong>${n === 4 ? "All 4 right! Jordan has $645 left to save or plan." : n + " of 4 right. Try the ones marked below."}</strong>${Object.keys(r).filter(k => !r[k]).map(k => "• " + hint[k]).join("<br>")}</div>`;
   for (const k in r) document.getElementById(k).style.borderColor = r[k] ? "var(--green)" : "var(--red)";
 };
-let data = { I: [["Paycheck", ""], ["", ""]], E: [["Phone", "", "Need"], ["Gas", "", "Need"], ["Eating out", "", "Want"], ["Savings", "", "Savings"], ["", "", "Want"]] };
+/* Lives to manage: monthly amounts. "" = the student decides. */
+const LIVES = [
+ { k: "hs", name: "High school senior", who: "You work about 15 hours a week at a grocery store and live at home.", I: [["Grocery store paycheck (take-home)", 780]],
+   E: [["Gas", 80, "Need"], ["Your share of car insurance", 60, "Need"], ["Phone (your share)", 25, "Need"], ["Streaming", 15, "Want"], ["Eating out with friends", "", "Want"], ["Clothes", "", "Want"], ["Savings for college", "", "Savings"]] },
+ { k: "college", name: "College student in a dorm", who: "You work a campus job, and your family sends a little help. Your meal plan is already paid.", I: [["Campus job (take-home)", 600], ["Help from family", 200]],
+   E: [["Phone", 45, "Need"], ["Books and supplies", 60, "Need"], ["Food beyond the meal plan", 120, "Need"], ["Eating out", "", "Want"], ["Fun and activities", "", "Want"], ["Savings", "", "Savings"]] },
+ { k: "apt", name: "First apartment at 20", who: "You work full time and split an apartment with a roommate.", I: [["Full-time paycheck (take-home)", 2600]],
+   E: [["Rent (your half)", 650, "Need"], ["Utilities (your half)", 60, "Need"], ["Internet (your half)", 30, "Need"], ["Renters insurance", 15, "Need"], ["Phone", 50, "Need"], ["Groceries", 300, "Need"], ["Car payment", 250, "Need"], ["Car insurance", 120, "Need"], ["Gas", 140, "Need"],
+     ["Eating out", "", "Want"], ["Fun", "", "Want"], ["Savings", "", "Savings"]] },
+ { k: "home", name: "Living at home after graduation", who: "You work full time, pay your parents rent, and are paying off a student loan.", I: [["Full-time paycheck (take-home)", 2300]],
+   E: [["Rent to parents", 300, "Need"], ["Groceries (your share)", 100, "Need"], ["Phone", 50, "Need"], ["Car payment", 200, "Need"], ["Car insurance", 110, "Need"], ["Gas", 120, "Need"], ["Student loan", 150, "Need"], ["Gym", 30, "Want"], ["Streaming", 20, "Want"],
+     ["Eating out", "", "Want"], ["Clothes", "", "Want"], ["Savings", "", "Savings"]] },
+ { k: "own", name: "Use my real month", who: "Type your own income and expenses for a month.", I: [["", ""]], E: [["", "", "Need"], ["", "", "Want"], ["", "", "Savings"]] }
+];
+const EVENTS = [["Your car needs a $350 repair", -350, "Need"], ["A friend's birthday gift", -40, "Want"], ["You picked up an extra shift", 120, ""], ["You cracked your phone screen", -150, "Need"],
+  ["Concert tickets with friends", -90, "Want"], ["Birthday money from grandma", 50, ""], ["A doctor's visit copay", -40, "Need"], ["A parking ticket", -45, "Need"], ["You sold old clothes online", 35, ""]];
+let life = null, data = { I: [], E: [] }, events = [];
+function pickLife(k) {
+  life = LIVES.find(l => l.k === k); events = [];
+  data = { I: life.I.map(r => r.slice()), E: life.E.map(r => r.slice()) };
+  document.querySelectorAll("#lives .bin").forEach(b => b.classList.toggle("right", b.dataset.life === k));
+  document.getElementById("lifeinfo").textContent = life.who; document.getElementById("events").innerHTML = "";
+  draw();
+}
+document.getElementById("lives").innerHTML = LIVES.map(l => `<button class="bin" data-life="${l.k}">${esc(l.name)}</button>`).join("");
+document.getElementById("lives").onclick = e => { const b = e.target.closest("[data-life]"); if (b) pickLife(b.dataset.life); };
+document.getElementById("happen").onclick = () => {
+  if (!life) return pickLife("apt");
+  const left = EVENTS.filter(ev => !events.includes(ev)); if (!left.length) return;
+  const ev = left[Math.floor(Math.random() * left.length)]; events.push(ev);
+  if (ev[1] > 0) data.I.push([ev[0], ev[1]]); else data.E.push([ev[0], -ev[1], ev[2]]);
+  draw();
+  document.getElementById("events").innerHTML = `<div class="fb ${ev[1] > 0 ? "ok" : "no"}"><strong>Life happens: ${esc(ev[0])}!</strong>${ev[1] > 0 ? "Extra money came in. Will you save it or spend it?" : "It's been added to your expenses. Does your month still work? Change your choices if you need to."}</div>`;
+};
 const TYPES = ["Need", "Want", "Savings"], COL = { Need: "#19150a", Want: "#c91f93", Savings: "#3a9ab4" };
 function draw() {
-  document.getElementById("I").innerHTML = "<tr><th>Source</th><th class='num'>Amount</th><th></th></tr>" + data.I.map((r, i) => `<tr><td><input data-k="I" data-i="${i}" data-c="0" value="${esc(r[0])}" aria-label="Income source"></td><td style="width:130px"><input data-k="I" data-i="${i}" data-c="1" value="${r[1]}" inputmode="decimal" aria-label="Amount"></td><td style="width:40px"><button class="x" data-del="I" data-i="${i}" aria-label="Remove">×</button></td></tr>`).join("");
-  document.getElementById("E").innerHTML = "<tr><th>Expense</th><th>Type</th><th class='num'>Amount</th><th></th></tr>" + data.E.map((r, i) => `<tr><td><input data-k="E" data-i="${i}" data-c="0" value="${esc(r[0])}" aria-label="Expense"></td><td style="width:120px"><select data-k="E" data-i="${i}" data-c="2" aria-label="Type">${TYPES.map(t => `<option ${t === r[2] ? "selected" : ""}>${t}</option>`).join("")}</select></td><td style="width:120px"><input data-k="E" data-i="${i}" data-c="1" value="${r[1]}" inputmode="decimal" aria-label="Amount"></td><td style="width:40px"><button class="x" data-del="E" data-i="${i}" aria-label="Remove">×</button></td></tr>`).join("");
+  document.getElementById("I").innerHTML = "<tr><th>Source</th><th class='num'>Amount</th><th></th></tr>" + data.I.map((r, i) => `<tr><td><input data-k="I" data-i="${i}" data-c="0" value="${esc(r[0])}" aria-label="Income source"></td><td style="width:130px"><input data-k="I" data-i="${i}" data-c="1" value="${r[1]}" inputmode="decimal" aria-label="Amount" placeholder="$"></td><td style="width:40px"><button class="x" data-del="I" data-i="${i}" aria-label="Remove">×</button></td></tr>`).join("");
+  document.getElementById("E").innerHTML = "<tr><th>Expense</th><th>Type</th><th class='num'>Amount</th><th></th></tr>" + data.E.map((r, i) => `<tr><td><input data-k="E" data-i="${i}" data-c="0" value="${esc(r[0])}" aria-label="Expense"></td><td style="width:120px"><select data-k="E" data-i="${i}" data-c="2" aria-label="Type">${TYPES.map(t => `<option ${t === r[2] ? "selected" : ""}>${t}</option>`).join("")}</select></td><td style="width:120px"><input data-k="E" data-i="${i}" data-c="1" value="${r[1]}" inputmode="decimal" aria-label="Amount" placeholder="${life && life.k !== "own" ? "you decide" : "$"}"></td><td style="width:40px"><button class="x" data-del="E" data-i="${i}" aria-label="Remove">×</button></td></tr>`).join("");
   total();
 }
 function total() {
@@ -69,7 +106,7 @@ function total() {
   const out = by.Need + by.Want + by.Savings, net = inc - out, pct = v => inc ? Math.round(v / inc * 100) : 0;
   document.getElementById("sum").innerHTML = `<div class="grid2"><div><p class="note" style="margin:0">Money in</p><b style="font-size:24px">${money(inc)}</b></div><div><p class="note" style="margin:0">Money out</p><b style="font-size:24px">${money(out)}</b></div></div>
     <p class="note" style="margin:12px 0 0">Net cash flow</p><div class="big ${net >= 0 ? "pos" : "neg"}">${(net >= 0 ? "+" : "") + money(net)}</div>
-    <p style="margin:4px 0 10px;font-weight:700">${!inc ? "Add your income to start." : net > 0 ? "Surplus: give that money a job (savings, a goal, an emergency fund)." : net < 0 ? "Deficit: you're spending more than you earn. Cut expenses or earn more." : "Break even: every dollar is planned."}</p>
+    <p style="margin:4px 0 10px;font-weight:700">${!life ? "Pick a life above to start." : !inc ? "Add your income to start." : net > 0 ? "Surplus: give that money a job (savings, a goal, an emergency fund)." : net < 0 ? "Deficit: you're spending more than you earn. Cut expenses or earn more." : "Break even: every dollar is planned."}</p>
     ${inc ? `<div class="stack" role="img" aria-label="Needs ${pct(by.Need)}%, wants ${pct(by.Want)}%, savings ${pct(by.Savings)}% of money in">${TYPES.map(t => `<span style="width:${Math.min(100, inc ? by[t] / inc * 100 : 0)}%;background:${COL[t]}"></span>`).join("")}</div>
     <div class="legend">${TYPES.map(t => `<span><i style="background:${COL[t]}"></i>${{ Need: "Needs", Want: "Wants", Savings: "Savings" }[t]} ${pct(by[t])}% <span class="note">(goal ${{ Need: 50, Want: 30, Savings: 20 }[t]}%)</span></span>`).join("")}</div>` : ""}`;
   return { inc, out, net, by, pct };
@@ -80,11 +117,12 @@ card2.addEventListener("change", e => { const t = e.target; if (t.dataset.k) { d
 card2.addEventListener("click", e => { const t = e.target;
   if (t.dataset.add) { data[t.dataset.add].push(t.dataset.add === "E" ? ["", "", "Need"] : ["", ""]); draw(); document.querySelector(`#${t.dataset.add} tr:last-child input`).focus(); }
   if (t.dataset.del) { data[t.dataset.del].splice(+t.dataset.i, 1); draw(); } });
-document.getElementById("cp").onclick = e => { const t = total(); copyRows([["Cash Flow Lab"], ["Name", nm.value], ["Part 1 (Jordan)", part1], ["MONEY IN"]]
+document.getElementById("cp").onclick = e => { const t = total(); copyRows([["Cash Flow Lab"], ["Name", nm.value], ["Part 1 (Jordan)", part1], ["Life I managed", life ? life.name : ""], ["Surprises", events.map(e => e[0]).join("; ") || "none"], ["MONEY IN"]]
   .concat(data.I.filter(r => r[0] || r[1]).map(r => [r[0], money(num(r[1]))])).concat([["Total money in", money(t.inc)], ["MONEY OUT"]])
   .concat(data.E.filter(r => r[0] || r[1]).map(r => [r[0] + " (" + r[2] + ")", money(num(r[1]))])).concat([["Total money out", money(t.out)], ["Net cash flow", money(t.net) + (t.net >= 0 ? " surplus" : " deficit")],
   ["Needs / wants / savings", t.pct(t.by.Need) + "% / " + t.pct(t.by.Want) + "% / " + t.pct(t.by.Savings) + "%"]]), e.target); };
 draw();
+document.getElementById("lifeinfo").textContent = "";
 </script>
 </div>
 </body>
