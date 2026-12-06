@@ -1,0 +1,1499 @@
+/* Ms. Mishmash's curriculum, built from the School folder in Google Drive.
+   The class site adds anything here it hasn't added before (as drafts) the next time the teacher opens it.
+   After that it's ordinary site content: edit, move or delete it on the site. Deleted things don't come back. */
+window.CURRICULUM = {
+ "version": 1,
+ "classes": [
+  {
+   "key": "pf",
+   "find": "personal finance|finance",
+   "name": "Personal Finance",
+   "units": [
+    {
+     "key": "pf-mm",
+     "find": "money management",
+     "id": "pf-money-mgmt",
+     "title": "Money Management",
+     "about": "Money mindset, records, net worth, cash flow, goals and budgeting.",
+     "plan": "days",
+     "days": [
+      {
+       "key": "d1",
+       "title": "Your money story",
+       "note": "Learning target: I can describe my money story and how my feelings shape my money choices.\nToday: Bell ringer · How do we feel about money? · My Money Story slides (15 min) · Class discussion · Apply for jobs on The Class Treasury + missing work form\nExit ticket: Finish this sentence: “Money makes me feel ____ because ____.”",
+       "question": "What is your favorite sauce?"
+      },
+      {
+       "key": "d2",
+       "title": "Money myths vs. money facts",
+       "note": "Learning target: I can separate myths from facts about how people build wealth.\nToday: Bell ringer · What Americans owe · Myth or fact? 9 statements · What wealth builders actually do · Exit ticket\nExit ticket: Which myth surprised you the most? Why?",
+       "question": "What is a hot take you have?"
+      },
+      {
+       "key": "d3",
+       "title": "Managing money & records",
+       "note": "Learning target: I can explain money management and organize important financial records.\nToday: Bell ringer · What is money management? · Do my spending choices fit? · What records to keep and where · Sort It Out activity\nExit ticket: Name two documents you should keep forever, and where you would keep them.",
+       "question": "What is the best thing you've ever bought with your own money?"
+      },
+      {
+       "key": "d4",
+       "title": "What you own vs. what you owe",
+       "note": "Learning target: I can sort assets and liabilities and calculate net worth.\nToday: Bell ringer · Balance sheet vs. cash flow · Assets and liabilities · Net worth: worked example · Finding My Net Worth (Classroom)\nExit ticket: Jordan buys a $300 TV with a credit card. What happens to Jordan's net worth?",
+       "question": "If you could live anywhere in the world, where would you live?"
+      },
+      {
+       "key": "d5",
+       "title": "Money in, money out",
+       "note": "Learning target: I can create a cash flow statement and tell a surplus from a deficit.\nToday: Bell ringer · Gross pay vs. take-home pay · Cash flow statement example · Cash Flow Statement: practice, then on your own · Exit ticket\nExit ticket: Income: $1,200. Expenses: $1,350. Surplus or deficit, and by how much?",
+       "question": "If you were a piece of furniture, what would you be?"
+      },
+      {
+       "key": "d6",
+       "title": "Setting financial goals",
+       "note": "Learning target: I can write SMART financial goals for the short, medium and long term.\nToday: Bell ringer · SMART goals · Short, medium and long term · Goal math · Financial Goals (15 min) + Finance Journal 2\nExit ticket: Rewrite this goal so it's SMART: “I want a car someday.”",
+       "question": "If someone handed you $1,000 tomorrow, what would you do with it?"
+      },
+      {
+       "key": "d7",
+       "title": "Budget basics",
+       "note": "Learning target: I can explain the steps to build a budget and the difference between fixed and variable expenses.\nToday: Bell ringer · What makes a good budget · 7 steps to a budget · Fixed, variable and unexpected expenses · Budget variance\nExit ticket: Fixed or variable? Netflix, rent, gas, groceries, car insurance, a concert ticket.",
+       "question": "Would you rather eat a snake or a lizard?"
+      },
+      {
+       "key": "d8",
+       "title": "Pick a budgeting method",
+       "note": "Learning target: I can compare three budgeting methods and choose one that fits me.\nToday: Bell ringer · 50/30/20 · Zero-based budgeting · Pay yourself first · Which one fits you?\nExit ticket: Which budgeting method will you try first? Why does it fit you?",
+       "question": "Are you more of a saver or a spender? How do you know?"
+      },
+      {
+       "key": "d9",
+       "title": "Let's build a budget together",
+       "note": "Learning target: I can build a monthly budget from a yearly salary.\nToday: Bell ringer · Meet Alex · Build Alex's budget step by step · Check it with 50/30/20 · Basics of Budget assignment",
+       "question": "What's one bill adults pay that surprised you when you found out about it?"
+      },
+      {
+       "key": "d10",
+       "title": "Budgeting tools",
+       "note": "Learning target: I can evaluate and compare budgeting tools and pick the one that best fits my needs.\nToday: Bell ringer · What to look for in a budgeting app · Read the article on budgeting apps · Budgeting Apps comparison · Play Spent (playspent.org)\nExit ticket: Which budgeting tool would you recommend to a friend who hates math? Why?",
+       "question": "What app do you use the most every day?"
+      },
+      {
+       "key": "d11",
+       "title": "Where you live changes your budget",
+       "note": "Learning target: I can compare the cost of living in different places and explain how it changes a budget.\nToday: Bell ringer · What is cost of living? · Cost of Living assignment · Try: Can I Afford This Life?\nExit ticket: Would Alex's budget work better in a big city or a small town? Why?",
+       "question": "Would you rather live in a big city or a small town? Why?"
+      },
+      {
+       "key": "d12",
+       "title": "Review day",
+       "note": "Learning target: I can review the key ideas of money management.\nToday: Bell ringer · Key vocabulary · Quick check · Study guide (due at the start of next class) · All missing work due tonight",
+       "question": "What's one money tip you'd give a freshman?"
+      },
+      {
+       "key": "d13",
+       "title": "Show what you know",
+       "note": "Learning target: I can demonstrate my knowledge of money management.\nToday: Turn in your study guide · Money Management quiz · Finance Journal 3",
+       "question": ""
+      }
+     ],
+     "items": [
+      {
+       "key": "1JhBAwl_6AfU0HuohT4PWOhzqoDlFNFZUj1wudacL3gY",
+       "as": "res",
+       "title": "Money Management slides",
+       "kind": "Slides",
+       "url": "https://docs.google.com/presentation/d/1JhBAwl_6AfU0HuohT4PWOhzqoDlFNFZUj1wudacL3gY/edit",
+       "open": "view",
+       "day": ""
+      },
+      {
+       "key": "19aR0l1YJbTFmARn4yZMgbV_EtB6tLbuBqedIuhFwjSw",
+       "as": "asg",
+       "title": "Sort It Out: Financial Records",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/19aR0l1YJbTFmARn4yZMgbV_EtB6tLbuBqedIuhFwjSw/edit",
+       "open": "copy",
+       "day": "d3",
+       "about": "With a partner, decide how long to keep each document and where to store it.",
+       "color": "sky",
+       "icon": "book"
+      },
+      {
+       "key": "10AWmP9LU52H7pK_1_HX_7S8QrAIJ_E9k5w_Hg5Az5Nc",
+       "as": "asg",
+       "title": "Basics of Budgeting",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/10AWmP9LU52H7pK_1_HX_7S8QrAIJ_E9k5w_Hg5Az5Nc/edit",
+       "open": "copy",
+       "day": "d9",
+       "about": "Build a monthly budget from a yearly salary, show your take-home pay math, and improve the budget.",
+       "color": "sky",
+       "icon": "book"
+      },
+      {
+       "key": "1Ub96x9kcV8KxD-csat1R7cPAxTsZV84xayKdYQXTQME",
+       "as": "asg",
+       "title": "Cost of Living Project",
+       "type": "Project",
+       "url": "https://docs.google.com/document/d/1Ub96x9kcV8KxD-csat1R7cPAxTsZV84xayKdYQXTQME/edit",
+       "open": "copy",
+       "day": "d11",
+       "about": "Research one month of costs for your future family, figure out the income it takes, and present it in Slides.",
+       "color": "plum",
+       "icon": "book"
+      },
+      {
+       "key": "1B8QCJK0bcZR3lrrLYeOwnm-z-7bf9oNcffEE_99dejk",
+       "as": "asg",
+       "title": "Money Management Study Guide",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1B8QCJK0bcZR3lrrLYeOwnm-z-7bf9oNcffEE_99dejk/edit",
+       "open": "copy",
+       "day": "d12",
+       "about": "Answer every question and star anything you're unsure about. Due at the start of quiz day.",
+       "color": "sky",
+       "icon": "book"
+      }
+     ],
+     "place": [
+      [
+       "sims/records-sort.html",
+       "d3"
+      ],
+      [
+       "sims/net-worth.html",
+       "d4"
+      ],
+      [
+       "sims/balance-sheet.html",
+       "d4"
+      ],
+      [
+       "sims/cash-flow.html",
+       "d5"
+      ],
+      [
+       "sims/smart-goals.html",
+       "d6"
+      ],
+      [
+       "sims/afford.html",
+       "d11"
+      ],
+      [
+       "sims/money-review.html",
+       "d12"
+      ]
+     ]
+    },
+    {
+     "key": "pf-inv",
+     "find": "investing",
+     "id": "pf-investing",
+     "title": "Investing",
+     "about": "Stocks, the stock market, and saving for retirement.",
+     "plan": "days",
+     "days": [
+      {
+       "key": "l1",
+       "title": "Why invest, and what is a stock?",
+       "note": "Learning target: I can explain why people invest, what a share of stock is, and how a stock split changes my shares.\nToday: Investing slides: Lesson 1 · Join the Stock Market Game (20 trades required by the end of the unit) · Stock Split Simulation in Google Classroom",
+       "question": "Would you rather relive one day and change anything you want, or relive a whole year exactly as it already happened?"
+      },
+      {
+       "key": "l2",
+       "title": "Preferred stock and choosing stocks",
+       "note": "Learning target: I can describe preferred stock and use strategies to choose stocks to invest in.\nToday: Investing slides: Lesson 2 · Read “How to Choose Stocks,” annotate it and pick out 5 pieces of advice · Group discussion · Make a TikTok or Reel with a partner",
+       "question": "What is the least amount of money you would accept to eat a dead worm?"
+      },
+      {
+       "key": "l3",
+       "title": "Types of stock",
+       "note": "Learning target: I can sort stocks into types and explain what kind of investor each type suits.\nToday: Investing slides: Lesson 3 · Make some trades (20 required by the end of the unit) · Types of Stock in Google Classroom · TikTok or Reel due",
+       "question": "What is the best prank you have ever seen or pulled?"
+      },
+      {
+       "key": "l4",
+       "title": "Bull markets, bear markets and insider trading",
+       "note": "Learning target: I can describe bull and bear markets and defend a claim about insider trading using facts and financial vocabulary.\nToday: Investing slides: Lesson 4 · Legal or illegal? 3 cases · Insider Trading assignment",
+       "question": "What color represents you, and why?"
+      },
+      {
+       "key": "doc",
+       "title": "Documentary: Inside Job",
+       "note": "Learning target: I can research and read an article about finance.\nToday: Finance Journal · Documentary: Inside Job · Complete the worksheet as you watch · Insider Trading assignment is now past due",
+       "question": ""
+      },
+      {
+       "key": "l5",
+       "title": "Measuring a stock with four numbers",
+       "note": "Learning target: I can calculate current yield, total return, earnings per share and the P/E ratio to judge how a stock is doing.\nToday: Investing slides: Lesson 5 · Stock Performance in Google Classroom · Stock Market Game trades",
+       "question": "What is your favorite Disney movie?"
+      },
+      {
+       "key": "l6",
+       "title": "How stocks are bought and sold",
+       "note": "Learning target: I can choose where and how to buy stock and pick a strategy that fits my goals.\nToday: Investing slides: Lesson 6 · Stock Performance due tonight · Stock Market Game: 20 trades · All missing stocks work",
+       "question": "If you were a dog, what kind of dog would you be?"
+      },
+      {
+       "key": "refl",
+       "title": "Finance article and game reflection",
+       "note": "Learning target: I can find and summarize a finance article.\nToday: Finance Journal · Stock Market Reflection in Google Classroom · 20 Stock Market Game trades due",
+       "question": ""
+      },
+      {
+       "key": "l7",
+       "title": "Investing for retirement",
+       "note": "Learning target: I can compare retirement accounts and explain why starting early matters.\nToday: Investing slides: Lesson 7 · Stock Market Reflection · Start Early Retirement Lab",
+       "question": "Imagine 50 years from now. Where are you living? How do you get around? How do you spend your days?"
+      },
+      {
+       "key": "rev",
+       "title": "Quiz review",
+       "note": "Learning target: I can review for the investing quiz.\nToday: Review the four formulas and the retirement account chart · Stock Market Reflection due · Quiz is next class",
+       "question": ""
+      },
+      {
+       "key": "quiz",
+       "title": "Investing quiz",
+       "note": "Learning target: I can show what I know about investing.\nToday: Investing quiz on Chromebook · Silent until everyone is finished · Finance Journal",
+       "question": ""
+      },
+      {
+       "key": "catch",
+       "title": "Catch-up day",
+       "note": "Learning target: I can show what I know about investing.\nToday: Finish any missing work for the unit · Late work due tonight at 11:59 pm",
+       "question": ""
+      }
+     ],
+     "items": [
+      {
+       "key": "1vk9iNtmF8exhVzqr76TWaiOqHjYtedDiMktymHtDmz8",
+       "as": "res",
+       "title": "Investing slides",
+       "kind": "Slides",
+       "url": "https://docs.google.com/presentation/d/1vk9iNtmF8exhVzqr76TWaiOqHjYtedDiMktymHtDmz8/edit",
+       "open": "view",
+       "day": ""
+      },
+      {
+       "key": "10OUV4PkTfMZkgzvX8OLeRyRMVAQpWeZPimbF_hDwaMw",
+       "as": "asg",
+       "title": "Stock Split Simulation",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/10OUV4PkTfMZkgzvX8OLeRyRMVAQpWeZPimbF_hDwaMw/edit",
+       "open": "copy",
+       "day": "l1",
+       "about": "Work through stock splits: how many shares you own, the new price, and your total value.",
+       "color": "sky",
+       "icon": "book"
+      },
+      {
+       "key": "15DugpILWxj0oRRRQ7Cp-mM9j-tMiWmL9pByL7T6AEfo",
+       "as": "asg",
+       "title": "How to Choose a Stock: Reading and TikTok Planner",
+       "type": "Project",
+       "url": "https://docs.google.com/document/d/15DugpILWxj0oRRRQ7Cp-mM9j-tMiWmL9pByL7T6AEfo/edit",
+       "open": "copy",
+       "day": "l2",
+       "about": "Annotate the reading, pull out 5 tips, and plan your TikTok or Reel with a partner.",
+       "color": "plum",
+       "icon": "book"
+      },
+      {
+       "key": "1WfRDJQy_w3RLCXjVkbddlljF2gja5jbd76P1mCkrqSI",
+       "as": "asg",
+       "title": "Types of Stock",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1WfRDJQy_w3RLCXjVkbddlljF2gja5jbd76P1mCkrqSI/edit",
+       "open": "copy",
+       "day": "l3",
+       "about": "Sort real companies into stock types and explain which kind of investor each suits.",
+       "color": "sky",
+       "icon": "book"
+      },
+      {
+       "key": "1OeXdRq209_r69hW-FzpqH_kT6Qv0rMWZwy6bwXLpLVk",
+       "as": "asg",
+       "title": "Is It Insider Trading?",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1OeXdRq209_r69hW-FzpqH_kT6Qv0rMWZwy6bwXLpLVk/edit",
+       "open": "copy",
+       "day": "l4",
+       "about": "Decide whether each case is legal or illegal and defend your claim with facts and vocabulary.",
+       "color": "sky",
+       "icon": "book"
+      },
+      {
+       "key": "10tTac7cU8Hvh2qgl63lMzIwMGUdyDz-phCQqZeculKk",
+       "as": "asg",
+       "title": "Stock Performance",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/10tTac7cU8Hvh2qgl63lMzIwMGUdyDz-phCQqZeculKk/edit",
+       "open": "copy",
+       "day": "l5",
+       "about": "Calculate current yield, total return, EPS and P/E to judge how stocks are doing.",
+       "color": "sky",
+       "icon": "book"
+      },
+      {
+       "key": "11m5n1JxcNI0mMmTAwWHxjSSMl6ISHwzlWxBqnkSq4mk",
+       "as": "asg",
+       "title": "Stock Market Game: Individual Reflection",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/11m5n1JxcNI0mMmTAwWHxjSSMl6ISHwzlWxBqnkSq4mk/edit",
+       "open": "copy",
+       "day": "refl",
+       "about": "Look back at your Stock Market Game trades and results.",
+       "color": "sky",
+       "icon": "book"
+      },
+      {
+       "key": "1FiFVCn_QWK8iePjv3Vritxp15KGNGGwcJdMb29mxrRc",
+       "as": "asg",
+       "title": "Compare a Roth IRA to a Traditional IRA",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1FiFVCn_QWK8iePjv3Vritxp15KGNGGwcJdMb29mxrRc/edit",
+       "open": "copy",
+       "day": "l7",
+       "about": "Compare the two kinds of IRA and decide which fits a young worker.",
+       "color": "sky",
+       "icon": "book"
+      }
+     ],
+     "place": [
+      [
+       "sims/split-lab.html",
+       "l1"
+      ],
+      [
+       "sims/stock-types.html",
+       "l3"
+      ],
+      [
+       "sims/insider-trading.html",
+       "l4"
+      ],
+      [
+       "sims/stock-math.html",
+       "l5"
+      ],
+      [
+       "sims/retirement-lab.html",
+       "l7"
+      ]
+     ]
+    },
+    {
+     "key": "pf-bank",
+     "find": "bank",
+     "id": "",
+     "title": "Banking",
+     "about": "Banks, credit unions, checking, saving and keeping your money safe.",
+     "plan": "days",
+     "days": [
+      {
+       "key": "l1",
+       "title": "Where should you keep your money?",
+       "note": "Learning target: I can compare banks, credit unions and other places to keep my money.\nToday: Banking slides: Lesson 1 · Choose the Best Option · Class bank: deposit your Mishmash Money",
+       "question": "Would you rather be a fly or a beetle?"
+      },
+      {
+       "key": "l2",
+       "title": "What can a bank do for you?",
+       "note": "Learning target: I can describe the services banks offer and use digital banking safely.\nToday: Banking slides: Lesson 2 · AI and money article + discussion · Evaluating Mobile Payment Apps",
+       "question": "What is your favorite candy?"
+      },
+      {
+       "key": "l3",
+       "title": "Where should your savings go?",
+       "note": "Learning target: I can compare saving options and convince classmates to bank with my institution.\nToday: Banking slides: Lesson 3 · Battle of the Banks (pitch sheet due at the end of class) · Class Treasury: set up your account",
+       "question": "If you could travel the world, where would you go first?"
+      },
+      {
+       "key": "l4",
+       "title": "Using a checking account",
+       "note": "Learning target: I can choose a checking account, read a check and record transactions.\nToday: Banking slides: Lesson 4 · Practice the register together · Monthly Transactions spreadsheet",
+       "question": "Does pineapple belong on pizza? Why?"
+      },
+      {
+       "key": "l5",
+       "title": "The cost of being unbanked",
+       "note": "Learning target: I can evaluate the costs of living without a bank account.\nToday: Banking slides: Lesson 5 · Read The Costs of Being Unbanked (10 min) · Discussion · Monthly Transactions due",
+       "question": "What's the funniest song you know all the words to?"
+      },
+      {
+       "key": "l6",
+       "title": "Bank statements and the fine print",
+       "note": "Learning target: I can read a bank statement and evaluate a checking account agreement.\nToday: Banking slides: Lesson 6 · Checking Account Agreement",
+       "question": "Where is your favorite place on Earth?"
+      },
+      {
+       "key": "l7",
+       "title": "Making a savings plan",
+       "note": "Learning target: I can set a savings goal and create saving rules to reach it.\nToday: Banking slides: Lesson 7 · My Savings Plan · Finance Journal",
+       "question": "What are 3 takeaways you have about banking?"
+      },
+      {
+       "key": "rev",
+       "title": "Review for the test",
+       "note": "Learning target: I can review what I know about banking for the test.\nToday: Finance Journal · Review game · Banking Study Guide (due before class on test day) · All missing work due",
+       "question": ""
+      },
+      {
+       "key": "test",
+       "title": "Banking test",
+       "note": "Learning target: I can show what I know about banking.\nToday: Banking test · Cyber security video · All missing work due tonight",
+       "question": ""
+      }
+     ],
+     "items": [
+      {
+       "key": "1Y9Td94l0yKws0lIiHhUYsRCMND49zdmb1HwLUot9dA4",
+       "as": "res",
+       "title": "Banking slides",
+       "kind": "Slides",
+       "url": "https://docs.google.com/presentation/d/1Y9Td94l0yKws0lIiHhUYsRCMND49zdmb1HwLUot9dA4/edit",
+       "open": "view",
+       "day": ""
+      },
+      {
+       "key": "19OGUTo3uZt6vV7MS6-dj-G0QK7zryVmUeqPzQohC1xE",
+       "as": "asg",
+       "title": "Choose the Best Option",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/19OGUTo3uZt6vV7MS6-dj-G0QK7zryVmUeqPzQohC1xE/edit",
+       "open": "copy",
+       "day": "l1",
+       "about": "Compare a bank and a credit union and pick the best account for different people.",
+       "color": "sky",
+       "icon": "book"
+      },
+      {
+       "key": "1zAlJwxhdXven2iyQunh18g6KUkawN3hGlgvtnl2TxHw",
+       "as": "asg",
+       "title": "Evaluating Mobile Payment Apps",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1zAlJwxhdXven2iyQunh18g6KUkawN3hGlgvtnl2TxHw/edit",
+       "open": "copy",
+       "day": "l2",
+       "about": "Compare payment apps on fees, speed and safety.",
+       "color": "sky",
+       "icon": "book"
+      },
+      {
+       "key": "1GcSuScljTp6UbDIapKVBP6TpnTiNZ4f27AxgSuZ_rhc",
+       "as": "asg",
+       "title": "Battle of the Banks: Pitch Sheet",
+       "type": "Activity",
+       "url": "https://docs.google.com/document/d/1GcSuScljTp6UbDIapKVBP6TpnTiNZ4f27AxgSuZ_rhc/edit",
+       "open": "copy",
+       "day": "l3",
+       "about": "Research your assigned bank or credit union and pitch it to the class.",
+       "color": "plum",
+       "icon": "book"
+      },
+      {
+       "key": "14knjgyUG1d7Pu_G7B5kwgLKo7KHc5gEFVDRmWn5u0Ac",
+       "as": "asg",
+       "title": "Monthly Transactions",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/spreadsheets/d/14knjgyUG1d7Pu_G7B5kwgLKo7KHc5gEFVDRmWn5u0Ac/edit",
+       "open": "copy",
+       "day": "l4",
+       "about": "Record five months of transactions in a check register, answer questions, and reconcile the May statement.",
+       "color": "sky",
+       "icon": "book"
+      },
+      {
+       "key": "1ssYB9ITWGoO80jkCsYsmmOLTFippMzkI_FTOR_dJEjY",
+       "as": "asg",
+       "title": "The Costs of Being Unbanked",
+       "type": "Reading",
+       "url": "https://docs.google.com/document/d/1ssYB9ITWGoO80jkCsYsmmOLTFippMzkI_FTOR_dJEjY/edit",
+       "open": "copy",
+       "day": "l5",
+       "about": "Read about living without a bank account and answer the questions.",
+       "color": "sky",
+       "icon": "book"
+      },
+      {
+       "key": "1V9t90LimGcYiQq6-OEZOabXaJ-ZjyvajBsgy-KvJIrs",
+       "as": "asg",
+       "title": "Checking Account Agreement",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1V9t90LimGcYiQq6-OEZOabXaJ-ZjyvajBsgy-KvJIrs/edit",
+       "open": "copy",
+       "day": "l6",
+       "about": "Read the fine print of a real-style account agreement and find the fees and rules.",
+       "color": "sky",
+       "icon": "book"
+      },
+      {
+       "key": "1aHRcSGbuyh3E5vT4ISc0GVvaEwB2bnDF_lhQi5Wk75s",
+       "as": "asg",
+       "title": "My Savings Plan",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1aHRcSGbuyh3E5vT4ISc0GVvaEwB2bnDF_lhQi5Wk75s/edit",
+       "open": "copy",
+       "day": "l7",
+       "about": "Set a savings goal, do the goal math, and pick saving rules to reach it.",
+       "color": "sky",
+       "icon": "book"
+      },
+      {
+       "key": "1eac8ahwLy8lY1F2bE7pXUaS7oImpY2QPqGHXNaAgnjk",
+       "as": "asg",
+       "title": "Banking Study Guide",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1eac8ahwLy8lY1F2bE7pXUaS7oImpY2QPqGHXNaAgnjk/edit",
+       "open": "copy",
+       "day": "rev",
+       "about": "Review the whole unit. Due before class on test day.",
+       "color": "sky",
+       "icon": "book"
+      }
+     ],
+     "place": [
+      [
+       "sims/bank-or-cu.html",
+       "l1"
+      ],
+      [
+       "sims/savings-planner.html",
+       "l3"
+      ],
+      [
+       "sims/check-lab.html",
+       "l4"
+      ],
+      [
+       "sims/register.html",
+       "l4"
+      ],
+      [
+       "sims/unbanked.html",
+       "l5"
+      ],
+      [
+       "sims/reconcile.html",
+       "l6"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "key": "mk",
+   "find": "marketing",
+   "name": "Marketing",
+   "units": [
+    {
+     "key": "mk-u1",
+     "find": "fundamentals",
+     "id": "mk-fundamentals",
+     "title": "Marketing Fundamentals",
+     "about": "Products, the marketing concept, the 7 functions, and markets.",
+     "plan": "days",
+     "days": [
+      {
+       "key": "d1",
+       "title": "What is marketing?",
+       "note": "Learning target: I can define marketing and tell the difference between goods, services and ideas.\nToday: Warm-up: favorite sports team · Notes: marketing & the three kinds of products · Assignment: Product Sort (due 11:59 tonight)",
+       "question": "What is your favorite sports team? Name one thing that team sells you besides the game itself."
+      },
+      {
+       "key": "d2",
+       "title": "Good, idea or service?",
+       "note": "Learning target: I can identify whether an ad is selling a good, a service or an idea.\nToday: Quick review: goods, services & ideas · Ad challenge: 11 real ads · Assignment: Make Your Own Ad (due 11:59 tonight)",
+       "question": ""
+      },
+      {
+       "key": "d3",
+       "title": "The marketing concept & 7 functions",
+       "note": "Learning target: I can explain the marketing concept and describe each of the 7 marketing functions.\nToday: Warm-up: what was marketed to you? · Notes: the marketing concept & 7 functions · Assignment: 7 Functions in Action (due 11:59 tonight)",
+       "question": "What is something that was marketed to you in the last week? Did you buy it? Why or why not?"
+      },
+      {
+       "key": "d4",
+       "title": "Consumer & organizational markets",
+       "note": "Learning target: I can describe the difference between consumer and organizational (business-to-business) marketing.\nToday: Warm-up: hot take · Notes: markets, B2C vs. B2B, customers vs. consumers · Assignment: Organizational Market Ad (due 11:59 tonight)",
+       "question": "What is a hot take you have? Keep it school-appropriate. Sports takes welcome."
+      },
+      {
+       "key": "d5",
+       "title": "Market share, target markets & the 4 Ps",
+       "note": "Learning target: I can explain market share, target markets and segmentation, and identify the four Ps of the marketing mix.\nToday: Notes: market share, target market, segmentation · Notes: the 4 Ps · Assignment: Target Market Profile (due 11:59 tonight)",
+       "question": ""
+      },
+      {
+       "key": "d6",
+       "title": "Unit review",
+       "note": "Learning target: I can use this unit's vocabulary to explain how products get marketed to the right people.\nToday: Vocabulary review with a partner · Questions on any assignment · Unit Quiz in Google Classroom (finish before you leave)",
+       "question": ""
+      }
+     ],
+     "items": [
+      {
+       "key": "1DRYtFTffSrbc_QFfOdaTl1JUqWCNY0FzNBchwptFYY0",
+       "as": "res",
+       "title": "Marketing Fundamentals slides",
+       "kind": "Slides",
+       "url": "https://docs.google.com/presentation/d/1DRYtFTffSrbc_QFfOdaTl1JUqWCNY0FzNBchwptFYY0/edit",
+       "open": "view",
+       "day": ""
+      },
+      {
+       "key": "13WGpGsCd_PC4WP1Qe1yxtd4fKcjcc7VMgVL4zVSI95k",
+       "as": "asg",
+       "title": "Product Sort",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/13WGpGsCd_PC4WP1Qe1yxtd4fKcjcc7VMgVL4zVSI95k/edit",
+       "open": "copy",
+       "day": "d1",
+       "about": "Find 9 real products from sports or brands you follow: 3 goods, 3 services and 3 ideas.",
+       "color": "coral",
+       "icon": "palette"
+      },
+      {
+       "key": "1KPvS8LdvApm0QpdCe7UPywNCJ5cmS1j-P1hSQgVtAP8",
+       "as": "asg",
+       "title": "Make Your Own Ad",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1KPvS8LdvApm0QpdCe7UPywNCJ5cmS1j-P1hSQgVtAP8/edit",
+       "open": "copy",
+       "day": "d2",
+       "about": "Design a one-page print ad for a sports good, service or idea.",
+       "color": "coral",
+       "icon": "palette"
+      },
+      {
+       "key": "1HyDxjdgEcDRL8nT0Z-_D0Yc4HrKGr7vRvuNAEshbktU",
+       "as": "asg",
+       "title": "7 Functions in Action",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1HyDxjdgEcDRL8nT0Z-_D0Yc4HrKGr7vRvuNAEshbktU/edit",
+       "open": "copy",
+       "day": "d3",
+       "about": "Show how one sports team or brand uses each of the 7 marketing functions.",
+       "color": "coral",
+       "icon": "palette"
+      },
+      {
+       "key": "1t825bCT4-V-xbw8tUziIg7lbhc54NEIShkFRZHD8SY8",
+       "as": "asg",
+       "title": "Organizational Market Ad",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1t825bCT4-V-xbw8tUziIg7lbhc54NEIShkFRZHD8SY8/edit",
+       "open": "copy",
+       "day": "d4",
+       "about": "Create an ad that sells a product to a business, not to a person (B2B).",
+       "color": "coral",
+       "icon": "palette"
+      },
+      {
+       "key": "13VFjti478qvtCQMBCIBv6zCG4lPJFR_pHSfUqdoaEnI",
+       "as": "asg",
+       "title": "Target Market Profile",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/13VFjti478qvtCQMBCIBv6zCG4lPJFR_pHSfUqdoaEnI/edit",
+       "open": "copy",
+       "day": "d5",
+       "about": "Describe exactly who should buy one sports product and how you'd reach them.",
+       "color": "coral",
+       "icon": "palette"
+      }
+     ],
+     "place": [
+      [
+       "sims/marketing-fundamentals.html",
+       "d6"
+      ]
+     ]
+    },
+    {
+     "key": "mk-u2",
+     "find": "marketing mix|segmentation",
+     "id": "",
+     "title": "Marketing Mix and Segmentation",
+     "about": "The 4 Ps, target markets, segmentation and positioning.",
+     "plan": "days",
+     "days": [
+      {
+       "key": "d1",
+       "title": "The marketing mix",
+       "note": "Learning target: I can identify the 4 Ps of the marketing mix.\nToday: Warm-up: can you name them? · Notes: product, place, price, promotion · Assignment: 4 Ps Strategy Sort (due 11:59 tonight)",
+       "question": "The marketing mix has 4 Ps. Can you name them?"
+      },
+      {
+       "key": "d2",
+       "title": "I know my 4 Ps",
+       "note": "Learning target: I can apply the 4 Ps to real products and events.\nToday: Video: the marketing mix · Examples: 4 Ps of real products · Assignment: I Know My 4 Ps (due 11:59 tonight)",
+       "question": ""
+      },
+      {
+       "key": "d3",
+       "title": "Target markets & demographics",
+       "note": "Learning target: I can explain market segmentation and analyze a target market by demographics and geography.\nToday: Notes: target market & segmentation · Notes: demographics & geographics · Assignment: Know Your Fans (due 11:59 tonight)",
+       "question": ""
+      },
+      {
+       "key": "d4",
+       "title": "Why & how people buy",
+       "note": "Learning target: I can analyze a target market and tell the difference between mass marketing and segmentation.\nToday: Notes: psychographics & behavioral · Notes: mass vs. niche marketing, 80/20 rule · Assignment: Fan Personas (due 11:59 tonight)",
+       "question": ""
+      },
+      {
+       "key": "d5",
+       "title": "Positioning",
+       "note": "Learning target: I can explain how companies position a product in customers' minds.\nToday: Notes: positioning & 4 ways to position · Examples: fast food, chocolate milk, eggs · Assignment: Reposition It (due 11:59 tonight)",
+       "question": ""
+      },
+      {
+       "key": "d6",
+       "title": "Unit review",
+       "note": "Learning target: I can use the 4 Ps, segmentation and positioning to explain how a product is marketed.\nToday: Vocabulary review with a partner · Questions on any assignment · Unit Quiz in Google Classroom (finish before you leave)",
+       "question": ""
+      }
+     ],
+     "items": [
+      {
+       "key": "1Grm33Fc25kC4tiKmshxzqn0iYWTYUU_5fGp4PbCbLZo",
+       "as": "res",
+       "title": "Marketing Mix and Segmentation slides",
+       "kind": "Slides",
+       "url": "https://docs.google.com/presentation/d/1Grm33Fc25kC4tiKmshxzqn0iYWTYUU_5fGp4PbCbLZo/edit",
+       "open": "view",
+       "day": ""
+      },
+      {
+       "key": "1K7yAq8eFKsEIY9MdmUCqQEY4mBYmCAOIWsYenPHr6kg",
+       "as": "asg",
+       "title": "4 Ps Strategy Sort",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1K7yAq8eFKsEIY9MdmUCqQEY4mBYmCAOIWsYenPHr6kg/edit",
+       "open": "copy",
+       "day": "d1",
+       "about": "Sort marketing decisions into the right P, then apply all 4 Ps to a sports product.",
+       "color": "coral",
+       "icon": "palette"
+      },
+      {
+       "key": "1ERUxs82JwqXAEQQeEvH36Ji2I24wpPr3FKe3z-GneYw",
+       "as": "asg",
+       "title": "I Know My 4 Ps",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1ERUxs82JwqXAEQQeEvH36Ji2I24wpPr3FKe3z-GneYw/edit",
+       "open": "copy",
+       "day": "d2",
+       "about": "Make your own 4 Ps slides for 3 products, like today's examples.",
+       "color": "coral",
+       "icon": "palette"
+      },
+      {
+       "key": "1b3qys_WRkGYbl0oEzqF8vbeWbkEP7DG_SJheYsMHYr0",
+       "as": "asg",
+       "title": "Know Your Fans",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1b3qys_WRkGYbl0oEzqF8vbeWbkEP7DG_SJheYsMHYr0/edit",
+       "open": "copy",
+       "day": "d3",
+       "about": "Pick a pro or college team and describe who its fans are.",
+       "color": "coral",
+       "icon": "palette"
+      },
+      {
+       "key": "1PZN8S1yld5wt53e_itvWW4KTLa_x4W1Gw7m00vqc52w",
+       "as": "asg",
+       "title": "Fan Personas",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1PZN8S1yld5wt53e_itvWW4KTLa_x4W1Gw7m00vqc52w/edit",
+       "open": "copy",
+       "day": "d4",
+       "about": "Create a loyal fan persona and a casual fan persona for your team.",
+       "color": "coral",
+       "icon": "palette"
+      },
+      {
+       "key": "1L_4ZppkRAojlnvXmX70ICq1vaPQuby7WkT2JIOduCPA",
+       "as": "asg",
+       "title": "Reposition It",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1L_4ZppkRAojlnvXmX70ICq1vaPQuby7WkT2JIOduCPA/edit",
+       "open": "copy",
+       "day": "d5",
+       "about": "Take a sports product and reposition it for a new target market.",
+       "color": "coral",
+       "icon": "palette"
+      }
+     ],
+     "place": []
+    },
+    {
+     "key": "mk-u3",
+     "find": "personal selling",
+     "id": "",
+     "title": "Personal Selling",
+     "about": "From the approach to the close.",
+     "plan": "days",
+     "days": [
+      {
+       "key": "d1",
+       "title": "What is personal selling?",
+       "note": "Learning target: I can define personal selling and describe the qualities of an effective salesperson.\nToday: Warm-up: your best (or worst) sales experience · Notes: personal selling & great salespeople · Assignment: Sales Career Scouting (due 11:59 tonight)",
+       "question": "Think of a time a salesperson helped you buy something. What did they do well? Or what made you NOT want to buy?"
+      },
+      {
+       "key": "d2",
+       "title": "Features & benefits",
+       "note": "Learning target: I can determine customer needs and list the features and benefits of a product.\nToday: Warm-up: what is it vs. what does it do? · Notes: finding needs, features & benefits · Assignment: Features to Benefits (due 11:59 tonight)",
+       "question": "Pick up something on your desk. What is it? What does it do for you?"
+      },
+      {
+       "key": "d3",
+       "title": "The approach & product presentation",
+       "note": "Learning target: I can establish rapport with a customer and present a product.\nToday: Warm-up: first impressions · Notes + video: approach, rapport & presentation · Assignment: Write Your Sales Script (due 11:59 tonight)",
+       "question": "How long does it take you to decide if you like a salesperson? What makes a good or bad first impression in a store?"
+      },
+      {
+       "key": "d4",
+       "title": "Handling objections",
+       "note": "Learning target: I can identify customer objections and respond to them.\nToday: Warm-up: excuses you've given a salesperson · Notes: types of objections & the 4-step process · Assignment: Objection Busters (due 11:59 tonight)",
+       "question": "What's an excuse you've given to get away from a salesperson? Was it the real reason you didn't buy?"
+      },
+      {
+       "key": "d5",
+       "title": "Closing the sale",
+       "note": "Learning target: I can recognize buying signals, close a sale and use suggestion selling.\nToday: Warm-up: buying signals · Notes: tips & types of closes, suggestion selling · Assignment: Close the Deal (due 11:59 tonight)",
+       "question": "How can a salesperson tell you're ready to buy?"
+      },
+      {
+       "key": "d6",
+       "title": "Sales role-play",
+       "note": "Learning target: I can complete every step of a sale, from the approach to suggestion selling.\nToday: Plan & rehearse with your partner (20 min) · Perform your sale (3-4 min each) · Score your classmates & reflect (turn in before you leave)",
+       "question": ""
+      }
+     ],
+     "items": [
+      {
+       "key": "19y1qFdPunRS5hV5x1f_uDOoiYIEMLmBdUZs3b9F38HM",
+       "as": "res",
+       "title": "Personal Selling slides",
+       "kind": "Slides",
+       "url": "https://docs.google.com/presentation/d/19y1qFdPunRS5hV5x1f_uDOoiYIEMLmBdUZs3b9F38HM/edit",
+       "open": "view",
+       "day": ""
+      },
+      {
+       "key": "1eabxXqe8HljPwUTOp_V9FHUG3DP5rqr2c4imMb7VS00",
+       "as": "asg",
+       "title": "Sales Career Scouting",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1eabxXqe8HljPwUTOp_V9FHUG3DP5rqr2c4imMb7VS00/edit",
+       "open": "copy",
+       "day": "d1",
+       "about": "Research a real sports sales job and rate yourself as a salesperson.",
+       "color": "coral",
+       "icon": "palette"
+      },
+      {
+       "key": "1_kvtGWdhhhIBDbC2D7hBQBPpKNx8tjGaF9OUVqk31J8",
+       "as": "asg",
+       "title": "Features to Benefits",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1_kvtGWdhhhIBDbC2D7hBQBPpKNx8tjGaF9OUVqk31J8/edit",
+       "open": "copy",
+       "day": "d2",
+       "about": "Find customer needs and turn product features into benefits.",
+       "color": "coral",
+       "icon": "palette"
+      },
+      {
+       "key": "1FMc8Ddz5cBGBR0a33xNez9Vln7x0uYrhtYbAhvmF_2E",
+       "as": "asg",
+       "title": "Write Your Sales Script",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1FMc8Ddz5cBGBR0a33xNez9Vln7x0uYrhtYbAhvmF_2E/edit",
+       "open": "copy",
+       "day": "d3",
+       "about": "Write and practice the first half of a sales conversation.",
+       "color": "coral",
+       "icon": "palette"
+      },
+      {
+       "key": "1UvzrT2pHeTQJKkEwo8j92pCYOAfZF2zauBsdHGBB7BQ",
+       "as": "asg",
+       "title": "Objection Busters",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1UvzrT2pHeTQJKkEwo8j92pCYOAfZF2zauBsdHGBB7BQ/edit",
+       "open": "copy",
+       "day": "d4",
+       "about": "Practice turning objections into chances to sell.",
+       "color": "coral",
+       "icon": "palette"
+      },
+      {
+       "key": "1u2mT4EV1YreawAWiyGk5QAnMiSve15Do8UDafOs6aK4",
+       "as": "asg",
+       "title": "Close the Deal",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1u2mT4EV1YreawAWiyGk5QAnMiSve15Do8UDafOs6aK4/edit",
+       "open": "copy",
+       "day": "d5",
+       "about": "Practice reading buying signals, closing and suggestion selling.",
+       "color": "coral",
+       "icon": "palette"
+      },
+      {
+       "key": "1HurJc_KKoLx2m8alMJB1CvWcR2PRSU_XVy-_NnJyQTE",
+       "as": "asg",
+       "title": "Sales Role-Play",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1HurJc_KKoLx2m8alMJB1CvWcR2PRSU_XVy-_NnJyQTE/edit",
+       "open": "copy",
+       "day": "d6",
+       "about": "Plan, perform and score a full sale with a partner.",
+       "color": "coral",
+       "icon": "palette"
+      }
+     ],
+     "place": []
+    }
+   ]
+  },
+  {
+   "key": "cr",
+   "find": "career",
+   "name": "Careers",
+   "blurb": "Know yourself, explore careers, and get job-ready: resume, cover letter and interview.",
+   "color": "sun",
+   "icon": "globe",
+   "units": [
+    {
+     "key": "cr-u1",
+     "find": "know yourself",
+     "title": "Know Yourself",
+     "about": "Set goals for the trimester and discover careers that fit your personality.",
+     "plan": "weeks",
+     "start": 1,
+     "days": [
+      {
+       "key": "w1",
+       "title": "Welcome and goal setting",
+       "note": "Every day starts with the 7-minute journal unless there's a guest speaker.\nMon: Welcome. Join Google Classroom, course overview, journal routine. About Me career profile and partner introductions.\nTue: Goal setting: SMART goals with monthly, weekly and daily steps. SMART goal worksheet.\nWed: Vision board: one word for graduation, the 4 quadrants of life, build in Canva, Pinterest or Slides.\nThu: Finish the vision board. Occupation Interview instructions (due Week 10). Typology personality test and reflection.\nFri: Xello: matchmaker, personality styles, learning style, skills lab.",
+       "question": ""
+      },
+      {
+       "key": "w2",
+       "title": "Personality to careers",
+       "note": "Every day starts with the 7-minute journal unless there's a guest speaker.\nMon: Typology discussion on the class personality board.\nTue: Career Inventory Assessment.\nWed: Whiteboard: post the careers your results suggested and look for patterns.\nThu: Work values sort and your top 3 careers to research.\nFri: Friday Discussion Form. 20 Things That Make Me Happy.",
+       "question": ""
+      }
+     ],
+     "items": [
+      {
+       "key": "1LDsu6VOcPZziJzfAt8YPocX4t7ibFjoRoOkTtk6PVNk",
+       "as": "res",
+       "title": "Careers Unit 1 slides (Know Yourself)",
+       "kind": "Slides",
+       "url": "https://docs.google.com/presentation/d/1LDsu6VOcPZziJzfAt8YPocX4t7ibFjoRoOkTtk6PVNk/edit",
+       "open": "view",
+       "day": ""
+      },
+      {
+       "key": "1e5_XIRwsdBB_tgtkHG3P4BCc1MHDqeZmQ1bFcw282UM",
+       "as": "asg",
+       "title": "Xello Exploration",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1e5_XIRwsdBB_tgtkHG3P4BCc1MHDqeZmQ1bFcw282UM/edit",
+       "open": "copy",
+       "day": "w1",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "1vT_a8gaSQ32f8GbSJ4x5oq3BFalhxjhL4u0Gb0fX9HI",
+       "as": "asg",
+       "title": "Vision Board",
+       "type": "Project",
+       "url": "https://docs.google.com/document/d/1vT_a8gaSQ32f8GbSJ4x5oq3BFalhxjhL4u0Gb0fX9HI/edit",
+       "open": "copy",
+       "day": "w1",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "1myWyk5-Pwii2Z3jKinuq2kVF4zEKYz5O8eV9FMOyppU",
+       "as": "asg",
+       "title": "SMART Goal Worksheet",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1myWyk5-Pwii2Z3jKinuq2kVF4zEKYz5O8eV9FMOyppU/edit",
+       "open": "copy",
+       "day": "w1",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "1qIwRM4CXr1WEbPkzms-3QoFxGXA-ljdYbeLt0arKoHo",
+       "as": "asg",
+       "title": "About Me Career Profile",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1qIwRM4CXr1WEbPkzms-3QoFxGXA-ljdYbeLt0arKoHo/edit",
+       "open": "copy",
+       "day": "w1",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "1SuoiSoqVh_4lCV2sSp6mHXoaJvxEJA7MTM5chEpdIfA",
+       "as": "asg",
+       "title": "Friday Discussion Form Questions",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1SuoiSoqVh_4lCV2sSp6mHXoaJvxEJA7MTM5chEpdIfA/edit",
+       "open": "copy",
+       "day": "w2",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "14rCI3SlJaFQmfre2SvpNRp7dNPBLJ3Fy7ZIy-pDQQC4",
+       "as": "asg",
+       "title": "20 Things That Make Me Happy (worksheet)",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/14rCI3SlJaFQmfre2SvpNRp7dNPBLJ3Fy7ZIy-pDQQC4/edit",
+       "open": "copy",
+       "day": "w2",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "1H7jqE6JKWiACQw4ntEIY0JkDH2dDGwNdbBPXwCJY-Qo",
+       "as": "asg",
+       "title": "Work Values Sort and Top 3 Careers",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1H7jqE6JKWiACQw4ntEIY0JkDH2dDGwNdbBPXwCJY-Qo/edit",
+       "open": "copy",
+       "day": "w2",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "1DgFJmhrW_9asmbpXT4sm8MM4rCC_RS55dDyzB-s0Jm8",
+       "as": "asg",
+       "title": "Career Inventory Reflection",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1DgFJmhrW_9asmbpXT4sm8MM4rCC_RS55dDyzB-s0Jm8/edit",
+       "open": "copy",
+       "day": "w2",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      }
+     ],
+     "place": [
+      [
+       "sims/happy-20.html",
+       "w2"
+      ]
+     ]
+    },
+    {
+     "key": "cr-u2",
+     "find": "explore",
+     "title": "Explore Careers and Workplaces",
+     "about": "Workplace etiquette, top workplaces, colleges, guest speakers and the career cluster project.",
+     "plan": "weeks",
+     "start": 3,
+     "days": [
+      {
+       "key": "w3",
+       "title": "Workplace qualities and career research",
+       "note": "Every day starts with the 7-minute journal unless there's a guest speaker.\nMon: Workplace Qualities activity: solve a workplace-problem scenario in groups.\nTue: Career Infographic in Canva.\nWed: Career Infographic workday.\nThu: Top Workplaces: what makes a company a great place to work.\nFri: Top Workplaces work time. Introduce College Comparison Research.",
+       "question": ""
+      },
+      {
+       "key": "w4",
+       "title": "Colleges, workplace conflict and guest speakers",
+       "note": "Every day starts with the 7-minute journal unless there's a guest speaker.\nMon: College Comparison workday.\nTue: Workplace Scenario: the lab coordinator conflict.\nWed: Guest speaker 1 (no journal). Speaker reflection.\nThu: Guest speaker 2 (no journal). Speaker reflection.\nFri: Guest speaker 3 (no journal). Speaker reflection.",
+       "question": ""
+      },
+      {
+       "key": "w5",
+       "title": "Career cluster project",
+       "note": "Every day starts with the 7-minute journal unless there's a guest speaker.\nMon: Career cluster guidelines. Form groups and choose clusters.\nTue: Career cluster workday.\nWed: Career cluster workday.\nThu: Career cluster workday. Practice run for another group.\nFri: Game of Life and reflection.",
+       "question": ""
+      },
+      {
+       "key": "w6",
+       "title": "Career cluster presentations",
+       "note": "Every day starts with the 7-minute journal unless there's a guest speaker.\nMon: Career cluster presentations.\nTue: Career cluster presentations.\nWed: Presentations, then catch-up.\nThu: Career cluster reflection. Catch-up time.\nFri: Friday Discussion Form. Catch-up day for Units 1–2.",
+       "question": ""
+      }
+     ],
+     "items": [
+      {
+       "key": "1lL2kVIGqYv3LqtuanpPy8QQ9ifCQ1HhDPoSkK2A8FlY",
+       "as": "res",
+       "title": "Careers Unit 2 slides (Explore Careers and Workplaces)",
+       "kind": "Slides",
+       "url": "https://docs.google.com/presentation/d/1lL2kVIGqYv3LqtuanpPy8QQ9ifCQ1HhDPoSkK2A8FlY/edit",
+       "open": "view",
+       "day": ""
+      },
+      {
+       "key": "1Z-Z6rpVE7rLVnPZtCXH8cv5ZEUQC0TBzpLoREVAH8tE",
+       "as": "asg",
+       "title": "Top Workplaces",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1Z-Z6rpVE7rLVnPZtCXH8cv5ZEUQC0TBzpLoREVAH8tE/edit",
+       "open": "copy",
+       "day": "w3",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "1DfF_TG9jWE3W4tc_bVfBR-kSD_VkiQ4XPHn4LbTg69k",
+       "as": "asg",
+       "title": "Career Infographic",
+       "type": "Project",
+       "url": "https://docs.google.com/document/d/1DfF_TG9jWE3W4tc_bVfBR-kSD_VkiQ4XPHn4LbTg69k/edit",
+       "open": "copy",
+       "day": "w3",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "1zs2Hl-8TLEm0vTIrg7ofSJ--gGHIzXGRYhh6w3xc3V4",
+       "as": "asg",
+       "title": "Workplace Qualities and Skills",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1zs2Hl-8TLEm0vTIrg7ofSJ--gGHIzXGRYhh6w3xc3V4/edit",
+       "open": "copy",
+       "day": "w3",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "11M8ykX704wnTYa9wlUHlxnoe7kknF4ZrZqmXaQpPUIU",
+       "as": "asg",
+       "title": "Guest Speaker Reflection",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/11M8ykX704wnTYa9wlUHlxnoe7kknF4ZrZqmXaQpPUIU/edit",
+       "open": "copy",
+       "day": "w4",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "19sitD0vnkVZ1m8uEd4bYkE_TkCAPOSgUh12VihMMcsY",
+       "as": "asg",
+       "title": "Workplace Scenario Response",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/19sitD0vnkVZ1m8uEd4bYkE_TkCAPOSgUh12VihMMcsY/edit",
+       "open": "copy",
+       "day": "w4",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "1JrSOGNoLsIehKFRvG3Dpc5oC_9VDgxJiBrpZjzBF0Vs",
+       "as": "asg",
+       "title": "College Comparison Research",
+       "type": "Project",
+       "url": "https://docs.google.com/document/d/1JrSOGNoLsIehKFRvG3Dpc5oC_9VDgxJiBrpZjzBF0Vs/edit",
+       "open": "copy",
+       "day": "w4",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "13Kx9O9v8RlMSQ5AHIvpdhiBb-2VR7CkmnDKRMgKxXAc",
+       "as": "asg",
+       "title": "Game of Life Reflection",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/13Kx9O9v8RlMSQ5AHIvpdhiBb-2VR7CkmnDKRMgKxXAc/edit",
+       "open": "copy",
+       "day": "w5",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "1POtcg3ayGB-w_EWG-UTao95sYOkzMCWmTLnfr_35WXk",
+       "as": "asg",
+       "title": "Practice Run Feedback",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1POtcg3ayGB-w_EWG-UTao95sYOkzMCWmTLnfr_35WXk/edit",
+       "open": "copy",
+       "day": "w5",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "169JgT3gmtwq1oKfIzP2mz6QIfJwFGkXnmLSAl956kyQ",
+       "as": "asg",
+       "title": "Career Cluster Presentation",
+       "type": "Project",
+       "url": "https://docs.google.com/document/d/169JgT3gmtwq1oKfIzP2mz6QIfJwFGkXnmLSAl956kyQ/edit",
+       "open": "copy",
+       "day": "w5",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "1zqI41mP-t8L_ViZtT246yOzPCkLgmELIqUyC41fsVTE",
+       "as": "asg",
+       "title": "Career Cluster Reflection",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1zqI41mP-t8L_ViZtT246yOzPCkLgmELIqUyC41fsVTE/edit",
+       "open": "copy",
+       "day": "w6",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      }
+     ],
+     "place": []
+    },
+    {
+     "key": "cr-u3",
+     "find": "find and apply|apply for jobs",
+     "title": "Find and Apply for Jobs",
+     "about": "Read a job posting, fill out an application and write to an employer.",
+     "plan": "weeks",
+     "start": 7,
+     "days": [
+      {
+       "key": "w7",
+       "title": "Finding and applying for jobs",
+       "note": "Every day starts with the 7-minute journal unless there's a guest speaker.\nMon: Dream Job Research: pull information from a real job posting (save it for your cover letter).\nTue: Where to find jobs. Required vs. preferred qualifications. Job search scavenger list.\nWed: Practice job application and 2–3 references.\nThu: Professional communication: email to an employer, phone and voicemail etiquette.\nFri: Online presence check. Friday Discussion Form.",
+       "question": ""
+      }
+     ],
+     "items": [
+      {
+       "key": "1ksaYUJYX7__2oTdwkKIeM8luJYVS5NI76OUFJzx8sPU",
+       "as": "res",
+       "title": "Careers Unit 3 slides (Find and Apply for Jobs)",
+       "kind": "Slides",
+       "url": "https://docs.google.com/presentation/d/1ksaYUJYX7__2oTdwkKIeM8luJYVS5NI76OUFJzx8sPU/edit",
+       "open": "view",
+       "day": ""
+      },
+      {
+       "key": "1SgGFD4xrCmSBomP9B9mOeGxatSv9ltRqkemnHc_Nvx0",
+       "as": "asg",
+       "title": "Online Presence Check",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1SgGFD4xrCmSBomP9B9mOeGxatSv9ltRqkemnHc_Nvx0/edit",
+       "open": "copy",
+       "day": "w7",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "1ClM7iwS9q53XA4fgIO2AcAcHpOYApDGDHeUjICcaG18",
+       "as": "asg",
+       "title": "Professional Email to an Employer",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1ClM7iwS9q53XA4fgIO2AcAcHpOYApDGDHeUjICcaG18/edit",
+       "open": "copy",
+       "day": "w7",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "16sWvi9ShmVPuuEFLksWOJT-ghoLvVWhC3z5c2zHQTzI",
+       "as": "asg",
+       "title": "Practice Job Application",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/16sWvi9ShmVPuuEFLksWOJT-ghoLvVWhC3z5c2zHQTzI/edit",
+       "open": "copy",
+       "day": "w7",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "1JXlsoSLotXM6LQKl940FrJjp7FSPcyNvszdeIZhWms0",
+       "as": "asg",
+       "title": "Job Search Scavenger List",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1JXlsoSLotXM6LQKl940FrJjp7FSPcyNvszdeIZhWms0/edit",
+       "open": "copy",
+       "day": "w7",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "19024bRRvQiYtj0pVeCI1XS7QMQADAylNppODc50BNaI",
+       "as": "asg",
+       "title": "Dream Job Research",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/19024bRRvQiYtj0pVeCI1XS7QMQADAylNppODc50BNaI/edit",
+       "open": "copy",
+       "day": "w7",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      }
+     ],
+     "place": []
+    },
+    {
+     "key": "cr-u4",
+     "find": "resume",
+     "title": "Resume and Cover Letter",
+     "about": "Build, revise and finish a chronological resume and a cover letter.",
+     "plan": "weeks",
+     "start": 8,
+     "days": [
+      {
+       "key": "w8",
+       "title": "Resume basics",
+       "note": "Every day starts with the 7-minute journal unless there's a guest speaker.\nMon: Compare strong and weak sample resumes.\nTue: Finish comparing resumes. Resume workbook.\nWed: Writing an objective.\nThu: Skills: hard vs. soft skills, and listing your own.\nFri: EPIC field trip or resume rough draft work time.",
+       "question": ""
+      },
+      {
+       "key": "w9",
+       "title": "Resume drafting and peer review",
+       "note": "Every day starts with the 7-minute journal unless there's a guest speaker.\nMon: Resume rough draft.\nTue: Action verbs: action verb + specific task + result. Rewrite 5 bullets.\nWed: Peer review, 4 rounds. Resume rough draft due.\nThu: Resume revisions.\nFri: Resume final draft work time.",
+       "question": ""
+      },
+      {
+       "key": "w10",
+       "title": "Resume final and cover letter start",
+       "note": "Every day starts with the 7-minute journal unless there's a guest speaker.\nMon: Resume final draft work time (last in-class day).\nTue: Occupation Interview work time and catch-up. Resume final due.\nWed: Cover letter video. Compare strong and weak cover letters.\nThu: Cover letter rough draft for your Week 7 job posting.\nFri: Cover letter rough draft. If done, print it for a check.",
+       "question": ""
+      },
+      {
+       "key": "w11",
+       "title": "Cover letter workshop and interview basics",
+       "note": "Every day starts with the 7-minute journal unless there's a guest speaker.\nMon: Cover letter workshop: 3 peer review rounds.\nTue: Cover letter final draft. Print your cover letter and resume.\nWed: The STAR method. Practice answers in Classroom.\nThu: What would you wear? Which interview questions are illegal?\nFri: Speed-dating interview practice.",
+       "question": ""
+      }
+     ],
+     "items": [
+      {
+       "key": "14dlD05rCV7ika2n94Mh1jsKlnxNry5eR0K5nHECVQuw",
+       "as": "res",
+       "title": "Careers Unit 4 slides (Resume and Cover Letter)",
+       "kind": "Slides",
+       "url": "https://docs.google.com/presentation/d/14dlD05rCV7ika2n94Mh1jsKlnxNry5eR0K5nHECVQuw/edit",
+       "open": "view",
+       "day": ""
+      },
+      {
+       "key": "1RO9GGTr80MDa1z0F9eXYxrRaISbPYIseLDkEYyII3GA",
+       "as": "asg",
+       "title": "Skills List",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1RO9GGTr80MDa1z0F9eXYxrRaISbPYIseLDkEYyII3GA/edit",
+       "open": "copy",
+       "day": "w8",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "1Excfp_VsCMfdRNoaEGkscuCRohJO--Yv3B6AcgxkLUk",
+       "as": "asg",
+       "title": "Objective Statement",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1Excfp_VsCMfdRNoaEGkscuCRohJO--Yv3B6AcgxkLUk/edit",
+       "open": "copy",
+       "day": "w8",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "1ZmUJ-cdKh52bjp4_vDKtHDfy7DoNOOmA9Mkk82n4HIk",
+       "as": "asg",
+       "title": "Resume Workbook",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1ZmUJ-cdKh52bjp4_vDKtHDfy7DoNOOmA9Mkk82n4HIk/edit",
+       "open": "copy",
+       "day": "w8",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "16PoIfyspSRw_C35OqDfsuRehSQKboYG1uu6Zm-5GsIk",
+       "as": "asg",
+       "title": "Resume Comparison",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/16PoIfyspSRw_C35OqDfsuRehSQKboYG1uu6Zm-5GsIk/edit",
+       "open": "copy",
+       "day": "w8",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "14rRCdxFkl32XvXji6qqWfmajEFWUY4nLtMXC7t6HMZs",
+       "as": "asg",
+       "title": "Action Verb Rewrites",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/14rRCdxFkl32XvXji6qqWfmajEFWUY4nLtMXC7t6HMZs/edit",
+       "open": "copy",
+       "day": "w9",
+       "about": "",
+       "color": "sun",
+       "icon": "globe"
+      }
+     ],
+     "place": []
+    },
+    {
+     "key": "cr-u5",
+     "find": "interview",
+     "title": "Interview Ready",
+     "about": "Prep for and complete a mock interview.",
+     "plan": "weeks",
+     "start": 12,
+     "days": [
+      {
+       "key": "w12",
+       "title": "Mock interviews and wrap-up",
+       "note": "Every day starts with the 7-minute journal unless there's a guest speaker.\nMon: Mock interview prep and company research. Print your resume and cover letter.\nTue: Second speed-dating round with new questions.\nWed: Final reflection: revisit your Week 1 goal and vision board.\nThu: Group scavenger hunt.\nFri: Mock interviews. Thank-you note to your interviewer.",
+       "question": ""
+      }
+     ],
+     "items": [
+      {
+       "key": "1RTI9E-41iy4B3kI424S_wXg6ziZmcgPSgSgPGUBbDcs",
+       "as": "res",
+       "title": "Careers Unit 5 slides (Interview Ready)",
+       "kind": "Slides",
+       "url": "https://docs.google.com/presentation/d/1RTI9E-41iy4B3kI424S_wXg6ziZmcgPSgSgPGUBbDcs/edit",
+       "open": "view",
+       "day": ""
+      }
+     ],
+     "place": []
+    }
+   ]
+  }
+ ]
+};

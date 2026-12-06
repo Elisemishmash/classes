@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ms. Mishmash's Classes</title>
 <script src="config.js"></script>
+<script src="curriculum.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -336,7 +337,7 @@ function releaseFrom(v, old) {
 /* Unit plans: a unit can be broken into days or weeks. Each day: { id, title, note, date }. Items and assignments point at a day by id. */
 const planDays = u => u && (u.plan === "days" || u.plan === "weeks") ? (u.days || []) : [];
 const dayWord = u => u && u.plan === "weeks" ? "Week" : "Day";
-function dayName(u, yi) { return dayWord(u) + " " + (yi + 1); }
+function dayName(u, yi) { return dayWord(u) + " " + (yi + (Number(u.start) > 0 ? Number(u.start) : 1)); }
 function dayIsToday(u, d) { if (!d.date) return false; const n = -daysUntil(d.date); return u.plan === "weeks" ? n >= 0 && n < 7 : n === 0; }
 function dayDate(u, d) { return d.date ? (u.plan === "weeks" ? "Week of " + niceDate(d.date).replace(/^\w+, /, "") : niceDate(d.date)) : ""; }
 function dayTag(u, id) { const days = planDays(u), yi = days.findIndex(d => d.id === id); return yi < 0 ? "" : `<span class="daytag">${dayName(u, yi)}</span>`; }
@@ -501,6 +502,9 @@ const unitOptions = () => [["", "Not in a unit (listed under the class's assignm
 function unitSave(u, v) {
   const n = v.count === "" ? 0 : Number(v.count);
   if (!Number.isInteger(n) || n < 0 || n > 60) return { k: "count", msg: "Type a whole number from 0 to 60." };
+  const st = v.start === "" || v.start == null ? 1 : Number(v.start);
+  if (!Number.isInteger(st) || st < 1 || st > 200) return { k: "start", msg: "Type a whole number, like 1 or 8." };
+  u.start = st > 1 ? st : "";
   u.title = v.title; u.about = v.about; u.plan = v.plan || "";
   if (u.plan) { u.days = u.days || []; while (u.days.length < (n || (u.days.length ? 0 : 5))) u.days.push({ id: newId(), title: "", note: "", date: "" }); }
 }
@@ -523,7 +527,8 @@ const F = {
   ],
   unit: [ { k: "title", label: "Unit name", req: true, ph: "Budgeting" }, { k: "about", label: "Short description", type: "textarea" },
     { k: "plan", label: "Break this unit into", type: "select", options: [["", "Nothing. Keep one list."], ["days", "Days"], ["weeks", "Weeks"]], help: "Days or weeks show up on the class's Unit plan tab." },
-    { k: "count", label: "How many days or weeks?", ph: "10", help: "You can add, name, date and reorder them after. A smaller number here never deletes any." } ],
+    { k: "count", label: "How many days or weeks?", ph: "10", help: "You can add, name, date and reorder them after. A smaller number here never deletes any." },
+    { k: "start", label: "Start numbering at", ph: "1", help: "For example 8 if this unit begins in week 8 of the course." } ],
   day: w => [ { k: "title", label: "What's this " + w.toLowerCase() + " about?", ph: w === "Week" ? "Building a budget" : "Needs vs. wants" },
     { k: "date", label: w === "Week" ? "Week of (optional)" : "Date (optional)", type: "date", help: w === "Week" ? "Pick the Monday. Students see \u201cThis week\u201d during it." : "Students see \u201cToday\u201d on this day." },
     { k: "note", label: "Plan or agenda (students see this)", type: "textarea", help: "For example: Bell ringer, notes slides 10–18, start the budget sort." },
@@ -588,7 +593,7 @@ const ACT = {
   }, "Class deleted")),
   "move-class": d => change(() => move(DATA.classes, +d.c, +d.d), "Moved"),
   "add-unit": d => openForm("Add a unit", F.unit, {}, v => { const u = { id: newId(), title: "", about: "", items: [] }, r = unitSave(u, v); if (r) return r; change(() => DATA.classes[d.c].units.push(u), "Unit added"); }),
-  "edit-unit": d => { const u = DATA.classes[d.c].units[d.u]; openForm("Edit unit", F.unit, { ...u, plan: u.plan || "", count: planDays(u).length || "" }, v => { const copy = clone(u), r = unitSave(copy, v); if (r) return r; change(() => Object.assign(u, copy)); }, () => ACT["del-unit"](d)); },
+  "edit-unit": d => { const u = DATA.classes[d.c].units[d.u]; openForm("Edit unit", F.unit, { ...u, plan: u.plan || "", count: planDays(u).length || "", start: u.start || "" }, v => { const copy = clone(u), r = unitSave(copy, v); if (r) return r; change(() => Object.assign(u, copy)); }, () => ACT["del-unit"](d)); },
   "set-plan": d => { const u = DATA.classes[d.c].units[d.u]; change(() => { u.plan = d.p; u.days = u.days || []; if (!u.days.length) for (let k = 0; k < 5; k++) u.days.push({ id: newId(), title: "", note: "", date: "" }); }, "Broken into " + d.p + ". Add a title, date or note to each one."); },
   "add-day": d => { const u = DATA.classes[d.c].units[d.u], w = dayWord(u); openForm("Add " + w.toLowerCase() + " " + (planDays(u).length + 1), F.day(w), {}, v => { if (v.date && !/^\d{4}-\d{2}-\d{2}$/.test(v.date)) return { k: "date", msg: "Pick a date." }; change(() => { u.days = u.days || []; u.days.push({ id: newId(), ...v }); }, w + " added"); }); },
   "edit-day": d => { const u = DATA.classes[d.c].units[d.u], day = u.days[d.y]; openForm("Edit " + dayName(u, +d.y), F.day(dayWord(u)), day, v => { if (v.date && !/^\d{4}-\d{2}-\d{2}$/.test(v.date)) return { k: "date", msg: "Pick a date." }; change(() => Object.assign(day, v)); }, () => ACT["del-day"](d)); },
@@ -1220,6 +1225,54 @@ function migrate(D, teacher) {
       if (c) D.sims.splice(nw ? D.sims.indexOf(nw) + 1 : D.sims.length, 0, { ...a, classId: c.id, unit: u ? u.id : "", day: nw && nw.day || "", release: "draft" });
     }
     D.v = 8; changed = true;
+  }
+  if (teacher && applyCurriculum(D)) changed = true;
+  return changed;
+}
+/* Brings in curriculum.js (built from the School folder in Drive). Everything comes in as drafts and becomes ordinary,
+   editable site content. D.imported remembers what was already brought in, so edits stick and deleted things stay deleted. */
+function applyCurriculum(D) {
+  const C = window.CURRICULUM; if (!C || !Array.isArray(C.classes)) return false;
+  D.imported = Array.isArray(D.imported) ? D.imported : [];
+  const done = new Set(D.imported); let changed = false;
+  const mark = k => { if (!done.has(k)) { done.add(k); D.imported.push(k); changed = true; } };
+  const re = f => new RegExp(f, "i");
+  const urlTaken = url => D.sims.some(s => s.url === url) || D.classes.some(c => c.units.some(u => u.items.some(it => it.url === url)));
+  for (const cc of C.classes) {
+    let c = D.classes.find(x => x.src === cc.key) || D.classes.find(x => re(cc.find).test(x.name));
+    if (!c) { if (done.has(cc.key)) continue;
+      c = { id: slug(cc.name), name: cc.name, blurb: cc.blurb || "", color: cc.color || "green", icon: cc.icon || "book", units: [] };
+      let id = c.id, n = 2; while (D.classes.some(x => x.id === id)) id = c.id + "-" + n++; c.id = id; D.classes.push(c); changed = true; }
+    if (!c.src) { c.src = cc.key; changed = true; } mark(cc.key);
+    for (const cu of cc.units) {
+      let u = c.units.find(x => x.src === cu.key) || (cu.id && c.units.find(x => x.id === cu.id)) || c.units.find(x => re(cu.find).test(x.title));
+      if (!u) { if (done.has(cu.key)) continue; u = { id: newId(), title: cu.title, about: cu.about || "", items: [] }; c.units.push(u); changed = true; }
+      if (!u.id) { u.id = newId(); changed = true; }
+      if (!u.src) { u.src = cu.key; changed = true; }
+      const firstTime = !done.has(cu.key); mark(cu.key);
+      if (!u.about && cu.about) { u.about = cu.about; changed = true; }
+      // Days or weeks: only into a unit that has none of its own yet (or ones we added before)
+      u.days = u.days || [];
+      const ours = !u.days.length || u.days.some(d => d.src);
+      if (ours) {
+        if (firstTime && cu.plan && !u.plan) { u.plan = cu.plan; if (cu.start > 1) u.start = cu.start; changed = true; }
+        for (const cd of cu.days || []) { const k = cu.key + "/" + cd.key;
+          if (done.has(k) || u.days.some(d => d.src === k)) { mark(k); continue; }
+          u.days.push({ id: newId(), src: k, title: cd.title || "", note: cd.note || "", question: cd.question || "", date: "" }); mark(k); }
+      }
+      const dayId = dk => dk ? ((u.days.find(d => d.src === cu.key + "/" + dk) || {}).id || "") : "";
+      for (const it of cu.items || []) { const k = "f:" + it.key;
+        if (done.has(k)) continue; mark(k);
+        if (!it.url || urlTaken(it.url)) continue;
+        if (it.as === "res") u.items.push({ label: it.title, kind: it.kind || "Slides", url: it.url, open: it.open || "view", release: "draft", day: dayId(it.day) });
+        else D.sims.push({ title: it.title, type: it.type || "Worksheet", about: it.about || "", classId: c.id, unit: u.id, day: dayId(it.day),
+          color: it.color || "sky", icon: it.icon || "book", url: it.url, open: it.open || "copy", release: "draft" });
+        changed = true; }
+      // Put the site's own activities on their day
+      for (const [url, dk] of cu.place || []) { const k = "p:" + url;
+        if (done.has(k)) continue; const s = D.sims.find(x => x.url === url); if (!s) continue; mark(k);
+        if (s.classId === c.id && (!s.unit || s.unit === u.id)) { s.unit = u.id; if (!s.day) s.day = dayId(dk); changed = true; } }
+    }
   }
   return changed;
 }
