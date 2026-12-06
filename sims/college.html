@@ -206,7 +206,9 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 <section class="band cmp">
  <div class="wrap">
   <h2>Compare your schools</h2>
-  <p class="sub" style="margin:6px 0 0">Your assignment needs 4 schools. Add each one after you set up your choices.</p>
+  <p class="sub" style="margin:6px 0 0" id="needNote">Your assignment needs 4 schools. Add each one after you set up your choices.</p>
+  <script>/* Opened from the Careers College Comparison day: that assignment compares 3 schools */
+  if(/[?&]from=careers\b/.test(location.search))document.getElementById("needNote").textContent="Your Careers College Comparison needs 3 schools, and at least one must be a 2-year or technical school. Add each one after you set up your choices, then copy your numbers into Part 2 and Part 3 of your doc.";</script>
   <div id="cmpWrap"><p class="empty">No schools added yet.</p></div>
   <div class="copybox">
    <button class="btn" id="copy" type="button" disabled>Copy answers for my assignment sheet</button>
@@ -434,14 +436,34 @@ function sheetRows(){
 $("add").addEventListener("click",()=>{
  if(!cur)return;
  const r=calc(),f=cur.fed||{};
- const entry={name:cur.name,loc:f.city?f.city+", "+f.state:(cur.ai.location||""),tuition:r.items[0].v,year:r.year,total:r.total,Y:r.Y,free:r.free,merit:r.meritTotal,debt:r.fed+r.priv,monthly:r.monthly,salary:r.b.salary,rows:sheetRows()};
+ const entry={name:cur.name,loc:f.city?f.city+", "+f.state:(cur.ai.location||""),tuition:r.items[0].v,year:r.year,total:r.total,Y:r.Y,free:r.free,merit:r.meritTotal,debt:r.fed+r.priv,monthly:r.monthly,salary:r.b.salary,rows:sheetRows(),cr:careersInfo(r)};
  const i=compare.findIndex(c=>c.name===entry.name);
  if(i>=0)compare[i]=entry;else{if(compare.length>=4){status("You already have 4 schools. Remove one to add another.");$("cmpWrap").scrollIntoView({behavior:"smooth"});return}compare.push(entry)}
  save();renderCmp();$("add").textContent="Added ✓ (click again to update)";setTimeout(()=>$("add").textContent="Add to my comparison",2500);
 });
 
+/* For the Careers College Comparison doc: the facts its Part 2 table and Part 3 math ask for */
+function careersInfo(r){
+ const f=cur.fed||{},a=cur.ai||{},Y=r.Y,tuition=r.items[0].v,housing=r.items[1].v,aidYr=Math.round(r.free/Y),netYr=Math.max(0,tuition-aidYr);
+ const own={1:"public",2:"private nonprofit",3:"for-profit"}[f.ownership]||"";
+ const adm=[a.grades,a.sat?"SAT "+a.sat:"",a.act?"ACT "+a.act:"",a.essay?"Essay: "+a.essay:""].filter(x=>x&&String(x).trim()).join("; ");
+ return{city:f.city?f.city+", "+f.state:(a.location||""),type:(Y<=2?"2-year / technical":"4-year")+(own?", "+own:""),program:$("major").value.trim(),Y,tuition,netYr,aidYr,housing,
+  house:{dorm:"dorm + meal plan",off:"apartment with a roommate",home:"living at home"}[ch.house]||"",adm,deadline:a.application_deadline||"",stand:a.program_notes||a.ranking||""};
+}
+function copyCareers(){
+ const L=compare.filter(c=>c.cr);if(!L.length)return;
+ const m=v=>money(v).replace(".00","");
+ const rows=[[""].concat(L.map((c,i)=>"School "+(i+1)))].concat([
+  ["Name and city",c=>c.name+", "+c.cr.city],["Type of school",c=>c.cr.type],["Program for my career",c=>c.cr.program||$("major").value],["Length of program",c=>c.cr.Y+(c.cr.Y===1?" year":" years")],
+  ["Tuition per year",c=>m(c.cr.tuition)],["Average net price (tuition after grants and scholarships)",c=>m(c.cr.netYr)+(c.cr.aidYr?" ("+m(c.cr.aidYr)+" aid a year)":"")],
+  ["Housing per year (or living at home)",c=>m(c.cr.housing)+" ("+c.cr.house+")"],["Admission requirements",c=>c.cr.adm],["Application deadline",c=>c.cr.deadline],["1 thing that stands out",c=>c.cr.stand],
+  ["PART 3: Total cost = (net price + housing) × years",()=>""],["My math",c=>"("+m(c.cr.netYr)+" + "+m(c.cr.housing)+") × "+c.cr.Y],["Total",c=>m((c.cr.netYr+c.cr.housing)*c.cr.Y)]
+ ].map(([l,fn])=>[l].concat(L.map(c=>String(fn(c)==null?"":fn(c))))));
+ const fb=()=>{const t=$("fallback");t.value=rows.map(r=>r.join("\t")).join("\n");t.style.display="block";t.focus();t.select();$("copied").textContent="Select all of the text below and copy it."};
+ try{copyTable(rows,null,{head:1}).then(()=>{$("copied").textContent="Copied! Paste it into your College Comparison doc under Part 2, then check every row against the school's own website."},fb)}catch(e){fb()}
+}
 function renderCmp(){
- $("copy").disabled=$("copyAll").disabled=!compare.length;
+ $("copy").disabled=$("copyAll").disabled=!compare.length;if($("copyCr"))$("copyCr").disabled=!compare.some(c=>c.cr);
  if(!compare.length){$("cmpWrap").innerHTML='<p class="empty">No schools added yet.</p>';return}
  const rows=[["Location",c=>esc(c.loc),0],["Tuition per year",c=>money(c.tuition),1],["Total per year",c=>money(c.year),1],["Program total",c=>money(c.total)+` <span class="sub">(${c.Y} yr)</span>`,1],["Merit scholarship (total)",c=>money(c.merit||0),1],["All grants and scholarships",c=>money(c.free),1],["Loans",c=>money(c.debt),1],["Monthly loan payment",c=>money(c.monthly),1],["Starting salary in field",c=>money(c.salary),1]];
  $("cmpWrap").innerHTML=`<div class="scroll"><table><thead><tr><th></th>${compare.map((c,i)=>`<th>${esc(c.name)}<br><button class="x" type="button" data-i="${i}">Remove</button></th>`).join("")}</tr></thead><tbody>${rows.map(([l,fn,n])=>`<tr><td>${l}</td>${compare.map(c=>`<td class="${n?"n":""}">${fn(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
@@ -461,6 +483,8 @@ function copySheet(withLabels){
 }
 $("copy").addEventListener("click",()=>copySheet(false));
 $("copyAll").addEventListener("click",()=>copySheet(true));
+if(/[?&]from=careers\b/.test(location.search)){const b=document.createElement("button");b.className="btn";b.type="button";b.id="copyCr";b.textContent="Copy for my Careers College Comparison doc";
+ $("copy").before(b);b.addEventListener("click",copyCareers);}
 renderCmp();
 }
 </script>

@@ -379,7 +379,7 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp
 const clone = o => JSON.parse(JSON.stringify(o));
 const col = c => COLORS[c] || COLORS.green;
 const classOf = id => DATA.classes.find(c => c.id === id);
-const okUrl = u => /^https?:\/\/\S+$/i.test(u) || /^sims\/[\w.-]+\.html$/.test(u);
+const okUrl = u => /^https?:\/\/\S+$/i.test(u) || /^sims\/[\w.-]+\.html(\?[\w=&-]*)?$/.test(u);
 
 /* Google Slides, Docs, Sheets and Drawings: students get a view-only page (/preview) or a "make a copy" page (/copy).
    The teacher keeps the original link. x.open: "view" (default), "copy", or "asis". */

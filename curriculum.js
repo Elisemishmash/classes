@@ -1503,6 +1503,15 @@ window.CURRICULUM = {
        "icon": "globe"
       },
       {
+       "key": "res-college-careers",
+       "as": "res",
+       "title": "Choose Your College simulator (use it for your College Comparison)",
+       "kind": "Simulation",
+       "url": "sims/college.html?from=careers",
+       "open": "view",
+       "day": "w4d1"
+      },
+      {
        "key": "act-cr-workplace-qualities.html",
        "as": "asg",
        "title": "What Would You Do at Work?",
