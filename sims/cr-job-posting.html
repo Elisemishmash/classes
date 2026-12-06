@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Posting Decoder</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>Job Posting Decoder</h1>
+  <p class="sub">Careers · Week 7 · Finding and applying for jobs</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0"><b>Part 1:</b> read a real-style job posting and sort what it says into required, preferred, or not in the posting. <b>Part 2:</b> pull out the key facts. <b>Part 3:</b> spot the scam postings.</p></div>
+  <div class="card"><h2>The posting</h2><div class="scene" id="post"></div></div>
+  <div class="card" id="p1"><h2>Part 1: Required or preferred?</h2><div id="sort"></div></div>
+  <div class="card" id="p2" hidden><h2>Part 2: Pull out the facts</h2><div id="facts"></div></div>
+  <div class="card" id="p3" hidden><h2>Part 3: Real or scam?</h2><div id="scam"></div></div>
+  <div class="card" id="p4" hidden><h2>Wrap up</h2>
+    <div class="f"><label for="r1">Would you apply for this job? Which requirement do you already meet, and which would you need to work on?</label><textarea id="r1" rows="3"></textarea></div>
+  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+  </div>
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+$("post").textContent = `Part-Time Sales Associate · Northstar Sports, Burnsville, MN
+$15.50–$17.00 per hour · 15–25 hours a week · Evenings and weekends
+
+About the job: Help customers find the right gear, run the register, restock shelves and keep the store clean and organized.
+
+Required:
+• Must be at least 16 years old
+• Available at least two weekend shifts a month
+• Able to lift 25 pounds
+• Friendly and comfortable talking with customers
+
+Preferred:
+• Previous retail or customer service experience
+• Plays or follows at least one sport
+• Spanish speaking a plus
+
+Perks: 30% employee discount, flexible scheduling around school.
+Apply online at northstarsports.com/careers. Include two references.`;
+const ITEMS = [["At least 16 years old", 0, "It's under Required."], ["Available two weekend shifts a month", 0, "Required. If you can't work weekends, this job won't fit."], ["Lift 25 pounds", 0, "Required: restocking means lifting boxes."],
+ ["Friendly and comfortable talking with customers", 0, "Required: it's a customer-facing job."], ["Retail or customer service experience", 1, "Preferred: nice to have, but you can still apply without it."],
+ ["Plays or follows a sport", 1, "Preferred. A sports fan can help customers choose gear."], ["Speaks Spanish", 1, "Preferred, \"a plus.\""], ["A driver's license", 2, "The posting never mentions it."],
+ ["A high school diploma", 2, "Not listed: many part-time jobs hire current high school students."], ["Two references", 0, "The posting says to include two references when you apply."]];
+let slog = [], qlog = [], flog = {};
+sorter($("sort"), ITEMS, ["Required", "Preferred", "Not in the posting"], l => { slog = l; $("sort").innerHTML = sortResults(l) + `<p class="note">You can apply even if you don't have the preferred qualifications. You need the required ones.</p>`; facts(); step("p2"); });
+const F = [["Lowest hourly pay", "15.50"], ["Most hours in a week", "25"], ["Employee discount (%)", "30"]];
+function facts() {
+  $("facts").innerHTML = F.map(([l], i) => `<div class="f"><label for="f${i}">${l}</label><input id="f${i}" inputmode="decimal"></div>`).join("") +
+    `<div class="f"><label for="f3">If you work 20 hours a week at the lowest pay, how much do you earn in a week (before taxes)?</label><input id="f3" inputmode="decimal"></div>
+     <div class="row"><button class="btn dark" id="fchk">Check</button></div><div id="ffb"></div>`;
+  $("fchk").onclick = () => {
+    const ans = [15.5, 25, 30, 310]; let ok = 0;
+    ans.forEach((a, i) => { const v = num($("f" + i).value), good = Math.abs(v - a) < .01; flog[i] = good; if (good) ok++; $("f" + i).style.borderColor = good ? "var(--green)" : "var(--red)"; });
+    $("ffb").innerHTML = `<div class="fb ${ok === 4 ? "ok" : "no"}"><strong>${ok} of 4 right.</strong>${ok < 4 ? "Look back at the posting. For the weekly pay: 20 hours × $15.50." : "20 × $15.50 = $310 a week before taxes."}</div>`;
+    if (ok === 4 || $("ffb").dataset.tried) scam(); $("ffb").dataset.tried = 1;
+  };
+}
+const SC = [
+ ["Make $3,000 a week from home! No experience needed. Pay a $99 starter fee to get your kit.", false, "Real jobs never make you pay to start. Huge pay for no experience is a classic scam."],
+ ["Lifeguard, City of Eagan Parks. $16/hour. Must be 15+ and pass a Red Cross lifeguard course. Apply on the city website.", true, "Specific employer, realistic pay, and you apply on an official site."],
+ ["We saw your profile! You're hired as a mystery shopper. We'll mail you a check; deposit it and send us back $400.", false, "The fake-check scam: the check bounces and you lose the $400."],
+ ["Grocery bagger, Hy-Vee. $14.50/hour, weekends. Apply in store or at hy-vee.com/careers.", true, "A real company with a careers page and realistic pay."],
+ ["URGENT hiring!!! Text this number your Social Security number and bank info to get started TODAY.", false, "Never send your SSN or bank info by text to someone you haven't met. Pressure plus personal info = scam."],
+ ["Youth soccer referee, Minnesota Youth Soccer Association. $25–$40 per game. Certification class required.", true, "Real organization and a real requirement. Higher pay per game is normal for refs."]];
+function scam() {
+  if (!$("p3").hidden) return; step("p3");
+  quiz($("scam"), SC.map(([t, real, why]) => ({ tag: "Real or scam?", q: t, keep: true, opts: [["Real job", real, why], ["Scam", !real, why]] })), l => { qlog = l; $("scam").innerHTML = quizResults(l); step("p4"); });
+}
+$("cp").onclick = e => copyRows([["Job Posting Decoder"], ["Name", nm.value], ["Required vs. preferred", score(slog)], ["Posting facts right", Object.values(flog).filter(Boolean).length + " of 4"], ["Scam spotting", score(qlog)], ["Would I apply?", $("r1").value]], e.target);
+</script>
+</div>
+</body>
+</html>

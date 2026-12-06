@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Would You Do at Work?</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>What Would You Do at Work?</h1>
+  <p class="sub">Careers · Week 3 · Workplace qualities</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0"><b>Part 1:</b> 8 real situations from first jobs. Pick the most professional response and see which workplace quality it shows. <b>Part 2:</b> rate yourself on those qualities and pick one to work on.</p></div>
+  <div class="card" id="p1"><h2>Part 1: What would you do?</h2><div id="quiz"></div></div>
+  <div class="card" id="p2" hidden><h2>Part 2: Rate yourself</h2><p class="note">1 = I need work on this, 5 = this is a strength. Be honest; this is just for you.</p><div id="rate"></div>
+    <div class="f" style="margin-top:10px"><label for="imp">Pick the quality you most want to improve. What's one thing you'll do this week to work on it?</label><textarea id="imp" rows="3"></textarea></div>
+  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+  </div>
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+const S = [
+ ["Reliability", "You're scheduled to work Saturday at 9 a.m., but your friends just invited you to a concert Friday night that ends at 1 a.m.", [
+   ["Leave the concert early (or skip it) so you're rested, and show up on time ready to work.", true, "Reliable workers plan ahead so they show up on time and ready, even when it means missing something fun."],
+   ["Call in sick Saturday morning.", false, "Calling in sick when you aren't is dishonest and leaves your team short."],
+   ["Text your manager at 8:55 that you're running late.", false, "A last-minute text isn't a plan. Plan ahead so you can be on time."],
+   ["Skip the concert but complain to coworkers all shift.", false, "Showing up with a bad attitude hurts the team too."]]],
+ ["Communication", "Your manager explains how to close the register, but you didn't understand the last two steps.", [
+   ["Ask your manager to show you the last two steps again before they leave.", true, "Asking questions early prevents bigger mistakes later. Good communicators speak up."],
+   ["Figure it out yourself at closing time.", false, "Guessing on money procedures can cause real problems."],
+   ["Ask a customer if they know how.", false, "Customers aren't trained on your job, and it looks unprofessional."],
+   ["Say nothing and hope someone else closes.", false, "Avoiding the task doesn't solve the problem."]]],
+ ["Teamwork", "A coworker is way behind restocking before a big rush. You finished your own task early.", [
+   ["Offer to help them finish before the rush.", true, "Teams succeed together. Helping when you're done is what great coworkers do."],
+   ["Go on your phone in the back until someone asks you.", false, "Hiding when there's work to do hurts the whole team."],
+   ["Tell your manager the coworker is slow.", false, "Helping first is better than reporting a teammate who just needs a hand."],
+   ["Start a new task nobody asked for.", false, "Ask what's most needed; right now that's the restock."]]],
+ ["Honesty", "You accidentally gave a customer $10 too much in change. Your drawer will be short.", [
+   ["Tell your manager right away and explain what happened.", true, "Owning a mistake builds trust. Managers respect honesty more than perfection."],
+   ["Take $10 out of the tip jar to cover it.", false, "Covering a mistake with other people's money makes it worse."],
+   ["Say nothing and hope nobody notices.", false, "Drawers get counted. Hiding it looks much worse than the mistake."],
+   ["Blame the coworker who used the register earlier.", false, "Blaming others when it was you destroys trust."]]],
+ ["Initiative", "It's a slow afternoon. Your tasks are done and your manager is busy on the phone.", [
+   ["Look for something useful: wipe counters, face shelves, or check what needs restocking.", true, "Initiative means seeing what needs to be done without being told."],
+   ["Lean on the counter and wait.", false, "Standing around when there's always something to do looks lazy."],
+   ["Leave early since it's slow.", false, "Never leave a shift early without permission."],
+   ["Interrupt your manager's call to ask what to do.", false, "Wait for a good moment, and look for obvious tasks first."]]],
+ ["Respect", "A customer is rude and yells about a long wait that wasn't your fault.", [
+   ["Stay calm, apologize for the wait, and help them as quickly as you can.", true, "Staying respectful under pressure is one of the most valued workplace skills."],
+   ["Tell them it's not your fault and they need to calm down.", false, "Arguing makes the situation worse, even when you're right."],
+   ["Walk away and let someone else deal with it.", false, "Leaving a customer mid-conversation is unprofessional."],
+   ["Roll your eyes and help them slowly.", false, "Body language counts. Disrespect shows even without words."]]],
+ ["Problem solving", "The online order system goes down during the dinner rush, and orders are piling up.", [
+   ["Tell your manager, then start writing orders by hand so customers keep moving.", true, "Problem solvers alert the right person and find a workaround."],
+   ["Tell customers to come back later.", false, "Sending customers away loses sales. Look for another way first."],
+   ["Keep restarting the computer for 20 minutes.", false, "Trying one fix over and over while customers wait isn't solving the problem."],
+   ["Wait for someone else to notice.", false, "Speaking up quickly matters in a rush."]]],
+ ["Professionalism", "You're on shift and your phone keeps buzzing with group chat messages.", [
+   ["Leave it in your pocket or locker and check it on break.", true, "Professionals focus on the job while they're on the clock."],
+   ["Answer quickly between customers.", false, "Customers and managers notice. Phone use on shift is a top reason teens get written up."],
+   ["Keep it on the counter so you can glance at it.", false, "It's a distraction and looks unprofessional."],
+   ["Step outside to reply without telling anyone.", false, "Leaving your station without telling anyone is a problem."]]]];
+let qlog = [];
+quiz($("quiz"), S.map(([tag, q, opts]) => ({ tag: "Quality: " + tag, q, opts })), l => { qlog = l; $("quiz").innerHTML = quizResults(l); renderRate(); step("p2"); });
+const rate = {};
+function renderRate() { $("rate").innerHTML = S.map(([t]) => `<div class="vrow"><span><b>${t}</b></span><div class="seg" role="group" aria-label="${t}">${[1, 2, 3, 4, 5].map(n => `<button data-k="${t}" data-v="${n}">${n}</button>`).join("")}</div></div>`).join(""); }
+$("rate").onclick = e => { const b = e.target.closest("button[data-k]"); if (!b) return; rate[b.dataset.k] = +b.dataset.v; b.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
+$("cp").onclick = e => copyRows([["What Would You Do at Work?"], ["Name", nm.value], ["Scenario score", score(qlog)], ...S.map(([t]) => ["My " + t.toLowerCase() + " (1-5)", String(rate[t] || "")]), ["What I'll work on", $("imp").value]], e.target);
+</script>
+</div>
+</body>
+</html>

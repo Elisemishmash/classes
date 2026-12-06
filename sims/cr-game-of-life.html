@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Game of Life</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>The Game of Life</h1>
+  <p class="sub">Careers · Week 5 · Life decisions and how they play out</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0">Make the big choices after high school, then live 10 years and see how your money and happiness play out. Life throws surprises at you every year. Play twice with different choices and compare.</p></div>
+  <div class="card" id="setup"><h2>Step 1: Your choices at 18</h2><div id="choices"></div>
+    <div class="row"><button class="btn dark" id="start">Start my life →</button><span class="note" id="snote"></span></div></div>
+  <div class="card" id="life" hidden><h2 id="age"></h2><div class="stat" id="stats"></div><div id="event"></div>
+    <div class="row"><button class="btn dark" id="next">Next year →</button></div><table class="t" id="hist"></table></div>
+  <div class="card" id="p3" hidden><h2>Reflect</h2>
+    <div class="f"><label for="r1">Which choice made the biggest difference to your money? Your happiness?</label><textarea id="r1" rows="2"></textarea></div>
+    <div class="f"><label for="r2">If you played again, what would you change and why?</label><textarea id="r2" rows="2"></textarea></div>
+  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+    <div class="row"><button class="btn ghost small" id="replay">Play again with new choices</button></div>
+  </div>
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+const OPT = {
+ path: ["After high school", [["4-year college", { debt: 30000, yrs: 4, pay: 58000, hap: 2 }], ["2-year college or trade school", { debt: 9000, yrs: 2, pay: 48000, hap: 2 }],
+   ["Military", { debt: 0, yrs: 0, pay: 36000, hap: 1, note: "Paid training; GI Bill for school later" }], ["Go straight to work", { debt: 0, yrs: 0, pay: 32000, hap: 0 }]]],
+ home: ["Where you live", [["With family (help with bills)", { cost: 4800, hap: -1 }], ["Apartment with roommates", { cost: 10200, hap: 1 }], ["Your own apartment", { cost: 16800, hap: 2 }]]],
+ car: ["What you drive", [["Bus, bike or rides", { cost: 1200, hap: -1 }], ["Used car, paid in cash", { cost: 3000, hap: 1 }], ["New car with a loan", { cost: 7800, hap: 2 }]]],
+ save: ["What you save from each paycheck", [["Nothing for now", { pct: 0 }], ["10%", { pct: .10 }], ["20%", { pct: .20 }]]],
+ fun: ["How you spend on fun", [["Budget fun", { cost: 2400, hap: 0 }], ["Middle", { cost: 4800, hap: 1 }], ["Big spender", { cost: 9600, hap: 2 }]]]};
+const pickd = {};
+$("choices").innerHTML = Object.entries(OPT).map(([k, [lab, os]]) => `<div class="f"><label>${lab}</label><div class="chips">${os.map((o, i) => `<button class="chip" data-k="${k}" data-i="${i}">${o[0]}</button>`).join("")}</div></div>`).join("");
+$("choices").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; pickd[b.dataset.k] = +b.dataset.i; b.parentElement.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b)); };
+const EV = [["You get a raise for great work.", 0, 2500, 1], ["Your car needs a $1,200 repair.", -1200, 0, -1], ["You get sick and miss a week: medical bills $900.", -900, 0, -1],
+ ["Your friend's wedding: travel and gift cost $700.", -700, 0, 1], ["You pick up a side job for the summer: +$2,000.", 2000, 0, 0], ["Your hours get cut for 3 months: −$3,000.", -3000, 0, -2],
+ ["A quiet year. Nothing big happens.", 0, 0, 0], ["You adopt a dog: $1,000 this year.", -1000, 0, 2], ["You get a promotion!", 0, 5000, 2], ["Your phone breaks: $800 for a new one.", -800, 0, -1],
+ ["You take a great vacation: $1,500.", -1500, 0, 2], ["Your company closes. You're out of work for 2 months: −$5,000.", -5000, 0, -2], ["Tax refund: +$600.", 600, 0, 0]];
+let L = null, runs = [];
+$("start").onclick = () => {
+  if (Object.keys(pickd).length < 5) { $("snote").textContent = "Make all 5 choices first."; return; }
+  const o = k => OPT[k][1][pickd[k]][1];
+  L = { cc: 0, forced: false, age: 18, year: 0, cash: 500, debt: o("path").debt, pay: 0, school: o("path").yrs, hap: 5, hist: [], labels: Object.keys(OPT).map(k => OPT[k][1][pickd[k]][0]), orig: { home: pickd.home, fun: pickd.fun } };
+  $("hist").innerHTML = ""; step("life"); $("setup").hidden = true; year();
+};
+function year() {
+  const o = k => OPT[k][1][pickd[k]][1];
+  L.year++; L.age++;
+  let msg = ""; const inSchool = L.school > 0;
+  if (inSchool) { L.school--; L.pay = 14000; msg = "You're in school this year, working part-time."; if (L.school === 0) msg += " You graduate at the end of the year!"; }
+  else if (!L.pay || L.pay === 14000) L.pay = o("path").pay;
+  const pool = inSchool ? EV.filter(e => !e[2]) : EV;
+  const ev = L.year > 1 ? pool[Math.floor(Math.random() * pool.length)] : ["Your first year on your own.", 0, 0, 0];
+  if (!inSchool) L.pay += ev[2];
+  const take = Math.round(L.pay * .8);
+  // School years run on a student budget; after that: housing + car + fun + $800/mo for food, phone, insurance and clothes
+  const living = inSchool ? Math.min(o("home").cost, 9000) + o("car").cost + o("fun").cost / 2 + 7200 : o("home").cost + o("car").cost + o("fun").cost + 9600;
+  const loan = L.debt > 0 && !inSchool ? Math.min(L.debt, 3600) : 0;
+  L.debt -= loan;
+  const left = take - living - loan + ev[1];
+  const saved = left > 0 ? Math.min(Math.round(take * o("save").pct), left) : 0;   // you can only save money you have left over
+  L.cash += left - saved;
+  L.saved = Math.round(((L.saved || 0) + saved) * 1.06);
+  let short = false;
+  if (L.cash < 0) { short = true;
+    if (inSchool) { L.debt += -L.cash; msg += ` You borrowed ${money(-L.cash).replace(".00", "")} more in student loans to cover living costs.`; }
+    else { L.debt += -L.cash * 1.2; L.cc = (L.cc || 0) + -L.cash * 1.2; msg += ` You ran short and put ${money(-L.cash).replace(".00", "")} on a credit card (with interest).`; }
+    L.cash = 0; }
+  if ((L.cc || 0) > 15000 && !L.forced) { L.forced = true; pickd.home = 0; pickd.fun = 0;
+    msg += " You hit your credit card limit. You had to move back in with family and cut way back on fun to pay it down."; L.labels.push("(forced to cut back)"); }
+  const target = 4.5 + (o("home").hap + o("car").hap + o("fun").hap + o("path").hap) * .45 - (short ? 2 : 0) - (L.debt > 20000 ? 1 : 0) + (L.saved > 8000 ? 1.2 : 0) + (L.debt === 0 ? .5 : 0);
+  L.hap = Math.max(0, Math.min(10, L.hap * .5 + target * .5 + ev[3] * .7 + (Math.random() - .5) * .6));
+  const nw = L.cash + L.saved - L.debt;
+  L.hist.push([L.age, ev[0], nw]);
+  $("age").textContent = `Age ${L.age} · Year ${L.year} of 10`;
+  $("stats").innerHTML = `<div><span>Yearly pay</span><b>${money(L.pay).replace(".00", "")}</b></div><div><span>Cash</span><b>${money(L.cash).replace(".00", "")}</b></div><div><span>Savings</span><b>${money(L.saved).replace(".00", "")}</b></div>
+    <div><span>Debt</span><b>${money(L.debt).replace(".00", "")}</b></div><div><span>Net worth</span><b class="${nw < 0 ? "neg" : "pos"}">${money(nw).replace(".00", "")}</b></div><div><span>Happiness</span><b>${L.hap.toFixed(1)} / 10</b></div>`;
+  $("event").innerHTML = `<div class="scene"><b>This year:</b> ${esc(ev[0])}${msg ? "\n" + esc(msg) : ""}</div>`;
+  $("hist").innerHTML = `<tr><th>Age</th><th>What happened</th><th class="num">Net worth</th></tr>` + L.hist.map(h => `<tr><td>${h[0]}</td><td>${esc(h[1])}</td><td class="num">${money(h[2]).replace(".00", "")}</td></tr>`).join("");
+  if (L.year >= 10) { $("next").hidden = true; runs.push({ labels: L.labels.join(" / "), nw, hap: L.hap.toFixed(1) }); $("event").innerHTML += `<p style="font-weight:700">You're 28! Net worth ${money(nw).replace(".00", "")}, happiness ${L.hap.toFixed(1)}/10.</p>`; step("p3"); }
+}
+$("next").onclick = year;
+$("replay").onclick = () => { if (L && L.forced) { pickd.home = L.orig.home; pickd.fun = L.orig.fun; } $("setup").hidden = false; $("life").hidden = true; $("next").hidden = false; $("setup").scrollIntoView({ behavior: "smooth" }); };
+$("cp").onclick = e => copyRows([["The Game of Life"], ["Name", nm.value], ...runs.map((r, i) => ["Game " + (i + 1), `${r.labels} → net worth ${money(r.nw).replace(".00", "")} at 28, happiness ${r.hap}/10`]),
+  ["Biggest difference", $("r1").value], ["What I'd change", $("r2").value]], e.target);
+</script>
+</div>
+</body>
+</html>

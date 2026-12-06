@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview Prep: STAR Answers</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>Interview Prep: STAR Answers</h1>
+  <p class="sub">Careers · Week 11 · Interview basics</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0"><b>Part 1:</b> legal or illegal? Sort 12 interview questions. <b>Part 2:</b> build two STAR answers (Situation, Task, Action, Result) you can use in your mock interview.</p></div>
+  <div class="card" id="p1"><h2>Part 1: Can they ask that?</h2><div id="sort"></div></div>
+  <div class="card" id="p2" hidden><h2>Part 2: Build a STAR answer</h2><div id="stars"></div>
+    <div class="row"><button class="btn ghost small" id="more">+ Build another answer</button></div>
+  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+  </div>
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+const LQ = [["Why do you want to work here?", 0, "Totally fair: they want to know you researched them."], ["How old are you?", 1, "They can ask if you meet the minimum age (\"Are you at least 16?\"), but not your exact age."],
+ ["Are you available to work weekends?", 0, "Legal: it's about the job's schedule."], ["What church do you go to?", 1, "Religion is protected. They can't ask."], ["Tell me about a time you solved a problem.", 0, "A classic behavioral question. Use STAR!"],
+ ["Do you plan to have kids someday?", 1, "Family plans can't be part of a hiring decision."], ["Can you lift 25 pounds?", 0, "Legal if the job requires it."], ["Where were you born?", 1, "National origin is protected. They can ask if you're legally allowed to work in the U.S."],
+ ["What's your greatest strength?", 0, "Fair game, so have an answer ready."], ["Do you have any disabilities?", 1, "Illegal. They can ask if you can do the job's tasks, with or without accommodations."],
+ ["Who is your favorite athlete and why?", 0, "Legal, just getting to know you."], ["Are you married?", 1, "Marital status has nothing to do with the job."]];
+let slog = [];
+sorter($("sort"), LQ, ["Legal to ask", "Illegal to ask"], l => { slog = l; $("sort").innerHTML = sortResults(l) + `<p class="note">If you get an illegal question, you can politely redirect: "I'm not sure how that relates to the job, but I can tell you I'm available every weekend."</p>`; step("p2"); add(); add(); });
+const QS = ["Tell me about a time you worked on a team.", "Tell me about a time you solved a problem.", "Tell me about a time you made a mistake.", "Tell me about a time you showed leadership.", "Tell me about a time you dealt with a difficult person.", "Tell me about a time you went above and beyond."];
+let n = 0;
+function add() { const i = n++; const d = document.createElement("div"); d.className = "goal"; d.innerHTML = `<div class="f"><label for="q${i}">Question</label><select id="q${i}">${QS.map((q, k) => `<option ${k === i % QS.length ? "selected" : ""}>${q}</option>`).join("")}</select></div>
+  ${[["S", "Situation: where were you, what was going on?"], ["T", "Task: what did you need to do?"], ["A", "Action: what did YOU do? (the longest part)"], ["R", "Result: what happened? Use a number if you can."]].map(([k, l]) => `<div class="f"><label for="${k}${i}"><b>${k}</b>${l.slice(1)}</label><textarea id="${k}${i}" rows="2"></textarea></div>`).join("")}
+  <div class="sentence" id="out${i}">Your answer will appear here.</div>`;
+  $("stars").appendChild(d); d.oninput = () => show(i); }
+function show(i) { const t = ["S", "T", "A", "R"].map(k => $(k + i).value.trim()).filter(Boolean).join(" "); const w = words(t); $("out" + i).innerHTML = t ? `${esc(t)}<br><span class="note">${w} words · about ${Math.round(w / 2.5)} seconds to say. Aim for 45–90 seconds.</span>` : "Your answer will appear here."; return t; }
+$("more").onclick = add;
+$("cp").onclick = e => { const rows = [["Interview Prep: STAR Answers"], ["Name", nm.value], ["Legal or illegal score", score(slog)]];
+  for (let i = 0; i < n; i++) { const t = show(i); if (t) rows.push([$("q" + i).value, t]); } copyRows(rows, e.target); };
+</script>
+</div>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workplace Conflict: Choose Your Path</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>Workplace Conflict: Choose Your Path</h1>
+  <p class="sub">Careers · Week 4 · Solving a workplace problem</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0">You're Alex, a new employee at a sporting goods store. A problem with a coworker is building. Make choices, see how they play out, then explain how everyone should have handled it. Play more than once to see different endings.</p></div>
+  <div class="card" id="story"></div>
+  <div class="card" id="p2" hidden><h2>Think it through</h2>
+    <div class="f"><label for="r1">What should Alex (the employee) have done?</label><textarea id="r1" rows="2"></textarea></div>
+    <div class="f"><label for="r2">What should Sam (the coworker) have done differently?</label><textarea id="r2" rows="2"></textarea></div>
+    <div class="f"><label for="r3">What should the manager have done?</label><textarea id="r3" rows="2"></textarea></div>
+  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+  </div>
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+const N = {
+ start: ["Week 3 of your new job. Your coworker Sam keeps leaving the shoe wall a mess at the end of his shift, and you're the one who closes. Tonight it took you 40 extra minutes and you missed your ride.\n\nWhat do you do?", [
+   ["Talk to Sam privately next shift.", "talk", 2], ["Complain about Sam to the other coworkers.", "gossip", 0], ["Go straight to the manager.", "mgr1", 1], ["Leave the mess for the next morning crew.", "leave", 0]]],
+ talk: ["You catch Sam before his shift: \"Hey, when the shoe wall's left messy, closing takes me an extra 40 minutes. Can we figure out a way to fix that?\"\n\nSam shrugs: \"I'm slammed with customers at the end of my shift. I don't have time.\"", [
+   ["Suggest a fix: he starts the wall 15 minutes before the end of his shift, and you'll help if customers come in.", "deal", 2], ["Tell him that's his problem.", "argue", 0], ["Say \"Fine\" and drop it.", "drop", 0]]],
+ deal: ["Sam agrees to try it. The first week goes great. The second week, he forgets twice.", [
+   ["Remind him once, calmly, and if it keeps happening, bring it to the manager with specific dates.", "endGood", 2], ["Blow up at him in front of customers.", "endBad", 0]]],
+ gossip: ["By the next week, the whole crew is talking about Sam. Sam hears about it and stops talking to you. The store feels tense, and the manager notices.", [
+   ["Apologize to Sam and talk about the real problem.", "talk", 1], ["Keep going; you're right.", "endBad", 0]]],
+ mgr1: ["Your manager asks, \"Have you talked to Sam about it?\" You haven't.", [
+   ["Admit you haven't and say you'll try talking to him first.", "talk", 1], ["Say it's not your job to talk to him.", "mgr2", 0]]],
+ mgr2: ["The manager says something to Sam, who feels blindsided and gets defensive. The mess stops, but Sam is cold to you for weeks.", [["See how it ends", "endMeh", 0]]],
+ argue: ["Sam gets angry. You both raise your voices in the back room, and a manager walks in.", [["See how it ends", "endBad", 0]]],
+ drop: ["Nothing changes. You keep closing 40 minutes late, miss more rides, and start dreading work.", [["See how it ends", "endMeh", 0]]],
+ leave: ["The morning crew reports the mess. The manager checks the schedule: you were the closer. You get a written warning.", [["Talk to the manager and explain what's been happening.", "mgr1", 1], ["See how it ends", "endBad", 0]]],
+ endGood: ["Ending: Problem solved. The manager adds \"shoe wall\" to the end-of-shift checklist for everyone. You and Sam end up being good work friends, and your manager mentions your maturity in your review.", []],
+ endMeh: ["Ending: Kind of fixed. The mess got better, but the relationship didn't. Talking to Sam directly and early would have fixed both.", []],
+ endBad: ["Ending: Not good. The conflict got bigger instead of smaller. In real jobs, this is how people get written up, lose shifts, or quit. Try again and look for a calmer, more direct path.", []]};
+let path = [], pts = 0, plays = [];
+function go(id) {
+  const [text, ch] = N[id];
+  $("story").innerHTML = `<span class="tag">${ch.length ? "Your choice" : "The end"}</span><div class="scene">${esc(text)}</div>` +
+    (ch.length ? `<div class="opts">${ch.map((c, i) => `<button class="opt" data-i="${i}">${esc(c[0])}</button>`).join("")}</div>`
+      : `<p style="font-weight:700">Professional choices: ${pts} points over ${path.length} decisions.</p><div class="row"><button class="btn dark" id="again">Play again</button></div>`);
+  if (!ch.length) { plays.push(text.split(".")[0].replace("Ending: ", "")); $("again").onclick = () => { path = []; pts = 0; go("start"); }; step("p2"); return; }
+  $("story").querySelectorAll(".opt").forEach(b => b.onclick = () => { const c = ch[+b.dataset.i]; path.push(c[0]); pts += c[2]; go(c[1]); });
+}
+go("start");
+$("cp").onclick = e => copyRows([["Workplace Conflict: Choose Your Path"], ["Name", nm.value], ["Endings I reached", plays.join("; ")], ["My last path", path.join(" → ")],
+  ["What Alex should have done", $("r1").value], ["What Sam should have done", $("r2").value], ["What the manager should have done", $("r3").value]], e.target);
+</script>
+</div>
+</body>
+</html>

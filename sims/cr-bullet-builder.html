@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resume Bullet Builder</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>Resume Bullet Builder</h1>
+  <p class="sub">Careers · Week 9 · Action verbs</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0"><b>Part 1:</b> pick the best rewrite of 6 weak resume bullets. <b>Part 2:</b> build 3–5 bullets for your own resume with the formula: <b>action verb + specific task + result</b>.</p></div>
+  <div class="card" id="p1"><h2>Part 1: Upgrade the bullet</h2><div id="quiz"></div></div>
+  <div class="card" id="p2" hidden><h2>Part 2: Build your bullets</h2>
+    <div class="f"><label for="cat">Verb bank: pick a type</label><select id="cat"></select></div><div class="chips" id="verbs"></div>
+    <div class="grid2"><div class="f"><label for="bv">Action verb</label><input id="bv" placeholder="Served"></div>
+    <div class="f"><label for="bt">Specific task</label><input id="bt" placeholder="customers at the concession stand during varsity games"></div></div>
+    <div class="f"><label for="br">Result (use a number if you can)</label><input id="br" placeholder="averaging 100+ orders per game"></div>
+    <div class="sentence" id="prev">Your bullet will appear here.</div><ul class="check" id="bchk"></ul>
+    <div class="row"><button class="btn dark" id="add">Add to my list</button></div>
+    <ol id="list"></ol>
+  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+  </div>
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+const Q = [["Worked at a restaurant.", "Greeted and seated 50+ guests per shift at a busy family restaurant", "Strong verb, specific task, a number."],
+ ["Helped with little kids.", "Coached 12 youth basketball players, ages 8–10, on dribbling and teamwork", "Says who, how many and what you taught."],
+ ["Was in charge of money.", "Counted and balanced a $300 cash drawer at the end of each shift with zero errors", "Shows trust and accuracy."],
+ ["Did social media.", "Created 3 Instagram posts a week for the school store, growing followers by 40%", "A result proves you made a difference."],
+ ["Mowed lawns.", "Started and ran a lawn care business serving 8 neighborhood clients each summer", "Shows initiative and responsibility."],
+ ["Responsible for cleaning.", "Maintained a clean, organized stockroom, cutting restock time by 15 minutes", "Starts with a verb, ends with a result."]];
+const WEAK = ["Did a lot of stuff at work and was good at it", "Helped out sometimes when needed", "Was responsible for things", "Worked hard and tried my best"];
+let qlog = [];
+quiz($("quiz"), Q.map(([w, s, why]) => ({ tag: "Weak bullet: " + w, q: "Which rewrite is strongest?", opts: [[s, true, why], ...WEAK.sort(() => Math.random() - .5).slice(0, 2).map(x => [x, false, ""])] })), l => { qlog = l; $("quiz").innerHTML = quizResults(l); step("p2"); });
+const VB = { "Helping people": ["Assisted", "Served", "Supported", "Guided", "Volunteered", "Resolved"], "Leading": ["Led", "Coached", "Organized", "Managed", "Trained", "Planned"],
+ "Making or creating": ["Created", "Designed", "Built", "Developed", "Launched", "Produced"], "Doing a job well": ["Completed", "Maintained", "Improved", "Increased", "Achieved", "Earned"],
+ "Money and numbers": ["Counted", "Balanced", "Budgeted", "Tracked", "Sold", "Raised"], "Talking and teaching": ["Presented", "Explained", "Taught", "Communicated", "Greeted", "Answered"]};
+$("cat").innerHTML = Object.keys(VB).map(k => `<option>${k}</option>`).join("");
+const verbs = () => $("verbs").innerHTML = VB[$("cat").value].map(v => `<button class="chip">${v}</button>`).join(""); verbs(); $("cat").onchange = verbs;
+$("verbs").onclick = e => { const b = e.target.closest(".chip"); if (b) { $("bv").value = b.textContent; prev(); } };
+const all = Object.values(VB).flat().map(v => v.toLowerCase()); const list = [];
+function prev() {
+  const v = $("bv").value.trim(), t = $("bt").value.trim(), r = $("br").value.trim();
+  const b = [v, t].filter(Boolean).join(" ") + (r ? ", " + r : "");
+  $("prev").textContent = b || "Your bullet will appear here.";
+  const ch = [[!!v && (all.includes(v.toLowerCase()) || /ed$/i.test(v)), "Starts with a strong action verb"], [t.split(/\s+/).length >= 4, "Task is specific (who, what, where)"], [/\d/.test(b), "Has a number"], [!/\b(I|me|my)\b/.test(b), "No \"I\", \"me\" or \"my\""]];
+  $("bchk").innerHTML = ch.map(([ok, l]) => `<li class="${ok ? "on" : "off"}">${l}</li>`).join(""); return { b, ch };
+}
+["bv", "bt", "br"].forEach(id => $(id).oninput = prev); prev();
+$("add").onclick = () => { const p = prev(); if (!p.b) return; list.push(p.b); $("list").innerHTML = list.map(x => `<li>${esc(x)}</li>`).join(""); ["bv", "bt", "br"].forEach(id => $(id).value = ""); prev(); };
+$("cp").onclick = e => copyRows([["Resume Bullet Builder"], ["Name", nm.value], ["Upgrade score", score(qlog)], ...list.map((b, i) => ["Bullet " + (i + 1), b])], e.target);
+</script>
+</div>
+</body>
+</html>

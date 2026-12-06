@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketing Mix Lab</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>Marketing Mix Lab</h1>
+  <p class="sub">Sports Marketing · Unit 2 · The 4 Ps, segmentation and positioning</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0"><b>Part 1:</b> sort planning decisions into the 4 Ps. <b>Part 2:</b> which way is each market being segmented? <b>Part 3:</b> name the positioning strategy. <b>Part 4:</b> build a marketing mix for your own sports product.</p></div>
+  <div class="card" id="p1"><h2>Part 1: Which P?</h2><div id="g1"></div></div>
+  <div class="card" id="p2" hidden><h2>Part 2: How are they segmenting?</h2><div id="g2"></div></div>
+  <div class="card" id="p3" hidden><h2>Part 3: Positioning</h2><div id="g3"></div></div>
+  <div class="card" id="p4" hidden><h2>Part 4: Build your marketing mix</h2>
+    <div class="f"><label for="pr">Pick a product</label><select id="pr"><option>A new energy drink for high school athletes</option><option>A youth hockey summer camp</option><option>Smart basketball that tracks your shots</option><option>Women's running shoes for trail racing</option><option>A fantasy football app</option></select></div>
+    <div class="grid2"><div class="f"><label for="tm">Target market (use at least 2 segmentation types)</label><textarea id="tm" rows="2" placeholder="Girls 14–18 in Minnesota who play two sports and post on TikTok"></textarea></div>
+    <div class="f"><label for="pp">Product: features that fit them</label><textarea id="pp" rows="2"></textarea></div>
+    <div class="f"><label for="pl">Place: where and when they buy</label><textarea id="pl" rows="2"></textarea></div>
+    <div class="f"><label for="pc">Price: how much and why</label><textarea id="pc" rows="2"></textarea></div>
+    <div class="f"><label for="pm">Promotion: how they'll hear about it</label><textarea id="pm" rows="2"></textarea></div>
+    <div class="f"><label for="ps">Positioning: one sentence on how it's different</label><textarea id="ps" rows="2"></textarea></div></div>
+  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+  </div>
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+const P = [["Designing a new jersey", 0, "Design is a product decision."], ["Coupons for 20% off cleats", 3, "Coupons encourage buying: promotion."], ["Shipping gear to stores before the season", 1, "Getting it to the right place at the right time."],
+ ["Checking competitors' prices", 2, "Pricing looks at the competition."], ["A warranty on a bike", 0, "Guarantees are part of the product."], ["An Instagram ad campaign", 3, "Telling people about it: promotion."], ["Selling only at stadium team stores", 1, "Where customers shop: place."],
+ ["Setting a profit margin", 2, "How much you make on each sale: price."], ["The package a protein bar comes in", 0, "Packaging is product."], ["A mail-in rebate", 3, "Rebates are a sales promotion."], ["Storage in a warehouse", 1, "Warehousing is place."], ["Making tickets cheaper for students", 2, "A price decision for a segment."]];
+const SEG = [["A soccer camp for kids ages 6–12", 0, "Age is a demographic."], ["Snow tires advertised only in northern states", 1, "Location: geographic."], ["Ads aimed at fans who value eco-friendly gear", 2, "Values and attitudes: psychographic."],
+ ["Discounts for fans who bought season tickets 3 years in a row", 3, "Based on purchase behavior: loyalty."], ["Golf memberships marketed to high-income adults", 0, "Income is a demographic."], ["A Vikings promotion for fans in the Upper Midwest", 1, "Regional: geographic."],
+ ["Gear for \"weekend warrior\" adults who love adventure", 2, "Lifestyle and interests: psychographic."], ["Emails to people who left items in their online cart", 3, "Shopping behavior."], ["Women's basketball shoes", 0, "Gender: demographic."], ["An app that targets fans who stream every game on their phone", 3, "How they use the product: behavioral."]];
+const POS = ["Play to the competition's weaknesses", "Look for underserved markets", "Lead with your strengths", "Target different market segments"];
+const Q3 = [["A sports drink with zero sugar says, \"Unlike other drinks, no sugar crash.\"", 0], ["A company makes the first running shoes designed for wide feet.", 1], ["An NFL team markets games as family events with kids' zones and cheaper seats.", 3],
+ ["Ads say, \"The most durable basketball ever made, guaranteed for 5 years.\"", 2], ["A hockey stick brand starts selling sticks made for girls' leagues, which no one else does.", 1], ["Chocolate milk is rebranded as a recovery drink for adult athletes.", 3]];
+let l1 = [], l2 = [], l3 = [];
+sorter($("g1"), P, ["Product", "Place", "Price", "Promotion"], l => { l1 = l; $("g1").innerHTML = sortResults(l); step("p2");
+  sorter($("g2"), SEG, ["Demographic", "Geographic", "Psychographic", "Behavioral"], l => { l2 = l; $("g2").innerHTML = sortResults(l); step("p3");
+    quiz($("g3"), Q3.map(([q, a]) => ({ tag: "Which way to position?", q, opts: POS.map((p, i) => [p, i === a, ""]) })), l => { l3 = l; $("g3").innerHTML = quizResults(l); step("p4"); }); }); });
+const v = id => $(id).value.trim();
+$("cp").onclick = e => copyRows([["Marketing Mix Lab"], ["Name", nm.value], ["4 Ps sort", score(l1)], ["Segmentation", score(l2)], ["Positioning", score(l3)], ["My product", v("pr")], ["Target market", v("tm")],
+  ["Product", v("pp")], ["Place", v("pl")], ["Price", v("pc")], ["Promotion", v("pm")], ["Positioning", v("ps")]], e.target);
+</script>
+</div>
+</body>
+</html>

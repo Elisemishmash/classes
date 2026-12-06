@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resume Fixer</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>Resume Fixer</h1>
+  <p class="sub">Careers · Week 8 · Resume basics</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0"><b>Part 1:</b> pick the stronger resume line. <b>Part 2:</b> sort hard skills and soft skills. <b>Part 3:</b> build your objective statement and skills list.</p></div>
+  <div class="card" id="p1"><h2>Part 1: Which line is stronger?</h2><div id="quiz"></div></div>
+  <div class="card" id="p2" hidden><h2>Part 2: Hard skill or soft skill?</h2><div id="sort"></div></div>
+  <div class="card" id="p3" hidden><h2>Part 3: Your objective and skills</h2>
+    <div class="grid2"><div class="f"><label for="o1">Job you want</label><input id="o1" placeholder="part-time sales associate"></div><div class="f"><label for="o2">Where</label><input id="o2" placeholder="Northstar Sports"></div>
+    <div class="f"><label for="o3">Two strengths you'd bring</label><input id="o3" placeholder="friendly customer service and knowledge of sports gear"></div><div class="f"><label for="o4">What you want to learn or grow in</label><input id="o4" placeholder="retail sales and teamwork"></div></div>
+    <div class="sentence" id="obj">Your objective will appear here.</div>
+    <div class="grid2" style="margin-top:12px"><div class="f"><label for="hs">Your hard skills (comma between each)</label><textarea id="hs" rows="2" placeholder="cash register, Google Slides, Spanish"></textarea></div>
+    <div class="f"><label for="ss">Your soft skills</label><textarea id="ss" rows="2" placeholder="dependable, team player, good listener"></textarea></div></div>
+  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+  </div>
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+const Q = [
+ [["Email: jordan.lee@gmail.com", "Email: xXslayer2009Xx@gmail.com"], "A professional email is your first impression. Use your name."],
+ [["Responsible for stuff at the snack stand", "Served 100+ customers per game at the concession stand"], "Specific and measurable beats vague."],
+ [["Skills: Microsoft Word, cash handling, CPR certified", "Skills: good at stuff, nice"], "List real skills an employer can use."],
+ [["Objective: To get a job", "Objective: To bring strong customer service to a part-time sales role at Northstar Sports"], "A good objective names the job and what you'll bring."],
+ [["Babysat 2 children, ages 4 and 7, every Friday for 2 years", "I babysat sometimes"], "Numbers and time show reliability."],
+ [["Varsity soccer: team captain, 2025 season", "I play soccer"], "Show leadership and dates. Activities count as experience."],
+ [["References available upon request", "References: my mom, Lisa Lee"], "Family members aren't references. Use teachers, coaches or past bosses (or list them on a separate page)."],
+ [["Three pages with a photo and your favorite color", "One clean page with clear headings"], "A high school resume should be one page, simple and easy to scan."]];
+let qlog = [], slog = [];
+quiz($("quiz"), Q.map(([[good, bad], why]) => ({ tag: "Which is stronger?", q: "Pick the line you'd want on your resume:", opts: [[good, true, why], [bad, false, why]] })), l => { qlog = l; $("quiz").innerHTML = quizResults(l); step("p2"); sortStart(); });
+const SK = [["Typing 50 words per minute", 0, "A measurable, teachable skill."], ["Being on time", 1, "A work habit: soft skill."], ["Running a cash register", 0, "A specific task you can be trained on."], ["Staying calm under pressure", 1, "A personal quality: soft skill."],
+ ["Speaking Spanish", 0, "A language is a learnable, testable skill."], ["Listening carefully", 1, "A people skill."], ["CPR certification", 0, "A certification proves a hard skill."], ["Working well on a team", 1, "A people skill."],
+ ["Editing video in CapCut", 0, "Software skills are hard skills."], ["Positive attitude", 1, "A personal trait: soft skill."], ["Driving a forklift (certified)", 0, "A trained, certified skill."], ["Solving problems creatively", 1, "A thinking skill employers love: soft skill."]];
+function sortStart() { sorter($("sort"), SK, ["Hard skill", "Soft skill"], l => { slog = l; $("sort").innerHTML = sortResults(l) + `<p class="note">Hard skills are things you're trained to do. Soft skills are how you work with people. Employers want both.</p>`; step("p3"); }); }
+const v = id => $(id).value.trim();
+function obj() { const o = v("o1") ? `To bring ${v("o3") || "my strengths"} to a ${v("o1")} position${v("o2") ? " at " + v("o2") : ""}${v("o4") ? ", while growing my skills in " + v("o4") : ""}.` : "Your objective will appear here."; $("obj").textContent = o; return o; }
+["o1", "o2", "o3", "o4"].forEach(id => $(id).oninput = obj);
+$("cp").onclick = e => copyRows([["Resume Fixer"], ["Name", nm.value], ["Stronger line score", score(qlog)], ["Hard vs. soft score", score(slog)], ["My objective", obj()], ["My hard skills", v("hs")], ["My soft skills", v("ss")]], e.target);
+</script>
+</div>
+</body>
+</html>

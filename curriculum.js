@@ -703,6 +703,18 @@ window.CURRICULUM = {
        "about": "Describe exactly who should buy one sports product and how you'd reach them.",
        "color": "coral",
        "icon": "palette"
+      },
+      {
+       "key": "act-mk-fundamentals-challenge.html",
+       "as": "asg",
+       "title": "Sports Marketing Challenge",
+       "type": "Simulation",
+       "url": "sims/mk-fundamentals-challenge.html",
+       "open": "view",
+       "day": "d6",
+       "about": "Good, service or idea? B2C or B2B? Which marketing function? Plus a market share question.",
+       "color": "coral",
+       "icon": "palette"
       }
      ],
      "place": [
@@ -824,6 +836,18 @@ window.CURRICULUM = {
        "open": "copy",
        "day": "d5",
        "about": "Take a sports product and reposition it for a new target market.",
+       "color": "coral",
+       "icon": "palette"
+      },
+      {
+       "key": "act-mk-mix-lab.html",
+       "as": "asg",
+       "title": "Marketing Mix Lab",
+       "type": "Simulation",
+       "url": "sims/mk-mix-lab.html",
+       "open": "view",
+       "day": "d6",
+       "about": "Sort decisions into the 4 Ps, name the segmentation and positioning, then build a marketing mix for your own sports product.",
        "color": "coral",
        "icon": "palette"
       }
@@ -954,6 +978,18 @@ window.CURRICULUM = {
        "open": "copy",
        "day": "d6",
        "about": "Plan, perform and score a full sale with a partner.",
+       "color": "coral",
+       "icon": "palette"
+      },
+      {
+       "key": "act-mk-sales-floor.html",
+       "as": "asg",
+       "title": "Sales Floor Simulator",
+       "type": "Simulation",
+       "url": "sims/mk-sales-floor.html",
+       "open": "view",
+       "day": "d5",
+       "about": "Take three different customers through every step of a sale, from the approach to suggestion selling.",
        "color": "coral",
        "icon": "palette"
       }
@@ -1153,6 +1189,30 @@ window.CURRICULUM = {
        "day": "w2d2",
        "about": "",
        "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "act-cr-goal-coach.html",
+       "as": "asg",
+       "title": "SMART Goal Coach",
+       "type": "Simulation",
+       "url": "sims/cr-goal-coach.html",
+       "open": "view",
+       "day": "w1d2",
+       "about": "Find what's missing from 8 goals, build your own trimester SMART goal, and break it into monthly, weekly and daily steps.",
+       "color": "sky",
+       "icon": "globe"
+      },
+      {
+       "key": "act-cr-work-values.html",
+       "as": "asg",
+       "title": "Work Values Sort",
+       "type": "Simulation",
+       "url": "sims/cr-work-values.html",
+       "open": "view",
+       "day": "w2d4",
+       "about": "Decide which work values matter most, see which careers match, and pick your top 3 to research.",
+       "color": "sky",
        "icon": "globe"
       }
      ],
@@ -1441,6 +1501,54 @@ window.CURRICULUM = {
        "about": "",
        "color": "sun",
        "icon": "globe"
+      },
+      {
+       "key": "act-cr-workplace-qualities.html",
+       "as": "asg",
+       "title": "What Would You Do at Work?",
+       "type": "Simulation",
+       "url": "sims/cr-workplace-qualities.html",
+       "open": "view",
+       "day": "w3d1",
+       "about": "8 real first-job situations: pick the most professional response, then rate your own workplace qualities.",
+       "color": "sky",
+       "icon": "globe"
+      },
+      {
+       "key": "act-cr-workplace-conflict.html",
+       "as": "asg",
+       "title": "Workplace Conflict: Choose Your Path",
+       "type": "Simulation",
+       "url": "sims/cr-workplace-conflict.html",
+       "open": "view",
+       "day": "w4d2",
+       "about": "A choose-your-path story about a coworker conflict. Try different choices, then explain how everyone should have handled it.",
+       "color": "sky",
+       "icon": "globe"
+      },
+      {
+       "key": "act-cr-game-of-life.html",
+       "as": "asg",
+       "title": "The Game of Life",
+       "type": "Simulation",
+       "url": "sims/cr-game-of-life.html",
+       "open": "view",
+       "day": "w5d5",
+       "about": "Make your choices at 18, live 10 years with surprises, and see your money and happiness at 28.",
+       "color": "sky",
+       "icon": "globe"
+      },
+      {
+       "key": "act-cr-cluster-explorer.html",
+       "as": "asg",
+       "title": "Career Cluster Explorer",
+       "type": "Simulation",
+       "url": "sims/cr-cluster-explorer.html",
+       "open": "view",
+       "day": "w6d4",
+       "about": "Match careers to clusters, find the clusters that fit what you enjoy, and reflect on your favorite.",
+       "color": "sky",
+       "icon": "globe"
       }
      ],
      "place": []
@@ -1557,6 +1665,18 @@ window.CURRICULUM = {
        "day": "w7d1",
        "about": "",
        "color": "sun",
+       "icon": "globe"
+      },
+      {
+       "key": "act-cr-job-posting.html",
+       "as": "asg",
+       "title": "Job Posting Decoder",
+       "type": "Simulation",
+       "url": "sims/cr-job-posting.html",
+       "open": "view",
+       "day": "w7d1",
+       "about": "Sort required vs. preferred qualifications, pull the key facts from a posting, and spot scam job ads.",
+       "color": "sky",
        "icon": "globe"
       }
      ],
@@ -1780,6 +1900,54 @@ window.CURRICULUM = {
        "about": "",
        "color": "sun",
        "icon": "globe"
+      },
+      {
+       "key": "act-cr-resume-fixer.html",
+       "as": "asg",
+       "title": "Resume Fixer",
+       "type": "Simulation",
+       "url": "sims/cr-resume-fixer.html",
+       "open": "view",
+       "day": "w8d1",
+       "about": "Pick the stronger resume lines, sort hard and soft skills, and build your objective statement.",
+       "color": "sky",
+       "icon": "globe"
+      },
+      {
+       "key": "act-cr-bullet-builder.html",
+       "as": "asg",
+       "title": "Resume Bullet Builder",
+       "type": "Simulation",
+       "url": "sims/cr-bullet-builder.html",
+       "open": "view",
+       "day": "w9d2",
+       "about": "Upgrade weak bullets, then build your own with action verb + specific task + result.",
+       "color": "sky",
+       "icon": "globe"
+      },
+      {
+       "key": "act-cr-cover-letter.html",
+       "as": "asg",
+       "title": "Cover Letter Builder",
+       "type": "Simulation",
+       "url": "sims/cr-cover-letter.html",
+       "open": "view",
+       "day": "w10d4",
+       "about": "Spot strong cover letter moves, then build your rough draft for your Week 7 job posting.",
+       "color": "sky",
+       "icon": "globe"
+      },
+      {
+       "key": "act-cr-interview-prep.html",
+       "as": "asg",
+       "title": "Interview Prep: STAR Answers",
+       "type": "Simulation",
+       "url": "sims/cr-interview-prep.html",
+       "open": "view",
+       "day": "w11d3",
+       "about": "Sort legal and illegal interview questions, then build STAR answers for your mock interview.",
+       "color": "sky",
+       "icon": "globe"
       }
      ],
      "place": []
@@ -1837,6 +2005,18 @@ window.CURRICULUM = {
        "url": "https://docs.google.com/presentation/d/1RTI9E-41iy4B3kI424S_wXg6ziZmcgPSgSgPGUBbDcs/edit",
        "open": "view",
        "day": ""
+      },
+      {
+       "key": "act-cr-mock-interview.html",
+       "as": "asg",
+       "title": "Mock Interview Simulator",
+       "type": "Simulation",
+       "url": "sims/cr-mock-interview.html",
+       "open": "view",
+       "day": "w12d1",
+       "about": "Timed practice questions, a self-rating after each answer, and a thank-you note to your interviewer.",
+       "color": "sky",
+       "icon": "globe"
       }
      ],
      "place": []

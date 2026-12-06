@@ -50,3 +50,21 @@ h1{font-weight:700;letter-spacing:-.01em}
 .goal{border-color:var(--line)}
 .big{color:var(--ink)}
 .big.pos{color:var(--green)}.big.neg{color:var(--red)}
+/* Multiple-choice questions and builders (Careers and Marketing activities) */
+.qq{font-size:clamp(19px,2.6vw,23px);font-weight:700;margin:8px 0 12px;line-height:1.4}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;border:2px solid var(--line);background:#fff;border-radius:10px;padding:12px 14px;font:inherit;font-weight:600;cursor:pointer;color:inherit}
+.opt:hover:not(:disabled){border-color:var(--ink);background:var(--pink2)}.opt:disabled{cursor:default;opacity:1}
+.opt.right{border-color:var(--green);background:#e8f5e9}.opt.wrong{border-color:var(--red);background:#fdecea}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{border:2px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;color:inherit}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.scene{background:var(--pink2);border-left:4px solid var(--hot);border-radius:10px;padding:14px 16px;margin:10px 0;white-space:pre-line}
+.letter{background:#fff;border:1px solid var(--line);border-radius:6px;padding:28px 32px;font-family:Georgia,"Times New Roman",serif;font-size:16px;line-height:1.6;white-space:pre-wrap}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.stat div{background:var(--pink2);border-radius:10px;padding:10px 12px}.stat b{display:block;font-size:22px;color:var(--ink)}.stat span{font-size:13px;color:var(--mute);font-weight:700}
+.vrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;background:#fff;font:inherit;font-size:14px;font-weight:600;padding:7px 10px;cursor:pointer;color:inherit}
+.seg button+button{border-left:1px solid var(--line)}.seg button.on{background:var(--ink);color:#fff}
+.timer{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
+@media (max-width:560px){.vrow{grid-template-columns:1fr}.letter{padding:18px}}

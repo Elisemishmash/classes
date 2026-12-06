@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMART Goal Coach</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>SMART Goal Coach</h1>
+  <p class="sub">Careers · Week 1 · Goal setting</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0"><b>Part 1:</b> find what's missing from 8 goals. <b>Part 2:</b> build your own trimester goal, letter by letter. <b>Part 3:</b> break it into monthly, weekly and daily steps.</p></div>
+  <div class="card" id="p1"><h2>Part 1: What's missing?</h2><div id="quiz"></div></div>
+  <div class="card" id="p2" hidden><h2>Part 2: Build your goal</h2>
+    <p class="note">Write a goal for this trimester. It can be about school, a job, a sport, money, or your future career.</p>
+    <div class="f"><label for="gS"><b>S</b>pecific: What exactly will you do?</label><input id="gS" placeholder="raise my Careers grade to an A"></div>
+    <div class="f"><label for="gM"><b>M</b>easurable: How will you know you did it? Use a number.</label><input id="gM" placeholder="turn in 100% of my assignments and score 90% or higher"></div>
+    <div class="f"><label for="gA"><b>A</b>chievable: Why can you actually do this?</label><input id="gA" placeholder="I have a study hall I can use every day"></div>
+    <div class="f"><label for="gR"><b>R</b>elevant: Why does it matter to you?</label><input id="gR" placeholder="I want a strong GPA for college applications"></div>
+    <div class="f"><label for="gT"><b>T</b>ime-bound: By when?</label><input id="gT" placeholder="by the end of the trimester"></div>
+    <div class="sentence" id="goalOut">Your goal will appear here.</div>
+    <ul class="check" id="gcheck"></ul>
+  </div>
+  <div class="card" id="p3" hidden><h2>Part 3: Break it into steps</h2>
+    <div class="f"><label for="sMo">This month I will…</label><input id="sMo" placeholder="check my grades every Friday and make a list of anything missing"></div>
+    <div class="f"><label for="sWk">Every week I will…</label><input id="sWk" placeholder="finish all my Careers work before Friday"></div>
+    <div class="f"><label for="sDy">Every day I will…</label><input id="sDy" placeholder="use 10 minutes of study hall to check Classroom"></div>
+    <div class="f"><label for="sFr">A friend who will check in on me, and when</label><input id="sFr" placeholder="Jordan, at lunch on Fridays"></div>
+  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+  </div>
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+const Q = [
+ ["I want to get better at basketball.", "Measurable and time-bound", "There's no number to check and no deadline. Better: make 7 of 10 free throws in practice by March 1."],
+ ["I will save $500 by June 1.", "Relevant: why it matters", "It has a number and a date, but nothing says why it matters to you. Goals tied to a reason are the ones people keep."],
+ ["I will read more.", "Specific, measurable and time-bound", "Read what, how much, by when? Better: read 2 books about careers in health care by spring break."],
+ ["I will become a professional athlete by next month.", "Achievable", "It's specific and has a date, but one month isn't realistic. Break a big dream into steps you can actually reach."],
+ ["I will apply to 3 part-time jobs.", "Time-bound", "Specific and measurable, but when? Add a date: by Friday, October 10."],
+ ["Someday I'll get my grades up.", "Specific, measurable and time-bound", "\"Someday\" and \"up\" are too vague. Which class, what grade, by when?"],
+ ["I will run a 5K in under 30 minutes by May 15 because I want to make the track team.", "Nothing: it's SMART", "Specific (a 5K), measurable (under 30 min), achievable with training, relevant (track team), time-bound (May 15)."],
+ ["I will finish my resume rough draft.", "Time-bound and relevant", "When, and why? Better: finish my resume rough draft by Week 9 so I can apply for a summer job."]];
+const CHOICES = ["Measurable and time-bound", "Relevant: why it matters", "Specific, measurable and time-bound", "Achievable", "Time-bound", "Nothing: it's SMART", "Time-bound and relevant"];
+let qlog = [];
+quiz($("quiz"), Q.map(([g, ans, why]) => ({ tag: "What's missing?", q: g, opts: [[ans, true, why], ...CHOICES.filter(c => c !== ans).sort(() => Math.random() - .5).slice(0, 3).map(c => [c, false, ""])] })),
+  l => { qlog = l; $("quiz").innerHTML = quizResults(l); step("p2"); $("p3").hidden = false; });
+const g = id => $(id).value.trim();
+function build() {
+  const parts = ["gS", "gM", "gA", "gR", "gT"].map(g);
+  const goal = parts[0] ? `I will ${parts[0].replace(/^i will /i, "")}${parts[1] ? ", measured by " + parts[1] : ""}${parts[4] ? ", " + parts[4] : ""}${parts[3] ? ", because " + parts[3] : ""}.` : "Your goal will appear here.";
+  $("goalOut").textContent = goal;
+  const checks = [[parts[0].length > 8, "Specific: says exactly what you'll do"], [/\d/.test(parts[1]), "Measurable: has a number"], [parts[2].length > 5, "Achievable: you explained why you can do it"],
+    [parts[3].length > 5, "Relevant: you said why it matters"], [/\d|week|month|trimester|semester|year|monday|tuesday|wednesday|thursday|friday|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|spring|summer|fall|winter|end of/i.test(parts[4]), "Time-bound: has a deadline"]];
+  $("gcheck").innerHTML = checks.map(([ok, t]) => `<li class="${ok ? "on" : "off"}">${t}</li>`).join("");
+  return { goal, checks };
+}
+["gS", "gM", "gA", "gR", "gT"].forEach(id => $(id).oninput = build); build();
+$("cp").onclick = e => { const b = build();
+  copyRows([["SMART Goal Coach"], ["Name", nm.value], ["What's missing? score", score(qlog)], ["My SMART goal", b.goal], ["SMART checks passed", b.checks.filter(c => c[0]).length + " of 5"],
+    ["This month I will", g("sMo")], ["Every week I will", g("sWk")], ["Every day I will", g("sDy")], ["Who will check in on me", g("sFr")]], e.target); };
+</script>
+</div>
+</body>
+</html>

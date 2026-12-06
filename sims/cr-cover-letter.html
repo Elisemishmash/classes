@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cover Letter Builder</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>Cover Letter Builder</h1>
+  <p class="sub">Careers · Week 10 · Cover letters</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0"><b>Part 1:</b> spot the strong cover letter moves. <b>Part 2:</b> build your rough draft for the job posting you saved in Week 7. Your letter builds itself as you type, then you can copy it into a Google Doc.</p></div>
+  <div class="card" id="p1"><h2>Part 1: Strong or weak?</h2><div id="quiz"></div></div>
+  <div class="card" id="p2" hidden><h2>Part 2: Build your letter</h2>
+    <div class="grid2"><div class="f"><label for="yn">Your full name</label><input id="yn"></div><div class="f"><label for="ye">Your email and phone</label><input id="ye" placeholder="jordan.lee@gmail.com · 952-555-0142"></div>
+    <div class="f"><label for="hm">Hiring manager's name (or leave blank)</label><input id="hm" placeholder="Ms. Rivera"></div><div class="f"><label for="co">Company</label><input id="co" placeholder="Northstar Sports"></div>
+    <div class="f"><label for="jt">Job title</label><input id="jt" placeholder="Part-Time Sales Associate"></div><div class="f"><label for="wf">Where you found it</label><input id="wf" placeholder="the Northstar Sports careers page"></div></div>
+    <div class="f"><label for="hk">Opening hook: why this job excites you</label><input id="hk" placeholder="I've shopped at Northstar for gear since I started playing soccer at age 7"></div>
+    <div class="grid2"><div class="f"><label for="s1">Skill 1 from the posting</label><input id="s1" placeholder="customer service"></div><div class="f"><label for="p1x">Proof: when you used it</label><input id="p1x" placeholder="I serve 100+ customers per game at the concession stand"></div>
+    <div class="f"><label for="s2">Skill 2 from the posting</label><input id="s2" placeholder="reliability"></div><div class="f"><label for="p2x">Proof</label><input id="p2x" placeholder="I haven't missed a practice in two seasons as team captain"></div></div>
+    <div class="f"><label for="av">When you can work</label><input id="av" placeholder="weekday evenings and weekends"></div>
+    <h3>Your letter</h3><div class="letter" id="letter"></div><ul class="check" id="lchk"></ul>
+  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+  </div>
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+const Q = [["Opening line", "I am writing to apply for the Part-Time Sales Associate position I found on the Northstar Sports careers page.", "To whom it may concern, I need a job."],
+ ["Showing a skill", "My customer service skills come from serving 100+ customers per game at our concession stand.", "I am a people person."],
+ ["Talking about the company", "I've shopped at Northstar since I was 7, and I love how your staff help new athletes find the right gear.", "Your company seems okay I guess."],
+ ["Closing", "I would welcome the chance to talk about how I can help your team. I'm available weekday evenings and weekends.", "Call me if you want."],
+ ["Length", "One page: 3–4 short paragraphs", "Two pages telling your whole life story"],
+ ["Proofreading", "Read it out loud and have someone else check it before sending", "Spell check is enough"]];
+let qlog = [];
+quiz($("quiz"), Q.map(([t, s, w]) => ({ tag: t, q: "Which is the stronger choice?", opts: [[s, true, "Specific, professional and about what you bring."], [w, false, ""]] })), l => { qlog = l; $("quiz").innerHTML = quizResults(l); step("p2"); });
+const v = id => $(id).value.trim(), or = (id, d) => v(id) || d;
+function letter() {
+  const today = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  const t = `${or("yn", "[Your name]")}
+${or("ye", "[Email · phone]")}
+
+${today}
+
+Dear ${v("hm") || "Hiring Manager"},
+
+I am writing to apply for the ${or("jt", "[job title]")} position at ${or("co", "[company]")}, which I found on ${or("wf", "[where you found it]")}. ${or("hk", "[Why this job excites you]")}.
+
+I would bring strong ${or("s1", "[skill 1]")} to your team. ${or("p1x", "[Proof of skill 1]")}. I also offer ${or("s2", "[skill 2]")}: ${or("p2x", "[proof of skill 2]")}.
+
+I would welcome the chance to talk about how I can help ${or("co", "[company]")}. I am available ${or("av", "[when you can work]")}, and I have attached my resume. Thank you for your time and consideration.
+
+Sincerely,
+${or("yn", "[Your name]")}`;
+  $("letter").textContent = t;
+  const ch = [[!!v("jt") && !!v("co"), "Names the job and the company"], [v("hk").length > 15, "Has an opening hook"], [/\d/.test(v("p1x") + v("p2x")), "Proof includes a number"], [!!v("av"), "Says when you can work"], [!/\[/.test(t), "Every blank filled in"]];
+  $("lchk").innerHTML = ch.map(([ok, l]) => `<li class="${ok ? "on" : "off"}">${l}</li>`).join(""); return t;
+}
+document.querySelectorAll("#p2 input").forEach(i => i.oninput = letter); letter();
+$("cp").onclick = async e => { const t = letter();
+  try { await navigator.clipboard.writeText(`Cover Letter Builder · ${nm.value} · Strong-or-weak score: ${score(qlog)}\n\n` + t); e.target.nextElementSibling.textContent = "Copied! Paste it into a Google Doc, then turn it in."; }
+  catch (er) { e.target.nextElementSibling.textContent = "Copy didn't work. Select the letter and copy it."; } };
+</script>
+</div>
+</body>
+</html>

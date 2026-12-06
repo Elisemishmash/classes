@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales Floor Simulator</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>Sales Floor Simulator</h1>
+  <p class="sub">Sports Marketing · Unit 3 · Personal selling</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0">You work at a sporting goods store. A customer walks in. Take them through every step of a sale: approach, determine needs, present, handle the objection, close, and suggestion sell. Each customer is different, so try all three.</p></div>
+  <div class="card" id="pick"><h2>Who walks in?</h2><div class="opts" id="who"></div></div>
+  <div class="card" id="sale" hidden><div class="meta"><span id="st"></span><span id="pts"></span></div><div class="bar"><i id="sb"></i></div><div class="scene" id="say"></div><div class="opts" id="ch"></div><div id="sfb"></div></div>
+  <div class="card" id="end" hidden><h2>Sale review</h2><div id="rev"></div>
+    <div class="f" style="margin-top:12px"><label for="r1">Which step of the sale was hardest for you, and what will you do differently in the role-play?</label><textarea id="r1" rows="3"></textarea></div>
+  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+  </div>
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+const STEPS = ["Approach", "Determine needs", "Present the product", "Handle the objection", "Close the sale", "Suggestion sell"];
+const CU = {
+ "Maria, a mom buying her son's first baseball glove": [
+  ["Maria is looking at the wall of gloves, turning one over in her hands.", [["\"Hi, I'm Jordan! Shopping for a ballplayer today?\"", 1, "Friendly greeting and an opening to talk builds rapport."], ["\"Can I help you?\"", 0, "Easy to answer \"No thanks.\" Try a greeting that starts a conversation."], ["Wait by the register until she asks.", 0, "Customers who are handling products are ready to be approached."]]],
+  ["\"Yes, my son just signed up for Little League.\"", [["\"How old is he, and what position will he play?\"", 1, "Open questions find needs: age and position decide the glove size."], ["\"Do you want this one?\"", 0, "Too early: you don't know what he needs yet."], ["\"This is our most expensive glove.\"", 0, "Price before needs makes customers nervous."]]],
+  ["\"He's 8. They said he'll play outfield.\"", [["Hand her an 11-inch youth glove: \"It's pre-broken-in, which means he can catch with it on day one.\"", 1, "Feature + \"which means\" + benefit, and you put it in her hands."], ["\"This glove is made of leather.\"", 0, "That's only a feature. What does it do for her son?"], ["Show her an adult catcher's mitt.", 0, "Doesn't match the need: 8 years old, outfield."]]],
+  ["\"It's nice, but $45 seems like a lot for a kid who might quit.\"", [["\"I understand, a first season is a big unknown. So you want to know if it's worth it? This glove adjusts as he grows, so it should last 2–3 seasons.\"", 1, "Listen, acknowledge, restate, answer with a benefit."], ["\"Kids' gloves are just expensive.\"", 0, "That ignores her concern."], ["\"Fine, I'll find the cheapest one.\"", 0, "You skipped understanding the objection."]]],
+  ["She smiles and asks, \"Does it come in blue?\"", [["\"It does! Would you like the blue or the black?\"", 1, "Asking about colors is a buying signal. A which close fits perfectly."], ["\"Let me tell you about 5 more gloves.\"", 0, "She's ready. Don't keep selling past the signal."], ["\"Think about it and come back.\"", 0, "Always ask for the sale."]]],
+  ["\"Blue, please!\"", [["\"Great choice. A lot of parents grab a ball and glove oil so the leather stays soft. Want me to show you?\"", 1, "Timed after the close, from her point of view, specific and positive."], ["\"Want to buy a bat too? And cleats? And a bag?\"", 0, "Too many suggestions feels pushy."], ["Ring her up and say nothing.", 0, "A helpful add-on improves satisfaction and sales."]]]],
+ "Tyler, a high school runner training for cross-country": [
+  ["Tyler is trying on running shoes and jogging in place.", [["\"Hey, I'm Jordan. Training for something?\"", 1, "A friendly, relevant opener builds rapport."], ["\"We close in an hour.\"", 0, "That pushes him away."], ["\"Those are on sale.\"", 0, "Talking price before needs."]]],
+  ["\"Cross-country season starts in two weeks.\"", [["\"What surfaces do you run on, and how many miles a week?\"", 1, "Open questions that find real needs."], ["\"Do you like these?\"", 0, "Yes/no questions tell you little."], ["\"Everyone buys this brand.\"", 0, "That's not about his needs."]]],
+  ["\"Mostly trails and grass, about 25 miles a week.\"", [["\"These have deep lugs on the sole, which means better grip on wet grass and hills.\"", 1, "Feature tied to his need with \"which means.\""], ["\"These are the newest color.\"", 0, "Color doesn't meet his need."], ["Show him basketball shoes.", 0, "Wrong product for the need."]]],
+  ["\"I'm not sure. I usually buy shoes online.\"", [["\"Makes sense, online is easy. So you're wondering why to buy here? We'll fit you on our treadmill, and you can return them after a week of running if they don't feel right.\"", 1, "A source objection answered with benefits only a store offers."], ["\"Online shoes are fake.\"", 0, "Don't insult the other store."], ["\"OK, see you.\"", 0, "An objection isn't a no."]]],
+  ["\"Only 6 pairs left in my size? Hmm.\"", [["\"With your season starting, I'd hate for you to miss out. Want me to grab your size?\"", 1, "Standing-room-only close: real limited supply plus a direct ask."], ["\"Whatever you want.\"", 0, "Help him decide."], ["\"Come back next week.\"", 0, "He may not find his size then."]]],
+  ["\"Yeah, let's do it.\"", [["\"Awesome. Runners on trails usually grab moisture-wicking socks so they don't get blisters. Want to see them?\"", 1, "A definite, helpful suggestion from his point of view."], ["\"Want a jersey?\"", 0, "Not related to his need."], ["Say nothing.", 0, "A missed chance to help."]]]],
+ "Coach Davis, buying for the school volleyball team": [
+  ["Coach Davis is carrying a clipboard and looking at volleyballs.", [["\"Hi, I'm Jordan. Looks like you're shopping for a team. What sport?\"", 1, "Observing the clipboard and opening a conversation."], ["\"Need a cart?\"", 0, "Helpful, but it doesn't open a real conversation."], ["Ignore him; he looks busy.", 0, "Team buyers are big sales. Approach."]]],
+  ["\"Volleyball. I need gear for the varsity team.\"", [["\"How many players, and what do you need most this season?\"", 1, "Open questions for a B2B buyer: quantities and priorities."], ["\"Here's our cheapest ball.\"", 0, "Don't assume price is the need."], ["\"Do you want blue?\"", 0, "Too narrow too early."]]],
+  ["\"14 players. Our balls are worn out, and we need knee pads.\"", [["\"These are the official match ball for state tournaments, which means your team practices with the same ball they'll play with.\"", 1, "A benefit that matters to a coach's goals."], ["\"These are round.\"", 0, "Not helpful."], ["\"Our knee pads come in 9 colors.\"", 0, "A feature without a benefit for his need."]]],
+  ["\"I have to get three quotes for the athletic director first.\"", [["\"Totally understand, schools have a process. So you need a quote to compare? I can write one now with our 15% team discount, good for 30 days.\"", 1, "A time objection handled with a service that removes the obstacle."], ["\"That takes forever, just buy now.\"", 0, "Pressure doesn't work in B2B."], ["\"OK, bye.\"", 0, "You can still move the sale forward."]]],
+  ["\"The quote helps. Can you deliver to the school?\"", [["\"We deliver free on team orders. Shall I set it up for the 10 balls and 14 pairs of knee pads?\"", 1, "A service close plus a direct ask."], ["\"I don't know.\"", 0, "Know your services."], ["\"You'll have to pick it up.\"", 0, "Look for ways to say yes."]]],
+  ["\"Yes, set it up.\"", [["\"Great. A lot of coaches add a ball cart so practice setup is faster. Want me to add one to the quote?\"", 1, "A definite suggestion from his point of view."], ["\"Want to buy shoes for yourself?\"", 0, "Off-target for this buyer."], ["Say nothing.", 0, "Missed chance."]]]]};
+let who = "", at = 0, pts = 0, log = [], done = [];
+$("who").innerHTML = Object.keys(CU).map(k => `<button class="opt">${k}</button>`).join("");
+$("who").onclick = e => { const b = e.target.closest(".opt"); if (!b) return; who = b.textContent; at = 0; pts = 0; log = []; $("end").hidden = true; step("sale"); show(); };
+function show() { const [say, ch] = CU[who][at]; $("st").textContent = `Step ${at + 1} of 6: ${STEPS[at]}`; $("pts").textContent = `${pts} points`; $("sb").style.width = at / 6 * 100 + "%";
+  $("say").textContent = say; $("sfb").innerHTML = ""; const opts = ch.map((c, i) => [c, i]).sort(() => Math.random() - .5);
+  $("ch").innerHTML = opts.map(([c, i]) => `<button class="opt" data-i="${i}">${esc(c[0])}</button>`).join("");
+  $("ch").querySelectorAll(".opt").forEach(b => b.onclick = () => choose(+b.dataset.i)); }
+function choose(i) { const c = CU[who][at][1][i], best = CU[who][at][1].find(x => x[1]); pts += c[1]; log.push([STEPS[at], c[1] ? "✓" : "✗"]);
+  $("ch").querySelectorAll(".opt").forEach(b => { b.disabled = true; const k = +b.dataset.i; if (CU[who][at][1][k][1]) b.classList.add("right"); else if (k === i) b.classList.add("wrong"); });
+  $("sfb").innerHTML = `<div class="fb ${c[1] ? "ok" : "no"}"><strong>${c[1] ? "Nice selling!" : "The customer hesitates."}</strong>${esc(c[2])}${c[1] ? "" : " Better: " + esc(best[0])}</div><div class="row"><button class="btn dark" id="nx">${at < 5 ? "Next step →" : "See your sale review"}</button></div>`;
+  $("nx").focus(); $("nx").onclick = () => { at++; if (at < 6) show(); else review(); }; }
+function review() { done.push(`${who.split(",")[0]}: ${pts}/6`);
+  $("rev").innerHTML = `<p style="margin:0;font-weight:700">${who}</p><div class="big">${pts}/6</div><table class="t"><tr><th>Step</th><th>Result</th></tr>${log.map(l => `<tr><td>${l[0]}</td><td class="${l[1] === "✓" ? "pos" : "neg"}">${l[1]}</td></tr>`).join("")}</table>
+    <p>${pts === 6 ? "A perfect sale!" : "Try this customer again or pick a different one."} Customers you've sold to: ${done.join(", ")}.</p><div class="row"><button class="btn ghost small" onclick="document.getElementById('pick').scrollIntoView({behavior:'smooth'})">Try another customer</button></div>`; step("end"); }
+$("cp").onclick = e => copyRows([["Sales Floor Simulator"], ["Name", nm.value], ...done.map((d, i) => ["Sale " + (i + 1), d]), ["Hardest step and my plan", $("r1").value]], e.target);
+</script>
+</div>
+</body>
+</html>

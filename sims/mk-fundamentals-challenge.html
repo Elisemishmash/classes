@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sports Marketing Challenge</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>Sports Marketing Challenge</h1>
+  <p class="sub">Sports Marketing · Unit 1 · Marketing fundamentals</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0">Three rounds: <b>1.</b> good, service or idea? <b>2.</b> B2C or B2B? <b>3.</b> which of the 7 marketing functions? Then calculate a market share.</p></div>
+  <div class="card" id="r1"><h2>Round 1: Good, service or idea?</h2><div id="g1"></div></div>
+  <div class="card" id="r2" hidden><h2>Round 2: Consumer (B2C) or organizational (B2B)?</h2><div id="g2"></div></div>
+  <div class="card" id="r3" hidden><h2>Round 3: Which marketing function?</h2><div id="g3"></div></div>
+  <div class="card" id="r4" hidden><h2>Bonus: Market share</h2><div id="ms"></div>
+  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+  </div>
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+const R1 = [["A Vikings jersey", 0, "You can hold it: a good."], ["A youth basketball camp", 1, "You pay for an activity: a service."], ["\"Play 60\": kids should be active 60 minutes a day", 2, "It promotes a belief or action: an idea."],
+ ["Season tickets to the Twins", 1, "You're paying for the experience of the games: a service."], ["Gatorade", 0, "A physical product: a good."], ["A personal trainer session", 1, "An activity performed for a fee."],
+ ["\"Wear a helmet when you ride\" campaign", 2, "Promotes a course of action."], ["A foam finger", 0, "You can touch it: a good."], ["Streaming the NBA on an app", 1, "Access to games over time is a service."], ["\"Respect the ref\" sportsmanship ads", 2, "Promotes a belief: an idea."],
+ ["A pair of cleats", 0, "A good."], ["Getting your skates sharpened", 1, "Someone performs a task for a fee: a service."]];
+const R2 = [["A fan buys a hat at Target Field", 0, "A person buying for their own use: consumer market."], ["A high school buys 40 volleyballs for its team", 1, "An organization buying to run its operation: B2B."],
+ ["A stadium orders 500 cases of hot dogs", 1, "The stadium resells them: organizational market."], ["A dad buys his son a baseball glove", 0, "Consumer market. Dad is the customer, the son is the consumer."],
+ ["A gym buys 20 treadmills", 1, "The gym uses them in its business: B2B."], ["You buy a protein bar after practice", 0, "Personal use: B2C."], ["A pro team hires a company to make its mobile app", 1, "Business buying a service: B2B."], ["A fan subscribes to ESPN+", 0, "Consumer."]];
+const F = ["Marketing information", "Market planning", "Pricing", "Promotion", "Product management", "Channel management", "Selling"];
+const R3 = [["The Timberwolves survey fans about the new jersey design", 0, "Gathering information about customers."], ["Nike decides to target high school runners this spring", 1, "Creating a plan aimed at a specific audience."],
+ ["The Wild raise ticket prices for playoff games", 2, "Deciding what to charge."], ["A Super Bowl commercial for a sports drink", 3, "Informs and persuades customers."], ["Under Armour improves a shoe after complaints about blisters", 4, "Developing and improving a product."],
+ ["Shipping jerseys from the factory to stores by truck", 5, "Getting goods to customers: distribution."], ["A store employee helps you choose the right bat", 6, "Personal contact that helps a customer buy."], ["Tracking which stores sell the most team hats", 0, "Analyzing sales information."],
+ ["Offering student-price tickets at $10", 2, "A pricing decision."], ["Moving jersey production closer to stores to restock faster", 5, "Channel (supply chain) management."]];
+let l1 = [], l2 = [], l3 = [], msOk = false;
+sorter($("g1"), R1, ["Good", "Service", "Idea"], l => { l1 = l; $("g1").innerHTML = sortResults(l); step("r2");
+  sorter($("g2"), R2, ["Consumer (B2C)", "Organizational (B2B)"], l => { l2 = l; $("g2").innerHTML = sortResults(l); step("r3");
+    sorter($("g3"), R3, F, l => { l3 = l; $("g3").innerHTML = sortResults(l); step("r4"); share(); }); }); });
+function share() {
+  const co = 20 + Math.floor(Math.random() * 40), tot = 100 + Math.floor(Math.random() * 5) * 20;
+  $("ms").innerHTML = `<div class="scene">In one year, Americans spend about <b>$${tot} million</b> on youth soccer cleats. StrikeForce sells <b>$${co} million</b> of them.</div>
+    <div class="f"><label for="msin">StrikeForce's market share (%)? Round to one decimal.</label><input id="msin" inputmode="decimal"></div><div class="row"><button class="btn dark" id="mschk">Check</button></div><div id="msfb"></div>`;
+  $("mschk").onclick = () => { const ans = Math.round(co / tot * 1000) / 10, v = num($("msin").value); msOk = Math.abs(v - ans) <= .1;
+    $("msfb").innerHTML = `<div class="fb ${msOk ? "ok" : "no"}"><strong>${msOk ? "Correct!" : "Not quite."}</strong>Market share = company sales ÷ total market sales × 100 = ${co} ÷ ${tot} × 100 = ${ans}%.</div>`; };
+}
+$("cp").onclick = e => copyRows([["Sports Marketing Challenge"], ["Name", nm.value], ["Good, service or idea", score(l1)], ["B2C or B2B", score(l2)], ["7 marketing functions", score(l3)], ["Market share question", msOk ? "Correct" : "Not yet"]], e.target);
+</script>
+</div>
+</body>
+</html>

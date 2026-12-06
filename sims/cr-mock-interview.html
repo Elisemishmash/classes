@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock Interview Simulator</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>Mock Interview Simulator</h1>
+  <p class="sub">Careers · Week 12 · Mock interviews</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0">Practice with a partner or out loud on your own. Each question gives you 15 seconds to think and up to 90 seconds to answer. Rate yourself after each one, then write your thank-you note.</p></div>
+  <div class="card" id="p1"><h2>Pick your interview</h2><div class="chips" id="type"></div><div class="row"><button class="btn dark" id="begin">Start interview →</button></div></div>
+  <div class="card" id="p2" hidden><div class="meta"><span id="qn"></span><span id="phase"></span></div><div class="bar"><i id="qbar"></i></div>
+    <p class="qq" id="qt"></p><div class="timer" id="tm">0:15</div>
+    <div class="row"><button class="btn dark" id="skip">I'm ready to answer</button><button class="btn" id="done" hidden>Done answering</button></div>
+    <div id="rate" hidden><p style="font-weight:700;margin-bottom:4px">Rate your answer</p><div id="rub"></div><div class="row"><button class="btn dark" id="nextq">Next question →</button></div></div></div>
+  <div class="card" id="p3" hidden><h2>How it went</h2><div id="sum"></div>
+    <h2 style="margin-top:16px">Thank-you note</h2>
+    <div class="grid2"><div class="f"><label for="iv">Interviewer's name</label><input id="iv" placeholder="Mr. Thompson"></div><div class="f"><label for="ic">Company</label><input id="ic" placeholder="Northstar Sports"></div></div>
+    <div class="f"><label for="im">Something specific you talked about</label><input id="im" placeholder="the new youth soccer section"></div>
+    <div class="letter" id="ty"></div>
+  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+  </div>
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+const BANK = { "Retail or sports store": ["Why do you want to work here?", "Tell me about yourself.", "How would you help a customer who can't find what they need?", "What would you do if a customer was rude to you?", "Tell me about a time you worked on a team.", "What's your favorite sport, and what gear would you recommend to a beginner?"],
+ "Restaurant or food service": ["Tell me about yourself.", "Why do you want to work in food service?", "How would you handle a customer whose order was wrong?", "Tell me about a time you worked under pressure.", "What does good teamwork look like in a busy kitchen?", "How do you stay organized during a rush?"],
+ "Office or internship": ["Tell me about yourself.", "What are your greatest strengths?", "Tell me about a time you solved a problem.", "Where do you see yourself in five years?", "Tell me about a mistake you made and what you learned.", "Do you have any questions for us?"] };
+const RUB = [["Clear and confident", "Spoke clearly, not too fast"], ["Used an example", "Told a real story (STAR)"], ["Right length", "Not one sentence, not five minutes"], ["Positive", "No complaining about past jobs or teachers"]];
+let type = "", qs = [], at = 0, t = 0, timer = null, scores = [];
+$("type").innerHTML = Object.keys(BANK).map(k => `<button class="chip">${k}</button>`).join("");
+$("type").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; type = b.textContent; $("type").querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b)); };
+$("begin").onclick = () => { if (!type) { type = Object.keys(BANK)[0]; } qs = BANK[type].slice().sort(() => Math.random() - .5).slice(0, 5); at = 0; scores = []; step("p2"); ask(); };
+const fmt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+function count(sec, label, done) { clearInterval(timer); t = sec; $("phase").textContent = label; $("tm").textContent = fmt(t); timer = setInterval(() => { t--; $("tm").textContent = fmt(Math.max(t, 0)); if (t <= 0) { clearInterval(timer); done(); } }, 1000); }
+function ask() { $("qn").textContent = `Question ${at + 1} of ${qs.length}`; $("qbar").style.width = at / qs.length * 100 + "%"; $("qt").textContent = qs[at];
+  $("rate").hidden = true; $("skip").hidden = false; $("done").hidden = true; count(15, "Think", answer); }
+function answer() { $("skip").hidden = true; $("done").hidden = false; count(90, "Answer out loud", rate); }
+function rate() { clearInterval(timer); $("done").hidden = true; $("skip").hidden = true; $("phase").textContent = "Rate yourself"; $("rate").hidden = false;
+  $("rub").innerHTML = RUB.map(([l, d], i) => `<label style="display:flex;gap:8px;align-items:center;padding:4px 0"><input type="checkbox" data-r="${i}" style="width:20px;height:20px"> <span><b>${l}</b> <span class="note">${d}</span></span></label>`).join(""); }
+$("skip").onclick = answer; $("done").onclick = rate;
+$("nextq").onclick = () => { scores.push(document.querySelectorAll("#rub input:checked").length); at++; if (at < qs.length) ask(); else finish(); };
+function finish() { $("p2").hidden = true; const tot = scores.reduce((a, b) => a + b, 0);
+  $("sum").innerHTML = `<p style="margin:0;font-weight:700">Self-rating</p><div class="big">${tot}/${scores.length * 4}</div><table class="t"><tr><th>Question</th><th class="num">Points</th></tr>${qs.map((q, i) => `<tr><td>${esc(q)}</td><td class="num">${scores[i]}/4</td></tr>`).join("")}</table>`; step("p3"); ty(); }
+function ty() { const v = (id, d) => $(id).value.trim() || d;
+  const s = `Dear ${v("iv", "[Interviewer's name]")},\n\nThank you for taking the time to interview me for the position at ${v("ic", "[company]")}. I enjoyed learning more about the job, especially ${v("im", "[something you talked about]")}.\n\nI'm excited about the chance to join your team, and I believe my skills would be a great fit. Please let me know if you need anything else from me.\n\nThank you again,\n${nm.value || "[Your name]"}`;
+  $("ty").textContent = s; return s; }
+["iv", "ic", "im"].forEach(id => $(id).oninput = ty);
+$("cp").onclick = e => copyRows([["Mock Interview Simulator"], ["Name", nm.value], ["Interview type", type], ...qs.map((q, i) => [q, (scores[i] ?? "") + "/4"]), ["Thank-you note", ty()]], e.target);
+</script>
+</div>
+</body>
+</html>

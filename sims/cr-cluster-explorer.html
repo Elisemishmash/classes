@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Career Cluster Explorer</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>Career Cluster Explorer</h1>
+  <p class="sub">Careers · Week 6 · Career clusters</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0"><b>Part 1:</b> match 12 careers to their career cluster. <b>Part 2:</b> tick the activities you enjoy and see which clusters fit you best. <b>Part 3:</b> reflect on the cluster that interests you most.</p></div>
+  <div class="card" id="p1"><h2>Part 1: Which cluster?</h2><div id="quiz"></div></div>
+  <div class="card" id="p2" hidden><h2>Part 2: What do you enjoy?</h2><p class="note">Tick everything that sounds fun. Don't overthink it.</p><div class="chips" id="likes"></div>
+    <div class="row"><button class="btn dark" id="tally">See my top clusters →</button></div><div id="top"></div></div>
+  <div class="card" id="p3" hidden><h2>Part 3: Reflect</h2>
+    <div class="f"><label for="r1">Which one cluster interests you most, and why?</label><textarea id="r1" rows="3"></textarea></div>
+    <div class="f"><label for="r2">Name one career in that cluster you'd like to learn more about.</label><input id="r2"></div>
+  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+  </div>
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+const CL = {
+ "Health Science": ["Nurse, physical therapist, dental hygienist, paramedic", ["Taking care of people who are hurt or sick", "Learning how the human body works"]],
+ "Information Technology": ["Software developer, network technician, cybersecurity analyst", ["Fixing computers or phones", "Coding, gaming or building apps"]],
+ "Arts, A/V Technology & Communications": ["Graphic designer, video editor, journalist, sports broadcaster", ["Drawing, designing or editing videos", "Writing, podcasting or performing"]],
+ "Marketing": ["Marketing manager, social media manager, sales rep, sports marketer", ["Making ads or social media posts", "Convincing people to buy or try something"]],
+ "Business Management & Administration": ["Manager, HR specialist, business owner", ["Organizing events or groups", "Being in charge and making plans"]],
+ "Finance": ["Accountant, banker, financial advisor", ["Working with money and numbers", "Saving, budgeting or investing"]],
+ "Architecture & Construction": ["Electrician, carpenter, architect, construction manager", ["Building or fixing things with tools", "Designing buildings or spaces"]],
+ "Manufacturing": ["Welder, machinist, production manager", ["Running machines or making products", "Figuring out how things are made"]],
+ "Transportation & Logistics": ["Truck driver, pilot, auto mechanic, warehouse manager", ["Working on cars or engines", "Planning how things get from place to place"]],
+ "Agriculture & Natural Resources": ["Veterinarian, farmer, wildlife officer, landscaper", ["Working with animals", "Being outdoors, gardening or caring for nature"]],
+ "Education & Training": ["Teacher, coach, school counselor", ["Teaching or coaching younger kids", "Explaining things so others understand"]],
+ "Human Services": ["Social worker, cosmetologist, counselor, child care worker", ["Helping friends with problems", "Doing hair, nails or makeup"]],
+ "Law & Public Safety": ["Police officer, firefighter, lawyer, security guard", ["Keeping people safe", "Debating or solving mysteries"]],
+ "Hospitality & Tourism": ["Chef, hotel manager, event planner, travel agent", ["Cooking or baking", "Traveling and planning trips"]],
+ "Government & Public Administration": ["City planner, legislator, postal worker", ["Following politics or the news", "Making your town or school better"]],
+ "STEM": ["Engineer, lab scientist, mathematician", ["Science experiments", "Solving hard math or logic puzzles"]]};
+const K = Object.keys(CL);
+const Q = [["Dental hygienist", "Health Science"], ["Cybersecurity analyst", "Information Technology"], ["Sports broadcaster", "Arts, A/V Technology & Communications"], ["Social media manager", "Marketing"],
+ ["Electrician", "Architecture & Construction"], ["Auto mechanic", "Transportation & Logistics"], ["Wildlife officer", "Agriculture & Natural Resources"], ["Financial advisor", "Finance"],
+ ["Firefighter", "Law & Public Safety"], ["Event planner", "Hospitality & Tourism"], ["School counselor", "Education & Training"], ["Welder", "Manufacturing"]];
+let qlog = [];
+quiz($("quiz"), Q.map(([c, a]) => ({ tag: "Which career cluster?", q: c, opts: [[a, true, "Other careers in " + a + ": " + CL[a][0] + "."], ...K.filter(k => k !== a).sort(() => Math.random() - .5).slice(0, 3).map(k => [k, false, ""])] })),
+  l => { qlog = l; $("quiz").innerHTML = quizResults(l); step("p2"); });
+const ACTS = K.flatMap(k => CL[k][1].map(a => [a, k])).sort(() => Math.random() - .5);
+$("likes").innerHTML = ACTS.map(([a], i) => `<button class="chip" data-i="${i}">${a}</button>`).join("");
+$("likes").onclick = e => { const b = e.target.closest(".chip"); if (b) b.classList.toggle("on"); };
+let topC = [];
+$("tally").onclick = () => {
+  const t = {}; document.querySelectorAll("#likes .chip.on").forEach(b => { const k = ACTS[+b.dataset.i][1]; t[k] = (t[k] || 0) + 1; });
+  topC = Object.entries(t).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
+  $("top").innerHTML = topC.length ? `<table class="t"><tr><th>Your top clusters</th><th>Careers to look at</th></tr>${topC.map(k => `<tr><td><b>${k}</b></td><td>${CL[k][0]}</td></tr>`).join("")}</table>` : `<p class="note">Tick a few activities first.</p>`;
+  if (topC.length) step("p3");
+};
+$("cp").onclick = e => copyRows([["Career Cluster Explorer"], ["Name", nm.value], ["Matching score", score(qlog)], ["My top clusters", topC.join(", ")], ["Cluster that interests me most and why", $("r1").value], ["Career to learn more about", $("r2").value]], e.target);
+</script>
+</div>
+</body>
+</html>
