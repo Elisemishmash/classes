@@ -1226,7 +1226,36 @@ function migrate(D, teacher) {
     }
     D.v = 8; changed = true;
   }
+  if (teacher && weeksToDays(D)) changed = true;
   if (teacher && applyCurriculum(D)) changed = true;
+  return changed;
+}
+/* Careers first came in by weeks. Split each of those weeks into its five days, keeping each item on the right day. */
+function weeksToDays(D) {
+  const C = window.CURRICULUM; if (!C || !Array.isArray(D.imported)) return false;
+  let changed = false; const done = new Set(D.imported);
+  const plus = (iso, n) => { const t = new Date(iso + "T12:00:00"); t.setDate(t.getDate() + n); return t.toISOString().slice(0, 10); };
+  for (const cc of C.classes) { const c = D.classes.find(x => x.src === cc.key); if (!c) continue;
+    for (const cu of cc.units) { const u = c.units.find(x => x.src === cu.key);
+      if (!u || u.plan !== "weeks" || cu.plan !== "days" || !(u.days || []).length) continue;
+      const things = [...u.items, ...D.sims.filter(s => s.classId === c.id && s.unit === u.id)];
+      const out = []; let any = false;
+      for (const old of u.days) {
+        const wk = old.src && old.src.startsWith(cu.key + "/") ? old.src.slice(cu.key.length + 1) : "";
+        const repl = wk ? (cu.days || []).filter(d => d.week === wk) : [];
+        if (!repl.length) { out.push(old); continue; }
+        any = true;
+        const made = repl.map((cd, i) => ({ id: newId(), src: cu.key + "/" + cd.key, title: cd.title || "", note: cd.note || "", question: i === 0 ? (old.question || "") : "",
+          date: old.date && /^\d{4}-\d{2}-\d{2}$/.test(old.date) ? plus(old.date, i) : "" }));
+        things.filter(x => x.day === old.id).forEach(x => {
+          const ci = (cu.items || []).find(i => i.url === x.url), pl = (cu.place || []).find(p => p[0] === x.url), k = ci ? ci.day : pl ? pl[1] : "";
+          x.day = (made.find(d => d.src === cu.key + "/" + k) || made[0]).id; });
+        made.forEach(d => { if (!done.has(d.src)) { done.add(d.src); D.imported.push(d.src); } });
+        out.push(...made);
+      }
+      if (any) { u.days = out; u.plan = "days"; if (cu.start) u.start = cu.start; changed = true; }
+    }
+  }
   return changed;
 }
 /* Brings in curriculum.js (built from the School folder in Drive). Everything comes in as drafts and becomes ordinary,
@@ -1258,6 +1287,7 @@ function applyCurriculum(D) {
         if (firstTime && cu.plan && !u.plan) { u.plan = cu.plan; if (cu.start > 1) u.start = cu.start; changed = true; }
         for (const cd of cu.days || []) { const k = cu.key + "/" + cd.key;
           if (done.has(k) || u.days.some(d => d.src === k)) { mark(k); continue; }
+          if (cd.week && done.has(cu.key + "/" + cd.week)) { mark(k); continue; }   // its week was brought in before (and maybe deleted)
           u.days.push({ id: newId(), src: k, title: cd.title || "", note: cd.note || "", question: cd.question || "", date: "" }); mark(k); }
       }
       const dayId = dk => dk ? ((u.days.find(d => d.src === cu.key + "/" + dk) || {}).id || "") : "";

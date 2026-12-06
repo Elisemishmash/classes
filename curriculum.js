@@ -975,19 +975,77 @@ window.CURRICULUM = {
      "find": "know yourself",
      "title": "Know Yourself",
      "about": "Set goals for the trimester and discover careers that fit your personality.",
-     "plan": "weeks",
+     "plan": "days",
      "start": 1,
      "days": [
       {
-       "key": "w1",
-       "title": "Welcome and goal setting",
-       "note": "Every day starts with the 7-minute journal unless there's a guest speaker.\nMon: Welcome. Join Google Classroom, course overview, journal routine. About Me career profile and partner introductions.\nTue: Goal setting: SMART goals with monthly, weekly and daily steps. SMART goal worksheet.\nWed: Vision board: one word for graduation, the 4 quadrants of life, build in Canva, Pinterest or Slides.\nThu: Finish the vision board. Occupation Interview instructions (due Week 10). Typology personality test and reflection.\nFri: Xello: matchmaker, personality styles, learning style, skills lab.",
+       "key": "w1d1",
+       "week": "w1",
+       "title": "Welcome and About Me",
+       "note": "Week 1, Monday\n7-minute journal, then: Join Google Classroom, course overview, daily journal routine and expectations. About Me career profile, then partner introductions.\nDue: About Me profile (end of class)",
        "question": ""
       },
       {
-       "key": "w2",
-       "title": "Personality to careers",
-       "note": "Every day starts with the 7-minute journal unless there's a guest speaker.\nMon: Typology discussion on the class personality board.\nTue: Career Inventory Assessment.\nWed: Whiteboard: post the careers your results suggested and look for patterns.\nThu: Work values sort and your top 3 careers to research.\nFri: Friday Discussion Form. 20 Things That Make Me Happy.",
+       "key": "w1d2",
+       "week": "w1",
+       "title": "Goal setting",
+       "note": "Week 1, Tuesday\n7-minute journal, then: Why goals matter, SMART goals, monthly, weekly and daily action steps. Share a goal with a friend.\nDue: SMART goal worksheet (end of class)",
+       "question": ""
+      },
+      {
+       "key": "w1d3",
+       "week": "w1",
+       "title": "Vision board",
+       "note": "Week 1, Wednesday\n7-minute journal, then: One word for graduation, the 4 quadrants of life, brainstorm, build in Canva, Pinterest or Slides.\nDue: Vision board PDF (end of class Thu)",
+       "question": ""
+      },
+      {
+       "key": "w1d4",
+       "week": "w1",
+       "title": "Vision board and typology test",
+       "note": "Week 1, Thursday\n7-minute journal, then: Finish the vision board. Occupation Interview instructions (due Week 10). Typology personality test and reflection.\nDue: Vision board PDF; typology reflection (Fri 11:59 pm)",
+       "question": ""
+      },
+      {
+       "key": "w1d5",
+       "week": "w1",
+       "title": "Xello",
+       "note": "Week 1, Friday\n7-minute journal, then: Xello: matchmaker, personality styles, learning style, skills lab.\nDue: Xello screenshots and reflection (end of class)",
+       "question": ""
+      },
+      {
+       "key": "w2d1",
+       "week": "w2",
+       "title": "Typology discussion",
+       "note": "Week 2, Monday\n7-minute journal, then: Find your type on the class personality board, then answer the four discussion questions in small groups.\nDue: Discussion notes",
+       "question": ""
+      },
+      {
+       "key": "w2d2",
+       "week": "w2",
+       "title": "Career Inventory",
+       "note": "Week 2, Tuesday\n7-minute journal, then: Career Inventory Assessment.\nDue: Career inventory results",
+       "question": ""
+      },
+      {
+       "key": "w2d3",
+       "week": "w2",
+       "title": "Career patterns",
+       "note": "Week 2, Wednesday\n7-minute journal, then: Whiteboard: post the careers your results suggested and look for patterns across the class.",
+       "question": ""
+      },
+      {
+       "key": "w2d4",
+       "week": "w2",
+       "title": "Work values sort",
+       "note": "Week 2, Thursday\n7-minute journal, then: Rank what you need from a job (pay, schedule, helping others, creativity, security) and pick 3 careers to research this trimester.\nDue: Top 3 careers list",
+       "question": ""
+      },
+      {
+       "key": "w2d5",
+       "week": "w2",
+       "title": "20 Things That Make Me Happy",
+       "note": "Week 2, Friday\n7-minute journal, then: Friday Discussion Form. 20 Things That Make Me Happy.\nDue: Both, end of class",
        "question": ""
       }
      ],
@@ -1008,7 +1066,7 @@ window.CURRICULUM = {
        "type": "Worksheet",
        "url": "https://docs.google.com/document/d/1e5_XIRwsdBB_tgtkHG3P4BCc1MHDqeZmQ1bFcw282UM/edit",
        "open": "copy",
-       "day": "w1",
+       "day": "w1d5",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1020,7 +1078,7 @@ window.CURRICULUM = {
        "type": "Project",
        "url": "https://docs.google.com/document/d/1vT_a8gaSQ32f8GbSJ4x5oq3BFalhxjhL4u0Gb0fX9HI/edit",
        "open": "copy",
-       "day": "w1",
+       "day": "w1d3",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1032,7 +1090,7 @@ window.CURRICULUM = {
        "type": "Worksheet",
        "url": "https://docs.google.com/document/d/1myWyk5-Pwii2Z3jKinuq2kVF4zEKYz5O8eV9FMOyppU/edit",
        "open": "copy",
-       "day": "w1",
+       "day": "w1d2",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1044,7 +1102,7 @@ window.CURRICULUM = {
        "type": "Worksheet",
        "url": "https://docs.google.com/document/d/1qIwRM4CXr1WEbPkzms-3QoFxGXA-ljdYbeLt0arKoHo/edit",
        "open": "copy",
-       "day": "w1",
+       "day": "w1d1",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1056,7 +1114,7 @@ window.CURRICULUM = {
        "type": "Worksheet",
        "url": "https://docs.google.com/document/d/1SuoiSoqVh_4lCV2sSp6mHXoaJvxEJA7MTM5chEpdIfA/edit",
        "open": "copy",
-       "day": "w2",
+       "day": "w2d5",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1068,7 +1126,7 @@ window.CURRICULUM = {
        "type": "Worksheet",
        "url": "https://docs.google.com/document/d/14rCI3SlJaFQmfre2SvpNRp7dNPBLJ3Fy7ZIy-pDQQC4/edit",
        "open": "copy",
-       "day": "w2",
+       "day": "w2d5",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1080,7 +1138,7 @@ window.CURRICULUM = {
        "type": "Worksheet",
        "url": "https://docs.google.com/document/d/1H7jqE6JKWiACQw4ntEIY0JkDH2dDGwNdbBPXwCJY-Qo/edit",
        "open": "copy",
-       "day": "w2",
+       "day": "w2d4",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1092,7 +1150,7 @@ window.CURRICULUM = {
        "type": "Worksheet",
        "url": "https://docs.google.com/document/d/1DgFJmhrW_9asmbpXT4sm8MM4rCC_RS55dDyzB-s0Jm8/edit",
        "open": "copy",
-       "day": "w2",
+       "day": "w2d2",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1101,7 +1159,7 @@ window.CURRICULUM = {
      "place": [
       [
        "sims/happy-20.html",
-       "w2"
+       "w2d5"
       ]
      ]
     },
@@ -1110,31 +1168,147 @@ window.CURRICULUM = {
      "find": "explore",
      "title": "Explore Careers and Workplaces",
      "about": "Workplace etiquette, top workplaces, colleges, guest speakers and the career cluster project.",
-     "plan": "weeks",
-     "start": 3,
+     "plan": "days",
+     "start": 11,
      "days": [
       {
-       "key": "w3",
-       "title": "Workplace qualities and career research",
-       "note": "Every day starts with the 7-minute journal unless there's a guest speaker.\nMon: Workplace Qualities activity: solve a workplace-problem scenario in groups.\nTue: Career Infographic in Canva.\nWed: Career Infographic workday.\nThu: Top Workplaces: what makes a company a great place to work.\nFri: Top Workplaces work time. Introduce College Comparison Research.",
+       "key": "w3d1",
+       "week": "w3",
+       "title": "Workplace Qualities",
+       "note": "Week 3, Monday\n7-minute journal, then: Groups read a workplace-problem scenario and present a solution (Leader, Recorder and Presenter roles, 15-minute timer).\nDue: Workplace Qualities and Skills (Tue)",
        "question": ""
       },
       {
-       "key": "w4",
-       "title": "Colleges, workplace conflict and guest speakers",
-       "note": "Every day starts with the 7-minute journal unless there's a guest speaker.\nMon: College Comparison workday.\nTue: Workplace Scenario: the lab coordinator conflict.\nWed: Guest speaker 1 (no journal). Speaker reflection.\nThu: Guest speaker 2 (no journal). Speaker reflection.\nFri: Guest speaker 3 (no journal). Speaker reflection.",
+       "key": "w3d2",
+       "week": "w3",
+       "title": "Career Infographic",
+       "note": "Week 3, Tuesday\n7-minute journal, then: Job description, entry and average salary, education needed, 2 places to work. Built in Canva and submitted as a link.\nDue: Workplace Qualities and Skills",
        "question": ""
       },
       {
-       "key": "w5",
+       "key": "w3d3",
+       "week": "w3",
+       "title": "Career Infographic workday",
+       "note": "Week 3, Wednesday\n7-minute journal, then: Career Infographic workday.\nDue: Career Infographic",
+       "question": ""
+      },
+      {
+       "key": "w3d4",
+       "week": "w3",
+       "title": "Top Workplaces",
+       "note": "Week 3, Thursday\n7-minute journal, then: What makes a company a great place to work.\nDue: Top Workplaces (Fri)",
+       "question": ""
+      },
+      {
+       "key": "w3d5",
+       "week": "w3",
+       "title": "Top Workplaces and college research",
+       "note": "Week 3, Friday\n7-minute journal, then: Top Workplaces work time. Introduce College Comparison Research.\nDue: Top Workplaces",
+       "question": ""
+      },
+      {
+       "key": "w4d1",
+       "week": "w4",
+       "title": "College Comparison",
+       "note": "Week 4, Monday\n7-minute journal, then: College Comparison workday.\nDue: College Comparison Research",
+       "question": ""
+      },
+      {
+       "key": "w4d2",
+       "week": "w4",
+       "title": "Workplace Scenario",
+       "note": "Week 4, Tuesday\n7-minute journal, then: The lab coordinator conflict: how should the employee, the coworker and management have handled it?\nDue: Scenario response",
+       "question": ""
+      },
+      {
+       "key": "w4d3",
+       "week": "w4",
+       "title": "Guest speaker 1",
+       "note": "Week 4, Wednesday\nGuest speaker. No journal today.\nDue: Speaker reflection (end of class)",
+       "question": ""
+      },
+      {
+       "key": "w4d4",
+       "week": "w4",
+       "title": "Guest speaker 2",
+       "note": "Week 4, Thursday\nGuest speaker. No journal today.\nDue: Speaker reflection",
+       "question": ""
+      },
+      {
+       "key": "w4d5",
+       "week": "w4",
+       "title": "Guest speaker 3",
+       "note": "Week 4, Friday\nGuest speaker. No journal today.\nDue: Speaker reflection",
+       "question": ""
+      },
+      {
+       "key": "w5d1",
+       "week": "w5",
        "title": "Career cluster project",
-       "note": "Every day starts with the 7-minute journal unless there's a guest speaker.\nMon: Career cluster guidelines. Form groups and choose clusters.\nTue: Career cluster workday.\nWed: Career cluster workday.\nThu: Career cluster workday. Practice run for another group.\nFri: Game of Life and reflection.",
+       "note": "Week 5, Monday\n7-minute journal, then: Career cluster guidelines. Form groups and choose clusters.\nDue: Group and cluster choice",
        "question": ""
       },
       {
-       "key": "w6",
-       "title": "Career cluster presentations",
-       "note": "Every day starts with the 7-minute journal unless there's a guest speaker.\nMon: Career cluster presentations.\nTue: Career cluster presentations.\nWed: Presentations, then catch-up.\nThu: Career cluster reflection. Catch-up time.\nFri: Friday Discussion Form. Catch-up day for Units 1–2.",
+       "key": "w5d2",
+       "week": "w5",
+       "title": "Career cluster workday",
+       "note": "Week 5, Tuesday\n7-minute journal, then: Career cluster workday.",
+       "question": ""
+      },
+      {
+       "key": "w5d3",
+       "week": "w5",
+       "title": "Career cluster workday",
+       "note": "Week 5, Wednesday\n7-minute journal, then: Career cluster workday.",
+       "question": ""
+      },
+      {
+       "key": "w5d4",
+       "week": "w5",
+       "title": "Practice run",
+       "note": "Week 5, Thursday\n7-minute journal, then: Career cluster workday. Run through your presentation once for another group.\nDue: Slides finished",
+       "question": ""
+      },
+      {
+       "key": "w5d5",
+       "week": "w5",
+       "title": "Game of Life",
+       "note": "Week 5, Friday\n7-minute journal, then: Make life decisions and see how they play out.\nDue: Game of Life reflection",
+       "question": ""
+      },
+      {
+       "key": "w6d1",
+       "week": "w6",
+       "title": "Presentations",
+       "note": "Week 6, Monday\n7-minute journal, then: Career cluster presentations.\nDue: Presentation",
+       "question": ""
+      },
+      {
+       "key": "w6d2",
+       "week": "w6",
+       "title": "Presentations",
+       "note": "Week 6, Tuesday\n7-minute journal, then: Career cluster presentations.",
+       "question": ""
+      },
+      {
+       "key": "w6d3",
+       "week": "w6",
+       "title": "Presentations and catch-up",
+       "note": "Week 6, Wednesday\n7-minute journal, then: Career cluster presentations, then catch-up time.",
+       "question": ""
+      },
+      {
+       "key": "w6d4",
+       "week": "w6",
+       "title": "Career cluster reflection",
+       "note": "Week 6, Thursday\n7-minute journal, then: The one cluster that interests you most and why. Catch-up time.\nDue: Reflection",
+       "question": ""
+      },
+      {
+       "key": "w6d5",
+       "week": "w6",
+       "title": "Catch-up day",
+       "note": "Week 6, Friday\n7-minute journal, then: Friday Discussion Form. Catch-up day for Units 1–2.\nDue: All Unit 1–2 work",
        "question": ""
       }
      ],
@@ -1155,7 +1329,7 @@ window.CURRICULUM = {
        "type": "Worksheet",
        "url": "https://docs.google.com/document/d/1Z-Z6rpVE7rLVnPZtCXH8cv5ZEUQC0TBzpLoREVAH8tE/edit",
        "open": "copy",
-       "day": "w3",
+       "day": "w3d4",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1167,7 +1341,7 @@ window.CURRICULUM = {
        "type": "Project",
        "url": "https://docs.google.com/document/d/1DfF_TG9jWE3W4tc_bVfBR-kSD_VkiQ4XPHn4LbTg69k/edit",
        "open": "copy",
-       "day": "w3",
+       "day": "w3d2",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1179,7 +1353,7 @@ window.CURRICULUM = {
        "type": "Worksheet",
        "url": "https://docs.google.com/document/d/1zs2Hl-8TLEm0vTIrg7ofSJ--gGHIzXGRYhh6w3xc3V4/edit",
        "open": "copy",
-       "day": "w3",
+       "day": "w3d1",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1191,7 +1365,7 @@ window.CURRICULUM = {
        "type": "Worksheet",
        "url": "https://docs.google.com/document/d/11M8ykX704wnTYa9wlUHlxnoe7kknF4ZrZqmXaQpPUIU/edit",
        "open": "copy",
-       "day": "w4",
+       "day": "w4d3",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1203,7 +1377,7 @@ window.CURRICULUM = {
        "type": "Worksheet",
        "url": "https://docs.google.com/document/d/19sitD0vnkVZ1m8uEd4bYkE_TkCAPOSgUh12VihMMcsY/edit",
        "open": "copy",
-       "day": "w4",
+       "day": "w4d2",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1215,7 +1389,7 @@ window.CURRICULUM = {
        "type": "Project",
        "url": "https://docs.google.com/document/d/1JrSOGNoLsIehKFRvG3Dpc5oC_9VDgxJiBrpZjzBF0Vs/edit",
        "open": "copy",
-       "day": "w4",
+       "day": "w4d1",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1227,7 +1401,7 @@ window.CURRICULUM = {
        "type": "Worksheet",
        "url": "https://docs.google.com/document/d/13Kx9O9v8RlMSQ5AHIvpdhiBb-2VR7CkmnDKRMgKxXAc/edit",
        "open": "copy",
-       "day": "w5",
+       "day": "w5d5",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1239,7 +1413,7 @@ window.CURRICULUM = {
        "type": "Worksheet",
        "url": "https://docs.google.com/document/d/1POtcg3ayGB-w_EWG-UTao95sYOkzMCWmTLnfr_35WXk/edit",
        "open": "copy",
-       "day": "w5",
+       "day": "w5d4",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1251,7 +1425,7 @@ window.CURRICULUM = {
        "type": "Project",
        "url": "https://docs.google.com/document/d/169JgT3gmtwq1oKfIzP2mz6QIfJwFGkXnmLSAl956kyQ/edit",
        "open": "copy",
-       "day": "w5",
+       "day": "w5d1",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1263,7 +1437,7 @@ window.CURRICULUM = {
        "type": "Worksheet",
        "url": "https://docs.google.com/document/d/1zqI41mP-t8L_ViZtT246yOzPCkLgmELIqUyC41fsVTE/edit",
        "open": "copy",
-       "day": "w6",
+       "day": "w6d4",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1276,13 +1450,42 @@ window.CURRICULUM = {
      "find": "find and apply|apply for jobs",
      "title": "Find and Apply for Jobs",
      "about": "Read a job posting, fill out an application and write to an employer.",
-     "plan": "weeks",
-     "start": 7,
+     "plan": "days",
+     "start": 31,
      "days": [
       {
-       "key": "w7",
-       "title": "Finding and applying for jobs",
-       "note": "Every day starts with the 7-minute journal unless there's a guest speaker.\nMon: Dream Job Research: pull information from a real job posting (save it for your cover letter).\nTue: Where to find jobs. Required vs. preferred qualifications. Job search scavenger list.\nWed: Practice job application and 2–3 references.\nThu: Professional communication: email to an employer, phone and voicemail etiquette.\nFri: Online presence check. Friday Discussion Form.",
+       "key": "w7d1",
+       "week": "w7",
+       "title": "Dream Job Research",
+       "note": "Week 7, Monday\n7-minute journal, then: Pull information from a real job posting. Save this posting for your cover letter.\nDue: Dream Job Research (end of class)",
+       "question": ""
+      },
+      {
+       "key": "w7d2",
+       "week": "w7",
+       "title": "Where to find jobs",
+       "note": "Week 7, Tuesday\n7-minute journal, then: Job boards, company sites, school counselors and people you know. Required vs. preferred qualifications.\nDue: Job search scavenger list",
+       "question": ""
+      },
+      {
+       "key": "w7d3",
+       "week": "w7",
+       "title": "Practice job application",
+       "note": "Week 7, Wednesday\n7-minute journal, then: Fill out a sample paper and online application and pick 2–3 references.\nDue: Practice application",
+       "question": ""
+      },
+      {
+       "key": "w7d4",
+       "week": "w7",
+       "title": "Professional communication",
+       "note": "Week 7, Thursday\n7-minute journal, then: A professional email address, writing an email to an employer, phone and voicemail etiquette.\nDue: Practice email to an employer",
+       "question": ""
+      },
+      {
+       "key": "w7d5",
+       "week": "w7",
+       "title": "Online presence check",
+       "note": "Week 7, Friday\n7-minute journal, then: What would an employer find if they searched your name? Friday Discussion Form.\nDue: Discussion Form",
        "question": ""
       }
      ],
@@ -1303,7 +1506,7 @@ window.CURRICULUM = {
        "type": "Worksheet",
        "url": "https://docs.google.com/document/d/1SgGFD4xrCmSBomP9B9mOeGxatSv9ltRqkemnHc_Nvx0/edit",
        "open": "copy",
-       "day": "w7",
+       "day": "w7d5",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1315,7 +1518,7 @@ window.CURRICULUM = {
        "type": "Worksheet",
        "url": "https://docs.google.com/document/d/1ClM7iwS9q53XA4fgIO2AcAcHpOYApDGDHeUjICcaG18/edit",
        "open": "copy",
-       "day": "w7",
+       "day": "w7d4",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1327,7 +1530,7 @@ window.CURRICULUM = {
        "type": "Worksheet",
        "url": "https://docs.google.com/document/d/16sWvi9ShmVPuuEFLksWOJT-ghoLvVWhC3z5c2zHQTzI/edit",
        "open": "copy",
-       "day": "w7",
+       "day": "w7d3",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1339,7 +1542,7 @@ window.CURRICULUM = {
        "type": "Worksheet",
        "url": "https://docs.google.com/document/d/1JXlsoSLotXM6LQKl940FrJjp7FSPcyNvszdeIZhWms0/edit",
        "open": "copy",
-       "day": "w7",
+       "day": "w7d2",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1351,7 +1554,7 @@ window.CURRICULUM = {
        "type": "Worksheet",
        "url": "https://docs.google.com/document/d/19024bRRvQiYtj0pVeCI1XS7QMQADAylNppODc50BNaI/edit",
        "open": "copy",
-       "day": "w7",
+       "day": "w7d1",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1364,31 +1567,147 @@ window.CURRICULUM = {
      "find": "resume",
      "title": "Resume and Cover Letter",
      "about": "Build, revise and finish a chronological resume and a cover letter.",
-     "plan": "weeks",
-     "start": 8,
+     "plan": "days",
+     "start": 36,
      "days": [
       {
-       "key": "w8",
-       "title": "Resume basics",
-       "note": "Every day starts with the 7-minute journal unless there's a guest speaker.\nMon: Compare strong and weak sample resumes.\nTue: Finish comparing resumes. Resume workbook.\nWed: Writing an objective.\nThu: Skills: hard vs. soft skills, and listing your own.\nFri: EPIC field trip or resume rough draft work time.",
+       "key": "w8d1",
+       "week": "w8",
+       "title": "Resume starts",
+       "note": "Week 8, Monday\n7-minute journal, then: Compare strong and weak sample resumes.",
        "question": ""
       },
       {
-       "key": "w9",
-       "title": "Resume drafting and peer review",
-       "note": "Every day starts with the 7-minute journal unless there's a guest speaker.\nMon: Resume rough draft.\nTue: Action verbs: action verb + specific task + result. Rewrite 5 bullets.\nWed: Peer review, 4 rounds. Resume rough draft due.\nThu: Resume revisions.\nFri: Resume final draft work time.",
+       "key": "w8d2",
+       "week": "w8",
+       "title": "Resume workbook",
+       "note": "Week 8, Tuesday\n7-minute journal, then: Finish comparing resumes. Resume workbook.\nDue: Resume workbook",
        "question": ""
       },
       {
-       "key": "w10",
-       "title": "Resume final and cover letter start",
-       "note": "Every day starts with the 7-minute journal unless there's a guest speaker.\nMon: Resume final draft work time (last in-class day).\nTue: Occupation Interview work time and catch-up. Resume final due.\nWed: Cover letter video. Compare strong and weak cover letters.\nThu: Cover letter rough draft for your Week 7 job posting.\nFri: Cover letter rough draft. If done, print it for a check.",
+       "key": "w8d3",
+       "week": "w8",
+       "title": "Writing an objective",
+       "note": "Week 8, Wednesday\n7-minute journal, then: Writing an objective.\nDue: Objective statement",
        "question": ""
       },
       {
-       "key": "w11",
-       "title": "Cover letter workshop and interview basics",
-       "note": "Every day starts with the 7-minute journal unless there's a guest speaker.\nMon: Cover letter workshop: 3 peer review rounds.\nTue: Cover letter final draft. Print your cover letter and resume.\nWed: The STAR method. Practice answers in Classroom.\nThu: What would you wear? Which interview questions are illegal?\nFri: Speed-dating interview practice.",
+       "key": "w8d4",
+       "week": "w8",
+       "title": "Skills",
+       "note": "Week 8, Thursday\n7-minute journal, then: Hard skills vs. soft skills, and listing your own.\nDue: Skills list",
+       "question": ""
+      },
+      {
+       "key": "w8d5",
+       "week": "w8",
+       "title": "EPIC or rough draft",
+       "note": "Week 8, Friday\n7-minute journal, then: EPIC field trip (bring permission slips) or resume rough draft work time.",
+       "question": ""
+      },
+      {
+       "key": "w9d1",
+       "week": "w9",
+       "title": "Resume rough draft",
+       "note": "Week 9, Monday\n7-minute journal, then: How was EPIC? Resume rough draft.",
+       "question": ""
+      },
+      {
+       "key": "w9d2",
+       "week": "w9",
+       "title": "Action verbs",
+       "note": "Week 9, Tuesday\n7-minute journal, then: Action verb + specific task + result (quantified when possible).\nDue: Rewrite 5 bullets",
+       "question": ""
+      },
+      {
+       "key": "w9d3",
+       "week": "w9",
+       "title": "Peer review",
+       "note": "Week 9, Wednesday\n7-minute journal, then: 4 rounds: highlight action verbs; ask “so what?” for every bullet; check tense, spelling and spacing; rewrite 3 bullets with partner suggestions.\nDue: Resume rough draft",
+       "question": ""
+      },
+      {
+       "key": "w9d4",
+       "week": "w9",
+       "title": "Resume revisions",
+       "note": "Week 9, Thursday\n7-minute journal, then: Resume revisions.",
+       "question": ""
+      },
+      {
+       "key": "w9d5",
+       "week": "w9",
+       "title": "Resume final draft",
+       "note": "Week 9, Friday\n7-minute journal, then: Resume final draft work time.",
+       "question": ""
+      },
+      {
+       "key": "w10d1",
+       "week": "w10",
+       "title": "Resume final draft",
+       "note": "Week 10, Monday\n7-minute journal, then: Resume final draft work time. Last in-class day for resumes.\nDue: Resume final (Tue)",
+       "question": ""
+      },
+      {
+       "key": "w10d2",
+       "week": "w10",
+       "title": "Occupation Interview",
+       "note": "Week 10, Tuesday\n7-minute journal, then: Occupation Interview work time and catch-up.\nDue: Resume final; Occupation Interview",
+       "question": ""
+      },
+      {
+       "key": "w10d3",
+       "week": "w10",
+       "title": "Cover letters",
+       "note": "Week 10, Wednesday\n7-minute journal, then: Cover letter video. Compare strong and weak cover letters.",
+       "question": ""
+      },
+      {
+       "key": "w10d4",
+       "week": "w10",
+       "title": "Cover letter rough draft",
+       "note": "Week 10, Thursday\n7-minute journal, then: Cover letter rough draft, written for your Week 7 job posting.\nDue: Cover letter rough draft (Fri)",
+       "question": ""
+      },
+      {
+       "key": "w10d5",
+       "week": "w10",
+       "title": "Cover letter rough draft",
+       "note": "Week 10, Friday\n7-minute journal, then: Cover letter rough draft. If you're done, print it and have Ms. Mishmash look.\nDue: Cover letter rough draft",
+       "question": ""
+      },
+      {
+       "key": "w11d1",
+       "week": "w11",
+       "title": "Cover letter workshop",
+       "note": "Week 11, Monday\n7-minute journal, then: 3 peer review rounds: highlight hard and soft skills in one color; highlight the action that proves each skill in another; check spelling, grammar and formatting.",
+       "question": ""
+      },
+      {
+       "key": "w11d2",
+       "week": "w11",
+       "title": "Cover letter final",
+       "note": "Week 11, Tuesday\n7-minute journal, then: Cover letter final draft. Print your final cover letter and resume.\nDue: Cover letter final",
+       "question": ""
+      },
+      {
+       "key": "w11d3",
+       "week": "w11",
+       "title": "The STAR method",
+       "note": "Week 11, Wednesday\n7-minute journal, then: How to answer an interview question with the STAR method. 15 minutes answering practice questions in Classroom.\nDue: Practice answers",
+       "question": ""
+      },
+      {
+       "key": "w11d4",
+       "week": "w11",
+       "title": "Dress and illegal questions",
+       "note": "Week 11, Thursday\n7-minute journal, then: What outfit would you wear? Which interview questions are illegal to ask?",
+       "question": ""
+      },
+      {
+       "key": "w11d5",
+       "week": "w11",
+       "title": "Speed-dating practice",
+       "note": "Week 11, Friday\n7-minute journal, then: Speed-dating interview practice.",
        "question": ""
       }
      ],
@@ -1409,7 +1728,7 @@ window.CURRICULUM = {
        "type": "Worksheet",
        "url": "https://docs.google.com/document/d/1RO9GGTr80MDa1z0F9eXYxrRaISbPYIseLDkEYyII3GA/edit",
        "open": "copy",
-       "day": "w8",
+       "day": "w8d4",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1421,7 +1740,7 @@ window.CURRICULUM = {
        "type": "Worksheet",
        "url": "https://docs.google.com/document/d/1Excfp_VsCMfdRNoaEGkscuCRohJO--Yv3B6AcgxkLUk/edit",
        "open": "copy",
-       "day": "w8",
+       "day": "w8d3",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1433,7 +1752,7 @@ window.CURRICULUM = {
        "type": "Worksheet",
        "url": "https://docs.google.com/document/d/1ZmUJ-cdKh52bjp4_vDKtHDfy7DoNOOmA9Mkk82n4HIk/edit",
        "open": "copy",
-       "day": "w8",
+       "day": "w8d2",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1445,7 +1764,7 @@ window.CURRICULUM = {
        "type": "Worksheet",
        "url": "https://docs.google.com/document/d/16PoIfyspSRw_C35OqDfsuRehSQKboYG1uu6Zm-5GsIk/edit",
        "open": "copy",
-       "day": "w8",
+       "day": "w8d1",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1457,7 +1776,7 @@ window.CURRICULUM = {
        "type": "Worksheet",
        "url": "https://docs.google.com/document/d/14rRCdxFkl32XvXji6qqWfmajEFWUY4nLtMXC7t6HMZs/edit",
        "open": "copy",
-       "day": "w9",
+       "day": "w9d2",
        "about": "",
        "color": "sun",
        "icon": "globe"
@@ -1470,13 +1789,42 @@ window.CURRICULUM = {
      "find": "interview",
      "title": "Interview Ready",
      "about": "Prep for and complete a mock interview.",
-     "plan": "weeks",
-     "start": 12,
+     "plan": "days",
+     "start": 56,
      "days": [
       {
-       "key": "w12",
-       "title": "Mock interviews and wrap-up",
-       "note": "Every day starts with the 7-minute journal unless there's a guest speaker.\nMon: Mock interview prep and company research. Print your resume and cover letter.\nTue: Second speed-dating round with new questions.\nWed: Final reflection: revisit your Week 1 goal and vision board.\nThu: Group scavenger hunt.\nFri: Mock interviews. Thank-you note to your interviewer.",
+       "key": "w12d1",
+       "week": "w12",
+       "title": "Mock interview prep",
+       "note": "Week 12, Monday\n7-minute journal, then: Mock interview prep in Classroom. Research the company you're “interviewing” with. Print your final resume and cover letter if not done.\nDue: Mock interview prep",
+       "question": ""
+      },
+      {
+       "key": "w12d2",
+       "week": "w12",
+       "title": "Speed-dating round 2",
+       "note": "Week 12, Tuesday\n7-minute journal, then: Second round of speed-dating practice with new questions.\nDue: Printed resume and cover letter",
+       "question": ""
+      },
+      {
+       "key": "w12d3",
+       "week": "w12",
+       "title": "Final reflection",
+       "note": "Week 12, Wednesday\n7-minute journal, then: Revisit your Week 1 goal worksheet and vision board. Did you meet your goal, and what is next?\nDue: Final reflection",
+       "question": ""
+      },
+      {
+       "key": "w12d4",
+       "week": "w12",
+       "title": "Group scavenger hunt",
+       "note": "Week 12, Thursday\n7-minute journal, then: Group scavenger hunt.",
+       "question": ""
+      },
+      {
+       "key": "w12d5",
+       "week": "w12",
+       "title": "Mock interviews",
+       "note": "Week 12, Friday\n7-minute journal, then: Mock interviews. Thank-you note to your interviewer.\nDue: Mock interview; thank-you note",
        "question": ""
       }
      ],
