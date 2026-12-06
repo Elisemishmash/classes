@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="pro.css">
 <script src="../config.js"></script>
 <script src="copy.js"></script>
+<script src="translate.js" defer></script>
 <script>
 /* Class password check: students have to enter a class password on the class site first. */
 (function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
@@ -38,7 +39,7 @@ let slog = [];
 sorter($("sort"), LQ, ["Legal to ask", "Illegal to ask"], l => { slog = l; $("sort").innerHTML = sortResults(l) + `<p class="note">If you get an illegal question, you can politely redirect: "I'm not sure how that relates to the job, but I can tell you I'm available every weekend."</p>`; step("p2"); add(); add(); });
 const QS = ["Tell me about a time you worked on a team.", "Tell me about a time you solved a problem.", "Tell me about a time you made a mistake.", "Tell me about a time you showed leadership.", "Tell me about a time you dealt with a difficult person.", "Tell me about a time you went above and beyond."];
 let n = 0;
-function add() { const i = n++; const d = document.createElement("div"); d.className = "goal"; d.innerHTML = `<div class="f"><label for="q${i}">Question</label><select id="q${i}">${QS.map((q, k) => `<option ${k === i % QS.length ? "selected" : ""}>${q}</option>`).join("")}</select></div>
+function add() { const i = n++; const d = document.createElement("div"); d.className = "goal"; d.innerHTML = `<div class="f"><label for="q${i}">Question</label><select id="q${i}">${QS.map((q, k) => `<option value="${q}" ${k === i % QS.length ? "selected" : ""}>${q}</option>`).join("")}</select></div>
   ${[["S", "Situation: where were you, what was going on?"], ["T", "Task: what did you need to do?"], ["A", "Action: what did YOU do? (the longest part)"], ["R", "Result: what happened? Use a number if you can."]].map(([k, l]) => `<div class="f"><label for="${k}${i}"><b>${k}</b>${l.slice(1)}</label><textarea id="${k}${i}" rows="2"></textarea></div>`).join("")}
   <div class="sentence" id="out${i}">Your answer will appear here.</div>`;
   $("stars").appendChild(d); d.oninput = () => show(i); }

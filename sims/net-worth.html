@@ -12,6 +12,7 @@
 (function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
 if(!t&&!p.length)location.replace("../");})();
 </script>
+<script src="translate.js" defer></script>
 </head>
 <body>
 <a class="back" href="../">← Back to the class site</a>
@@ -65,7 +66,7 @@ function total() {
 }
 document.getElementById("bs").addEventListener("input", e => { const t = e.target; if (t.dataset.k) { data[t.dataset.k][+t.dataset.i][+t.dataset.c] = t.value; total(); } });
 document.getElementById("bs").addEventListener("click", e => {
-  const t = e.target;
+  const t = e.target.closest("button") || e.target;
   if (t.dataset.add) { data[t.dataset.add].push(["", ""]); draw(); document.querySelector(`#${t.dataset.add} tr:last-child input`).focus(); }
   if (t.dataset.del) { data[t.dataset.del].splice(+t.dataset.i, 1); draw(); }
 });

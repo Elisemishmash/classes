@@ -12,6 +12,7 @@
 (function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
 if(!t&&!p.length)location.replace("../");})();
 </script>
+<script src="translate.js" defer></script>
 </head>
 <body>
 <a class="back" href="../">← Back to the class site</a>
@@ -62,7 +63,7 @@ $("who").textContent = (nm.value || "YOUR NAME").toUpperCase();
 const NAMES = ["Check number", "Date", "Payee", "Amount in numbers", "Amount in words", "Memo", "Signature", "Routing number", "Account number"];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const opts = shuffle(NAMES);
-$("parts").innerHTML = "ABCDEFGHI".split("").map((L, i) => `<div class="f"><label for="p${i}">${L}</label><select id="p${i}"><option value="">Pick a part</option>${opts.map(o => `<option>${o}</option>`).join("")}</select></div>`).join("");
+$("parts").innerHTML = "ABCDEFGHI".split("").map((L, i) => `<div class="f"><label for="p${i}">${L}</label><select id="p${i}"><option value="">Pick a part</option>${opts.map(o => `<option value="${o}">${o}</option>`).join("")}</select></div>`).join("");
 let s1 = 0, s2 = [], s3 = [];
 $("chk1").onclick = () => {
   let n = 0; NAMES.forEach((nmz, i) => { const ok = $("p" + i).value === nmz; if (ok) n++; $("p" + i).style.borderColor = ok ? "var(--green)" : "var(--red)"; }); s1 = n;

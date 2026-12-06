@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="pro.css">
 <script src="../config.js"></script>
 <script src="copy.js"></script>
+<script src="translate.js" defer></script>
 <script>
 /* Class password check: students have to enter a class password on the class site first. */
 (function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
@@ -38,10 +39,11 @@ const L = { age: "Age", income: "Income", where: "Lives", interest: "Interests (
 const P = { A: { kind: "Loyal fan (top 20%)", pick: {} }, B: { kind: "Casual fan", pick: {} } };
 function card(k) { const p = P[k];
   $(k).innerHTML = `<h2>${p.kind}</h2><div class="grid2"><div class="f"><label for="n${k}">Name</label><input id="n${k}"></div><div class="f"><label for="j${k}">Job</label><input id="j${k}"></div></div>` +
-    Object.keys(G).map(g => `<div class="f"><label>${L[g]}</label><div class="chips" data-g="${g}">${G[g].map(o => `<button class="chip ${(p.pick[g] || []).includes(o) ? "on" : ""}">${o}</button>`).join("")}</div></div>`).join("") + `<div id="tip${k}"></div>`;
+    Object.keys(G).map(g => `<div class="f"><label>${L[g]}</label><div class="chips" data-g="${g}">${G[g].map(o => `<button class="chip ${(p.pick[g] || []).includes(o) ? "on" : ""}" data-v="${o}">${o}</button>`).join("")}</div></div>`).join("") + `<div id="tip${k}"></div>`;
   $(k).querySelectorAll(".chips").forEach(box => box.onclick = e => { const b = e.target.closest(".chip"); if (!b) return; const g = box.dataset.g, max = g === "interest" ? 2 : 1, cur = p.pick[g] || [];
-    if (cur.includes(b.textContent)) p.pick[g] = cur.filter(x => x !== b.textContent); else { cur.push(b.textContent); p.pick[g] = cur.slice(-max); }
-    box.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", p.pick[g].includes(x.textContent))); tips(k); }); tips(k); }
+    const val = b.dataset.v;
+    if (cur.includes(val)) p.pick[g] = cur.filter(x => x !== val); else { cur.push(val); p.pick[g] = cur.slice(-max); }
+    box.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", p.pick[g].includes(x.dataset.v))); tips(k); }); tips(k); }
 function tips(k) { const p = P[k].pick, out = [];
   if ((p.hear || [])[0]) out.push(`Reach them through <b>${p.hear[0]}</b>.`);
   if ((p.buy || []).includes("Only on deals") || (p.income || [])[0] === "Student / no income") out.push("Offer <b>student or flash-sale tickets</b>.");

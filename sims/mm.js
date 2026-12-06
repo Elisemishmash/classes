@@ -27,9 +27,11 @@ function sortResults(log) {
     <table class="t"><tr><th>Item</th><th>Right answer</th><th>You picked</th></tr>${log.map(l => `<tr><td>${esc(l.name)}</td><td>${esc(l.right)}</td><td class="${l.ok ? "pos" : "neg"}">${l.ok ? "✓" : esc(l.pick)}</td></tr>`).join("")}</table>`;
 }
 async function copyRows(rows, btn) {
+  btn = (btn && btn.closest && btn.closest("button")) || btn;   // a translated button wraps its words in extra tags
+  const say = m => { const s = btn && btn.nextElementSibling; if (s) s.textContent = m; };
   const text = rows.map(r => r.filter(x => x !== "").join(": ")).join("\n");
-  try { await (window.copyTable ? copyTable(rows, text, { title: true }) : navigator.clipboard.writeText(text)); btn.nextElementSibling.textContent = "Copied! Paste it in Google Classroom."; }
-  catch (e) { btn.nextElementSibling.textContent = "Copy didn't work. Take a screenshot instead."; }
+  try { await (window.copyTable ? copyTable(rows, text, { title: true }) : navigator.clipboard.writeText(text)); say("Copied! Paste it in Google Classroom."); }
+  catch (e) { say("Copy didn't work. Take a screenshot instead."); }
 }
 function nameField() { let v = ""; try { v = localStorage.getItem("mm-name") || ""; } catch (e) {} return v; }
 function saveName(v) { try { localStorage.setItem("mm-name", v); } catch (e) {} }

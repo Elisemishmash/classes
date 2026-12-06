@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="pro.css">
 <script src="../config.js"></script>
 <script src="copy.js"></script>
+<script src="translate.js" defer></script>
 <script>
 /* Class password check: students have to enter a class password on the class site first. */
 (function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
@@ -54,8 +55,8 @@ const CU = {
   ["\"The quote helps. Can you deliver to the school?\"", [["\"We deliver free on team orders. Shall I set it up for the 10 balls and 14 pairs of knee pads?\"", 1, "A service close plus a direct ask."], ["\"I don't know.\"", 0, "Know your services."], ["\"You'll have to pick it up.\"", 0, "Look for ways to say yes."]]],
   ["\"Yes, set it up.\"", [["\"Great. A lot of coaches add a ball cart so practice setup is faster. Want me to add one to the quote?\"", 1, "A definite suggestion from his point of view."], ["\"Want to buy shoes for yourself?\"", 0, "Off-target for this buyer."], ["Say nothing.", 0, "Missed chance."]]]]};
 let who = "", at = 0, pts = 0, log = [], done = [];
-$("who").innerHTML = Object.keys(CU).map(k => `<button class="opt">${k}</button>`).join("");
-$("who").onclick = e => { const b = e.target.closest(".opt"); if (!b) return; who = b.textContent; at = 0; pts = 0; log = []; $("end").hidden = true; step("sale"); show(); };
+$("who").innerHTML = Object.keys(CU).map(k => `<button class="opt" data-k="${k}">${k}</button>`).join("");
+$("who").onclick = e => { const b = e.target.closest(".opt"); if (!b) return; who = b.dataset.k; at = 0; pts = 0; log = []; $("end").hidden = true; step("sale"); show(); };
 function show() { const [say, ch] = CU[who][at]; $("st").textContent = `Step ${at + 1} of 6: ${STEPS[at]}`; $("pts").textContent = `${pts} points`; $("sb").style.width = at / 6 * 100 + "%";
   $("say").textContent = say; $("sfb").innerHTML = ""; const opts = ch.map((c, i) => [c, i]).sort(() => Math.random() - .5);
   $("ch").innerHTML = opts.map(([c, i]) => `<button class="opt" data-i="${i}">${esc(c[0])}</button>`).join("");

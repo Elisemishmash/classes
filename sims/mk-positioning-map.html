@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="pro.css">
 <script src="../config.js"></script>
 <script src="copy.js"></script>
+<script src="translate.js" defer></script>
 <script>
 /* Class password check: students have to enter a class password on the class site first. */
 (function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
@@ -25,7 +26,7 @@ if(!t&&!p.length)location.replace("../");})();
     <div style="position:relative;max-width:560px;margin:10px auto"><canvas id="map" width="560" height="560" style="width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:crosshair"></canvas></div>
     <div class="row"><button class="btn dark" id="done1">Compare with the class key →</button></div><div id="fb1"></div></div>
   <div class="card" id="p2" hidden><h2>Step 2: Position your brand</h2><p class="note">Click the map where your new brand will sit, ideally in an open space.</p>
-    <div class="grid2"><div class="f"><label for="bn">Your brand name</label><input id="bn" placeholder="Trailhawk"></div><div class="f"><label for="way">Which way are you positioning?</label><select id="way"><option>Look for an underserved market</option><option>Play to the competition's weaknesses</option><option>Lead with your strengths</option><option>Target a different market segment</option></select></div></div>
+    <div class="grid2"><div class="f"><label for="bn">Your brand name</label><input id="bn" placeholder="Trailhawk"></div><div class="f"><label for="way">Which way are you positioning?</label><select id="way"><option value="Look for an underserved market">Look for an underserved market</option><option value="Play to the competition's weaknesses">Play to the competition's weaknesses</option><option value="Lead with your strengths">Lead with your strengths</option><option value="Target a different market segment">Target a different market segment</option></select></div></div>
     <div class="f"><label for="stmt">Positioning statement: For [target market], [brand] is the [category] that [benefit], unlike [competitor].</label><textarea id="stmt" rows="3"></textarea></div>
   <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
   </div>

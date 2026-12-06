@@ -12,6 +12,7 @@
 (function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
 if(!t&&!p.length)location.replace("../");})();
 </script>
+<script src="translate.js" defer></script>
 </head>
 <body>
 <a class="back" href="../">← Back to the class site</a>
@@ -39,8 +40,8 @@ if(!t&&!p.length)location.replace("../");})();
     <div class="grid2">
       <div class="f"><label for="put">Amount you put in this year</label><input id="put" inputmode="decimal" value="3000"></div>
       <div class="f"><label for="grow">It grows to (at retirement)</label><input id="grow" inputmode="decimal" value="30000"></div>
-      <div class="f"><label for="now">Your tax bracket now</label><select id="now"><option>10%</option><option selected>12%</option><option>22%</option><option>24%</option><option>32%</option></select></div>
-      <div class="f"><label for="later">Your tax bracket in retirement</label><select id="later"><option>10%</option><option>12%</option><option selected>22%</option><option>24%</option><option>32%</option></select></div>
+      <div class="f"><label for="now">Your tax bracket now</label><select id="now"><option value="10%">10%</option><option value="12%" selected>12%</option><option value="22%">22%</option><option value="24%">24%</option><option value="32%">32%</option></select></div>
+      <div class="f"><label for="later">Your tax bracket in retirement</label><select id="later"><option value="10%">10%</option><option value="12%">12%</option><option value="22%" selected>22%</option><option value="24%">24%</option><option value="32%">32%</option></select></div>
     </div>
     <div id="rt"></div>
   </div>
@@ -50,7 +51,7 @@ if(!t&&!p.length)location.replace("../");})();
       <div class="f"><label for="sal">Your salary</label><input id="sal" inputmode="decimal" value="40000"></div>
       <div class="f"><label for="you">You contribute (% of pay): <span id="youV"></span></label><input id="you" type="range" min="0" max="15" step="1" value="6" style="padding:0"></div>
       <div class="f"><label for="mt">Employer matches</label><select id="mt"><option value="0.5">50% of what you put in</option><option value="1">100% of what you put in</option></select></div>
-      <div class="f"><label for="cap2">…up to this % of your pay</label><select id="cap2"><option>3</option><option>4</option><option>5</option><option selected>6</option></select></div>
+      <div class="f"><label for="cap2">…up to this % of your pay</label><select id="cap2"><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6" selected>6</option></select></div>
     </div>
     <div id="match"></div>
   </div>

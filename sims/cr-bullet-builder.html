@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="pro.css">
 <script src="../config.js"></script>
 <script src="copy.js"></script>
+<script src="translate.js" defer></script>
 <script>
 /* Class password check: students have to enter a class password on the class site first. */
 (function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
@@ -47,9 +48,9 @@ quiz($("quiz"), Q.map(([w, s, why]) => ({ tag: "Weak bullet: " + w, q: "Which re
 const VB = { "Helping people": ["Assisted", "Served", "Supported", "Guided", "Volunteered", "Resolved"], "Leading": ["Led", "Coached", "Organized", "Managed", "Trained", "Planned"],
  "Making or creating": ["Created", "Designed", "Built", "Developed", "Launched", "Produced"], "Doing a job well": ["Completed", "Maintained", "Improved", "Increased", "Achieved", "Earned"],
  "Money and numbers": ["Counted", "Balanced", "Budgeted", "Tracked", "Sold", "Raised"], "Talking and teaching": ["Presented", "Explained", "Taught", "Communicated", "Greeted", "Answered"]};
-$("cat").innerHTML = Object.keys(VB).map(k => `<option>${k}</option>`).join("");
-const verbs = () => $("verbs").innerHTML = VB[$("cat").value].map(v => `<button class="chip">${v}</button>`).join(""); verbs(); $("cat").onchange = verbs;
-$("verbs").onclick = e => { const b = e.target.closest(".chip"); if (b) { $("bv").value = b.textContent; prev(); } };
+$("cat").innerHTML = Object.keys(VB).map(k => `<option value="${k}">${k}</option>`).join("");
+const verbs = () => $("verbs").innerHTML = VB[$("cat").value].map(v => `<button class="chip" data-v="${v}">${v}</button>`).join(""); verbs(); $("cat").onchange = verbs;
+$("verbs").onclick = e => { const b = e.target.closest(".chip"); if (b) { $("bv").value = b.dataset.v; prev(); } };
 const all = Object.values(VB).flat().map(v => v.toLowerCase()); const list = [];
 function prev() {
   const v = $("bv").value.trim(), t = $("bt").value.trim(), r = $("br").value.trim();

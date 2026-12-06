@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="pro.css">
 <script src="../config.js"></script>
 <script src="copy.js"></script>
+<script src="translate.js" defer></script>
 <script>
 /* Class password check: students have to enter a class password on the class site first. */
 (function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
@@ -24,7 +25,7 @@ if(!t&&!p.length)location.replace("../");})();
   <div class="card" id="p2" hidden><h2>Part 2: How are they segmenting?</h2><div id="g2"></div></div>
   <div class="card" id="p3" hidden><h2>Part 3: Positioning</h2><div id="g3"></div></div>
   <div class="card" id="p4" hidden><h2>Part 4: Build your marketing mix</h2>
-    <div class="f"><label for="pr">Pick a product</label><select id="pr"><option>A new energy drink for high school athletes</option><option>A youth hockey summer camp</option><option>Smart basketball that tracks your shots</option><option>Women's running shoes for trail racing</option><option>A fantasy football app</option></select></div>
+    <div class="f"><label for="pr">Pick a product</label><select id="pr"><option value="A new energy drink for high school athletes">A new energy drink for high school athletes</option><option value="A youth hockey summer camp">A youth hockey summer camp</option><option value="Smart basketball that tracks your shots">Smart basketball that tracks your shots</option><option value="Women's running shoes for trail racing">Women's running shoes for trail racing</option><option value="A fantasy football app">A fantasy football app</option></select></div>
     <div class="grid2"><div class="f"><label for="tm">Target market (use at least 2 segmentation types)</label><textarea id="tm" rows="2" placeholder="Girls 14–18 in Minnesota who play two sports and post on TikTok"></textarea></div>
     <div class="f"><label for="pp">Product: features that fit them</label><textarea id="pp" rows="2"></textarea></div>
     <div class="f"><label for="pl">Place: where and when they buy</label><textarea id="pl" rows="2"></textarea></div>

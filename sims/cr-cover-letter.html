@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="pro.css">
 <script src="../config.js"></script>
 <script src="copy.js"></script>
+<script src="translate.js" defer></script>
 <script>
 /* Class password check: students have to enter a class password on the class site first. */
 (function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
@@ -67,9 +68,9 @@ ${or("yn", "[Your name]")}`;
   $("lchk").innerHTML = ch.map(([ok, l]) => `<li class="${ok ? "on" : "off"}">${l}</li>`).join(""); return t;
 }
 document.querySelectorAll("#p2 input").forEach(i => i.oninput = letter); letter();
-$("cp").onclick = async e => { const t = letter();
-  try { await navigator.clipboard.writeText(`Cover Letter Builder · ${nm.value} · Strong-or-weak score: ${score(qlog)}\n\n` + t); e.target.nextElementSibling.textContent = "Copied! Paste it into a Google Doc, then turn it in."; }
-  catch (er) { e.target.nextElementSibling.textContent = "Copy didn't work. Select the letter and copy it."; } };
+$("cp").onclick = async e => { const t = letter(), msg = $("cp").nextElementSibling;
+  try { await navigator.clipboard.writeText(`Cover Letter Builder · ${nm.value} · Strong-or-weak score: ${score(qlog)}\n\n` + t); msg.textContent = "Copied! Paste it into a Google Doc, then turn it in."; }
+  catch (er) { msg.textContent = "Copy didn't work. Select the letter and copy it."; } };
 </script>
 </div>
 </body>

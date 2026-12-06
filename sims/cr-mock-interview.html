@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="pro.css">
 <script src="../config.js"></script>
 <script src="copy.js"></script>
+<script src="translate.js" defer></script>
 <script>
 /* Class password check: students have to enter a class password on the class site first. */
 (function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
@@ -41,8 +42,8 @@ const BANK = { "Retail or sports store": ["Why do you want to work here?", "Tell
  "Office or internship": ["Tell me about yourself.", "What are your greatest strengths?", "Tell me about a time you solved a problem.", "Where do you see yourself in five years?", "Tell me about a mistake you made and what you learned.", "Do you have any questions for us?"] };
 const RUB = [["Clear and confident", "Spoke clearly, not too fast"], ["Used an example", "Told a real story (STAR)"], ["Right length", "Not one sentence, not five minutes"], ["Positive", "No complaining about past jobs or teachers"]];
 let type = "", qs = [], at = 0, t = 0, timer = null, scores = [];
-$("type").innerHTML = Object.keys(BANK).map(k => `<button class="chip">${k}</button>`).join("");
-$("type").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; type = b.textContent; $("type").querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b)); };
+$("type").innerHTML = Object.keys(BANK).map(k => `<button class="chip" data-k="${k}">${k}</button>`).join("");
+$("type").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; type = b.dataset.k; $("type").querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b)); };
 $("begin").onclick = () => { if (!type) { type = Object.keys(BANK)[0]; } qs = BANK[type].slice().sort(() => Math.random() - .5).slice(0, 5); at = 0; scores = []; step("p2"); ask(); };
 const fmt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 function count(sec, label, done) { clearInterval(timer); t = sec; $("phase").textContent = label; $("tm").textContent = fmt(t); timer = setInterval(() => { t--; $("tm").textContent = fmt(Math.max(t, 0)); if (t <= 0) { clearInterval(timer); done(); } }, 1000); }

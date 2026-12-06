@@ -34,6 +34,7 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 (function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
 if(!t&&!p.length)location.replace("../");})();
 </script>
+<script src="translate.js" defer></script>
 </head>
 <body>
 <a href="../" style="display:block;padding:10px max(5vw,16px);font:600 15px Archivo,system-ui,sans-serif;color:inherit;text-decoration:none;border-bottom:1px solid var(--line)">← Back to the class site</a>
@@ -365,7 +366,7 @@ const AP=[['"The same sneakers the pros wear."','Create status'],['"Cut your ene
 ['"Two-for-one this weekend only!"','Save money'],['"Our scheduling software lets your staff finish payroll in half the time."','Improve productivity'],
 ['"Smooth, glowing skin in 7 days."','Improve appearance'],['"Stores that add our display sell 2x more energy drinks."','Increase sales'],
 ['"Dinner ready in 10 minutes, no dishes."','Make life easier'],['"Earn a 45% margin on every case you sell."','Increase profits']];
-$('ap').innerHTML=AP.map((a,i)=>`<div class="apr"><q>${a[0].replace(/"/g,'')}</q><select id="ap${i}" aria-label="Appeal for line ${i+1}"><option value="">Choose…</option>${OPT.map(o=>`<option>${o}</option>`).join('')}</select><span class="mk" id="apm${i}"></span></div>`).join('');
+$('ap').innerHTML=AP.map((a,i)=>`<div class="apr"><q>${a[0].replace(/"/g,'')}</q><select id="ap${i}" aria-label="Appeal for line ${i+1}"><option value="">Choose…</option>${OPT.map(o=>`<option value="${o}">${o}</option>`).join('')}</select><span class="mk" id="apm${i}"></span></div>`).join('');
 $('apC').onclick=()=>{let c=0,blank=0;AP.forEach((a,i)=>{const v=$('ap'+i).value;if(!v){blank++;$('apm'+i).textContent='';return}const ok=v===a[1];if(ok)c++;$('apm'+i).textContent=ok?'✓':'✗';$('apm'+i).style.color=ok?'var(--ok)':'var(--bad)'});
  S.ap[0]=c;renderScore();$('apF').className='fb '+(c===8?'y':'');$('apF').textContent=`${c} of 8 correct.`+(blank?` ${blank} still blank.`:'')+(c<8?' Hint: the last four options are organization goals.':' Nice work!')};
 

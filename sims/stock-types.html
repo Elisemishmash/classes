@@ -12,6 +12,7 @@
 (function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
 if(!t&&!p.length)location.replace("../");})();
 </script>
+<script src="translate.js" defer></script>
 </head>
 <body>
 <a class="back" href="../">← Back to the class site</a>
@@ -56,7 +57,7 @@ function capQ(i) {
   const [n, p, s] = CAPS[i], v = p * s;
   $("capq").innerHTML = `<p style="font-size:20px;font-weight:700;margin:6px 0">${n}: ${money(p)} a share × ${(s / 1e6).toLocaleString()} million shares</p>
     <div class="grid2"><div class="f"><label for="c1">Market cap (in millions of dollars)</label><input id="c1" inputmode="decimal" placeholder="for $1.5 billion type 1500"></div>
-    <div class="f"><label for="c2">Size</label><select id="c2"><option value="">Pick one</option>${["Large cap", "Mid cap", "Small cap", "Micro cap (under $300 million)"].map(o => `<option>${o}</option>`).join("")}</select></div></div>
+    <div class="f"><label for="c2">Size</label><select id="c2"><option value="">Pick one</option>${["Large cap", "Mid cap", "Small cap", "Micro cap (under $300 million)"].map(o => `<option value="${o}">${o}</option>`).join("")}</select></div></div>
     <div class="row" style="margin-top:0"><button class="btn dark" id="cc">Check</button><span class="note">${i + 1} of ${CAPS.length}</span></div><div id="cfb"></div>`;
   $("cc").onclick = () => {
     const ok = Math.abs(num($("c1").value) * 1e6 - v) < 1e5 && $("c2").value === sizeOf(v); log2.push({ name: n, ok, right: big(v) + ", " + sizeOf(v) });

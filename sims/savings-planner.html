@@ -12,6 +12,7 @@
 (function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
 if(!t&&!p.length)location.replace("../");})();
 </script>
+<script src="translate.js" defer></script>
 </head>
 <body>
 <a class="back" href="../">← Back to the class site</a>
@@ -28,7 +29,7 @@ if(!t&&!p.length)location.replace("../");})();
     <div class="grid2"><div><p class="note" style="margin:0">Ending balance</p><div class="big pos" id="end"></div></div><div id="gsplit"></div></div><table class="t" id="yr"></table></div>
   <div class="card"><h2>Part 3: My savings plan</h2>
     <div class="grid2"><div class="f"><label for="gw">What are you saving for?</label><input id="gw" placeholder="Used car down payment"></div><div class="f"><label for="ga">Goal amount</label><input id="ga" inputmode="decimal" value="1800"></div>
-    <div class="f"><label for="gm">Months until you need it</label><input id="gm" inputmode="numeric" value="12"></div><div class="f"><label for="gp">Where will you keep it?</label><select id="gp"><option>Savings account</option><option>Money market account</option><option>Certificate of deposit (CD)</option><option>U.S. savings bond</option></select></div></div>
+    <div class="f"><label for="gm">Months until you need it</label><input id="gm" inputmode="numeric" value="12"></div><div class="f"><label for="gp">Where will you keep it?</label><select id="gp"><option value="Savings account">Savings account</option><option value="Money market account">Money market account</option><option value="Certificate of deposit (CD)">Certificate of deposit (CD)</option><option value="U.S. savings bond">U.S. savings bond</option></select></div></div>
     <div class="sentence" id="gmath"></div>
     <p style="font-weight:700;margin:14px 0 4px">My saving rules (pick at least 2):</p><div id="rules"></div>
     <div class="row"><button class="btn" id="cp">Copy my plan</button><span style="font-weight:700"></span></div></div>
