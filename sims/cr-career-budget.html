@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can This Career Pay for My Life?</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>Can This Career Pay for My Life?</h1>
+  <p class="sub">Careers · Week 3 · Career research and salary</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0">Pick a career (or type the salary you found for your Career Infographic), then choose the life you want in the Twin Cities. See whether that paycheck covers it. Try two careers and compare.</p></div>
+  <div class="card"><h2>Step 1: The career</h2>
+    <div class="grid2"><div class="f"><label for="car">Pick a career</label><select id="car"></select></div><div class="f"><label for="sal">Or type a yearly salary you researched ($)</label><input id="sal" inputmode="decimal" placeholder="52,000"></div></div>
+    <div class="stat" id="pay"></div></div>
+  <div class="card"><h2>Step 2: Your life</h2><div id="life"></div></div>
+  <div class="card"><h2>Does it work?</h2><div id="res"></div><div class="row"><button class="btn ghost small" id="keep">Save this career to compare</button></div><table class="t" id="cmp"></table>
+    <div class="f" style="margin-top:12px"><label for="r1">What did you learn? Would you change your career plan or your lifestyle choices?</label><textarea id="r1" rows="3"></textarea></div>
+  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+  </div>
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+// Typical Minnesota pay (rounded medians, for classroom use) and typical Twin Cities costs per month
+const CAR = [["Retail sales associate", 33000], ["Child care worker", 32000], ["Cosmetologist", 36000], ["Pharmacy technician", 42000], ["Auto mechanic", 52000], ["Truck driver", 56000],
+ ["Dental hygienist", 88000], ["Electrician", 72000], ["Plumber", 74000], ["Police officer", 78000], ["Teacher", 64000], ["Registered nurse", 92000], ["Accountant", 80000],
+ ["Marketing manager", 125000], ["Software developer", 120000], ["Graphic designer", 58000], ["Physical therapist", 98000], ["Athletic trainer", 55000], ["Social worker", 58000], ["Chef", 50000]];
+const LIFE = { home: ["Housing", [["Live with family", 400], ["Room with roommates", 850], ["1-bedroom apartment", 1350], ["Buy a starter home", 2100]]],
+  car: ["Transportation", [["Bus pass", 60], ["Used car, paid off", 320], ["Car payment", 650]]],
+  food: ["Food", [["Cook most meals", 350], ["Mix of cooking and eating out", 550], ["Eat out a lot", 850]]],
+  phone: ["Phone and internet", [["Basic plan", 70], ["Unlimited + home internet", 160]]],
+  fun: ["Fun and shopping", [["Budget", 150], ["Medium", 350], ["Big", 700]]],
+  save: ["Savings", [["10% of take-home", .10], ["15%", .15], ["20%", .20]]] };
+const sel = { home: 1, car: 1, food: 1, phone: 0, fun: 1, save: 0 }; const kept = [];
+$("car").innerHTML = CAR.map(([n, s], i) => `<option value="${i}">${n} (~$${s.toLocaleString()})</option>`).join("");
+$("life").innerHTML = Object.entries(LIFE).map(([k, [l, o]]) => `<div class="f"><label>${l}</label><div class="chips" data-k="${k}">${o.map((x, i) => `<button class="chip ${sel[k] === i ? "on" : ""}" data-i="${i}">${x[0]}${k === "save" ? "" : " · $" + x[1].toLocaleString() + "/mo"}</button>`).join("")}</div></div>`).join("");
+$("life").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; const box = b.parentElement; sel[box.dataset.k] = +b.dataset.i; box.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b)); calc(); };
+let R = {};
+function calc() {
+  const typed = num($("sal").value), salary = typed > 0 ? typed : CAR[+$("car").value][1], name = typed > 0 ? "My researched career" : CAR[+$("car").value][0];
+  const monthly = salary / 12, take = Math.round(monthly * .76), needs = ["home", "car", "food", "phone"].reduce((s, k) => s + LIFE[k][1][sel[k]][1], 0) + 250, fun = LIFE.fun[1][sel.fun][1], save = Math.round(take * LIFE.save[1][sel.save][1]);
+  const left = take - needs - fun - save;
+  $("pay").innerHTML = `<div><span>Yearly salary</span><b>${money(salary).replace(".00", "")}</b></div><div><span>Monthly before taxes</span><b>${money(monthly).replace(".00", "")}</b></div><div><span>Take-home (about 76%)</span><b>${money(take).replace(".00", "")}</b></div>`;
+  $("res").innerHTML = `<table class="t"><tr><td>Take-home pay</td><td class="num">${money(take)}</td></tr><tr><td>Needs (housing, transportation, food, phone, + $250 insurance and health)</td><td class="num">−${money(needs)}</td></tr>
+    <tr><td>Fun and shopping</td><td class="num">−${money(fun)}</td></tr><tr><td>Savings</td><td class="num">−${money(save)}</td></tr><tr><td><b>Left over each month</b></td><td class="num ${left < 0 ? "neg" : "pos"}"><b>${money(left)}</b></td></tr></table>
+    <div class="fb ${left >= 0 ? "ok" : "no"}"><strong>${left >= 0 ? "This life works on this salary." : "This life costs more than this salary pays."}</strong>${left >= 0 ? "You have a cushion for surprises like car repairs." : "Change your choices, or look for a career that pays more (or needs a different education path)."} To afford this life with nothing left over, you'd need about <b>${money(Math.ceil((needs + fun) / (1 - LIFE.save[1][sel.save][1]) / .76 * 12 / 1000) * 1000).replace(".00", "")}</b> a year.</div>`;
+  R = { name, salary, take, needs, fun, save, left };
+}
+$("car").onchange = calc; $("sal").oninput = calc; calc();
+$("keep").onclick = () => { kept.push({ ...R, life: Object.keys(LIFE).map(k => LIFE[k][1][sel[k]][0]).join(", ") });
+  $("cmp").innerHTML = `<tr><th>Career</th><th class="num">Salary</th><th>Life</th><th class="num">Left each month</th></tr>` + kept.map(k => `<tr><td>${esc(k.name)}</td><td class="num">${money(k.salary).replace(".00", "")}</td><td>${esc(k.life)}</td><td class="num ${k.left < 0 ? "neg" : "pos"}">${money(k.left)}</td></tr>`).join(""); };
+$("cp").onclick = e => copyRows([["Can This Career Pay for My Life?"], ["Name", nm.value], ...(kept.length ? kept : [{ ...R, life: Object.keys(LIFE).map(k => LIFE[k][1][sel[k]][0]).join(", ") }]).map(k => [k.name + " (" + money(k.salary).replace(".00", "") + ")", k.life + " → " + money(k.left) + " left each month"]), ["What I learned", $("r1").value]], e.target);
+</script>
+</div>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Positioning Map</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>Positioning Map</h1>
+  <p class="sub">Sports Marketing · Unit 2 · Positioning</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0">Marketers use a positioning map to see where brands sit in customers' minds. Place 6 running-shoe brands, find the gap nobody owns, then position your own brand there.</p></div>
+  <div class="card"><h2>Step 1: Place the brands</h2><p class="note">Pick a brand, then click the map where you think it belongs. Left to right = price. Bottom to top = performance focus vs. everyday style.</p>
+    <div class="chips" id="brands"></div>
+    <div style="position:relative;max-width:560px;margin:10px auto"><canvas id="map" width="560" height="560" style="width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:crosshair"></canvas></div>
+    <div class="row"><button class="btn dark" id="done1">Compare with the class key →</button></div><div id="fb1"></div></div>
+  <div class="card" id="p2" hidden><h2>Step 2: Position your brand</h2><p class="note">Click the map where your new brand will sit, ideally in an open space.</p>
+    <div class="grid2"><div class="f"><label for="bn">Your brand name</label><input id="bn" placeholder="Trailhawk"></div><div class="f"><label for="way">Which way are you positioning?</label><select id="way"><option>Look for an underserved market</option><option>Play to the competition's weaknesses</option><option>Lead with your strengths</option><option>Target a different market segment</option></select></div></div>
+    <div class="f"><label for="stmt">Positioning statement: For [target market], [brand] is the [category] that [benefit], unlike [competitor].</label><textarea id="stmt" rows="3"></textarea></div>
+  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+  </div>
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+const B = [["SpeedPro", .85, .9, "#0f2a44"], ["BudgetRun", .12, .25, "#b45309"], ["StreetLux", .9, .15, "#7c3aed"], ["TrackStar", .55, .8, "#0f766e"], ["Comfy Walk", .3, .1, "#be185d"], ["ValueSport", .3, .55, "#475569"]];
+const pos = {}; let cur = 0, mine = null, mode = 1; const W = 560;
+$("brands").innerHTML = B.map((b, i) => `<button class="chip ${i ? "" : "on"}" data-i="${i}"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${b[3]}"></span> ${b[0]}</button>`).join("");
+$("brands").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; cur = +b.dataset.i; $("brands").querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b)); };
+const CLUE = { SpeedPro: "$180 racing shoes worn by marathon pros", BudgetRun: "$40 shoes at big-box stores", StreetLux: "$220 designer sneakers for fashion, not running", TrackStar: "$110 shoes for high school track teams", "Comfy Walk": "$70 cushioned shoes for everyday walking", ValueSport: "$75 all-around gym shoes" };
+$("brands").insertAdjacentHTML("afterend", `<table class="t" style="font-size:14px"><tr><th>Brand</th><th>What it's known for</th></tr>${B.map(b => `<tr><td><b>${b[0]}</b></td><td>${CLUE[b[0]]}</td></tr>`).join("")}</table>`);
+function draw(key) {
+  const c = $("map").getContext("2d"); c.clearRect(0, 0, W, W); c.strokeStyle = "#cbd5e1"; c.lineWidth = 2; c.beginPath(); c.moveTo(W / 2, 20); c.lineTo(W / 2, W - 20); c.moveTo(20, W / 2); c.lineTo(W - 20, W / 2); c.stroke();
+  c.fillStyle = "#475569"; c.font = "bold 14px Inter,Arial"; c.textAlign = "center"; c.fillText("PERFORMANCE", W / 2, 16); c.fillText("EVERYDAY STYLE", W / 2, W - 4); c.save(); c.translate(12, W / 2); c.rotate(-Math.PI / 2); c.fillText("LOW PRICE", 0, 0); c.restore(); c.save(); c.translate(W - 6, W / 2); c.rotate(Math.PI / 2); c.fillText("HIGH PRICE", 0, 0); c.restore();
+  const dot = (x, y, col, label, ring) => { c.beginPath(); c.arc(x * W, (1 - y) * W, 11, 0, 7); c.fillStyle = col; c.fill(); if (ring) { c.strokeStyle = col; c.setLineDash([4, 4]); c.beginPath(); c.arc(x * W, (1 - y) * W, 18, 0, 7); c.stroke(); c.setLineDash([]); } c.fillStyle = "#111827"; c.font = "bold 13px Inter,Arial"; c.fillText(label, x * W, (1 - y) * W - 16); };
+  if (key) B.forEach(b => dot(b[1], b[2], b[3] + "55", "", true));
+  B.forEach((b, i) => pos[i] && dot(pos[i][0], pos[i][1], b[3], b[0]));
+  if (mine) dot(mine[0], mine[1], "#dc2626", ($("bn").value || "Your brand") + " ★");
+}
+$("map").onclick = e => { const r = $("map").getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = 1 - (e.clientY - r.top) / r.height;
+  if (mode === 1) { pos[cur] = [x, y]; const nx = B.findIndex((b, i) => !pos[i]); if (nx >= 0) $("brands").querySelectorAll(".chip")[nx].click(); } else mine = [x, y]; draw(mode === 2); };
+let nClose = 0;
+$("done1").onclick = () => { if (Object.keys(pos).length < B.length) { $("fb1").innerHTML = `<div class="fb no"><strong>Place all 6 brands first.</strong></div>`; return; }
+  nClose = B.filter((b, i) => Math.hypot(pos[i][0] - b[1], pos[i][1] - b[2]) < .22).length; mode = 2; draw(true);
+  $("fb1").innerHTML = `<div class="fb ok"><strong>${nClose} of 6 close to the class key</strong> (dashed circles). Look at the map: no brand sits at <b>low-to-middle price with high performance</b>. That's an open gap, an underserved market.</div>`; step("p2"); };
+$("bn").oninput = () => draw(true); draw();
+const where = () => mine ? `${mine[0] < .5 ? "lower" : "higher"} price, ${mine[1] > .5 ? "performance" : "everyday style"} (x ${mine[0].toFixed(2)}, y ${mine[1].toFixed(2)})` : "";
+$("cp").onclick = e => copyRows([["Positioning Map"], ["Name", nm.value], ["Brands placed close to the key", nClose + " of 6"], ["My brand", $("bn").value], ["Where I placed it", where()], ["Positioning strategy", $("way").value], ["Positioning statement", $("stmt").value]], e.target);
+</script>
+</div>
+</body>
+</html>

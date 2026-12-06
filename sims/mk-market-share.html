@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market Share Showdown</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>Market Share Showdown</h1>
+  <p class="sub">Sports Marketing · Unit 1 · Market share and the 4 Ps</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0">You run <b>Volt</b>, a new sports drink, against two big brands. Each season, set your price, promotion budget and where you sell. Customers react, and your market share changes. Grow your share without running out of money.</p></div>
+  <div class="card"><div class="meta"><span id="season"></span><span id="cash"></span></div>
+    <div class="grid2"><div><div class="f"><label>Price per bottle</label><div class="chips" id="price"></div></div><div class="f"><label>Promotion budget this season</label><div class="chips" id="promo"></div></div>
+      <div class="f"><label>Where you sell (Place)</label><div class="chips" id="place"></div></div><div class="f"><label>Target market</label><div class="chips" id="target"></div></div>
+      <div class="row"><button class="btn dark" id="play">Play the season →</button></div></div>
+    <div><canvas id="pie" width="260" height="260" style="display:block;margin:0 auto;max-width:100%"></canvas><div id="legend"></div></div></div>
+    <div id="news"></div><table class="t" id="hist"></table></div>
+  <div class="card" id="p2" hidden><h2>Season review</h2><div id="sum"></div>
+    <div class="f"><label for="r1">Which decision changed your market share the most? Use the words price, promotion and place.</label><textarea id="r1" rows="3"></textarea></div>
+  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+    <div class="row"><button class="btn ghost small" onclick="location.reload()">Play again</button></div>
+  </div>
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+const OPT = { price: [["$1.49", 1.49], ["$1.99", 1.99], ["$2.49", 2.49], ["$2.99", 2.99]], promo: [["$0", 0], ["$50K", 50], ["$150K", 150], ["$300K", 300]],
+  place: [["Gas stations", "gas"], ["Grocery stores", "grocery"], ["Gyms and stadiums", "gym"], ["Everywhere", "all"]], target: [["High school athletes", "teen"], ["Adult gym-goers", "adult"], ["Everyone", "mass"]] };
+const sel = { price: 1, promo: 1, place: 1, target: 0 };
+for (const k in OPT) { $(k).innerHTML = OPT[k].map((o, i) => `<button class="chip ${sel[k] === i ? "on" : ""}" data-k="${k}" data-i="${i}">${o[0]}</button>`).join("");
+  $(k).onclick = e => { const b = e.target.closest(".chip"); if (!b) return; sel[k] = +b.dataset.i; $(k).querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b)); }; }
+let S = { season: 1, cash: 500, share: 5, brands: [["Gatorade-style leader", 62, "#0f2a44"], ["Powerade-style rival", 33, "#94a3b8"]], hist: [] };
+const MKT = 2000; // the whole market: $2,000K (2 million dollars) of sports drinks each season
+const NEWS = [["A heat wave hits! Everyone buys more sports drinks.", 1.1, 0], ["The leader runs a huge TV campaign.", 1, -1.5], ["A study says sugary drinks are bad for teens.", 1, 0, "teen"], ["Your drink goes viral on TikTok!", 1, 2.5, "teen"],
+  ["The rival cuts its price.", 1, -1], ["A quiet season.", 1, 0], ["Gyms report record memberships.", 1, 1.2, "adult"]];
+function draw() {
+  const c = $("pie").getContext("2d"), parts = [["Volt (you)", S.share, "#0f766e"], ...S.brands]; let a = -Math.PI / 2; const tot = parts.reduce((s, p) => s + p[1], 0);
+  c.clearRect(0, 0, 260, 260); parts.forEach(([, v, col]) => { const b = a + v / tot * Math.PI * 2; c.beginPath(); c.moveTo(130, 130); c.arc(130, 130, 120, a, b); c.closePath(); c.fillStyle = col; c.fill(); a = b; });
+  $("legend").innerHTML = parts.map(([n, v, col]) => `<div style="display:flex;gap:8px;align-items:center;font-weight:600;font-size:15px"><span style="width:14px;height:14px;border-radius:3px;background:${col}"></span>${n}: ${(v / tot * 100).toFixed(1)}%</div>`).join("");
+  $("season").textContent = S.season <= 6 ? `Season ${S.season} of 6` : "Game over"; $("cash").textContent = `Money left: $${Math.round(S.cash)}K`;
+}
+$("play").onclick = () => {
+  const price = OPT.price[sel.price][1], promo = OPT.promo[sel.promo][1], place = OPT.place[sel.place][1], tg = OPT.target[sel.target][1];
+  if (promo > S.cash) { $("news").innerHTML = `<div class="fb no"><strong>Not enough money.</strong>Pick a smaller promotion budget.</div>`; return; }
+  const ev = NEWS[Math.floor(Math.random() * NEWS.length)];
+  const priceFit = { 1.49: 1.25, 1.99: 1.1, 2.49: .92, 2.99: .75 }[price] * (tg === "adult" && price >= 2.49 ? 1.15 : 1);
+  const placeFit = { gas: tg === "teen" ? 1.2 : 1, grocery: 1.1, gym: tg === "adult" ? 1.35 : tg === "teen" ? 1.15 : .8, all: 1.25 }[place];
+  const promoBoost = Math.sqrt(promo) / 6, targetFocus = tg === "mass" ? .9 : 1.1;
+  let target = (S.share * .6 + 4) * priceFit * placeFit * targetFocus + promoBoost + (ev[3] && ev[3] !== tg ? 0 : ev[2]);
+  target = Math.max(1, Math.min(45, target));
+  const old = S.share; S.share = Math.round((S.share * .4 + target * .6) * 10) / 10;
+  const sales = MKT * ev[1] * S.share / 100, profit = sales * (price - .9) / price - promo - (place === "all" ? 60 : 20);
+  S.cash += profit;
+  const lost = S.share - old; S.brands[0][1] = Math.max(20, S.brands[0][1] - lost * .65 + (ev[2] < 0 && !ev[3] ? 1 : 0)); S.brands[1][1] = Math.max(10, 100 - S.share - S.brands[0][1]);
+  S.hist.push([S.season, `${OPT.price[sel.price][0]} · ${OPT.promo[sel.promo][0]} promo · ${OPT.place[sel.place][0]} · ${OPT.target[sel.target][0]}`, ev[0], S.share, Math.round(profit)]);
+  $("news").innerHTML = `<div class="scene"><b>News:</b> ${ev[0]}\nYour share went from ${old}% to ${S.share}%. Profit this season: $${Math.round(profit)}K.</div>`;
+  $("hist").innerHTML = `<tr><th>Season</th><th>Your mix</th><th class="num">Share</th><th class="num">Profit</th></tr>` + S.hist.map(h => `<tr><td>${h[0]}</td><td>${h[1]}</td><td class="num">${h[3]}%</td><td class="num">$${h[4]}K</td></tr>`).join("");
+  S.season++; draw();
+  if (S.season > 6 || S.cash < 0) { $("play").disabled = true;
+    $("sum").innerHTML = `<div class="stat"><div><span>Final market share</span><b>${S.share}%</b></div><div><span>Money left</span><b class="${S.cash < 0 ? "neg" : "pos"}">$${Math.round(S.cash)}K</b></div><div><span>Started with</span><b>5% · $500K</b></div></div>
+      <p class="note">Market share = your sales ÷ total market sales × 100. ${S.cash < 0 ? "You ran out of money: a big share doesn't help if you're losing money on every bottle." : "Nice! A strong brand grows share and stays profitable."}</p>`; step("p2"); }
+};
+draw();
+$("cp").onclick = e => copyRows([["Market Share Showdown"], ["Name", nm.value], ["Final market share", S.share + "%"], ["Money left", "$" + Math.round(S.cash) + "K"], ...S.hist.map(h => ["Season " + h[0], `${h[1]} → ${h[3]}% share, $${h[4]}K profit`]), ["Biggest decision", $("r1").value]], e.target);
+</script>
+</div>
+</body>
+</html>

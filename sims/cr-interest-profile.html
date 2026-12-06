@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Career Interest Profile</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>Career Interest Profile</h1>
+  <p class="sub">Careers · Week 2 · Career inventory</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0">Rate how much you'd enjoy 30 activities. Your answers sort into six interest areas, the Holland codes that career counselors use. Your top two or three letters point to careers worth exploring.</p></div>
+  <div class="card" id="p1"><h2>How much would you enjoy…</h2><div id="items"></div>
+    <div class="row"><button class="btn dark" id="go">See my profile →</button><span class="note" id="left"></span></div></div>
+  <div class="card" id="p2" hidden><h2>Your interest profile</h2><div id="bars"></div><div id="code"></div>
+    <div class="f" style="margin-top:12px"><label for="r1">Does your code fit you? Which suggested career would you research, and why?</label><textarea id="r1" rows="3"></textarea></div>
+  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+  </div>
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+const AREA = { R: ["Realistic", "Doers: hands-on, tools, machines, outdoors", "Electrician, mechanic, welder, athletic trainer, carpenter, park ranger"],
+  I: ["Investigative", "Thinkers: science, research, solving problems", "Nurse, lab technician, engineer, data analyst, physical therapist, pharmacist"],
+  A: ["Artistic", "Creators: design, writing, music, performing", "Graphic designer, photographer, video editor, chef, musician, architect"],
+  S: ["Social", "Helpers: teaching, caring, coaching", "Teacher, counselor, coach, social worker, dental hygienist, physical therapist"],
+  E: ["Enterprising", "Persuaders: leading, selling, starting things", "Sales rep, marketing manager, real estate agent, business owner, lawyer, event planner"],
+  C: ["Conventional", "Organizers: details, data, keeping things in order", "Accountant, bank teller, office manager, payroll clerk, logistics coordinator, medical coder"] };
+const Q = [["Fix a bike or a car", "R"], ["Build something out of wood", "R"], ["Work outside all day", "R"], ["Use power tools", "R"], ["Take apart a machine to see how it works", "R"],
+ ["Do a science experiment", "I"], ["Figure out why a computer isn't working", "I"], ["Study how the human body works", "I"], ["Solve a tricky math or logic puzzle", "I"], ["Research a topic online until you really get it", "I"],
+ ["Design a logo or poster", "A"], ["Write a story or song", "A"], ["Edit a video", "A"], ["Decorate or redesign a room", "A"], ["Act, sing or perform", "A"],
+ ["Teach a younger kid a new skill", "S"], ["Help a friend through a hard time", "S"], ["Coach a team", "S"], ["Volunteer at a hospital or food shelf", "S"], ["Care for someone who's sick or hurt", "S"],
+ ["Sell something to raise money", "E"], ["Lead a group project", "E"], ["Start your own small business", "E"], ["Give a speech to convince people", "E"], ["Plan and run an event", "E"],
+ ["Keep track of money in a spreadsheet", "C"], ["Organize files or a closet", "C"], ["Check work for mistakes", "C"], ["Follow a step-by-step process exactly", "C"], ["Make a schedule for a team", "C"]];
+const ord = Q.map((q, i) => i).sort(() => Math.random() - .5), ans = {};
+$("items").innerHTML = ord.map(i => `<div class="vrow"><span>${Q[i][0]}</span><div class="seg" role="group" aria-label="${Q[i][0]}">${["Dislike", "Not sure", "Like", "Love"].map((l, v) => `<button data-i="${i}" data-v="${v}">${l}</button>`).join("")}</div></div>`).join("");
+$("items").onclick = e => { const b = e.target.closest("button[data-i]"); if (!b) return; ans[b.dataset.i] = +b.dataset.v; b.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); $("left").textContent = `${Q.length - Object.keys(ans).length} left`; };
+let code = "", tot = {};
+$("go").onclick = () => { if (Object.keys(ans).length < Q.length) { $("left").textContent = `Answer all ${Q.length} (${Q.length - Object.keys(ans).length} left).`; return; }
+  tot = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 }; Q.forEach(([, k], i) => tot[k] += ans[i]);
+  const top = Object.entries(tot).sort((a, b) => b[1] - a[1]); code = top.slice(0, 3).map(x => x[0]).join("");
+  $("bars").innerHTML = top.map(([k, v]) => `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-weight:700"><span>${k}: ${AREA[k][0]}</span><span>${v}/15</span></div>
+    <div class="bar" style="height:14px"><i style="width:${v / 15 * 100}%;background:var(--hot)"></i></div><span class="note">${AREA[k][1]}</span></div>`).join("");
+  $("code").innerHTML = `<div class="fb ok"><strong>Your Holland code: ${code}</strong>Careers that fit your top areas: ${top.slice(0, 2).map(([k]) => `<b>${AREA[k][0]}</b>: ${AREA[k][2]}.`).join(" ")}</div>`; step("p2"); };
+$("cp").onclick = e => copyRows([["Career Interest Profile"], ["Name", nm.value], ["My Holland code", code], ...Object.entries(tot).map(([k, v]) => [AREA[k][0], v + "/15"]), ["Does it fit, and what I'd research", $("r1").value]], e.target);
+</script>
+</div>
+</body>
+</html>

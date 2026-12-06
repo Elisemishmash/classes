@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Objection Gym</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>Objection Gym</h1>
+  <p class="sub">Sports Marketing · Unit 3 · Handling objections</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0">Customers raise 8 objections. For each one: <b>1.</b> name the type, <b>2.</b> put the 4 steps of a response in order, <b>3.</b> pick the best answer. Then write your own response to an objection you choose.</p></div>
+  <div class="card" id="gym"></div>
+  <div class="card" id="p2" hidden><h2>Your turn</h2><div class="f"><label for="obj">An objection a customer might raise about a sports product you'd sell</label><input id="obj" placeholder="These cleats are $40 more than the other ones."></div>
+    <div class="f"><label for="s1">1. Listen: what does the customer really mean?</label><input id="s1"></div>
+    <div class="f"><label for="s2">2. Acknowledge: what do you say first?</label><input id="s2" placeholder="That's a fair question."></div>
+    <div class="f"><label for="s3">3. Restate: put their concern in your own words</label><input id="s3" placeholder="So you want to know if they're worth the extra cost?"></div>
+    <div class="f"><label for="s4">4. Answer: turn it into a benefit</label><textarea id="s4" rows="2"></textarea></div>
+  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+  </div>
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+const T = ["Need", "Product", "Source", "Price", "Time"];
+const O = [["I don't really need new running shoes.", 0, ["Totally fair. You've been running in these a while? Worn-out soles are the #1 cause of shin splints, so a fresh pair can keep you running pain-free.", "You definitely need them.", "OK, never mind."]],
+ ["I don't like the color of this jersey.", 1, ["Good to know. So the color's the issue, not the fit? It also comes in the away colors, and the fabric's the same.", "It's the most popular color.", "Colors don't matter."]],
+ ["I only buy my gear from the store by my house.", 2, ["Makes sense to stick with what you know. So you're wondering what's different here? We'll fit you on our treadmill and match any local price.", "That store is bad.", "Fine, go there."]],
+ ["$120 is too much for a basketball.", 3, ["I hear you, that's real money. So you want to know if it's worth it? It's the official game ball, which means you practice with the same grip you'll play with, and it lasts years.", "Prices are going up everywhere.", "We have cheaper junk ones."]],
+ ["I'll think about it and come back.", 4, ["Of course, it's a big decision. So you'd like some time to decide? This price ends Sunday, and I can hold your size until then.", "You won't come back.", "Buy it now or never."]],
+ ["My kid will outgrow these skates in a year.", 1, ["That's a smart thing to think about. So you're worried about value? These adjust up a full size, which means they'll last two seasons.", "Kids grow, that's life.", "Buy a bigger size."]],
+ ["Season tickets are a lot of money at once.", 3, ["Understandable, it's a big purchase. So the upfront cost is the concern? We have a monthly plan, which means about $45 a month instead of one big payment.", "Everyone else buys them.", "Maybe next year."]],
+ ["I already have a gym membership somewhere else.", 2, ["Glad you're already training. So you're wondering why switch? Ours includes classes and a pool, and we'll waive the start-up fee.", "Your gym is worse.", "Cancel it."]]];
+const ORDER = ["Listen carefully", "Acknowledge it", "Restate it", "Answer it"];
+let at = 0, pts = 0, log = [];
+function show() { if (at >= O.length) return finish(); const [q, t, ans] = O[at]; let stage = 0, ord = [];
+  const shuffled = ORDER.map((x, i) => [x, i]).sort(() => Math.random() - .5), A = ans.map((a, i) => [a, i]).sort(() => Math.random() - .5);
+  const head = `<div class="meta"><span>Objection ${at + 1} of ${O.length}</span><span>${pts} points</span></div><div class="bar"><i style="width:${at / O.length * 100}%"></i></div><div class="scene">“${esc(q)}”</div>`;
+  const r1 = () => { $("gym").innerHTML = head + `<p class="qq">1. What type of objection is it?</p><div class="chips">${T.map((x, i) => `<button class="chip" data-i="${i}">${x}</button>`).join("")}</div><div id="f"></div>`;
+    $("gym").querySelectorAll(".chip").forEach(b => b.onclick = () => { const ok = +b.dataset.i === t; if (ok) pts++; log.push([q, "type", ok]);
+      $("f").innerHTML = `<div class="fb ${ok ? "ok" : "no"}"><strong>${ok ? "Right: " : "It's a "}${T[t]} objection.</strong></div><div class="row"><button class="btn dark" id="n">Next →</button></div>`; $("n").onclick = r2; $("gym").querySelectorAll(".chip").forEach(x => x.disabled = true); }); };
+  const r2 = () => { ord = []; $("gym").innerHTML = head + `<p class="qq">2. Click the 4 steps in order.</p><div class="chips">${shuffled.map(([x, i]) => `<button class="chip" data-i="${i}">${x}</button>`).join("")}</div><ol id="ord"></ol><div id="f"></div>`;
+    $("gym").querySelectorAll(".chip").forEach(b => b.onclick = () => { b.disabled = true; b.classList.add("on"); ord.push(+b.dataset.i); $("ord").innerHTML = ord.map(i => `<li>${ORDER[i]}</li>`).join("");
+      if (ord.length === 4) { const ok = ord.every((v, i) => v === i); if (ok) pts++; log.push([q, "order", ok]);
+        $("f").innerHTML = `<div class="fb ${ok ? "ok" : "no"}"><strong>${ok ? "Perfect order." : "The order is: listen, acknowledge, restate, answer."}</strong></div><div class="row"><button class="btn dark" id="n">Next →</button></div>`; $("n").onclick = r3; } }); };
+  const r3 = () => { $("gym").innerHTML = head + `<p class="qq">3. Which response is best?</p><div class="opts">${A.map(([a, i]) => `<button class="opt" data-i="${i}">${esc(a)}</button>`).join("")}</div><div id="f"></div>`;
+    $("gym").querySelectorAll(".opt").forEach(b => b.onclick = () => { const ok = +b.dataset.i === 0; if (ok) pts++; log.push([q, "answer", ok]);
+      $("gym").querySelectorAll(".opt").forEach(x => { x.disabled = true; if (+x.dataset.i === 0) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); });
+      $("f").innerHTML = `<div class="fb ${ok ? "ok" : "no"}"><strong>${ok ? "That's how a pro handles it." : "The best answer acknowledges, restates, then gives a benefit."}</strong></div><div class="row"><button class="btn dark" id="n">${at + 1 < O.length ? "Next objection →" : "See results"}</button></div>`;
+      $("n").onclick = () => { at++; show(); }; }); };
+  r1(); }
+function finish() { $("gym").innerHTML = `<p style="margin:0;font-weight:700">Objection Gym score</p><div class="big">${pts}/${O.length * 3}</div><p class="note">1 point each for the type, the order and the best answer.</p>`; step("p2"); }
+show();
+$("cp").onclick = e => copyRows([["Objection Gym"], ["Name", nm.value], ["Score", pts + " of " + O.length * 3], ["My objection", $("obj").value], ["Listen", $("s1").value], ["Acknowledge", $("s2").value], ["Restate", $("s3").value], ["Answer", $("s4").value]], e.target);
+</script>
+</div>
+</body>
+</html>

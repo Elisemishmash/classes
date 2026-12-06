@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online Presence Check</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>Online Presence Check</h1>
+  <p class="sub">Careers · Week 7 · What would an employer find?</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0">A hiring manager is about to look up <b>Riley</b>, a 17-year-old applying for a job at a summer camp. Scroll Riley's feed and flag anything that could cost Riley the job. Then make a cleanup plan for your own accounts.</p></div>
+  <div class="card"><h2>Riley's feed</h2><p class="note">Click "Flag" on any post a camp director might worry about. Leave the good ones.</p><div id="feed"></div>
+    <div class="row"><button class="btn dark" id="chk">Check my flags</button></div><div id="fb"></div></div>
+  <div class="card" id="p2" hidden><h2>Your cleanup plan</h2><ul class="check" id="plan"></ul>
+    <div class="f"><label for="r1">Search your own name (or think about your accounts). What's one thing you'll change, and one positive thing you could post?</label><textarea id="r1" rows="3"></textarea></div>
+  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+  </div>
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+const POSTS = [["📸", "Riley coaching 8-year-olds at the summer soccer clinic. \"Best part of my week!\"", false, "Great: shows leadership and working with kids, exactly what a camp wants."],
+ ["🤬", "\"My manager at the pizza place is the WORST. Can't wait to quit this dump.\"", true, "Trashing a current boss tells a new employer you might do the same to them."],
+ ["🏆", "Riley's team wins the conference swim relay.", false, "Positive: dedication and teamwork."],
+ ["🍺", "Photo at a party holding a red cup, captioned \"no rules weekend 😈\"", true, "Even if it's innocent, it looks like underage drinking to an employer."],
+ ["🙄", "\"Skipped 1st hour again lol. School is pointless.\"", true, "Shows unreliability. Employers worry you'll skip shifts too."],
+ ["🎨", "Riley's mural for the library's teen art show", false, "Shows creativity and community involvement."],
+ ["😂", "A meme making fun of a classmate's outfit, with their name tagged", true, "Bullying or mocking others is a red flag, especially for a job with kids."],
+ ["🐶", "\"Volunteered at the animal shelter for 20 hours this summer!\"", false, "Volunteering is a strength. Put it on your resume too."],
+ ["🔒", "Riley's phone number and home address in the bio", true, "Not a hiring problem, but a safety problem. Never post your address publicly."],
+ ["🎮", "\"Up until 4am gaming again, call in sick tmrw? 😴\"", true, "Joking about calling in sick makes you look undependable."]];
+const flag = {};
+$("feed").innerHTML = POSTS.map(([ic, t], i) => `<div class="vrow" id="post${i}"><span><span style="font-size:22px;margin-right:8px">${ic}</span>${esc(t)}</span><button class="chip" data-i="${i}">Flag</button></div>`).join("");
+$("feed").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; const i = +b.dataset.i; flag[i] = !flag[i]; b.classList.toggle("on", flag[i]); b.textContent = flag[i] ? "Flagged" : "Flag"; };
+let right = 0;
+$("chk").onclick = () => { right = 0;
+  POSTS.forEach(([, , bad, why], i) => { const ok = !!flag[i] === bad; if (ok) right++; const row = $("post" + i); row.style.background = ok ? "#e8f5e9" : "#fdecea"; row.querySelector(".note")?.remove();
+    row.firstElementChild.insertAdjacentHTML("beforeend", `<br><span class="note">${bad ? "Should flag. " : "Keep it. "}${why}</span>`); });
+  $("fb").innerHTML = `<div class="fb ${right === POSTS.length ? "ok" : "no"}"><strong>${right} of ${POSTS.length} right.</strong>About 7 in 10 employers look at social media before hiring. What you post now can follow you.</div>`;
+  $("plan").innerHTML = ["Search your full name on Google and look at the images", "Set personal accounts to private", "Delete posts that complain about school, work or people", "Remove your address, phone and school schedule from bios",
+    "Use a professional profile photo where employers might look", "Post something positive: a team win, volunteering, a project"].map(t => `<li class="off" style="cursor:pointer" onclick="this.className=this.className==='on'?'off':'on'">${t}</li>`).join(""); step("p2"); };
+$("cp").onclick = e => copyRows([["Online Presence Check"], ["Name", nm.value], ["Posts judged correctly", right + " of " + POSTS.length], ["Cleanup steps I'll do", [...document.querySelectorAll("#plan li.on")].map(l => l.textContent).join("; ")], ["My change and positive post", $("r1").value]], e.target);
+</script>
+</div>
+</body>
+</html>

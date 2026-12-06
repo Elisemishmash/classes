@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Professional Email Fixer</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>Professional Email Fixer</h1>
+  <p class="sub">Careers · Week 7 · Professional communication</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0"><b>Part 1:</b> fix a really bad email to an employer, one piece at a time. <b>Part 2:</b> write your own email to the employer from your Week 7 job posting, with a live checklist.</p></div>
+  <div class="card" id="p1"><h2>Part 1: Fix this email</h2><div class="scene" style="font-family:ui-monospace,Menlo,monospace;font-size:14px">From: xXhoopzgodXx@gmail.com
+Subject: job
+hey!!! i want the job lol. when can i start?? text me
+-j</div><div id="quiz"></div></div>
+  <div class="card" id="p2" hidden><h2>Part 2: Write yours</h2>
+    <div class="grid2"><div class="f"><label for="em">Your professional email address</label><input id="em" placeholder="jordan.lee@gmail.com"></div><div class="f"><label for="sj">Subject line</label><input id="sj" placeholder="Application: Part-Time Sales Associate – Jordan Lee"></div></div>
+    <div class="f"><label for="gr">Greeting</label><input id="gr" placeholder="Dear Ms. Rivera,"></div>
+    <div class="f"><label for="bd">Body: who you are, the job, why you're interested, and what you're attaching or asking</label><textarea id="bd" rows="6"></textarea></div>
+    <div class="grid2"><div class="f"><label for="cl">Closing</label><input id="cl" placeholder="Thank you for your time,"></div><div class="f"><label for="sg">Signature: full name and phone</label><textarea id="sg" rows="2" placeholder="Jordan Lee&#10;952-555-0142"></textarea></div></div>
+    <h3>Preview</h3><div class="letter" id="pv" style="font-family:Arial,sans-serif;font-size:15px"></div><ul class="check" id="chk"></ul>
+  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+  </div>
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+const Q = [["Email address", [["jordan.lee@gmail.com", true, "Use your name. It's professional and easy to find."], ["xXhoopzgodXx@gmail.com", false, ""], ["jordanlovespizza@gmail.com", false, ""]]],
+ ["Subject line", [["Application: Part-Time Sales Associate – Jordan Lee", true, "Says exactly what the email is and who sent it."], ["job", false, ""], ["HEY READ THIS!!!", false, ""]]],
+ ["Greeting", [["Dear Ms. Rivera,", true, "Use the person's name if you know it, or \"Dear Hiring Manager.\""], ["hey!!!", false, ""], ["Yo,", false, ""]]],
+ ["Body", [["I'm a junior at Burnsville High School applying for the Part-Time Sales Associate position. I've attached my resume and would love to talk about how I can help your team.", true, "Says who you are, what job, and what's attached, in complete sentences."], ["i want the job lol. when can i start??", false, ""], ["Please give me a job, I really need money.", false, ""]]],
+ ["Closing and signature", [["Thank you for your time,\nJordan Lee\n952-555-0142", true, "A polite closing, your full name and a phone number."], ["text me\n-j", false, ""], ["Bye", false, ""]]]];
+let qlog = [];
+quiz($("quiz"), Q.map(([t, o]) => ({ tag: "Fix the " + t.toLowerCase(), q: "Which is the professional choice?", opts: o })), l => { qlog = l; $("quiz").innerHTML = quizResults(l); step("p2"); });
+const v = id => $(id).value.trim();
+function pv() { const t = `From: ${v("em")}\nSubject: ${v("sj")}\n\n${v("gr")}\n\n${v("bd")}\n\n${v("cl")}\n${v("sg")}`; $("pv").textContent = t;
+  const b = v("bd");
+  const ch = [[/^[a-z]+[._-]?[a-z]+\d{0,4}@/i.test(v("em")) && !/(xx|lol|love|god|boss|baby|\d{5,})/i.test(v("em")), "Email address looks professional"], [v("sj").split(/\s+/).length >= 3, "Subject says what it's about"],
+    [/^(dear|hello|good (morning|afternoon))/i.test(v("gr")), "Formal greeting"], [words(b) >= 30, "Body is at least 30 words"], [!/\b(lol|u|ur|gonna|wanna|hey)\b|!!|\?\?/i.test(b), "No slang or extra punctuation"],
+    [/^[A-Z]/.test(b) && /[.!?]$/.test(b), "Starts with a capital and ends with punctuation"], [/\d{3}.?\d{3}.?\d{4}/.test(v("sg")), "Signature includes a phone number"]];
+  $("chk").innerHTML = ch.map(([ok, l]) => `<li class="${ok ? "on" : "off"}">${l}</li>`).join(""); return { t, ch }; }
+document.querySelectorAll("#p2 input, #p2 textarea").forEach(x => x.oninput = pv); pv();
+$("cp").onclick = e => { const p = pv(); copyRows([["Professional Email Fixer"], ["Name", nm.value], ["Fix-it score", score(qlog)], ["Checklist", p.ch.filter(c => c[0]).length + " of " + p.ch.length], ["My email", p.t]], e.target); };
+</script>
+</div>
+</body>
+</html>

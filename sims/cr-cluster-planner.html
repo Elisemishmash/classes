@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Career Cluster Presentation Planner</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>Career Cluster Presentation Planner</h1>
+  <p class="sub">Careers · Weeks 5–6 · Career cluster project</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0">Plan your group's career cluster presentation slide by slide, check that every required part is there, and time a practice run before you present.</p></div>
+  <div class="card"><h2>Your group</h2><div class="grid2"><div class="f"><label for="cl">Career cluster</label><select id="cl"></select></div><div class="f"><label for="gm">Group members</label><input id="gm" placeholder="Jordan, Ava, Malik"></div></div></div>
+  <div class="card"><h2>Slide plan</h2><p class="note">Fill in what goes on each slide and who presents it.</p><div id="slides"></div><ul class="check" id="chk"></ul></div>
+  <div class="card"><h2>Practice run</h2><p class="note">Aim for 4–6 minutes total. Start the timer, run through your slides, then stop it.</p><div class="timer" id="tm">0:00</div>
+    <div class="row"><button class="btn dark" id="start">Start</button><button class="btn" id="stop">Stop</button></div><div id="tfb"></div>
+    <div class="f" style="margin-top:12px"><label for="fbk">Feedback from the group that watched your practice run</label><textarea id="fbk" rows="2"></textarea></div>
+  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+  </div>
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+const CLUSTERS = ["Agriculture & Natural Resources", "Architecture & Construction", "Arts, A/V Technology & Communications", "Business Management & Administration", "Education & Training", "Finance", "Government & Public Administration", "Health Science",
+ "Hospitality & Tourism", "Human Services", "Information Technology", "Law & Public Safety", "Manufacturing", "Marketing", "STEM", "Transportation & Logistics"];
+$("cl").innerHTML = CLUSTERS.map(c => `<option>${c}</option>`).join("");
+const SL = [["Title slide", "Cluster name, group members", 2], ["What is this cluster?", "What kind of work people do in it", 8], ["Career 1", "Job duties, education needed, Minnesota salary", 10], ["Career 2", "Job duties, education needed, Minnesota salary", 10],
+ ["Career 3", "Job duties, education needed, Minnesota salary", 10], ["Where to train", "A Minnesota college, tech school or apprenticeship for this cluster", 6], ["Job outlook", "Is this cluster growing? Where are the jobs?", 6], ["Would you work in it?", "Each member: yes or no, and why", 8]];
+$("slides").innerHTML = SL.map(([t, h], i) => `<div class="goal"><b>Slide ${i + 1}: ${t}</b><div class="grid2"><div class="f"><label for="c${i}">${h}</label><textarea id="c${i}" rows="2"></textarea></div><div class="f"><label for="w${i}">Who presents it</label><input id="w${i}"></div></div></div>`).join("");
+function check() { const ch = SL.map(([t, , min], i) => [words($("c" + i).value) >= min && $("w" + i).value.trim(), `${t}: ${min}+ words and a presenter`]);
+  ch.push([/\$|\d{2},?\d{3}/.test([2, 3, 4].map(i => $("c" + i).value).join(" ")), "Salaries included for your careers"]);
+  $("chk").innerHTML = ch.map(([ok, l]) => `<li class="${ok ? "on" : "off"}">${l}</li>`).join(""); return ch; }
+document.querySelectorAll("#slides textarea, #slides input").forEach(x => x.oninput = check); check();
+let t0 = 0, iv = null, last = 0;
+$("start").onclick = () => { clearInterval(iv); t0 = Date.now(); iv = setInterval(() => { last = Math.floor((Date.now() - t0) / 1000); $("tm").textContent = Math.floor(last / 60) + ":" + String(last % 60).padStart(2, "0"); }, 250); };
+$("stop").onclick = () => { clearInterval(iv); const m = last / 60; $("tfb").innerHTML = `<div class="fb ${m >= 4 && m <= 6 ? "ok" : "no"}"><strong>${$("tm").textContent}</strong>${m < 4 ? "A little short. Add detail to your career slides." : m > 6 ? "A little long. Trim what you read off the slides." : "Right in the 4–6 minute range."}</div>`; };
+$("cp").onclick = e => { const ch = check(); copyRows([["Career Cluster Presentation Planner"], ["Name", nm.value], ["Cluster", $("cl").value], ["Group", $("gm").value], ...SL.map(([t], i) => ["Slide " + (i + 1) + ": " + t, ($("w" + i).value ? "[" + $("w" + i).value + "] " : "") + $("c" + i).value]),
+  ["Checklist", ch.filter(c => c[0]).length + " of " + ch.length], ["Practice run time", $("tm").textContent], ["Feedback", $("fbk").value]], e.target); };
+</script>
+</div>
+</body>
+</html>

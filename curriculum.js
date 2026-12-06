@@ -715,6 +715,30 @@ window.CURRICULUM = {
        "about": "Good, service or idea? B2C or B2B? Which marketing function? Plus a market share question.",
        "color": "coral",
        "icon": "palette"
+      },
+      {
+       "key": "act-mk-ad-builder.html",
+       "as": "asg",
+       "title": "Sports Ad Builder",
+       "type": "Simulation",
+       "url": "sims/mk-ad-builder.html",
+       "open": "view",
+       "day": "d2",
+       "about": "Design a print ad for a sports good, service or idea, then prove which one it is.",
+       "color": "coral",
+       "icon": "palette"
+      },
+      {
+       "key": "act-mk-market-share.html",
+       "as": "asg",
+       "title": "Market Share Showdown",
+       "type": "Simulation",
+       "url": "sims/mk-market-share.html",
+       "open": "view",
+       "day": "d5",
+       "about": "Run a new sports drink for 6 seasons: set price, promotion and place, and grow your market share without running out of money.",
+       "color": "coral",
+       "icon": "palette"
       }
      ],
      "place": [
@@ -848,6 +872,30 @@ window.CURRICULUM = {
        "open": "view",
        "day": "d6",
        "about": "Sort decisions into the 4 Ps, name the segmentation and positioning, then build a marketing mix for your own sports product.",
+       "color": "coral",
+       "icon": "palette"
+      },
+      {
+       "key": "act-mk-fan-persona.html",
+       "as": "asg",
+       "title": "Fan Persona Builder",
+       "type": "Simulation",
+       "url": "sims/mk-fan-persona.html",
+       "open": "view",
+       "day": "d4",
+       "about": "Build a loyal fan and a casual fan with demographics, psychographics and buying behavior, and get marketing ideas for each.",
+       "color": "coral",
+       "icon": "palette"
+      },
+      {
+       "key": "act-mk-positioning-map.html",
+       "as": "asg",
+       "title": "Positioning Map",
+       "type": "Simulation",
+       "url": "sims/mk-positioning-map.html",
+       "open": "view",
+       "day": "d5",
+       "about": "Place six brands on a positioning map, find the open gap, and position your own brand there.",
        "color": "coral",
        "icon": "palette"
       }
@@ -990,6 +1038,18 @@ window.CURRICULUM = {
        "open": "view",
        "day": "d5",
        "about": "Take three different customers through every step of a sale, from the approach to suggestion selling.",
+       "color": "coral",
+       "icon": "palette"
+      },
+      {
+       "key": "act-mk-objection-gym.html",
+       "as": "asg",
+       "title": "Objection Gym",
+       "type": "Simulation",
+       "url": "sims/mk-objection-gym.html",
+       "open": "view",
+       "day": "d4",
+       "about": "Name the objection type, put the 4 steps in order, and pick the best answer for 8 customer objections.",
        "color": "coral",
        "icon": "palette"
       }
@@ -1212,6 +1272,18 @@ window.CURRICULUM = {
        "open": "view",
        "day": "w2d4",
        "about": "Decide which work values matter most, see which careers match, and pick your top 3 to research.",
+       "color": "sky",
+       "icon": "globe"
+      },
+      {
+       "key": "act-cr-interest-profile.html",
+       "as": "asg",
+       "title": "Career Interest Profile",
+       "type": "Simulation",
+       "url": "sims/cr-interest-profile.html",
+       "open": "view",
+       "day": "w2d2",
+       "about": "Rate 30 activities and find your Holland code: the interest areas that point to careers worth exploring.",
        "color": "sky",
        "icon": "globe"
       }
@@ -1558,6 +1630,30 @@ window.CURRICULUM = {
        "about": "Match careers to clusters, find the clusters that fit what you enjoy, and reflect on your favorite.",
        "color": "sky",
        "icon": "globe"
+      },
+      {
+       "key": "act-cr-career-budget.html",
+       "as": "asg",
+       "title": "Can This Career Pay for My Life?",
+       "type": "Simulation",
+       "url": "sims/cr-career-budget.html",
+       "open": "view",
+       "day": "w3d2",
+       "about": "Pick a career or type the salary you researched, choose your Twin Cities lifestyle, and see if the paycheck covers it.",
+       "color": "sky",
+       "icon": "globe"
+      },
+      {
+       "key": "act-cr-cluster-planner.html",
+       "as": "asg",
+       "title": "Career Cluster Presentation Planner",
+       "type": "Simulation",
+       "url": "sims/cr-cluster-planner.html",
+       "open": "view",
+       "day": "w5d1",
+       "about": "Plan your group's slides, check every required part, and time a practice run.",
+       "color": "sky",
+       "icon": "globe"
       }
      ],
      "place": []
@@ -1685,6 +1781,30 @@ window.CURRICULUM = {
        "open": "view",
        "day": "w7d1",
        "about": "Sort required vs. preferred qualifications, pull the key facts from a posting, and spot scam job ads.",
+       "color": "sky",
+       "icon": "globe"
+      },
+      {
+       "key": "act-cr-email-fixer.html",
+       "as": "asg",
+       "title": "Professional Email Fixer",
+       "type": "Simulation",
+       "url": "sims/cr-email-fixer.html",
+       "open": "view",
+       "day": "w7d4",
+       "about": "Fix a bad email to an employer piece by piece, then write your own with a live checklist.",
+       "color": "sky",
+       "icon": "globe"
+      },
+      {
+       "key": "act-cr-online-presence.html",
+       "as": "asg",
+       "title": "Online Presence Check",
+       "type": "Simulation",
+       "url": "sims/cr-online-presence.html",
+       "open": "view",
+       "day": "w7d5",
+       "about": "Flag the posts that could cost Riley a job, then make a cleanup plan for your own accounts.",
        "color": "sky",
        "icon": "globe"
       }
