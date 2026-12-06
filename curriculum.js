@@ -724,7 +724,7 @@ window.CURRICULUM = {
        "url": "sims/mk-ad-builder.html",
        "open": "view",
        "day": "d2",
-       "about": "Design a print ad for a sports good, service or idea, then prove which one it is.",
+       "about": "Work like an ad agency: read a client brief, plan the strategy, write the copy and design a professional ad you can download.",
        "color": "coral",
        "icon": "palette"
       },

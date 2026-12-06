@@ -18,46 +18,340 @@ if(!t&&!p.length)location.replace("../");})();
 <a class="back" href="../">← Back to the class site</a>
 <div class="wrap">
   <h1>Sports Ad Builder</h1>
-  <p class="sub">Sports Marketing · Unit 1 · Good, idea or service?</p>
+  <p class="sub">Sports Marketing · Unit 1 · Make your own ad</p>
   <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
-  <p style="margin:0">Design a one-page print ad for a sports good, service or idea. Your ad updates as you build it. Then decide what kind of product it sells and prove it.</p></div>
-  <div class="card"><h2>Build your ad</h2>
-    <div class="f"><label>What are you selling?</label><div class="chips" id="kind"><button class="chip" data-k="Good">A good</button><button class="chip" data-k="Service">A service</button><button class="chip" data-k="Idea">An idea</button></div></div>
-    <div class="grid2"><div class="f"><label for="pn">Product, service or idea</label><input id="pn" placeholder="Frostbite Hockey Skates"></div><div class="f"><label for="sel">Who sells it?</label><input id="sel" placeholder="Northstar Sports"></div>
-    <div class="f"><label for="hl">Headline (short and bold)</label><input id="hl" maxlength="48" placeholder="Own the Ice."></div><div class="f"><label for="sl">Slogan</label><input id="sl" maxlength="70" placeholder="Lighter skates. Faster starts."></div>
-    <div class="f"><label for="bd">Body: 1–2 sentences on why someone should want it</label><textarea id="bd" rows="2"></textarea></div><div class="f"><label for="ca">Call to action: how do they buy it or act on it?</label><input id="ca" placeholder="Try them on at northstarsports.com"></div></div>
-    <div class="grid2"><div class="f"><label>Picture</label><div class="chips" id="pic"></div></div><div class="f"><label>Colors</label><div class="chips" id="col"></div></div></div>
+  <p style="margin:0">Your agency has a client. Work through the brief, plan the strategy, write the copy and design a professional ad. Your ad updates on the right as you go, and your work saves on this device so you can come back to it.</p></div>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Anton&family=Montserrat:wght@800;900&family=Playfair+Display:wght@800;900&family=Inter:wght@400;600;800&display=swap">
+  <style>
+  .wrap{max-width:1260px}
+  .ws{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:20px;align-items:start}
+  .pv{position:sticky;top:58px}
+  .pv svg{width:auto;max-width:100%;height:auto;max-height:calc(100vh - 190px);display:block;margin:0 auto;border-radius:6px;box-shadow:0 10px 30px rgba(15,42,68,.25);background:#fff}
+  .steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+  .steps a{flex:1;min-width:110px;text-decoration:none;color:var(--mute);font-weight:700;font-size:13px;border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+  .steps a b{display:block;color:var(--ink);font-size:15px}
+  .brief{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+  .bcard{border:2px solid var(--line);border-radius:14px;padding:14px;background:#fff;text-align:left;font:inherit;cursor:pointer;color:inherit}
+  .bcard.on{border-color:var(--hot);background:var(--pink2)}
+  .bcard b{display:block;font-size:17px}.bcard span{font-size:13px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  .facts{margin:8px 0 0;padding-left:20px}.facts li{margin:3px 0}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .tile{border:2px solid var(--line);border-radius:12px;padding:10px;background:#fff;font:inherit;text-align:left;cursor:pointer;color:inherit}
+  .tile.on{border-color:var(--hot);box-shadow:0 0 0 3px rgba(15,118,110,.15)}
+  .tile b{display:block;font-size:15px}.tile small{color:var(--mute);font-size:13px;line-height:1.35;display:block;margin-top:2px}
+  .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .thumbs button{border:2px solid var(--line);border-radius:10px;padding:4px;background:#fff;cursor:pointer;font:inherit;font-size:12px;font-weight:700;color:var(--mute)}
+  .thumbs button.on{border-color:var(--hot);color:var(--ink)}
+  .thumbs svg{width:100%;height:auto;display:block;border-radius:4px;margin-bottom:3px}
+  .sw{display:inline-flex;gap:2px;margin-right:6px;vertical-align:-3px}.sw i{width:12px;height:16px;border-radius:3px;display:inline-block;border:1px solid rgba(0,0,0,.12)}
+  .coach{font-size:13px;margin:4px 0 0;color:var(--mute)}.coach .ok{color:var(--green);font-weight:700}.coach .no{color:#b45309;font-weight:700}
+  .cnt{float:right;font-weight:600;color:var(--mute);font-size:13px}
+  .aida{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+  .aida div{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+  .aida b{display:block;font-size:22px;color:var(--ink)}.aida span{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase}
+  .aida i{display:block;height:6px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}.aida i u{display:block;height:100%;background:var(--hot)}
+  .tipbox{background:var(--pink2);border-radius:10px;padding:10px 12px;font-size:14px;margin:6px 0 10px}
+  @media (max-width:980px){.ws{grid-template-columns:1fr}.pv{position:static}.thumbs{grid-template-columns:repeat(2,1fr)}}
+  </style>
+  <div class="steps"><a href="#s1"><span>Step 1</span><b>The brief</b></a><a href="#s2"><span>Step 2</span><b>Strategy</b></a><a href="#s3"><span>Step 3</span><b>Copy</b></a><a href="#s4"><span>Step 4</span><b>Design</b></a><a href="#s5"><span>Step 5</span><b>Review</b></a></div>
+  <div class="ws"><div>
+
+  <div class="card" id="s1"><h2>Step 1: Pick your client</h2><p class="note">Your agency just landed a client. Read the brief: it tells you what you're selling, who to reach and what the client wants.</p>
+    <div class="brief" id="briefs"></div><div id="briefOut" style="margin-top:12px"></div></div>
+
+  <div class="card" id="s2"><h2>Step 2: Strategy</h2>
+    <div class="f"><label>Is this client selling a good, a service or an idea?</label><div class="chips" id="kindPick"><button class="chip" data-v="Good">Good</button><button class="chip" data-v="Service">Service</button><button class="chip" data-v="Idea">Idea</button></div><div class="coach" id="kindCoach"></div></div>
+    <div class="f"><label for="kindWhy">How do you know?</label><input data-bind="kindWhy" id="kindWhy" placeholder="You can touch it, so it's a good."></div>
+    <div class="f"><label for="cc">Customer vs. consumer: who buys it, and who uses it?</label><input data-bind="cc" id="cc" placeholder="Parents buy the camp (customers); kids go to it (consumers)."></div>
+    <h3 style="margin:14px 0 4px">Target market</h3><p class="note" style="margin:0 0 6px">Describe your target using all four ways to segment a market.</p>
+    <div class="grid2"><div class="f"><label for="sd">Demographics (age, gender, income…)</label><input data-bind="sd" id="sd"></div><div class="f"><label for="sg">Geographics (where they live)</label><input data-bind="sg" id="sg"></div>
+      <div class="f"><label for="sp">Psychographics (interests, values, lifestyle)</label><input data-bind="sp" id="sp"></div><div class="f"><label for="sb">Behavior (how and where they buy)</label><input data-bind="sb" id="sb"></div></div>
+    <h3 style="margin:14px 0 4px">Ad appeal</h3><p class="note" style="margin:0 0 6px">The reason your ad gives people to care. Pick the one that fits your target best.</p>
+    <div class="tiles" id="appeals"></div>
+    <div class="f"><label for="appealWhy">Why does that appeal fit your target market?</label><input data-bind="appealWhy" id="appealWhy"></div>
+    <h3 style="margin:14px 0 4px">Feature → benefit</h3><p class="note" style="margin:0 0 6px">People buy what a product does for them. Pick a feature from the brief and turn it into a benefit.</p>
+    <div class="f"><label for="feat">Feature</label><select id="feat"></select></div>
+    <div class="f"><label for="ben">…which means… (the benefit)</label><input data-bind="benefit" id="ben" placeholder="you stay upright on muddy hills and run faster"></div>
   </div>
-  <div class="card"><h2>Your ad</h2><div id="ad" style="border-radius:14px;padding:36px 28px;text-align:center;min-height:360px;display:flex;flex-direction:column;justify-content:center;gap:10px"></div><ul class="check" id="chk"></ul></div>
-  <div class="card"><h2>Prove it</h2><div class="f"><label for="why">In 2–3 sentences: is your ad selling a good, a service or an idea? How do you know?</label><textarea id="why" rows="3"></textarea></div>
-  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+
+  <div class="card" id="s3"><h2>Step 3: Write the copy</h2>
+    <div class="tipbox"><b>Headline formulas that work:</b> a bold claim (<i>Own the Ice.</i>) · a question (<i>Ready for Mud Season?</i>) · a command (<i>Put the Phone Down. Pick a Game Up.</i>) · a number (<i>9 Ounces. Zero Slips.</i>)</div>
+    <div class="f"><label for="head">Headline: grabs Attention <span class="cnt" id="c_head"></span></label><input data-bind="head" id="head" maxlength="60"><div class="coach" id="k_head"></div></div>
+    <div class="f"><label for="sub">Subhead: builds Interest <span class="cnt" id="c_sub"></span></label><input data-bind="sub" id="sub" maxlength="110"><div class="coach" id="k_sub"></div></div>
+    <div class="f"><label for="body">Body copy: creates Desire with your benefit <span class="cnt" id="c_body"></span></label><textarea data-bind="body" id="body" rows="3" maxlength="320"></textarea><div class="coach" id="k_body"></div></div>
+    <div class="f"><label>Proof points: 3 short facts that back it up (4 words or fewer each)</label><div class="grid2" style="grid-template-columns:repeat(3,1fr)"><input data-bind="p0" maxlength="28" aria-label="Proof point 1"><input data-bind="p1" maxlength="28" aria-label="Proof point 2"><input data-bind="p2" maxlength="28" aria-label="Proof point 3"></div><div class="coach" id="k_proof"></div></div>
+    <div class="grid2"><div class="f"><label for="cta">Call to Action <span class="cnt" id="c_cta"></span></label><input data-bind="cta" id="cta" maxlength="40" placeholder="Try them on at Northstar"><div class="coach" id="k_cta"></div></div>
+      <div class="f"><label for="badge">Offer badge (optional)</label><input data-bind="badge" id="badge" maxlength="24" placeholder="$129 or Early bird $210"><div class="coach" id="k_badge"></div></div>
+      <div class="f"><label for="tag">Tagline (your brand's slogan) <span class="cnt" id="c_tag"></span></label><input data-bind="tag" id="tag" maxlength="40"><div class="coach" id="k_tag"></div></div>
+      <div class="f"><label for="brand">Brand name on the ad</label><input data-bind="brand" id="brand" maxlength="30"></div></div>
   </div>
+
+  <div class="card" id="s4"><h2>Step 4: Design</h2>
+    <div class="f"><label>Format</label><div class="chips" id="fmt"><button class="chip" data-v="post">Instagram post (4:5)</button><button class="chip" data-v="poster">Print poster (8.5×11)</button></div></div>
+    <div class="f"><label>Layout</label><div class="thumbs" id="tpls"></div></div>
+    <div class="f"><label>Colors</label><div class="chips" id="pals"></div></div>
+    <div class="f"><label>Type style</label><div class="chips" id="fonts"></div></div>
+    <div class="f"><label>Visual</label><div class="chips" id="arts"></div>
+      <div class="row" style="margin-top:6px"><label class="btn small ghost" style="cursor:pointer">Upload your own photo<input type="file" id="up" accept="image/*" hidden></label><button class="btn small ghost" id="noPhoto" hidden>Remove photo</button></div>
+      <p class="note" style="margin:4px 0 0">Your photo stays on this device. Use one you took or have permission to use.</p></div>
+  </div>
+
+  <div class="card" id="s5"><h2>Step 5: Review</h2>
+    <p class="note">AIDA checks that your ad does all four jobs. Fix anything under 100%, then answer the questions.</p>
+    <div class="aida" id="aida2"></div>
+    <div class="f" style="margin-top:12px"><label for="r1">How does your ad speak to your target market? Point to specific words or design choices.</label><textarea data-bind="r1" id="r1" rows="2"></textarea></div>
+    <div class="f"><label for="r2">If you could run this ad in one place, where would it go (Instagram, a gym, a stadium, a bus stop…) and why?</label><textarea data-bind="r2" id="r2" rows="2"></textarea></div>
+    <div class="row"><button class="btn dark" id="dl">Download my ad (PNG)</button><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+    <p class="note">Turn in both: upload the PNG and paste your results in Google Classroom.</p>
+  </div>
+
+  </div><div class="pv"><div id="ad" class="notranslate"></div><div class="aida" id="aida"></div></div></div>
+
 <script src="mm.js"></script>
 <script src="pick.js"></script>
 <script>
 const nm = nameSetup();
-const PICS = ["🏒", "⚽", "🏀", "🏈", "⚾", "🎾", "🏐", "⛸️", "🏃", "🚴", "🏋️", "🧢", "👟", "🥤", "🏟️", "🎟️", "🤝", "💪", "🧠", "🌎"];
-const COLS = [["Navy", "#0f2a44", "#fff", "#f4b400"], ["Teal", "#0f766e", "#fff", "#ffe08a"], ["Red", "#b91c1c", "#fff", "#fde68a"], ["Gold", "#f4b400", "#111827", "#0f2a44"], ["Black", "#111827", "#fff", "#38bdf8"], ["White", "#ffffff", "#0f2a44", "#0f766e"]];
-let kind = "", pic = "🏒", col = COLS[0];
-$("pic").innerHTML = PICS.map(p => `<button class="chip" style="font-size:22px;padding:4px 10px" data-p="${p}">${p}</button>`).join("");
-$("col").innerHTML = COLS.map((c, i) => `<button class="chip" data-c="${i}"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${c[1]};border:1px solid #999;vertical-align:-2px"></span> ${c[0]}</button>`).join("");
-const on = (box, b) => box.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b));
-$("kind").onclick = e => { const b = e.target.closest(".chip"); if (b) { kind = b.dataset.k; on($("kind"), b); draw(); } };
-$("pic").onclick = e => { const b = e.target.closest(".chip"); if (b) { pic = b.dataset.p; on($("pic"), b); draw(); } };
-$("col").onclick = e => { const b = e.target.closest(".chip"); if (b) { col = COLS[+b.dataset.c]; on($("col"), b); draw(); } };
-const v = id => $(id).value.trim();
-function draw() {
-  const a = $("ad"); a.style.background = col[1]; a.style.color = col[2]; a.style.border = col[0] === "White" ? "2px solid #d6dde6" : "0";
-  a.innerHTML = `<div style="font-size:72px;line-height:1">${pic}</div><div style="font-size:clamp(28px,5vw,44px);font-weight:900;letter-spacing:-.02em">${esc(v("hl") || "Your headline")}</div>
-    <div style="font-size:19px;font-weight:700;color:${col[3]}">${esc(v("sl") || "Your slogan")}</div><div style="max-width:520px;margin:0 auto;font-size:16px;opacity:.95">${esc(v("bd"))}</div>
-    <div style="margin-top:6px;display:inline-block;align-self:center;background:${col[3]};color:${col[1]};font-weight:800;padding:10px 18px;border-radius:99px">${esc(v("ca") || "Your call to action")}</div>
-    <div style="font-size:13px;opacity:.8;margin-top:4px">${esc(v("pn"))}${v("sel") ? " · " + esc(v("sel")) : ""}</div>`;
-  const ch = [[!!kind, "You picked good, service or idea"], [v("hl").length > 2 && v("hl").split(/\s+/).length <= 7, "Headline is short (7 words or fewer)"], [!!v("sl"), "Has a slogan"], [!!v("sel"), "Says who sells it"], [v("ca").length > 5, "Tells people how to buy or act"]];
-  $("chk").innerHTML = ch.map(([ok, t]) => `<li class="${ok ? "on" : "off"}">${t}</li>`).join(""); return ch;
+const KEY = "mk-ad-builder-v2";
+const BRIEFS = {
+ shoe: { client: "Velocity", product: "Velocity Trail X running shoes", kind: "Good", price: "$129", art: "stopwatch",
+   target: "High school cross-country runners, ages 14–18, in Minnesota", goal: "Launch the shoe before the fall cross-country season.",
+   facts: ["Deep lugs that grip wet grass and mud", "Weighs only 9 ounces", "Waterproof upper", "Free gait fitting at Northstar Sports"] },
+ camp: { client: "North Metro Youth Hockey", product: "Summer Skills Camp", kind: "Service", price: "$250 a week ($210 early bird)", art: "hockey",
+   target: "Parents of hockey players ages 8–14 in the north metro", goal: "Fill all 120 camp spots by May 1.",
+   facts: ["Coached by former college players", "4 skill levels, beginner to elite", "Early-bird price before April 1", "Every camper gets video of their skating"] },
+ idea: { client: "Minnesota Youth Sports Alliance", product: "Unplug & Play pledge", kind: "Idea", price: "Free", art: "heart",
+   target: "Teens 13–17 who spend hours a day on screens", goal: "Get 1,000 teens to pledge 60 active minutes a day.",
+   facts: ["Fewer than 1 in 4 teens get 60 active minutes a day", "Being active lowers stress", "Takes 30 seconds to pledge online", "Every pledge enters a drawing for Twins tickets"] },
+ own: { client: "", product: "", kind: "", price: "", art: "basketball", target: "", goal: "", facts: ["", "", "", ""] } };
+const APPEALS = [["Pride", "Emotional", "Be the best, earn respect"], ["Belonging", "Emotional", "Be part of the team or the crowd"], ["Excitement", "Emotional", "Speed, thrills, game-day energy"],
+ ["FOMO", "Emotional", "Don't miss out: limited time or spots"], ["Humor", "Emotional", "Make them laugh and remember you"], ["Health", "Rational", "Feel better, stay safe"],
+ ["Quality", "Rational", "Built better, lasts longer"], ["Value", "Rational", "Great price for what you get"], ["Convenience", "Rational", "Easy, fast, close by"]];
+const PALS = [{ n: "Midnight Volt", bg: "#0b1d3a", ink: "#ffffff", sub: "#b9c7dc", acc: "#c6ff00", accInk: "#0b1d3a" }, { n: "Crimson Rush", bg: "#8e0f1c", ink: "#ffffff", sub: "#f3cdd1", acc: "#ffd166", accInk: "#3a0a10" },
+ { n: "Blackout Blaze", bg: "#0d0d0d", ink: "#ffffff", sub: "#bdbdbd", acc: "#ff5a1f", accInk: "#ffffff" }, { n: "Turf", bg: "#0b3d2e", ink: "#f7f5ef", sub: "#bfd8cc", acc: "#ffb703", accInk: "#0b3d2e" },
+ { n: "Ice Rink", bg: "#eaf4fb", ink: "#0a2540", sub: "#4a6580", acc: "#0077b6", accInk: "#ffffff", light: 1 }, { n: "Clean Court", bg: "#ffffff", ink: "#111827", sub: "#4b5563", acc: "#e11d48", accInk: "#ffffff", light: 1 }];
+const FONTS = { sport: { n: "Sport", h: "'Bebas Neue','Arial Narrow',Impact,sans-serif", hw: 400, up: 1, ls: .02 }, modern: { n: "Modern", h: "Montserrat,Arial,sans-serif", hw: 900, up: 1, ls: -.01 },
+  classic: { n: "Classic", h: "'Playfair Display',Georgia,serif", hw: 900, up: 0, ls: 0 } };
+const BODYF = "Inter,Arial,sans-serif";
+const TPLS = [["hero", "Hero"], ["split", "Split"], ["bold", "Bold type"], ["center", "Spotlight"]];
+const ARTS = ["auto", "basketball", "soccer", "football", "baseball", "volleyball", "hockey", "stopwatch", "trophy", "bolt", "heart", "megaphone"];
+
+const D0 = { brief: "shoe", own: JSON.parse(JSON.stringify(BRIEFS.own)), kind: "", kindWhy: "", cc: "", sd: "", sg: "", sp: "", sb: "", appeal: "", appealWhy: "", feat: 0, benefit: "",
+  head: "", sub: "", body: "", p0: "", p1: "", p2: "", cta: "", badge: "", tag: "", brand: "", fmt: "post", tpl: "hero", pal: 0, font: "sport", art: "auto", photo: "", r1: "", r2: "" };
+let S; try { S = Object.assign({}, D0, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { S = Object.assign({}, D0); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { try { const c = Object.assign({}, S, { photo: "" }); localStorage.setItem(KEY, JSON.stringify(c)); } catch (e2) {} } };
+const B = () => S.brief === "own" ? S.own : BRIEFS[S.brief];
+
+/* ---------- Step 1 ---------- */
+function briefs() {
+  $("briefs").innerHTML = [["shoe", "A good", "Velocity Trail X shoes"], ["camp", "A service", "Youth hockey summer camp"], ["idea", "An idea", "Unplug & Play campaign"], ["own", "Your choice", "Make your own client"]]
+    .map(([k, t, n]) => `<button class="bcard ${S.brief === k ? "on" : ""}" data-k="${k}"><span>${k === "own" ? "Your choice" : "Client"}</span><b>${n}</b></button>`).join("");
+  const b = B();
+  $("briefOut").innerHTML = S.brief === "own" ? `<div class="grid2">${[["client", "Client"], ["product", "Product, service or idea"], ["price", "Price or offer"], ["target", "Target market"], ["goal", "Client's goal"]].map(([k, l]) =>
+      `<div class="f"><label for="o_${k}">${l}</label><input id="o_${k}" data-own="${k}" value="${esc(b[k] || "")}"></div>`).join("")}</div>
+      <div class="f"><label>Four facts or features</label><div class="grid2">${b.facts.map((f, i) => `<input data-own="facts" data-i="${i}" value="${esc(f)}" aria-label="Fact ${i + 1}">`).join("")}</div></div>`
+    : `<div class="scene" style="white-space:normal"><b>Client:</b> ${esc(b.client)}<br><b>Selling:</b> ${esc(b.product)} · ${esc(b.price)}<br><b>Target:</b> ${esc(b.target)}<br><b>Goal:</b> ${esc(b.goal)}
+       <ul class="facts">${b.facts.map(f => `<li>${esc(f)}</li>`).join("")}</ul></div>`;
+  $("feat").innerHTML = b.facts.map((f, i) => `<option value="${i}" ${+S.feat === i ? "selected" : ""}>${esc(f || "Fact " + (i + 1))}</option>`).join("");
 }
-document.querySelectorAll("input, textarea").forEach(i => i.addEventListener("input", draw)); draw();
-$("cp").onclick = e => { const ch = draw(); copyRows([["Sports Ad Builder"], ["Name", nm.value], ["Selling a", kind], ["Product", v("pn")], ["Seller", v("sel")], ["Headline", v("hl")], ["Slogan", v("sl")], ["Body", v("bd")], ["Call to action", v("ca")],
-  ["Ad checklist", ch.filter(c => c[0]).length + " of 5"], ["How I know it's a " + (kind || "good, service or idea").toLowerCase(), $("why").value]], e.target); };
+$("briefs").onclick = e => { const b = e.target.closest(".bcard"); if (!b) return; S.brief = b.dataset.k; if (!S.brand) S.brand = ""; briefs(); update(); };
+$("briefOut").oninput = e => { const t = e.target; if (!t.dataset.own) return; if (t.dataset.own === "facts") S.own.facts[+t.dataset.i] = t.value; else S.own[t.dataset.own] = t.value;
+  if (t.dataset.own === "facts") $("feat").options[+t.dataset.i].textContent = t.value || "Fact " + (+t.dataset.i + 1); update(); };
+
+/* ---------- Step 2 & 3 bindings ---------- */
+document.querySelectorAll("[data-bind]").forEach(el => { el.value = S[el.dataset.bind] || ""; el.addEventListener("input", () => { S[el.dataset.bind] = el.value; update(); }); });
+$("feat").onchange = () => { S.feat = +$("feat").value; update(); };
+function chips(id, val, set) { const box = $(id); box.querySelectorAll(".chip,.tile").forEach(x => x.classList.toggle("on", x.dataset.v === String(val)));
+  box.onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return; set(b.dataset.v); box.querySelectorAll("[data-v]").forEach(x => x.classList.toggle("on", x === b)); update(); }; }
+$("appeals").innerHTML = APPEALS.map(([n, t, d]) => `<button class="tile" data-v="${n}"><b>${n}</b><small>${t} · ${d}</small></button>`).join("");
+$("pals").innerHTML = PALS.map((p, i) => `<button class="chip" data-v="${i}"><span class="sw"><i style="background:${p.bg}"></i><i style="background:${p.acc}"></i></span>${p.n}</button>`).join("");
+$("fonts").innerHTML = Object.entries(FONTS).map(([k, f]) => `<button class="chip" data-v="${k}" style="font-family:${f.h};font-weight:${f.hw};${f.up ? "text-transform:uppercase;" : ""}font-size:17px">${f.n}</button>`).join("");
+$("arts").innerHTML = ARTS.map(a => `<button class="chip" data-v="${a}" style="padding:4px 8px">${a === "auto" ? "Match the brief" : `<svg viewBox="0 0 200 200" width="30" height="30" aria-label="${a}">${icon(a, { ink: "#0f2a44", acc: "#0f766e", accInk: "#ffffff" })}</svg>`}</button>`).join("");
+chips("kindPick", S.kind, v => S.kind = v); chips("appeals", S.appeal, v => S.appeal = v); chips("fmt", S.fmt, v => S.fmt = v);
+chips("pals", S.pal, v => S.pal = +v); chips("fonts", S.font, v => S.font = v); chips("arts", S.art, v => S.art = v);
+$("up").onchange = () => { const f = $("up").files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => {
+  const c = document.createElement("canvas"), k = Math.min(1, 1400 / Math.max(img.width, img.height)); c.width = img.width * k; c.height = img.height * k; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  S.photo = c.toDataURL("image/jpeg", .85); update(); }; img.src = r.result; }; r.readAsDataURL(f); };
+$("noPhoto").onclick = () => { S.photo = ""; $("up").value = ""; update(); };
+
+/* ---------- Text measuring ---------- */
+const mctx = document.createElement("canvas").getContext("2d");
+function wrap(text, font, size, weight, maxW, ls) { mctx.font = `${weight} ${size}px ${font}`; const sp = (ls || 0) * size;
+  const w = s => mctx.measureText(s).width + sp * s.length; const lines = []; let cur = "";
+  for (const word of String(text).split(/\s+/).filter(Boolean)) { const t = cur ? cur + " " + word : word; if (w(t) <= maxW || !cur) cur = t; else { lines.push(cur); cur = word; } }
+  if (cur) lines.push(cur); return { lines, wide: Math.max(0, ...lines.map(w)) }; }
+function fit(text, font, weight, maxW, maxLines, big, small, ls, maxH, lh) { let size = big, r;   // biggest size that fits; never drops words
+  while (size > small) { r = wrap(text, font, size, weight, maxW, ls);
+    if (r.lines.length <= maxLines && r.wide <= maxW && (!maxH || r.lines.length * size * (lh || 1) <= maxH)) return { size, lines: r.lines }; size *= .95; }
+  r = wrap(text, font, small, weight, maxW, ls); return { size: small, lines: r.lines }; }
+const X = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function T(lines, x, y, size, lh, font, weight, fill, anchor, ls, extra) { // y = baseline of first line
+  return `<text x="${x}" y="${y}" font-family="${X(font)}" font-size="${size.toFixed(1)}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor || "start"}" letter-spacing="${((ls || 0) * size).toFixed(2)}" ${extra || ""}>` +
+    lines.map((l, i) => `<tspan x="${x}" dy="${i ? (size * lh).toFixed(1) : 0}">${X(l)}</tspan>`).join("") + `</text>`; }
+
+/* ---------- Sports graphics (drawn in a 200×200 box) ---------- */
+function icon(a, P) { const k = P.ink, ac = P.acc;
+  switch (a) {
+  case "basketball": return `<circle cx="100" cy="100" r="88" fill="#e8772e" stroke="#3b1d0e" stroke-width="5"/><path d="M100 12v176M12 100h176M38 38c30 22 30 102 0 124M162 38c-30 22-30 102 0 124" fill="none" stroke="#3b1d0e" stroke-width="5"/>`;
+  case "soccer": return `<circle cx="100" cy="100" r="88" fill="#fff" stroke="#111" stroke-width="5"/><path d="M100 62l36 26-14 42h-44l-14-42z" fill="#111"/><path d="M100 62V14M136 88l44-14M122 130l28 38M78 130l-28 38M64 88L20 74" stroke="#111" stroke-width="5"/><path d="M84 14l16-2 16 2M180 60l6 16-2 16M158 172l-14 10-16 2M72 184l-16-2-14-10M14 92l-2-16 6-16" stroke="#111" stroke-width="8" fill="none"/>`;
+  case "football": return `<g transform="rotate(-35 100 100)"><ellipse cx="100" cy="100" rx="92" ry="56" fill="#7a3b16" stroke="#3b1d0e" stroke-width="5"/><path d="M34 76c8 10 8 38 0 48M166 76c-8 10-8 38 0 48" stroke="#fff" stroke-width="6" fill="none"/><path d="M66 100h68" stroke="#fff" stroke-width="6"/><path d="M76 90v20M88 90v20M100 90v20M112 90v20M124 90v20" stroke="#fff" stroke-width="5"/></g>`;
+  case "baseball": return `<circle cx="100" cy="100" r="88" fill="#fff" stroke="#cbd5e1" stroke-width="5"/><path d="M44 30c26 30 26 110 0 140M156 30c-26 30-26 110 0 140" fill="none" stroke="#d62828" stroke-width="5"/><path d="M48 50l12-6M54 72l13-3M56 96h13M54 120l13 3M48 142l12 6M152 50l-12-6M146 72l-13-3M144 96h-13M146 120l-13 3M152 142l-12 6" stroke="#d62828" stroke-width="4"/>`;
+  case "volleyball": return `<circle cx="100" cy="100" r="88" fill="#fff" stroke="#1e3a8a" stroke-width="5"/><path d="M100 100c0-40 20-70 60-80M100 100c-36 18-72 16-96 -6M100 100c34 20 52 52 46 84" fill="none" stroke="#1e3a8a" stroke-width="6"/><path d="M100 12c-30 20-40 60-30 90M18 130c34 6 70-8 94-30M150 168c-10-34-40-60-80-66" fill="none" stroke="#facc15" stroke-width="10" opacity=".9"/>`;
+  case "hockey": return `<path d="M60 20l20 120c3 16 14 22 30 22h50v-20h-44c-6 0-9-3-10-8L88 18z" fill="${ac}"/><path d="M140 20l-20 120c-3 16-14 22-30 22H40v-20h44c6 0 9-3 10-8L112 18z" fill="${k}" opacity=".85"/><ellipse cx="100" cy="176" rx="40" ry="12" fill="#111"/><rect x="60" y="160" width="80" height="16" fill="#111"/><ellipse cx="100" cy="160" rx="40" ry="12" fill="#333"/>`;
+  case "stopwatch": return `<circle cx="100" cy="112" r="76" fill="none" stroke="${k}" stroke-width="12"/><rect x="86" y="14" width="28" height="20" rx="4" fill="${ac}"/><rect x="94" y="30" width="12" height="10" fill="${k}"/><path d="M100 112V64" stroke="${ac}" stroke-width="12" stroke-linecap="round"/><circle cx="100" cy="112" r="10" fill="${ac}"/><path d="M100 48v10M164 112h-10M100 176v-10M36 112h10" stroke="${k}" stroke-width="8"/>`;
+  case "trophy": return `<path d="M56 24h88v48c0 30-20 52-44 52s-44-22-44-52z" fill="${ac}"/><path d="M56 38H28c0 30 14 46 32 48M144 38h28c0 30-14 46-32 48" fill="none" stroke="${ac}" stroke-width="10"/><rect x="88" y="122" width="24" height="30" fill="${ac}"/><rect x="58" y="152" width="84" height="26" rx="4" fill="${k}"/>`;
+  case "bolt": return `<path d="M118 8L36 116h56l-14 76 86-112h-58z" fill="${ac}"/>`;
+  case "heart": return `<path d="M100 176S20 124 20 70c0-28 20-46 44-46 18 0 30 10 36 22 6-12 18-22 36-22 24 0 44 18 44 46 0 54-80 106-80 106z" fill="${ac}"/><path d="M58 92h22l10-20 16 40 10-20h26" fill="none" stroke="${P.accInk}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`;
+  case "megaphone": return `<path d="M30 80h30l90-46v132L60 120H30z" fill="${ac}"/><path d="M60 120l12 52h24l-10-46" fill="${k}"/><path d="M164 76c12 8 12 40 0 48" stroke="${k}" stroke-width="8" fill="none" stroke-linecap="round"/>`;
+  } return ""; }
+
+/* ---------- The ad ---------- */
+function content() { const b = B(), ph = (v, d) => v ? [v, 1] : [d, .42];
+  return { head: ph(S.head, "Your Headline Here"), sub: ph(S.sub, "Your subhead pulls them in with one more reason to care."), body: ph(S.body, "Your body copy turns a feature into a benefit your target market wants."),
+    cta: ph(S.cta, "Your call to action"), tag: ph(S.tag, "Your tagline"), brand: ph(S.brand || b.client, "BRAND"), badge: S.badge, proof: [S.p0, S.p1, S.p2].filter(x => x && x.trim()) }; }
+function render(tpl, s) {
+  const W = s.fmt === "poster" ? 1275 : 1080, H = s.fmt === "poster" ? 1650 : 1350, P = PALS[+s.pal] || PALS[0], F = FONTS[s.font] || FONTS.sport, c = content();
+  const pad = W * .075, up = t => F.up ? t.toUpperCase() : t, art = s.art === "auto" ? B().art : s.art;
+  let o = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".45" stop-color="#000" stop-opacity=".15"/><stop offset="1" stop-color="#000" stop-opacity=".88"/></linearGradient>
+    <linearGradient id="fadeBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.bg}" stop-opacity="0"/><stop offset=".5" stop-color="${P.bg}" stop-opacity=".7"/><stop offset="1" stop-color="${P.bg}" stop-opacity="1"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="${P.acc}" stop-opacity=".45"/><stop offset="1" stop-color="${P.acc}" stop-opacity="0"/></radialGradient></defs>
+    <rect width="${W}" height="${H}" fill="${P.bg}"/>`;
+  const photoOn = !!s.photo, onPhoto = photoOn && tpl === "hero";
+  const ink = onPhoto ? "#ffffff" : P.ink, sub = onPhoto ? "#e5e7eb" : P.sub;
+  const brand = (x, y, anchor, col) => `<rect x="${anchor === "middle" ? x - W * .03 : x}" y="${y - W * .028}" width="${W * .06}" height="${W * .009}" fill="${P.acc}"/>` +
+    T([c.brand[0].toUpperCase()], x, y + W * .012, W * .026, 1, BODYF, 800, col || ink, anchor, .22, `opacity="${c.brand[1]}"`);
+  const pill = (x, y, maxW, anchor) => { let f = fit(c.cta[0] + "  →", BODYF, 800, maxW - W * .08, 1, W * .036, W * .026);
+    if (wrap(f.lines.join(" "), BODYF, f.size, 800, 9999).wide > maxW - W * .08) f = fit(c.cta[0] + "  →", BODYF, 800, maxW - W * .08, 2, W * .032, W * .02);
+    const n = f.lines.length, tw = Math.min(maxW, Math.max(...f.lines.map(l => wrap(l, BODYF, f.size, 800, 9999).wide)) + W * .08), hh = f.size * (n === 1 ? 2.1 : 3.3), x0 = anchor === "middle" ? x - tw / 2 : x;
+    return { svg: `<rect x="${x0}" y="${y}" width="${tw}" height="${hh}" rx="${n === 1 ? hh / 2 : W * .03}" fill="${P.acc}"/>` + T(f.lines, x0 + tw / 2, y + hh / 2 + f.size * .36 - (n - 1) * f.size * .6, f.size, 1.2, BODYF, 800, P.accInk, "middle", 0, `opacity="${c.cta[1]}"`), h: hh }; };
+  const badgeC = (cx, cy, r) => { if (!c.badge) return ""; const f = fit(c.badge.toUpperCase(), BODYF, 800, r * 1.45, 3, r * .42, r * .2);
+    const h = f.lines.length * f.size * 1.05; return `<g transform="rotate(-10 ${cx} ${cy})"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${P.acc}"/><circle cx="${cx}" cy="${cy}" r="${r * .88}" fill="none" stroke="${P.accInk}" stroke-width="${r * .03}" stroke-dasharray="${r * .06} ${r * .05}" opacity=".5"/>` +
+      T(f.lines, cx, cy - h / 2 + f.size * .82, f.size, 1.05, BODYF, 800, P.accInk, "middle") + `</g>`; };
+  const artIn = (x, y, w, h, clip, onAcc) => { if (photoOn) return `<clipPath id="c${tpl}">${clip}</clipPath><image href="${s.photo}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#c${tpl})"/>`;
+    const sz = Math.min(w, h) * .72; const PP = onAcc ? { ink: P.bg, acc: P.bg, accInk: P.acc } : P;
+    return (onAcc ? "" : `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="${Math.min(w, h) * .55}" fill="url(#glow)"/>`) + `<g transform="translate(${x + (w - sz) / 2} ${y + (h - sz) / 2}) scale(${sz / 200})">${icon(art, PP)}</g>`; };
+  const stripes = (x, y, n, len, col, op) => Array.from({ length: n }, (_, i) => `<path d="M${x + i * len * .22} ${y}l${len * .14} 0l${-len * .5} ${len}l${-len * .14} 0z" fill="${col}" opacity="${op}"/>`).join("");
+
+  if (tpl === "hero") {
+    if (photoOn) o += `<image href="${s.photo}" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/><rect width="${W}" height="${H}" fill="url(#fade)"/>`;
+    else o += stripes(W * .55, -H * .05, 5, H * .55, P.acc, .08) + artIn(W * .3, H * .07, W * .62, H * .36) + `<rect y="${H * .4}" width="${W}" height="${H * .6}" fill="url(#fadeBg)"/>`;
+    o += brand(pad, pad * .9, "start") + badgeC(W - pad - W * .11, pad + W * .11, W * .115);
+    const tg = fit(c.tag[0], BODYF, 600, W - 2 * pad, 1, W * .028, W * .02), ty = H - pad * .75;
+    const pl = pill(pad, 0, W * .8, "start"), py = ty - tg.size * 2.2 - pl.h;
+    const sb = fit(c.sub[0], BODYF, 600, W - 2 * pad, 3, W * .042, W * .028), sbH = sb.lines.length * sb.size * 1.3, sy = py - W * .045 - sbH;
+    const room = sy - W * .03 - (photoOn ? H * .22 : H * .4);
+    const hd = fit(up(c.head[0]), F.h, F.hw, W - 2 * pad, 3, W * (F.up && F.hw === 400 ? .2 : .13), W * .055, F.ls, room, .98), hdH = hd.lines.length * hd.size * .98;
+    const hy = sy - W * .03 - hdH;
+    o += `<rect x="${pad}" y="${hy - W * .035}" width="${W * .1}" height="${W * .012}" fill="${P.acc}"/>` + T(hd.lines, pad, hy + hd.size * .82, hd.size, .98, F.h, F.hw, ink, "start", F.ls, `opacity="${c.head[1]}"`) +
+      T(sb.lines, pad, sy + sb.size, sb.size, 1.3, BODYF, 600, sub, "start", 0, `opacity="${c.sub[1]}"`) + pill(pad, py, W * .8, "start").svg +
+      T(tg.lines, pad, ty, tg.size, 1, BODYF, 600, onPhoto ? "#ffffff" : P.acc, "start", .08, `opacity="${c.tag[1]}" font-style="italic"`);
+  }
+  if (tpl === "split") {
+    const cut = W * .58, cut2 = W * .48;
+    o += `<rect x="${cut2}" width="${W - cut2}" height="${H}" fill="${P.acc}"/>` + (photoOn ? artIn(cut2, 0, W - cut2, H, `<path d="M${cut} 0H${W}V${H}H${cut2}z"/>`) : `<g opacity=".95">${artIn(cut2 + W * .04, H * .27, W - cut2 - W * .04, H * .46, "", true)}</g>`) +
+      `<path d="M0 0H${cut}L${cut2} ${H}H0z" fill="${P.bg}"/>` + stripes(cut - W * .05, -H * .02, 3, H * .25, P.acc, .25);
+    const cw = cut2 - pad * 1.6; let y = pad * .9;
+    o += brand(pad, y, "start"); y += W * .07;
+    const hd = fit(up(c.head[0]), F.h, F.hw, cw, 4, W * (F.hw === 400 ? .15 : .095), W * .05, F.ls);
+    o += T(hd.lines, pad, y + hd.size * .82, hd.size, .98, F.h, F.hw, P.ink, "start", F.ls, `opacity="${c.head[1]}"`); y += hd.lines.length * hd.size * .98 + W * .03;
+    o += `<rect x="${pad}" y="${y}" width="${W * .08}" height="${W * .01}" fill="${P.acc}"/>`; y += W * .045;
+    const sb = fit(c.sub[0], BODYF, 800, cw, 3, W * .036, W * .026); o += T(sb.lines, pad, y + sb.size * .8, sb.size, 1.25, BODYF, 800, P.ink, "start", 0, `opacity="${c.sub[1]}"`); y += sb.lines.length * sb.size * 1.25 + W * .025;
+    const bd = fit(c.body[0], BODYF, 400, cw, 7, W * .027, W * .021); o += T(bd.lines, pad, y + bd.size * .8, bd.size, 1.45, BODYF, 400, P.sub, "start", 0, `opacity="${c.body[1]}"`); y += bd.lines.length * bd.size * 1.45 + W * .03;
+    c.proof.forEach(p => { const f = fit(p, BODYF, 800, cw - W * .05, 1, W * .028, W * .02); o += `<rect x="${pad}" y="${y + f.size * .05}" width="${f.size * .8}" height="${f.size * .8}" rx="${f.size * .15}" fill="${P.acc}"/>` +
+      `<path d="M${pad + f.size * .18} ${y + f.size * .45}l${f.size * .18} ${f.size * .18} ${f.size * .3} -${f.size * .34}" stroke="${P.accInk}" stroke-width="${f.size * .12}" fill="none"/>` + T(f.lines, pad + f.size * 1.25, y + f.size * .78, f.size, 1, BODYF, 800, P.ink); y += f.size * 1.6; });
+    const tg = fit(c.tag[0], BODYF, 600, cw, 1, W * .026, W * .018), pl = pill(pad, 0, cw, "start");
+    o += pill(pad, H - pad * .9 - tg.size * 2 - pl.h, cw, "start").svg + T(tg.lines, pad, H - pad * .85, tg.size, 1, BODYF, 600, P.acc, "start", .06, `opacity="${c.tag[1]}" font-style="italic"`) + badgeC(cut2 + W * .07, H * .2, W * .1);
+  }
+  if (tpl === "bold") {
+    o += stripes(W * .62, -H * .03, 6, H * .5, P.acc, .1) + brand(pad, pad * .9, "start");
+    if (c.badge) { const f = fit(c.badge.toUpperCase(), BODYF, 800, W * .32, 1, W * .034, W * .022), bw = wrap(f.lines[0], BODYF, f.size, 800, 9999).wide + W * .06, by = pad * .55;
+      o += `<g transform="rotate(4 ${W - pad - bw / 2} ${by + f.size})"><rect x="${W - pad - bw}" y="${by}" width="${bw}" height="${f.size * 2.1}" fill="${P.acc}"/>` + T(f.lines, W - pad - bw / 2, by + f.size * 1.4, f.size, 1, BODYF, 800, P.accInk, "middle") + `</g>`; }
+    const bar = H * .095, tg = fit(c.tag[0], BODYF, 600, W * .5, 1, W * .024, W * .018), tagY = H - bar - pad * .35, ab = W * .34, ax = W - pad - ab, ay = tagY - tg.size * 1.8 - ab;
+    const top = H * .13, sb = fit(c.sub[0], BODYF, 600, W - 2 * pad, 3, W * .038, W * .026), sbH = sb.lines.length * sb.size * 1.28;
+    const hd = fit(up(c.head[0]), F.h, F.hw, W - 2 * pad, 4, W * (F.hw === 400 ? .26 : .16), W * .06, F.ls, ay - W * .06 - sbH - W * .04 - top, .98); let y = top;
+    hd.lines.forEach((l, i) => { const last = i === hd.lines.length - 1, lw = wrap(l, F.h, hd.size, F.hw, 9999, F.ls).wide;
+      if (last) o += `<rect x="${pad - W * .012}" y="${y + hd.size * .62}" width="${lw + W * .024}" height="${hd.size * .26}" fill="${P.acc}" opacity=".85"/>`;
+      o += T([l], pad, y + hd.size * .82, hd.size, 1, F.h, F.hw, P.ink, "start", F.ls, `opacity="${c.head[1]}"`); y += hd.size * .98; });
+    y += W * .04; o += T(sb.lines, pad, y + sb.size * .8, sb.size, 1.28, BODYF, 600, P.sub, "start", 0, `opacity="${c.sub[1]}"`);
+    o += `<rect x="${ax}" y="${ay}" width="${ab}" height="${ab}" rx="${W * .03}" fill="${P.light ? P.ink : "#ffffff"}" opacity="${photoOn ? 1 : .08}"/>` + artIn(ax, ay, ab, ab, `<rect x="${ax}" y="${ay}" width="${ab}" height="${ab}" rx="${W * .03}"/>`);
+    const step = c.proof.length ? ab / c.proof.length : 0;
+    c.proof.forEach((p, i) => { const f = fit(p.toUpperCase(), BODYF, 800, ax - pad - W * .12, 2, W * .036, W * .022), py = ay + i * step + step / 2;
+      o += T([String(i + 1).padStart(2, "0")], pad, py + W * .018, W * .05, 1, F.h, F.hw, P.acc) + T(f.lines, pad + W * .09, py + f.size * .36 - (f.lines.length - 1) * f.size * .55, f.size, 1.1, BODYF, 800, P.ink); });
+    o += T(tg.lines, pad, tagY, tg.size, 1, BODYF, 600, P.sub, "start", .06, `opacity="${c.tag[1]}" font-style="italic"`) + `<rect y="${H - bar}" width="${W}" height="${bar}" fill="${P.acc}"/>`;
+    const cf = fit(c.cta[0].toUpperCase() + "  →", BODYF, 800, W - 2 * pad, 1, W * .045, W * .024); o += T(cf.lines, W / 2, H - bar / 2 + cf.size * .36 - (cf.lines.length - 1) * cf.size * .55, cf.size, 1.1, BODYF, 800, P.accInk, "middle", .04, `opacity="${c.cta[1]}"`);
+  }
+  if (tpl === "center") {
+    o += [.9, .7, .5].map(r => `<circle cx="${W / 2}" cy="${H * .47}" r="${W * r * .62}" fill="none" stroke="${P.ink}" stroke-opacity=".07" stroke-width="${W * .004}"/>`).join("") + brand(W / 2, pad * .9, "middle");
+    const hd = fit(up(c.head[0]), F.h, F.hw, W - 2 * pad, 2, W * (F.hw === 400 ? .16 : .1), W * .055, F.ls);
+    o += T(hd.lines, W / 2, pad * 1.7 + hd.size * .82, hd.size, .98, F.h, F.hw, P.ink, "middle", F.ls, `opacity="${c.head[1]}"`);
+    const tg0 = fit(c.tag[0], BODYF, 600, W - 2 * pad, 1, W * .026, W * .018), pl0 = pill(W / 2, 0, W * .7, "middle"), bottomTop = H - pad * .9 - tg0.size * 2 - pl0.h - W * .035;
+    const sb0 = fit(c.sub[0], BODYF, 600, W - 2.4 * pad, 2, W * .036, W * .025), need = sb0.lines.length * sb0.size * 1.3 + W * .095 + (c.proof.length ? W * .14 : 0);
+    const top = pad * 1.7 + hd.lines.length * hd.size * .98 + W * .04, r = Math.max(W * .1, Math.min(W * .21, (bottomTop - top - need) / 2 - W * .02)), cy = top + r + W * .02;
+    o += `<circle cx="${W / 2}" cy="${cy}" r="${r + W * .018}" fill="none" stroke="${P.acc}" stroke-width="${W * .012}"/><circle cx="${W / 2}" cy="${cy}" r="${r}" fill="${P.light ? P.ink : "#ffffff"}" fill-opacity="${photoOn ? 1 : .07}"/>` +
+      artIn(W / 2 - r, cy - r, 2 * r, 2 * r, `<circle cx="${W / 2}" cy="${cy}" r="${r}"/>`) + badgeC(W / 2 + r * .85, cy - r * .7, W * .095);
+    let y = cy + r + W * .06; const sb = fit(c.sub[0], BODYF, 600, W - 2.4 * pad, 2, W * .036, W * .025);
+    o += T(sb.lines, W / 2, y + sb.size * .8, sb.size, 1.3, BODYF, 600, P.sub, "middle", 0, `opacity="${c.sub[1]}"`); y += sb.lines.length * sb.size * 1.3 + W * .035;
+    if (c.proof.length) { const n = c.proof.length, cw = (W - 2 * pad - (n - 1) * W * .025) / n;
+      c.proof.forEach((p, i) => { const x = pad + i * (cw + W * .025), f = fit(p.toUpperCase(), BODYF, 800, cw - W * .03, 2, W * .028, W * .019);
+        o += `<rect x="${x}" y="${y}" width="${cw}" height="${W * .105}" rx="${W * .015}" fill="${P.ink}" fill-opacity=".06"/><rect x="${x}" y="${y}" width="${cw}" height="${W * .008}" fill="${P.acc}"/>` +
+          T(f.lines, x + cw / 2, y + W * .0525 - (f.lines.length - 1) * f.size * .55 + f.size * .36, f.size, 1.1, BODYF, 800, P.ink, "middle"); }); }
+    const tg = fit(c.tag[0], BODYF, 600, W - 2 * pad, 1, W * .026, W * .018), pl = pill(W / 2, 0, W * .7, "middle");
+    o += pill(W / 2, H - pad * .9 - tg.size * 2 - pl.h, W * .7, "middle").svg + T(tg.lines, W / 2, H - pad * .7, tg.size, 1, BODYF, 600, P.acc, "middle", .06, `opacity="${c.tag[1]}" font-style="italic"`);
+  }
+  return o + `</svg>`;
+}
+
+/* ---------- Coaching and AIDA ---------- */
+const VERBS = /^(try|shop|get|buy|join|sign|register|pledge|book|visit|call|text|order|download|grab|find|claim|reserve|start|save|see|come|run|play|take|enroll|apply|scan|tap|go|learn|step|lace|put|make|show|feel|be)\b/i;
+function coach() { const b = B(), w = x => words(x || ""), set = (id, ok, msg) => { $(id).innerHTML = msg ? `<span class="${ok ? "ok" : "no"}">${ok ? "✓" : "→"}</span> ${msg}` : ""; return ok; };
+  $("c_head").textContent = w(S.head) + " words"; $("c_sub").textContent = w(S.sub) + " words"; $("c_body").textContent = w(S.body) + " words"; $("c_cta").textContent = w(S.cta) + " words"; $("c_tag").textContent = w(S.tag) + " words";
+  const r = {};
+  r.kind = S.kind ? (S.brief === "own" || S.kind === b.kind) : false;
+  set("kindCoach", r.kind, S.kind ? (r.kind ? `Right: ${b.product || "it"} is ${S.kind === "Idea" ? "an" : "a"} ${S.kind.toLowerCase()}.` : `Look again. Can you touch it (good)? Do you pay for an activity (service)? Or does it promote a belief or action (idea)?`) : "");
+  r.head = set("k_head", w(S.head) >= 2 && w(S.head) <= 8, S.head ? (w(S.head) > 8 ? "Cut it to 8 words or fewer. Short headlines get read." : w(S.head) < 2 ? "Add a word or two." : "Short and punchy.") : "");
+  r.sub = set("k_sub", w(S.sub) >= 5 && w(S.sub) <= 18, S.sub ? (w(S.sub) > 18 ? "Trim it: one sentence, 18 words max." : w(S.sub) < 5 ? "Say a bit more: why should they keep reading?" : "Good: it pulls readers in.") : "");
+  const benefitish = /which means|so you|so your|you('ll| will| can)|helps? you|keeps? you|lets? you|without|never|faster|stronger|safer|better|easier/i.test(S.body);
+  r.body = set("k_body", w(S.body) >= 15 && w(S.body) <= 50 && benefitish, S.body ? (w(S.body) < 15 ? "Add more: 15–50 words." : w(S.body) > 50 ? "Too long for an ad: 50 words max." : !benefitish ? "Make the benefit clear: what does it do for them? (Try “so you…” or “which means…”)" : "Clear benefit. Nice.") : "");
+  const pts = [S.p0, S.p1, S.p2].filter(x => x && x.trim()); r.proof = set("k_proof", pts.length === 3 && pts.every(p => w(p) <= 4), pts.length ? (pts.length < 3 ? `Add ${3 - pts.length} more.` : pts.some(p => w(p) > 4) ? "Keep each to 4 words or fewer." : "Three quick proofs.") : "");
+  r.cta = set("k_cta", VERBS.test(S.cta.trim()) && w(S.cta) <= 7, S.cta ? (!VERBS.test(S.cta.trim()) ? "Start with an action verb: Try, Join, Pledge, Register, Shop…" : w(S.cta) > 7 ? "Keep it to 7 words or fewer." : "Clear next step.") : "");
+  r.offer = !!S.badge || /\$|free|%|off|early/i.test(S.body + S.sub);
+  set("k_badge", r.offer, S.brief !== "idea" && !r.offer && (S.head || S.body) ? "Most ads for goods and services show the price or a deal. Add one here or in your copy." : r.offer && S.badge ? "Offers create urgency." : "");
+  r.tag = set("k_tag", w(S.tag) >= 2 && w(S.tag) <= 6, S.tag ? (w(S.tag) > 6 ? "Taglines are 6 words or fewer (think “Just Do It”)." : "Memorable.") : "");
+  r.strat = !!(S.appeal && S.sd && S.sg && S.sp && S.sb); r.benefit = w(S.benefit) >= 4;
+  const A = [r.head, true].filter(Boolean).length / 2 * 100, I = [r.sub, !!S.sub].filter(Boolean).length / 2 * 100, De = [r.body, r.proof, r.benefit].filter(Boolean).length / 3 * 100, Ac = [r.cta, S.brief === "idea" || r.offer].filter(Boolean).length / 2 * 100;
+  const html = [["Attention", r.head ? 100 : 0], ["Interest", r.sub ? 100 : 0], ["Desire", Math.round(De)], ["Action", Math.round(Ac)]].map(([n, v]) => `<div><span>${n}</span><b>${v}%</b><i><u style="width:${v}%"></u></i></div>`).join("");
+  $("aida").innerHTML = html; $("aida2").innerHTML = html; S._r = r; S._aida = [r.head ? 100 : 0, r.sub ? 100 : 0, Math.round(De), Math.round(Ac)]; }
+
+let thumbT = null;
+function update() { save(); coach(); $("ad").innerHTML = render(S.tpl, S); $("noPhoto").hidden = !S.photo;
+  clearTimeout(thumbT); thumbT = setTimeout(() => { $("tpls").innerHTML = TPLS.map(([k, n]) => `<button class="${S.tpl === k ? "on" : ""}" data-v="${k}">${render(k, S).replace(/ width="\d+" height="\d+"/, "")}${n}</button>`).join(""); }, 250); }
+$("tpls").onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return; S.tpl = b.dataset.v; update(); };
+
+/* ---------- Download as PNG (fonts embedded so it looks the same) ---------- */
+let fontCSS = null;
+async function embedFonts() { if (fontCSS !== null) return fontCSS; fontCSS = "";
+  try { const link = document.querySelector('link[href*="fonts.googleapis"]'), css = await (await fetch(link.href)).text(); let out = css;
+    for (const m of css.match(/url\((https:[^)]+)\)/g) || []) { const u = m.slice(4, -1), buf = await (await fetch(u)).arrayBuffer(); let bin = ""; const bytes = new Uint8Array(buf);
+      for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768)); out = out.replace(u, "data:font/woff2;base64," + btoa(bin)); }
+    fontCSS = out; } catch (e) { fontCSS = ""; } return fontCSS; }
+$("dl").onclick = async () => { const btn = $("dl"); btn.disabled = true; btn.textContent = "Making your PNG…";
+  try { const css = await embedFonts(); let svg = render(S.tpl, S); if (css) svg = svg.replace("<defs>", `<defs><style>${css}</style>`);
+    const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); await img.decode();
+    const cv = document.createElement("canvas"); cv.width = img.width || (S.fmt === "poster" ? 1275 : 1080); cv.height = img.height || (S.fmt === "poster" ? 1650 : 1350); cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    const a = document.createElement("a"); a.download = ((nm.value || "my") + " ad").replace(/[^\w -]+/g, "").trim().replace(/\s+/g, "-") + ".png"; a.href = cv.toDataURL("image/png"); document.body.appendChild(a); a.click(); a.remove();
+    btn.textContent = "Downloaded ✓"; } catch (e) { btn.textContent = "Download didn't work: take a screenshot of your ad instead"; }
+  setTimeout(() => { btn.disabled = false; btn.textContent = "Download my ad (PNG)"; }, 3000); };
+
+$("cp").onclick = e => { const b = B(), r = S._r || {}, a = S._aida || [];
+  copyRows([["Sports Ad Builder"], ["Name", nm.value], ["Client", (b.client || "") + ": " + (b.product || "")], ["Good, service or idea", (S.kind || "") + (r.kind ? " ✓" : "")], ["How I know", S.kindWhy], ["Customer vs. consumer", S.cc],
+    ["Demographics", S.sd], ["Geographics", S.sg], ["Psychographics", S.sp], ["Behavior", S.sb], ["Ad appeal", S.appeal], ["Why that appeal fits", S.appealWhy],
+    ["Feature → benefit", (b.facts[+S.feat] || "") + ", which means " + S.benefit], ["Headline", S.head], ["Subhead", S.sub], ["Body copy", S.body], ["Proof points", [S.p0, S.p1, S.p2].filter(Boolean).join(" · ")],
+    ["Call to action", S.cta], ["Offer", S.badge], ["Tagline", S.tag], ["Design", `${(TPLS.find(t => t[0] === S.tpl) || [])[1]} layout, ${PALS[+S.pal].n} colors, ${FONTS[S.font].n} type, ${S.photo ? "my own photo" : "drawn graphic"}`],
+    ["AIDA scorecard", `Attention ${a[0]}%, Interest ${a[1]}%, Desire ${a[2]}%, Action ${a[3]}%`], ["How my ad speaks to my target", S.r1], ["Where I'd run it", S.r2]], e.target); };
+
+briefs(); update();
+if (document.fonts) document.fonts.ready.then(() => { try { mctx.font = "60px 'Bebas Neue',monospace"; const a = mctx.measureText("HAMBURGEFONTSIV").width; mctx.font = "60px monospace";
+    if (Math.abs(a - mctx.measureText("HAMBURGEFONTSIV").width) < 1) Object.assign(FONTS.sport, { h: "Anton,'Arial Black',Arial,sans-serif", hw: 900, ls: 0 }); } catch (e) {} update(); });
 </script>
 </div>
 </body>
