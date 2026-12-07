@@ -1266,7 +1266,26 @@ function applyCurriculum(D) {
   const done = new Set(D.imported); let changed = false;
   const mark = k => { if (!done.has(k)) { done.add(k); D.imported.push(k); changed = true; } };
   const re = f => new RegExp(f, "i");
-  const urlTaken = url => D.sims.some(s => s.url === url) || D.classes.some(c => c.units.some(u => u.items.some(it => it.url === url)));
+  // the same Google file can be linked many ways (/edit, /view, ?usp=sharing): compare by file id
+  const fid = url => { const m = String(url || "").match(/\/d\/([\w-]{20,})/) || String(url || "").match(/[?&]id=([\w-]{20,})/); return m ? m[1] : String(url || "").trim(); };
+  const urlTaken = url => { const f = fid(url); return D.sims.some(s => fid(s.url) === f) || D.classes.some(c => c.units.some(u => u.items.some(it => fid(it.url) === f))); };
+  // Clean up copies we added of a file that was already on the site under another link (keeps the teacher's own copy)
+  const ours = new Map(); for (const cc of C.classes) for (const cu of cc.units) for (const it of cu.items || []) if (it.url) ours.set(it.url, it.title);
+  const mine = (url, name) => ours.get(url) === name;
+  for (const c of D.classes) for (const u of c.units) {
+    const seen = new Map();
+    for (const it of u.items) { const f = fid(it.url); if (f) seen.set(f, (seen.get(f) || 0) + 1); }
+    const before = u.items.length;
+    u.items = u.items.filter(it => { const f = fid(it.url); if (!f || seen.get(f) < 2 || !mine(it.url, it.label)) return true; seen.set(f, seen.get(f) - 1); return false; });
+    if (u.items.length !== before) changed = true;
+  }
+  { const seen = new Map(); for (const s of D.sims) { const f = fid(s.url); if (f) seen.set(f, (seen.get(f) || 0) + 1); }
+    const before = D.sims.length;
+    D.sims = D.sims.filter(s => { const f = fid(s.url); if (!f || seen.get(f) < 2 || !mine(s.url, s.title)) return true; seen.set(f, seen.get(f) - 1); return false; });
+    if (D.sims.length !== before) changed = true;
+    for (const c of D.classes) for (const u of c.units) { const before2 = u.items.length;   // a resource that is also an assignment
+      u.items = u.items.filter(it => !(mine(it.url, it.label) && D.sims.some(s => fid(s.url) === fid(it.url) && s.classId === c.id)));
+      if (u.items.length !== before2) changed = true; } }
   for (const cc of C.classes) {
     let c = D.classes.find(x => x.src === cc.key) || D.classes.find(x => re(cc.find).test(x.name));
     if (!c) { if (done.has(cc.key)) continue;
