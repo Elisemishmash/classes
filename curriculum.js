@@ -1286,6 +1286,19 @@ window.CURRICULUM = {
        "about": "Rate 30 activities and find your Holland code: the interest areas that point to careers worth exploring.",
        "color": "sky",
        "icon": "globe"
+      },
+      {
+       "key": "act-cr-type-talk.html",
+       "as": "asg",
+       "title": "Personality Type Group Reflection",
+       "type": "Simulation",
+       "url": "sims/cr-type-talk.html",
+       "open": "view",
+       "day": "w2d1",
+       "about": "In groups: map everyone's personality type, talk about what fits, build a team by type, and connect types to careers.",
+       "color": "sky",
+       "icon": "globe",
+       "release": "2026-12-07"
       }
      ],
      "place": [

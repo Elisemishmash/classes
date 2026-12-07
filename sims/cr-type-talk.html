@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personality Type Group Reflection</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script src="translate.js" defer></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>Personality Type Group Reflection</h1>
+  <p class="sub">Careers · Unit 1 · Know Yourself</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0">After taking the <a href="https://www.humanmetrics.com/personality" target="_blank" rel="noopener">personality test</a>, work with your group to map your types, talk about what fits, and see how different types work together on a team and in careers.</p></div>
+  <style>
+  .mem{display:grid;grid-template-columns:minmax(120px,1.3fr) repeat(4,minmax(92px,1fr)) 34px;gap:6px;align-items:center;margin-bottom:6px}
+  .mem.head{font-size:12px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+  .mem select,.mem input{width:100%;min-width:0}
+  .x{border:0;background:none;font-size:20px;cursor:pointer;color:var(--mute)}
+  .spec{margin:14px 0 4px}.spec .ends{display:flex;justify-content:space-between;font-weight:800;font-size:15px}
+  .spec .ends small{display:block;font-weight:600;color:var(--mute);font-size:12.5px;max-width:260px}.spec .ends div:last-child{text-align:right}
+  .bar{position:relative;height:34px;border-radius:99px;background:linear-gradient(90deg,#e0f2f1,#f4f7fa 50%,#eef2ff);margin:6px 0;border:1px solid var(--line)}
+  .bar:after{content:"";position:absolute;left:50%;top:4px;bottom:4px;border-left:2px dashed #b8c4d2}
+  .dot{position:absolute;top:3px;width:28px;height:28px;margin-left:-14px;border-radius:50%;color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .sum{font-size:14px;font-weight:700;color:var(--ink)}
+  .tcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+  .tcard b{font-size:17px}.tcard .tag{margin-left:6px}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+  .dq{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px;background:#fff}
+  .dq h3{margin:0 0 4px;font-size:18px}.dq .lead{font-size:13px;font-weight:800;color:var(--hot);text-transform:uppercase;letter-spacing:.04em}
+  .tm{display:inline-flex;gap:8px;align-items:center;font-weight:800;font-variant-numeric:tabular-nums}
+  .roles td,.roles th{vertical-align:top}.roles select{min-width:150px}
+  .step{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-size:16px;margin-right:10px;vertical-align:2px}
+  .note2{background:#fff8eb;border:1px solid #f5d79e;border-radius:12px;padding:10px 12px;font-size:14px}
+  @media (max-width:700px){.mem{grid-template-columns:1fr 1fr;padding:8px;border:1px solid var(--line);border-radius:10px}.mem.head{display:none}.mem input{grid-column:1/-1}}
+  </style>
+
+  <div class="card"><h2><span class="step">1</span>Who's in your group?</h2>
+    <p class="note">Use one Chromebook for the group. Add each person and pick their 4 letters from the <a href="https://www.humanmetrics.com/personality" target="_blank" rel="noopener">personality test</a>. Pick how strong each letter was (your results show the strength of each preference). Haven't taken it? Take it now, then come back.</p>
+    <div class="mem head"><div>Name</div><div>E or I</div><div>S or N</div><div>T or F</div><div>J or P</div><div></div></div>
+    <div id="mems"></div>
+    <div class="row"><button class="btn small ghost" id="add">+ Add a person</button><span class="note" id="cnt"></span></div>
+    <div class="note2" style="margin-top:10px"><b>Remember:</b> your type describes what you <i>prefer</i>, like being right- or left-handed. It doesn't limit what you can do. Anyone can learn any skill or do any job.</div></div>
+
+  <div class="card"><h2><span class="step">2</span>Your group's personality map</h2>
+    <p class="note">Each dot is a person. The closer a dot is to the end, the stronger that preference. Read the map together.</p>
+    <div id="map"></div>
+    <h3 style="font-size:17px;margin:16px 0 6px">Your types</h3><div class="grid2" id="types"></div></div>
+
+  <div class="card"><h2><span class="step">3</span>Does it fit?</h2>
+    <p class="note">Each person: which letter sounds most like you, and which sounds least like you?</p>
+    <div id="fit"></div></div>
+
+  <div class="card"><h2><span class="step">4</span>Group discussion</h2>
+    <p class="note">Talk through each question. The discussion leader reads it out loud and makes sure everyone talks. Pick a time and start the timer, then type your group's notes.</p>
+    <div class="row" style="margin-top:0"><span class="note" style="margin:0">Minutes per question:</span><div class="seg" id="mins"></div></div>
+    <div id="dqs"></div></div>
+
+  <div class="card"><h2><span class="step">5</span>Your own takeaways</h2>
+    <p class="note">On your own: write your answers, then copy your results into Google Classroom. Each person copies their own.</p>
+    <div class="f"><label for="r1">One thing I learned about myself</label><textarea id="r1" rows="2"></textarea></div>
+    <div class="f"><label for="r2">One thing I learned about working with people whose type is different from mine</label><textarea id="r2" rows="2"></textarea></div>
+    <div class="f"><label for="r3">A career I want to look into, and why it might fit me</label><textarea id="r3" rows="2"></textarea></div>
+  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+  </div>
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+const KEY = "cr-type-talk";
+const PAIRS = [["E", "I", "Extravert", "Introvert", "Gets energy from people. Thinks out loud.", "Recharges with alone time. Thinks before speaking."],
+  ["S", "N", "Sensing", "Intuition", "Trusts facts, details and what's real right now.", "Sees patterns, big ideas and future possibilities."],
+  ["T", "F", "Thinking", "Feeling", "Decides with logic and rules that are fair to all.", "Decides with values and how people will be affected."],
+  ["J", "P", "Judging", "Perceiving", "Likes plans and lists, and finishing early.", "Likes options and flexibility, and works well under a deadline."]];
+const STR = [[3, "clear"], [2, "moderate"], [1, "slight"]];
+const COLORS = ["#0f766e", "#2563eb", "#b45309", "#7c3aed", "#be123c", "#0f2a44"];
+const TEMP = { SJ: ["Organizer", "Dependable, follows through, keeps things running.", "Business, accounting, law enforcement, health care admin, teaching"],
+  SP: ["Doer", "Hands-on, quick to act, great in a crisis.", "Trades, athletics, emergency services, sales, culinary arts"],
+  NF: ["Encourager", "Caring, creative, brings out the best in people.", "Counseling, teaching, writing, nursing, social work, design"],
+  NT: ["Problem solver", "Curious, logical, loves figuring out how things work.", "Engineering, computer science, science, finance, architecture"] };
+const SPLIT = { 0: "Your group has 10 minutes to plan a class presentation. How might the E's and the I's want to brainstorm differently? How can your group make room for both?",
+  1: "Your boss says: \"Make our store better.\" What would an S ask about first? What would an N suggest first? Why does a team need both?",
+  2: "A coworker keeps showing up 15 minutes late. How would a T talk to them? How would an F? Which way would work best on you?",
+  3: "A project is due in two weeks. What does the J's plan look like? What does the P's look like? How can they work together without driving each other crazy?" };
+const ROLES = [["plan", "Planner", "Makes the schedule and budget", { J: 2, S: 1 }], ["idea", "Idea maker", "Comes up with the theme, posters and ads", { N: 2, P: 1 }],
+  ["people", "Connector", "Recruits volunteers and sells tickets", { E: 2, F: 1 }], ["check", "Quality checker", "Counts the money and checks every detail", { S: 1, T: 1, J: 1 }],
+  ["lead", "Team captain", "Keeps everyone on track and makes final calls", { E: 1, T: 1, J: 1 }]];
+const QS = [["Does your result fit you?", () => "Go around the group. Which letter fits you best, and which fits least? Give a real example from school, sports, work or home."],
+  ["Where is your group different?", () => { const s = mostSplit(); return (s.even ? "Your group is most split on " : "Your group mostly leans the same way, so imagine a teammate on the other side of ") + PAIRS[s.i][0] + " vs. " + PAIRS[s.i][1] + ". " + SPLIT[s.i]; }],
+  ["Build your team", () => "Your group is hired to run the school's spring fundraiser. Pick a job for each person below. Did you choose by type or by skill? Would anyone want to stretch into a job that doesn't match their type?"],
+  ["Personality and careers", () => "Look at each person's type card and the careers on the test's results page. Did any career surprise you? Would you rather have a job that fits your type, or one that stretches you? Why?"]];
+
+let G = { mems: [], fit: {}, roles: {}, notes: ["", "", "", ""], mins: 4 };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.mems)) G = Object.assign(G, s); } catch (e) {}
+if (!G.mems.length) G.mems = [blank(), blank(), blank()];
+function blank() { return { name: "", v: [0, 0, 0, 0] }; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch (e) {} };
+const ready = m => m.name.trim() && m.v.every(x => x);
+const who = () => G.mems.map((m, i) => ({ ...m, i })).filter(ready);
+const letters = m => m.v.map((x, k) => x < 0 ? PAIRS[k][0] : PAIRS[k][1]).join("");
+const initials = n => n.trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+const nmOf = m => m.name.trim();
+
+function mems() {
+  $("mems").innerHTML = G.mems.map((m, i) => `<div class="mem"><input data-nm="${i}" value="${esc(m.name)}" placeholder="Name" aria-label="Person ${i + 1} name">${PAIRS.map((p, k) =>
+    `<select data-v="${i}" data-k="${k}" aria-label="${p[2]} or ${p[3]}"><option value="0">?</option>${STR.map(([s, w]) => `<option value="${-s}" ${m.v[k] === -s ? "selected" : ""}>${p[0]} (${w})</option>`).join("")}${STR.slice().reverse().map(([s, w]) => `<option value="${s}" ${m.v[k] === s ? "selected" : ""}>${p[1]} (${w})</option>`).join("")}</select>`).join("")}
+    <button class="x" data-del="${i}" title="Remove" aria-label="Remove person ${i + 1}">×</button></div>`).join("");
+  $("add").disabled = G.mems.length >= 6;
+}
+function draw() {
+  const W = who();
+  $("cnt").textContent = W.length ? W.length + " of " + G.mems.length + " people ready" : "Fill in a name and all 4 letters for each person.";
+  $("map").innerHTML = !W.length ? `<p class="note">Your map shows up here once someone has a name and 4 letters.</p>` : PAIRS.map((p, k) => {
+    const a = W.filter(m => m.v[k] < 0).length, b = W.length - a;
+    const pos = {}; const dots = W.map(m => { const x = 50 + m.v[k] * 15; const key = x; pos[key] = (pos[key] || 0) + 1; const off = (pos[key] - 1) * 9;
+      return `<span class="dot" style="left:calc(${x}% + ${m.v[k] < 0 ? off : -off}px);background:${COLORS[m.i % 6]}" title="${esc(nmOf(m))}">${esc(initials(m.name))}</span>`; }).join("");
+    return `<div class="spec"><div class="ends"><div>${p[0]} · ${p[2]}<small>${p[4]}</small></div><div>${p[1]} · ${p[3]}<small>${p[5]}</small></div></div><div class="bar">${dots}</div>
+      <div class="sum">${a && b ? `Split: ${a} lean ${p[0]}, ${b} lean ${p[1]}.` : `Everyone leans ${a ? p[0] : p[1]}.`}</div></div>`; }).join("") +
+    `<div class="row">${W.map(m => `<span class="chip" style="cursor:default"><span class="dot" style="position:static;display:inline-grid;margin:0 6px 0 0;width:22px;height:22px;font-size:10px;background:${COLORS[m.i % 6]}">${esc(initials(m.name))}</span>${esc(nmOf(m))}</span>`).join("")}</div>`;
+  $("types").innerHTML = W.map(m => { const L = letters(m), t = TEMP[L[1] === "S" ? "S" + L[3] : "N" + L[2]];
+    return `<div class="tcard"><b>${esc(nmOf(m))}</b><span class="tag">${L}</span><p style="margin:4px 0 0;font-weight:700">${t[0]}: <span style="font-weight:500">${t[1]}</span></p><p class="note" style="margin:4px 0 0">Careers people like this often enjoy: ${t[2]}</p></div>`; }).join("") || `<p class="note">Add your group first.</p>`;
+  $("fit").innerHTML = W.length ? `<table class="t"><tr><th>Person</th><th>Fits me best</th><th>Fits me least</th></tr>${W.map(m => { const f = G.fit[m.i] || ["", ""];
+    const opt = (sel) => `<option value="">Pick one</option>` + PAIRS.map((p, k) => { const isA = m.v[k] < 0; return `<option value="${k}" ${String(sel) === String(k) ? "selected" : ""}>${isA ? p[0] + " · " + p[2] : p[1] + " · " + p[3]}</option>`; }).join("");
+    return `<tr><td><b>${esc(nmOf(m))}</b> <span class="tag">${letters(m)}</span></td><td><select data-fit="${m.i}" data-w="0">${opt(f[0])}</select></td><td><select data-fit="${m.i}" data-w="1">${opt(f[1])}</select></td></tr>`; }).join("")}</table>` : `<p class="note">Add your group first.</p>`;
+  dqs();
+}
+function mostSplit() { const W = who(); let best = { i: 2, gap: 99, even: false };
+  PAIRS.forEach((p, k) => { const a = W.filter(m => m.v[k] < 0).length, gap = Math.abs(W.length - 2 * a); if (a && a < W.length && gap < best.gap) best = { i: k, gap, even: true }; });
+  return best; }
+function fitScore(m, r) { const L = letters(m); return Object.entries(r[3]).reduce((s, [l, w]) => s + (L.includes(l) ? w : 0), 0); }
+function roleTable() { const W = who(); if (!W.length) return `<p class="note">Add your group first.</p>`;
+  return `<table class="t roles"><tr><th>Person</th><th>Their job</th><th>Type match</th></tr>${W.map(m => { const r = ROLES.find(x => x[0] === G.roles[m.i]);
+    const top = Math.max(...ROLES.map(x => fitScore(m, x))), best = ROLES.filter(x => fitScore(m, x) === top).map(x => x[1]).join(" or ");
+    return `<tr><td><b>${esc(nmOf(m))}</b> <span class="tag">${letters(m)}</span></td><td><select data-role="${m.i}"><option value="">Pick a job</option>${ROLES.map(x => `<option value="${x[0]}" ${G.roles[m.i] === x[0] ? "selected" : ""}>${x[1]}</option>`).join("")}</select>${r ? `<br><small class="note">${r[2]}</small>` : ""}</td>
+      <td>${r ? (fitScore(m, r) >= 2 ? "Strong match" : fitScore(m, r) === 1 ? "Some match" : "A stretch") : ""}<br><small class="note">Type suggests: ${best}</small></td></tr>`; }).join("")}</table>`; }
+let timer = null, tLeft = 0, tQ = -1;
+function dqs() {
+  const W = who();
+  $("mins").innerHTML = [3, 4, 5].map(n => `<button class="${G.mins === n ? "on" : ""}" data-min="${n}">${n}</button>`).join("");
+  $("dqs").innerHTML = QS.map((q, i) => `<div class="dq"><div class="lead">Question ${i + 1}${W.length ? " · Leader: " + esc(nmOf(W[i % W.length])) : ""}</div><h3>${q[0]}</h3><p style="margin:0 0 8px">${esc(q[1]())}</p>
+    ${i === 2 ? roleTable() : ""}
+    <div class="row" style="margin-top:6px"><button class="btn small ghost" data-tq="${i}">${tQ === i && timer ? "Stop timer" : "Start " + G.mins + "-minute timer"}</button><span class="tm" id="tm${i}">${tQ === i && timer ? clock(tLeft) : ""}</span></div>
+    <div class="f" style="margin-top:8px"><label for="n${i}">Our group's notes</label><textarea id="n${i}" data-note="${i}" rows="3">${esc(G.notes[i])}</textarea></div></div>`).join("");
+}
+const clock = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+function startTimer(i) {
+  clearInterval(timer); if (tQ === i && timer) { timer = null; tQ = -1; dqs(); return; }
+  tQ = i; tLeft = G.mins * 60; timer = setInterval(() => { tLeft--; const el = $("tm" + i); if (el) el.textContent = tLeft > 0 ? clock(tLeft) : "Time's up! Wrap up and write your notes."; if (tLeft <= 0) { clearInterval(timer); timer = null; tQ = -1; const b = document.querySelector(`[data-tq="${i}"]`); if (b) b.textContent = "Start " + G.mins + "-minute timer"; } }, 1000);
+  dqs();
+}
+document.addEventListener("input", e => { const d = e.target.dataset;
+  if (d.nm != null) { G.mems[+d.nm].name = e.target.value; save(); draw(); }
+  else if (d.note != null) { G.notes[+d.note] = e.target.value; save(); } });
+document.addEventListener("change", e => { const d = e.target.dataset;
+  if (d.v != null) { G.mems[+d.v].v[+d.k] = +e.target.value; save(); draw(); }
+  else if (d.fit != null) { G.fit[d.fit] = G.fit[d.fit] || ["", ""]; G.fit[d.fit][+d.w] = e.target.value; save(); }
+  else if (d.role != null) { G.roles[d.role] = e.target.value; save(); dqs(); } });
+document.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (b.id === "add") { G.mems.push(blank()); save(); mems(); draw(); }
+  else if (d.del != null) { const i = +d.del; G.mems.splice(i, 1); const sh = o => { const n = {}; Object.keys(o).forEach(k => { if (+k < i) n[k] = o[k]; else if (+k > i) n[+k - 1] = o[k]; }); return n; };
+    G.fit = sh(G.fit); G.roles = sh(G.roles); if (!G.mems.length) G.mems.push(blank()); save(); mems(); draw(); }
+  else if (d.min) { G.mins = +d.min; save(); dqs(); }
+  else if (d.tq != null) startTimer(+d.tq); });
+$("cp").onclick = e => { const W = who();
+  copyRows([["Personality Type Group Reflection"], ["Name", nm.value], ["My group", W.map(m => nmOf(m) + " (" + letters(m) + ")").join(", ")],
+    ...W.map(m => { const f = G.fit[m.i] || []; const L = letters(m), nameOf = k => k === "" || k == null ? "?" : (m.v[k] < 0 ? PAIRS[k][2] : PAIRS[k][3]);
+      const r = ROLES.find(x => x[0] === G.roles[m.i]); return [nmOf(m), `${L}. Fits best: ${nameOf(f[0])}. Fits least: ${nameOf(f[1])}.${r ? " Fundraiser job: " + r[1] + "." : ""}`]; }),
+    ...QS.map((q, i) => ["Q" + (i + 1) + ": " + q[0], G.notes[i]]),
+    ["What I learned about myself", $("r1").value], ["Working with different types", $("r2").value], ["A career to look into", $("r3").value]], e.target); };
+mems(); draw();
+</script>
+</div>
+</body>
+</html>

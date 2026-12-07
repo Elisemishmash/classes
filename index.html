@@ -1313,9 +1313,9 @@ function applyCurriculum(D) {
       for (const it of cu.items || []) { const k = "f:" + it.key;
         if (done.has(k)) continue; mark(k);
         if (!it.url || urlTaken(it.url)) continue;
-        if (it.as === "res") u.items.push({ label: it.title, kind: it.kind || "Slides", url: it.url, open: it.open || "view", release: "draft", day: dayId(it.day) });
+        if (it.as === "res") u.items.push({ label: it.title, kind: it.kind || "Slides", url: it.url, open: it.open || "view", release: it.release || "draft", day: dayId(it.day) });
         else D.sims.push({ title: it.title, type: it.type || "Worksheet", about: it.about || "", classId: c.id, unit: u.id, day: dayId(it.day),
-          color: it.color || "sky", icon: it.icon || "book", url: it.url, open: it.open || "copy", release: "draft" });
+          color: it.color || "sky", icon: it.icon || "book", url: it.url, open: it.open || "copy", release: it.release || "draft" });
         changed = true; }
       // Put the site's own activities on their day
       for (const [url, dk] of cu.place || []) { const k = "p:" + url;
