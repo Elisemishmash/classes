@@ -20,60 +20,524 @@ if(!t&&!p.length)location.replace("../");})();
   <h1>Market Share Showdown</h1>
   <p class="sub">Sports Marketing · Unit 1 · Market share and the 4 Ps</p>
   <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
-  <p style="margin:0">You run <b>Volt</b>, a new sports drink, against two big brands. Each season, set your price, promotion budget and where you sell. Customers react, and your market share changes. Grow your share without running out of money.</p></div>
-  <div class="card"><div class="meta"><span id="season"></span><span id="cash"></span></div>
-    <div class="grid2"><div><div class="f"><label>Price per bottle</label><div class="chips" id="price"></div></div><div class="f"><label>Promotion budget this season</label><div class="chips" id="promo"></div></div>
-      <div class="f"><label>Where you sell (Place)</label><div class="chips" id="place"></div></div><div class="f"><label>Target market</label><div class="chips" id="target"></div></div>
-      <div class="row"><button class="btn dark" id="play">Play the season →</button></div></div>
-    <div><canvas id="pie" width="260" height="260" style="display:block;margin:0 auto;max-width:100%"></canvas><div id="legend"></div></div></div>
-    <div id="news"></div><table class="t" id="hist"></table></div>
-  <div class="card" id="p2" hidden><h2>Season review</h2><div id="sum"></div>
-    <div class="f"><label for="r1">Which decision changed your market share the most? Use the words price, promotion and place.</label><textarea id="r1" rows="3"></textarea></div>
+  <p style="margin:0">Run a new sports brand against two big rivals. Each season you make the marketing-mix decisions (product, price, place and promotion), pick a target market, and react to news and rival moves. Customers respond, and your <b>market share</b> changes. Hit your company's goal without running out of cash.</p></div>
+  <style>
+  .wrap{max-width:1240px}
+  .ws{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);gap:18px;align-items:start}
+  .dash{position:sticky;top:12px}
+  .hud{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+  .hud div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px}.hud span{display:block;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.hud b{font-size:21px;color:var(--ink)}
+  .co{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+  .bcard{border:2px solid var(--line);border-radius:14px;padding:14px;background:#fff;text-align:left;font:inherit;cursor:pointer;color:inherit}
+  .bcard.on{border-color:var(--hot);background:var(--pink2)}.bcard .ic{font-size:30px;line-height:1}
+  .bcard b{display:block;font-size:18px;margin-top:4px}.bcard span{font-size:12px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.05em}.bcard p{margin:6px 0 0;font-size:14px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+  .tile{border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;font:inherit;text-align:left;cursor:pointer;color:inherit;position:relative}
+  .tile.on{border-color:var(--hot);box-shadow:0 0 0 3px rgba(15,118,110,.15);background:#f3fbfa}.tile:disabled{cursor:default;opacity:.55}
+  .tile b{display:block;font-size:15px;padding-right:44px}.tile small{color:var(--mute);font-size:13px;line-height:1.35;display:block;margin-top:2px}
+  .tile em{position:absolute;top:8px;right:8px;font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;background:var(--pink2);color:var(--ink);border-radius:99px;padding:2px 7px}
+  .tile.on em{background:var(--hot);color:#fff}
+  .sec{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+  .sec h3{margin:0 0 2px;font-size:19px;display:flex;align-items:center;gap:8px}.sec h3 i{font-style:normal;font-size:12px;background:var(--ink);color:#fff;border-radius:6px;padding:2px 7px;letter-spacing:.04em}
+  .sec>p.note{margin:0 0 8px}
+  .chip small{display:block;font-size:12px;font-weight:600;opacity:.8}.chip:disabled{opacity:.4;cursor:default}
+  .sl{display:grid;grid-template-columns:minmax(150px,210px) 1fr 70px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+  .sl b{display:block;font-size:15px}.sl small{display:block;color:var(--mute);font-size:12.5px;line-height:1.3}.sl output{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+  .sl input{width:100%}
+  .bud td{padding:4px 6px}.bud tr.tot td{font-weight:800;border-top:2px solid var(--ink)}
+  .vs{display:grid;grid-template-columns:90px 1fr;gap:4px 10px;align-items:center;font-size:13px;font-weight:700;margin-top:6px}
+  .vs .bars{display:grid;gap:3px}.vs .bars div{height:9px;border-radius:9px;background:var(--line);overflow:hidden}.vs .bars u{display:block;height:100%}
+  .tips{margin:8px 0 0;padding-left:20px}.tips li{margin:5px 0}
+  .tips li.good::marker{content:"✓  ";color:var(--green)}.tips li.warn::marker{content:"!  ";color:#b45309;font-weight:800}
+  .choice{border:2px solid #b45309;background:#fff8eb;border-radius:12px;padding:14px;margin-top:12px}
+  .choice .opts{margin-top:8px}
+  .stars{font-size:34px;letter-spacing:4px;color:#f4b400}
+  canvas{max-width:100%;height:auto;display:block}
+  .q{color:var(--mute)}
+  .scroll{overflow-x:auto}
+  #endOut{margin-bottom:16px}
+  details.gl summary{cursor:pointer;font-weight:700}details.gl dl{margin:8px 0 0}details.gl dt{font-weight:800;margin-top:6px}details.gl dd{margin:0}
+  @media (max-width:980px){.ws{grid-template-columns:1fr}.dash{position:static}.hud{grid-template-columns:repeat(3,1fr)}}
+  @media (max-width:560px){.hud{grid-template-columns:repeat(2,1fr)}.sl{grid-template-columns:1fr 60px}.sl>div:first-child{grid-column:1/-1}}
+  </style>
+
+  <div class="card" id="setup"><h2>Set up your company</h2>
+    <div id="resume"></div>
+    <div class="f"><label>1. Pick the company you'll run</label><div class="co" id="cos"></div></div>
+    <div class="f"><label>2. Difficulty</label><div class="chips" id="diffs"></div><p class="note" id="diffNote" style="margin:0"></p></div>
+    <div class="f"><label>3. Your company's goal (you're scored on this)</label><div class="tiles" id="goals"></div></div>
+    <div class="f"><label>4. How many seasons?</label><div class="chips" id="lens"></div></div>
+    <details class="gl"><summary>Key words you'll use</summary><dl>
+      <dt>Market share</dt><dd>Your sales ÷ total sales in the market × 100. If customers buy 100 drinks and 15 are yours, you have a 15% share.</dd>
+      <dt>The 4 Ps (marketing mix)</dt><dd>Product, Price, Place and Promotion: the four decisions you make every season.</dd>
+      <dt>Target market / segmentation</dt><dd>Splitting customers into groups and focusing on one. Mass marketing tries to reach everyone the same way.</dd>
+      <dt>Brand awareness</dt><dd>The percent of customers who know your brand. Promotion builds it; without promotion, people forget you.</dd>
+      <dt>Gross profit and net profit</dt><dd>Gross profit = sales − the cost of making what you sold. Net profit = gross profit − all your other costs (ads, stores, rent).</dd>
+      <dt>Price sensitivity</dt><dd>How much a group cares about price. Price-sensitive customers switch brands to save money.</dd></dl></details>
+    <div class="row"><button class="btn dark" id="go">Start the game →</button></div></div>
+
+  <div id="game" hidden>
+    <div class="hud" id="hud"></div>
+    <div class="ws"><div>
+      <div class="card" id="rep" hidden></div>
+      <div class="card" id="dec"></div>
+    </div>
+    <div class="dash"><div class="card" id="dash"></div></div></div>
+  </div>
+
+  <div class="card" id="end" hidden><div id="endOut"></div>
+    <div class="f"><label for="r1">1. Which of the 4 Ps (product, price, place, promotion) helped your market share the most? Use numbers from your game as evidence.</label><textarea id="r1" rows="3"></textarea></div>
+    <div class="f"><label for="r2">2. Describe one thing a competitor or the news did, and how you responded. Would you do it differently?</label><textarea id="r2" rows="3"></textarea></div>
+    <div class="f"><label for="r3">3. Can a company grow its market share and still lose money? Explain using your results.</label><textarea id="r3" rows="3"></textarea></div>
   <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
-    <div class="row"><button class="btn ghost small" onclick="location.reload()">Play again</button></div>
+    <div class="row"><button class="btn ghost small" id="again">Play again</button></div>
   </div>
 <script src="mm.js"></script>
 <script src="pick.js"></script>
 <script>
 const nm = nameSetup();
-const OPT = { price: [["$1.49", 1.49], ["$1.99", 1.99], ["$2.49", 2.49], ["$2.99", 2.99]], promo: [["$0", 0], ["$50K", 50], ["$150K", 150], ["$300K", 300]],
-  place: [["Gas stations", "gas"], ["Grocery stores", "grocery"], ["Gyms and stadiums", "gym"], ["Everywhere", "all"]], target: [["High school athletes", "teen"], ["Adult gym-goers", "adult"], ["Everyone", "mass"]] };
-const sel = { price: 1, promo: 1, place: 1, target: 0 };
-for (const k in OPT) { $(k).innerHTML = OPT[k].map((o, i) => `<button class="chip ${sel[k] === i ? "on" : ""}" data-k="${k}" data-i="${i}">${o[0]}</button>`).join("");
-  $(k).onclick = e => { const b = e.target.closest(".chip"); if (!b) return; sel[k] = +b.dataset.i; $(k).querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b)); }; }
-let S = { season: 1, cash: 500, share: 5, brands: [["Gatorade-style leader", 62, "#0f2a44"], ["Powerade-style rival", 33, "#94a3b8"]], hist: [] };
-const MKT = 2000; // the whole market: $2,000K (2 million dollars) of sports drinks each season
-const NEWS = [["A heat wave hits! Everyone buys more sports drinks.", 1.1, 0], ["The leader runs a huge TV campaign.", 1, -1.5], ["A study says sugary drinks are bad for teens.", 1, 0, "teen"], ["Your drink goes viral on TikTok!", 1, 2.5, "teen"],
-  ["The rival cuts its price.", 1, -1], ["A quiet season.", 1, 0], ["Gyms report record memberships.", 1, 1.2, "adult"]];
-function draw() {
-  const c = $("pie").getContext("2d"), parts = [["Volt (you)", S.share, "#0f766e"], ...S.brands]; let a = -Math.PI / 2; const tot = parts.reduce((s, p) => s + p[1], 0);
-  c.clearRect(0, 0, 260, 260); parts.forEach(([, v, col]) => { const b = a + v / tot * Math.PI * 2; c.beginPath(); c.moveTo(130, 130); c.arc(130, 130, 120, a, b); c.closePath(); c.fillStyle = col; c.fill(); a = b; });
-  $("legend").innerHTML = parts.map(([n, v, col]) => `<div style="display:flex;gap:8px;align-items:center;font-weight:600;font-size:15px"><span style="width:14px;height:14px;border-radius:3px;background:${col}"></span>${n}: ${(v / tot * 100).toFixed(1)}%</div>`).join("");
-  $("season").textContent = S.season <= 6 ? `Season ${S.season} of 6` : "Game over"; $("cash").textContent = `Money left: $${Math.round(S.cash)}K`;
-}
-$("play").onclick = () => {
-  const price = OPT.price[sel.price][1], promo = OPT.promo[sel.promo][1], place = OPT.place[sel.place][1], tg = OPT.target[sel.target][1];
-  if (promo > S.cash) { $("news").innerHTML = `<div class="fb no"><strong>Not enough money.</strong>Pick a smaller promotion budget.</div>`; return; }
-  const ev = NEWS[Math.floor(Math.random() * NEWS.length)];
-  const priceFit = { 1.49: 1.25, 1.99: 1.1, 2.49: .92, 2.99: .75 }[price] * (tg === "adult" && price >= 2.49 ? 1.15 : 1);
-  const placeFit = { gas: tg === "teen" ? 1.2 : 1, grocery: 1.1, gym: tg === "adult" ? 1.35 : tg === "teen" ? 1.15 : .8, all: 1.25 }[place];
-  const promoBoost = Math.sqrt(promo) / 6, targetFocus = tg === "mass" ? .9 : 1.1;
-  let target = (S.share * .6 + 4) * priceFit * placeFit * targetFocus + promoBoost + (ev[3] && ev[3] !== tg ? 0 : ev[2]);
-  target = Math.max(1, Math.min(45, target));
-  const old = S.share; S.share = Math.round((S.share * .4 + target * .6) * 10) / 10;
-  const sales = MKT * ev[1] * S.share / 100, profit = sales * (price - .9) / price - promo - (place === "all" ? 60 : 20);
-  S.cash += profit;
-  const lost = S.share - old; S.brands[0][1] = Math.max(20, S.brands[0][1] - lost * .65 + (ev[2] < 0 && !ev[3] ? 1 : 0)); S.brands[1][1] = Math.max(10, 100 - S.share - S.brands[0][1]);
-  S.hist.push([S.season, `${OPT.price[sel.price][0]} · ${OPT.promo[sel.promo][0]} promo · ${OPT.place[sel.place][0]} · ${OPT.target[sel.target][0]}`, ev[0], S.share, Math.round(profit)]);
-  $("news").innerHTML = `<div class="scene"><b>News:</b> ${ev[0]}\nYour share went from ${old}% to ${S.share}%. Profit this season: $${Math.round(profit)}K.</div>`;
-  $("hist").innerHTML = `<tr><th>Season</th><th>Your mix</th><th class="num">Share</th><th class="num">Profit</th></tr>` + S.hist.map(h => `<tr><td>${h[0]}</td><td>${h[1]}</td><td class="num">${h[3]}%</td><td class="num">$${h[4]}K</td></tr>`).join("");
-  S.season++; draw();
-  if (S.season > 6 || S.cash < 0) { $("play").disabled = true;
-    $("sum").innerHTML = `<div class="stat"><div><span>Final market share</span><b>${S.share}%</b></div><div><span>Money left</span><b class="${S.cash < 0 ? "neg" : "pos"}">$${Math.round(S.cash)}K</b></div><div><span>Started with</span><b>5% · $500K</b></div></div>
-      <p class="note">Market share = your sales ÷ total market sales × 100. ${S.cash < 0 ? "You ran out of money: a big share doesn't help if you're losing money on every bottle." : "Nice! A strong brand grows share and stays profitable."}</p>`; step("p2"); }
+// ===== Market Share Showdown: the market model (no page code here) =====
+const MEDIA = [["social", "Social media", "Creators, short videos and posts. Cheap and fast."], ["tv", "TV & streaming ads", "Huge reach to a broad audience."],
+  ["athlete", "Athlete endorsement", "A star athlete uses and talks up your brand."], ["store", "In-store displays & coupons", "Catch buyers right where they shop."],
+  ["event", "Event sponsorship", "Your name at games, races and tournaments."]];
+const QUAL = ["Basic", "Standard", "Premium"];
+const PRODUCTS = {
+  volt: { id: "volt", name: "Volt", what: "sports drink", kind: "Good", icon: "⚡", unit: "bottles", one: "bottle", market: 3000, prices: [1.49, 1.79, 1.99, 2.49, 2.99], ref: 1.99,
+    cost: [0.42, 0.6, 0.85], qd: ["Cheap ingredients, plain taste", "Good taste, standard formula", "Real electrolytes, top taste"], overhead: 110, rev: 1, per: "", awK: 500,
+    about: "A new sports drink trying to break into a market owned by two giant brands.",
+    segs: [{ id: "teen", name: "High school & college athletes", size: .3, e: 1.8, q: .6, m: { social: 1.5, tv: .5, athlete: 1.3, store: .7, event: 1 }, care: "Low price, cool brand, athletes they follow" },
+      { id: "adult", name: "Adult gym-goers & runners", size: .25, e: .8, q: 1.4, m: { social: .8, tv: .7, athlete: 1, store: .6, event: 1.3 }, care: "Real performance, health, quality" },
+      { id: "casual", name: "Everyday drinkers", size: .45, e: 1.4, q: .7, m: { social: .6, tv: 1.3, athlete: .6, store: 1.4, event: .4 }, care: "Easy to find, a good deal, a name they know" }],
+    chans: [{ id: "gas", name: "Gas stations & convenience stores", setup: 30, fee: 18, r: { teen: .45, adult: .2, casual: .4 } },
+      { id: "grocery", name: "Grocery stores", setup: 50, fee: 25, r: { teen: .25, adult: .35, casual: .55 } },
+      { id: "gym", name: "Gyms, schools & stadiums", setup: 30, fee: 15, r: { teen: .4, adult: .55, casual: .08 } },
+      { id: "online", name: "Online store", setup: 20, fee: 8, r: { teen: .12, adult: .25, casual: .08 } },
+      { id: "bigbox", name: "Big-box stores", setup: 80, fee: 35, r: { teen: .3, adult: .3, casual: .5 } }],
+    start: ["grocery"],
+    upg: [{ id: "zero", name: "Zero-sugar version", cost: 70, b: { teen: .1, adult: .12 }, tag: "lowsugar", d: "Health-minded athletes like it." },
+      { id: "flavors", name: "3 bold new flavors", cost: 40, b: { teen: .12, casual: .06 }, d: "Young customers love variety." },
+      { id: "eco", name: "Recyclable bottle", cost: 50, b: { adult: .05, casual: .05 }, tag: "eco", d: "Good for the planet and your image." },
+      { id: "pro", name: "Pro electrolyte formula", cost: 90, ql: .08, b: { adult: .1 }, d: "Raises product quality for everyone." }],
+    comps: [{ name: "Surge", color: "#0f2a44", price: 1.99, ql: 1.05, aw: .85, r: { teen: .85, adult: .8, casual: .9 } },
+      { name: "Hydra", color: "#94a3b8", price: 1.79, ql: .95, aw: .65, r: { teen: .7, adult: .6, casual: .8 } }],
+    ev: [{ id: "heat", t: "A record heat wave hits! Everyone buys more sports drinks.", mkt: { all: 1.18 } },
+      { id: "sugar", t: "A big health study says sugary drinks are bad for athletes.", tag: { tag: "lowsugar", segs: ["teen", "adult"], yes: 1.25, no: .88, has: "Your zero-sugar version is a hit.", not: "Volt has no zero-sugar option, so athletes switch." } },
+      { id: "eco", t: "Shoppers start to care about plastic waste.", tag: { tag: "eco", segs: ["teen", "adult", "casual"], yes: 1.15, no: .96, has: "Your recyclable bottle wins fans.", not: "Volt has no eco-friendly bottle yet." } }],
+    deal: { ch: "bigbox", t: "A national big-box chain will put Volt in all its stores with no setup fee. The catch: your price must stay at $1.79 or lower for the next 2 seasons." },
+    recall: "Some Volt bottles have bad caps that leak." },
+  stride: { id: "stride", name: "StrideLab", what: "running shoe", kind: "Good", icon: "👟", unit: "pairs", one: "pair", market: 60, prices: [59, 79, 99, 129, 159], ref: 99,
+    cost: [24, 36, 55], qd: ["Simple foam, basic look", "Good cushion and fit", "Pro foam, lightweight, lasts longer"], overhead: 120, rev: 1, per: "", awK: 500,
+    about: "A new running shoe brand going up against a famous premium brand and a cheaper rival.",
+    segs: [{ id: "teen", name: "Student athletes", size: .3, e: 1.6, q: .9, m: { social: 1.4, tv: .5, athlete: 1.3, store: .6, event: .9 }, care: "Price, the look, what athletes wear" },
+      { id: "serious", name: "Serious runners", size: .2, e: .5, q: 1.8, m: { social: .7, tv: .4, athlete: 1.1, store: .5, event: 1.5 }, care: "Performance and quality above all" },
+      { id: "life", name: "Fashion & everyday wearers", size: .5, e: 1.2, q: .6, m: { social: 1.3, tv: 1.1, athlete: 1, store: .8, event: .4 }, care: "Style, trends, a brand people know" }],
+    chans: [{ id: "sport", name: "Sporting goods stores", setup: 60, fee: 25, r: { teen: .5, serious: .35, life: .3 } },
+      { id: "online", name: "Online store", setup: 25, fee: 10, r: { teen: .35, serious: .45, life: .4 } },
+      { id: "dept", name: "Department stores", setup: 70, fee: 30, r: { teen: .25, serious: .05, life: .5 } },
+      { id: "outlet", name: "Discount outlets", setup: 40, fee: 15, r: { teen: .35, serious: .05, life: .35 } },
+      { id: "spec", name: "Running specialty shops", setup: 40, fee: 20, r: { teen: .15, serious: .7, life: .05 } }],
+    start: ["online"],
+    upg: [{ id: "carbon", name: "Carbon-plate racing model", cost: 100, ql: .1, b: { serious: .15 }, d: "Raises quality. Racers want it." },
+      { id: "colors", name: "Custom colorways", cost: 50, b: { life: .12, teen: .08 }, tag: "style", d: "Fashion buyers love unique looks." },
+      { id: "eco", name: "Recycled-materials line", cost: 60, b: { life: .06, serious: .03 }, tag: "eco", d: "Good for the planet and your image." },
+      { id: "wide", name: "Wide & youth sizes", cost: 40, b: { teen: .1, serious: .04 }, d: "More people can find a good fit." }],
+    comps: [{ name: "Apex", color: "#0f2a44", price: 129, ql: 1.15, aw: .85, r: { teen: .8, serious: .85, life: .85 } },
+      { name: "Swift", color: "#94a3b8", price: 79, ql: .95, aw: .65, r: { teen: .75, serious: .45, life: .75 } }],
+    ev: [{ id: "marathon", t: "Marathon season! Serious runners are shopping for new shoes.", mkt: { serious: 1.3 } },
+      { id: "trend", t: "Running shoes become a fashion trend on social media.", mkt: { life: 1.2 }, tag: { tag: "style", segs: ["life"], yes: 1.15, no: 1, has: "Your custom colorways are everywhere.", not: "" } },
+      { id: "eco", t: "Shoppers start to care about how shoes are made.", tag: { tag: "eco", segs: ["teen", "serious", "life"], yes: 1.15, no: .96, has: "Your recycled line wins fans.", not: "StrideLab has no eco-friendly line yet." } }],
+    deal: { ch: "dept", t: "A national department store chain will carry StrideLab with no setup fee. The catch: your price must stay at $79 or lower for the next 2 seasons." },
+    recall: "Some StrideLab soles are coming apart after a few weeks." },
+  summit: { id: "summit", name: "Summit Fitness", what: "gym membership", kind: "Service", icon: "🏋️", unit: "members", one: "member", market: 50, prices: [15, 25, 35, 50, 70], ref: 35,
+    cost: [8, 12, 19], qd: ["Old machines, basic locker rooms", "Clean, modern equipment", "Top equipment, spa, towel service"], overhead: 100, rev: 3, per: "/month", awK: 500,
+    about: "A new gym (a service) competing with a cheap chain and a fancy club. Price is per member per month.",
+    segs: [{ id: "students", name: "High school & college students", size: .3, e: 2, q: .6, m: { social: 1.5, tv: .4, athlete: .9, store: 1.3, event: .8 }, care: "Low price, close by, friends go there" },
+      { id: "pros", name: "Busy professionals", size: .35, e: .7, q: 1.3, m: { social: .8, tv: .9, athlete: .6, store: .9, event: .6 }, care: "Convenience, quality, saving time" },
+      { id: "fam", name: "Families & seniors", size: .35, e: 1.3, q: 1, m: { social: .5, tv: 1.3, athlete: .4, store: 1.1, event: 1 }, care: "Classes, childcare, a friendly place" }],
+    chans: [{ id: "downtown", name: "Downtown location", setup: 120, fee: 40, r: { students: .25, pros: .6, fam: .15 } },
+      { id: "suburb", name: "Suburban location", setup: 100, fee: 35, r: { students: .2, pros: .3, fam: .65 } },
+      { id: "campus", name: "Near-campus location", setup: 80, fee: 30, r: { students: .7, pros: .05, fam: .05 } },
+      { id: "app", name: "Online classes app", setup: 30, fee: 10, r: { students: .3, pros: .35, fam: .2 } },
+      { id: "corp", name: "Company wellness partnerships", setup: 40, fee: 15, r: { students: 0, pros: .55, fam: .15 } }],
+    start: ["suburb"],
+    upg: [{ id: "classes", name: "Group classes (yoga, HIIT, spin)", cost: 60, b: { pros: .08, fam: .1, students: .04 }, tag: "classes", d: "Gives people a reason to come." },
+      { id: "kids", name: "Kids' club childcare", cost: 50, b: { fam: .15 }, d: "Parents can finally work out." },
+      { id: "open24", name: "Open 24/7", cost: 70, b: { pros: .1, students: .08 }, d: "Fits any schedule." },
+      { id: "coach", name: "Personal training team", cost: 80, ql: .1, b: { pros: .05 }, d: "Raises quality for everyone." }],
+    comps: [{ name: "IronWorks", color: "#0f2a44", price: 25, ql: .9, aw: .8, r: { students: .7, pros: .65, fam: .7 } },
+      { name: "Peak Club", color: "#94a3b8", price: 60, ql: 1.2, aw: .65, r: { students: .3, pros: .75, fam: .55 } }],
+    ev: [{ id: "newyear", t: "New Year's resolutions! Everyone wants a gym membership.", mkt: { all: 1.25 } },
+      { id: "studio", t: "A trendy boutique fitness studio opens in town.", tag: { tag: "classes", segs: ["pros", "students"], yes: 1.05, no: .85, has: "Your group classes keep members from leaving.", not: "With no group classes, members try the new studio." } },
+      { id: "remote", t: "More people work from home and want workouts close to home.", mkt: { pros: .9, fam: 1.15 } }],
+    deal: { ch: "corp", t: "A big local employer wants Summit Fitness as its wellness gym, with no setup fee. The catch: your price must stay at $25 a month or lower for the next 2 seasons." },
+    recall: "Several treadmills at Summit Fitness keep breaking down." }
 };
-draw();
-$("cp").onclick = e => copyRows([["Market Share Showdown"], ["Name", nm.value], ["Final market share", S.share + "%"], ["Money left", "$" + Math.round(S.cash) + "K"], ...S.hist.map(h => ["Season " + h[0], `${h[1]} → ${h[3]}% share, $${h[4]}K profit`]), ["Biggest decision", $("r1").value]], e.target);
+const DIFF = { rookie: { name: "Rookie", cash: 600, aggr: .6, share: 12, pps: 150, aware: 50 }, pro: { name: "Pro", cash: 450, aggr: 1, share: 18, pps: 250, aware: 60 },
+  hof: { name: "Hall of Fame", cash: 320, aggr: 1.5, share: 22, pps: 320, aware: 70 } };
+const GOALS = { share: ["Grow market share", "Finish with the biggest market share you can."], profit: ["Maximize profit", "Make the most total profit over the game."],
+  brand: ["Build the brand", "Get most customers to know your brand while staying profitable."] };
+const GEN_EV = [{ id: "quiet", t: "A quiet season in the market." }, { id: "quiet2", t: "Nothing big happens this season." },
+  { id: "boom", t: "The economy is strong. People are spending more on sports and fitness.", mkt: { all: 1.1 } },
+  { id: "slump", t: "Prices are rising everywhere and people cut back. Shoppers care more about price this season.", mkt: { all: .92 }, e: .4 },
+  { id: "costs", t: "Your costs go up 15% this season (supplies, wages and shipping).", cost: 1.15 },
+  { id: "viral", t: "A fan's video about your brand goes viral!", viral: 1 }];
+
+let S = null, P = null;
+const R = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const segOf = id => P.segs.find(s => s.id === id);
+const chan = id => P.chans.find(c => c.id === id);
+const upgr = id => P.upg.find(u => u.id === id);
+
+function newGame(pid, diff, goal, len) {
+  P = PRODUCTS[pid];
+  S = { v: 2, pid, diff, goal, len, season: 1, cash: DIFF[diff].cash, start: DIFF[diff].cash, qi: 1, pi: 2, target: "mass", qb: 0,
+    media: { social: 30, tv: 0, athlete: 0, store: 20, event: 0 }, ch: P.start.slice(), plan: P.start.slice(), upg: [], buy: [], aw: {}, sh: {},
+    comps: P.comps.map(c => ({ name: c.name, color: c.color, price: c.price, base: c.price, ql: c.ql, aw: {}, aw0: Math.min(.95, c.aw + (DIFF[diff].aggr - 1) * .08), r: Object.assign({}, c.r), cut: 0 })),
+    hist: [], prefs: false, intel: false, lock: null, mod: null, pending: null, used: [], profit: 0, over: false };
+  P.segs.forEach(s => { S.aw[s.id] = .12; S.comps.forEach(c => c.aw[s.id] = c.aw0); });
+  P.segs.forEach(s => { const a = attrAll(s, {}); S.sh[s.id] = a.map(x => x / a.reduce((p, q) => p + q, 0)); });
+  S.share0B = brandShares(); S.share0 = S.share0B[0]; S.nextCm = rollComp(); S.nextEv = rollEv();
+  return S;
+}
+function reach(segId, list) { return 1 - (list || S.ch).reduce((p, c) => p * (1 - chan(c).r[segId]), 1); }
+function myQ() { return [.85, 1, 1.2][S.qi] + S.qb + S.upg.reduce((s, u) => s + (upgr(u).ql || 0), 0); }
+function myBonus(s, ev) {
+  let b = 1 + S.upg.reduce((t, u) => t + ((upgr(u).b || {})[s.id] || 0), 0);
+  if (S.target !== "mass") b *= S.target === s.id ? 1.12 : .95;
+  if (ev && ev.tag && ev.tag.segs.includes(s.id)) b *= S.upg.some(u => upgr(u).tag === ev.tag.tag) ? ev.tag.yes : ev.tag.no;
+  if (S.mod) b *= S.mod.mult;
+  return b;
+}
+function attr(s, aw, r, q, price, bonus, eAdd) { return Math.pow(Math.max(aw, .01), .9) * Math.pow(Math.max(r, .01), .9) * Math.pow(q, s.q * 1.5) * Math.pow(price / P.ref, -(s.e + (eAdd || 0))) * bonus; }
+function attrAll(s, ev) {
+  return [attr(s, S.aw[s.id], reach(s.id), myQ(), P.prices[S.pi], myBonus(s, ev), ev.e),
+    ...S.comps.map(c => attr(s, c.aw[s.id], c.r[s.id], c.ql, c.price, 1, ev.e))];
+}
+function segMkt(s, ev) { const m = (ev && ev.mkt) || {}; return P.market * s.size * (m.all || 1) * (m[s.id] || 1); }
+function totShare(ev) { let t = 0, me = 0; P.segs.forEach(s => { const m = segMkt(s, ev); t += m; me += m * S.sh[s.id][0]; }); return me / t * 100; }
+function brandShares(ev) { const t = P.segs.reduce((a, s) => a + segMkt(s, ev), 0); return [0, ...S.comps.map((c, i) => i + 1)].map(i => P.segs.reduce((a, s) => a + segMkt(s, ev) * S.sh[s.id][i], 0) / t * 100); }
+function nowShares() { return S.hist.length ? S.hist[S.hist.length - 1].brands : S.share0B; }
+function focusMedia(s) { return S.target === "mass" ? .9 : S.target === s.id ? 1.5 : .55; }
+function costs() {
+  const add = S.plan.filter(c => !S.ch.includes(c));
+  const setup = add.reduce((t, c) => t + chan(c).setup, 0), fees = S.plan.reduce((t, c) => t + chan(c).fee, 0);
+  const promo = MEDIA.reduce((t, [m]) => t + (+S.media[m] || 0), 0), upg = S.buy.reduce((t, u) => t + upgr(u).cost, 0), res = S.rs || 0;
+  return { setup, fees, promo, upg, res, over: P.overhead, total: setup + fees + promo + upg + res + P.overhead };
+}
+function rollComp() {
+  const a = DIFF[S.diff].aggr, last = S.hist[S.hist.length - 1], gain = last ? last.share - last.prev : 0, sh = nowShares();
+  const leader = sh[1] >= sh[2] ? 0 : 1;
+  if ((gain >= 1.5 || sh[0] >= 12) && Math.random() < .35 + .25 * a) return { who: leader, kind: Math.random() < .5 ? "cut" : "blitz", react: true };
+  const pool = ["cut", "blitz", "launch", "expand", "raise", "quiet", "quiet"];
+  return { who: Math.random() < .5 ? 0 : 1, kind: pool[Math.floor(Math.random() * pool.length)] };
+}
+const CM_PLAN = { cut: "cut its price", blitz: "launch a huge ad campaign", launch: "launch an improved product", expand: "open up in more stores and places", raise: "raise its price", quiet: "keep doing what it's doing" };
+const CM_TEXT = { cut: "cuts its price", blitz: "launches a huge ad campaign", launch: "launches an improved product", expand: "opens up in more stores and places", raise: "raises its price", quiet: "keeps doing what it's doing" };
+function applyComp(cm) {
+  const a = DIFF[S.diff].aggr, c = S.comps[cm.who];
+  S.comps.forEach(x => { if (x.cut > 0 && --x.cut === 0) x.price = x.base; });
+  if (cm.kind === "cut") { c.price = Math.round(c.base * (1 - .07 - .05 * a) * 100) / 100; c.cut = 2; }
+  if (cm.kind === "blitz") P.segs.forEach(s => c.aw[s.id] = Math.min(.97, c.aw[s.id] + .1 * a));
+  if (cm.kind === "launch") c.ql = Math.round((c.ql + .05 * a) * 100) / 100;
+  if (cm.kind === "expand") P.segs.forEach(s => c.r[s.id] = Math.min(.95, c.r[s.id] + .07));
+  if (cm.kind === "raise") { c.base = Math.round(c.base * 1.08 * 100) / 100; if (!c.cut) c.price = c.base; }
+  return `${c.name} ${CM_TEXT[cm.kind]}.`;
+}
+function rollEv() {
+  const pool = [...GEN_EV, ...P.ev].filter(e => !S.used.includes(e.id) || e.id.startsWith("quiet"));
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function choices() {
+  const L = [];
+  if (!S.used.includes("influencer")) L.push({ id: "influencer", t: `A fitness influencer with 3 million followers offers to promote ${P.name} for $60K.`,
+    o: [["Pay $60K for the promotion", () => { S.cash -= 60; P.segs.forEach((s, i) => S.aw[s.id] = Math.min(.97, S.aw[s.id] + (i === 0 ? .18 : .05))); return "Awareness jumps, mostly with " + P.segs[0].name.toLowerCase() + "."; }],
+      ["Say no thanks", () => "You kept your $60K for other marketing."]] });
+  if (!S.used.includes("scandal") && S.media.athlete > 0) L.push({ id: "scandal", t: `The athlete who endorses ${P.name} is in the news for breaking team rules. Some fans are angry.`,
+    o: [["Drop the athlete right away", () => { S.media.athlete = 0; P.segs.forEach(s => S.aw[s.id] = Math.max(.02, S.aw[s.id] - .02)); return "Fans respect the quick move. Your athlete budget is now $0, so pick a new way to promote."; }],
+      ["Stand by the athlete", () => { if (Math.random() < .5) { P.segs.forEach(s => S.aw[s.id] = Math.max(.02, S.aw[s.id] - .12)); S.mod = { mult: .9, n: 1, why: "the athlete scandal" }; return "The story grew. Many fans now link your brand to the scandal: awareness and sales drop."; }
+        P.segs.forEach(s => S.aw[s.id] = Math.min(.97, S.aw[s.id] + .02)); return "The story faded fast, and fans liked your loyalty."; }]] });
+  if (!S.used.includes("deal") && !S.ch.includes(P.deal.ch)) L.push({ id: "deal", t: P.deal.t,
+    o: [["Take the deal", () => { S.ch.push(P.deal.ch); if (!S.plan.includes(P.deal.ch)) S.plan.push(P.deal.ch); S.lock = { max: 1, n: 2 }; if (S.pi > 1) S.pi = 1; return chan(P.deal.ch).name + " added (you still pay its fee each season). Your price is capped for 2 seasons."; }],
+      ["Turn it down", () => "You keep control of your price."]] });
+  if (!S.used.includes("copy") && S.hist.length >= 2) { const rv = S.comps[1].name; L.push({ id: "copy", t: `${rv} launches a product that looks a lot like ${P.name}.`,
+    o: [["Run a comparison ad campaign ($40K)", () => { S.cash -= 40; P.segs.forEach(s => S.aw[s.id] = Math.min(.97, S.aw[s.id] + .06)); return "Your ads show why you're better. Awareness goes up."; }],
+      ["Improve your product ($50K)", () => { S.cash -= 50; S.qb += .05; return "Your product quality goes up for good."; }],
+      ["Do nothing", () => { S.mod = { mult: .88, n: 1, why: "the copycat product" }; return "Some customers try the copy. Expect lower sales next season."; }]] }); }
+  if (!S.used.includes("recall") && S.hist.length >= 1) L.push({ id: "recall", t: P.recall,
+    o: [["Fix it now and tell customers ($50K)", () => { S.cash -= 50; P.segs.forEach(s => S.aw[s.id] = Math.min(.97, S.aw[s.id] + .02)); return "It costs money, but customers trust you more."; }],
+      ["Stay quiet and hope nobody notices", () => { if (Math.random() < .6) { P.segs.forEach(s => S.aw[s.id] = Math.max(.02, S.aw[s.id] - .1)); S.mod = { mult: .85, n: 1, why: "the hidden problem" }; return "A news story exposed it. Customers are upset: expect lower sales next season."; } return "Nobody noticed this time, but that was a big risk."; }]] });
+  return L;
+}
+function playSeason() {
+  const ev = S.nextEv, cm = S.nextCm, d = DIFF[S.diff], c = costs();
+  const prev = nowShares()[0], prevBrands = nowShares(), prevSeg = {}; P.segs.forEach(s => prevSeg[s.id] = S.sh[s.id][0]);
+  const compNews = applyComp(cm);
+  // new channels and upgrades start now
+  S.ch = S.plan.slice(); S.buy.forEach(u => S.upg.includes(u) || S.upg.push(u));
+  // awareness: last season's awareness fades, promotion builds it back
+  P.segs.forEach(s => {
+    const eff = MEDIA.reduce((t, [m]) => t + (+S.media[m] || 0) * s.m[m], 0) * focusMedia(s);
+    const keep = S.aw[s.id] * .8; S.aw[s.id] = keep + (1 - keep) * (1 - Math.exp(-eff / P.awK));
+    S.comps.forEach(x => x.aw[s.id] = x.aw[s.id] * .88 + x.aw0 * .12);
+  });
+  let extra = "";
+  if (ev.viral) { const s0 = P.segs[0]; if (S.media.social >= 40) { S.aw[s0.id] = Math.min(.97, S.aw[s0.id] + .15); extra = "You were spending on social media, so you followed up fast: a big awareness boost with " + s0.name.toLowerCase() + "."; }
+    else { S.aw[s0.id] = Math.min(.97, S.aw[s0.id] + .04); extra = "You weren't spending much on social media, so you missed most of the buzz."; } }
+  if (ev.tag) extra = S.upg.some(u => upgr(u).tag === ev.tag.tag) ? ev.tag.has : ev.tag.not;
+  const segs = P.segs.map(s => {
+    const a = attrAll(s, ev), sum = a.reduce((p, q) => p + q, 0);
+    S.sh[s.id] = S.sh[s.id].map((old, i) => old * .5 + a[i] / sum * .5);
+    const mkt = segMkt(s, ev), units = mkt * S.sh[s.id][0];
+    return { id: s.id, name: s.name, mkt, units, share: S.sh[s.id][0] * 100, prev: prevSeg[s.id] * 100, aw: S.aw[s.id] * 100, reach: reach(s.id) * 100 };
+  });
+  const units = segs.reduce((t, s) => t + s.units, 0), price = P.prices[S.pi];
+  const revenue = units * price * P.rev, cogs = units * P.cost[S.qi] * (ev.cost || 1) * P.rev;
+  const gross = revenue - cogs, profit = gross - c.total;
+  S.cash += profit; S.profit += profit;
+  if (S.mod && --S.mod.n <= 0) S.mod = null;
+  if (S.lock && --S.lock.n <= 0) S.lock = null;
+  const brands = brandShares(ev), share = brands[0];
+  const rec = { season: S.season, prev, share, brands, prevBrands, ev: ev.t, extra, comp: compNews, react: !!cm.react, segs, units, revenue, cogs, gross, costs: c, profit, cash: S.cash,
+    dec: { price, qi: S.qi, target: S.target, media: Object.assign({}, S.media), ch: S.ch.slice(), buy: S.buy.slice() }, choice: null };
+  S.hist.push(rec);
+  if (!ev.id.startsWith("quiet")) S.used.push(ev.id);
+  S.buy = []; S.intel = false; S.rs = 0; S.season++;
+  if (S.season > S.len || S.cash < 0) S.over = true;
+  else { S.nextCm = rollComp(); S.nextEv = rollEv(); const ch = choices(); if (S.season > 2 && ch.length && Math.random() < .55) S.pending = ch[Math.floor(Math.random() * ch.length)].id; }
+  return rec;
+}
+function choose(i) {
+  const c = choices().find(x => x.id === S.pending); if (!c) { S.pending = null; return ""; }
+  const out = c.o[i][1](); S.used.push(c.id); S.pending = null;
+  S.hist[S.hist.length - 1].choice = { q: c.t, a: c.o[i][0], out };
+  if (S.cash < 0) S.over = true;
+  return out;
+}
+
+
+const KEY = "mk-market-share-v2";
+const $$ = (sel, el) => [...(el || document).querySelectorAll(sel)];
+const K = n => (n < 0 ? "−$" : "$") + Math.abs(Math.round(n)).toLocaleString() + "K";
+const pr = n => "$" + (n < 10 ? n.toFixed(2) : Math.round(n));
+const pct = n => (Math.round(n * 10) / 10).toFixed(1) + "%";
+const units = n => n >= 1000 ? (n / 1000).toFixed(2).replace(/\.?0+$/, "") + " million" : Math.round(n).toLocaleString() + "K";
+const qName = q => q < .93 ? "Basic" : q < 1.1 ? "Standard" : "Premium";
+const lvl = (v, a, b) => v >= b ? "High" : v >= a ? "Medium" : "Low";
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const ME = "#0f766e";
+
+// ---------- setup ----------
+let pick = { pid: "volt", diff: "pro", goal: "share", len: 8 };
+function setup() {
+  $("cos").innerHTML = Object.values(PRODUCTS).map(p => `<button class="bcard ${pick.pid === p.id ? "on" : ""}" data-pid="${p.id}"><div class="ic">${p.icon}</div><b>${p.name}</b><span>${p.kind} · ${p.what}</span><p>${esc(p.about)}</p><p class="note">Rivals: ${p.comps.map(c => c.name).join(" and ")}</p></button>`).join("");
+  $("diffs").innerHTML = Object.entries(DIFF).map(([k, d]) => `<button class="chip ${pick.diff === k ? "on" : ""}" data-diff="${k}">${d.name}</button>`).join("");
+  const d = DIFF[pick.diff];
+  $("diffNote").textContent = `Start with ${K(d.cash)}. ${pick.diff === "rookie" ? "Rivals react slowly." : pick.diff === "pro" ? "Rivals fight back when you grow." : "Rivals are strong and fight back hard."}`;
+  $("goals").innerHTML = Object.entries(GOALS).map(([k, g]) => `<button class="tile ${pick.goal === k ? "on" : ""}" data-goal="${k}"><b>${g[0]}</b><small>${g[1]} Target: ${goalText(k, pick.diff, pick.len)}</small></button>`).join("");
+  $("lens").innerHTML = [6, 8, 10].map(n => `<button class="chip ${pick.len === n ? "on" : ""}" data-len="${n}">${n} seasons</button>`).join("");
+  let old = null; try { old = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  $("resume").innerHTML = old && old.v === 2 && !old.over && PRODUCTS[old.pid] ? `<div class="scene" style="margin-top:0">You have a game in progress: <b>${PRODUCTS[old.pid].name}</b>, season ${old.season} of ${old.len}.<div class="row" style="margin-top:8px"><button class="btn small" id="cont">Continue my game</button></div></div>` : "";
+  if ($("cont")) $("cont").onclick = () => { S = old; P = PRODUCTS[S.pid]; begin(); };
+}
+function goalText(g, diff, len) { const d = DIFF[diff]; return g === "share" ? `${d.share}% market share` : g === "profit" ? `${K(d.pps * len)} total profit` : `${d.aware}% awareness and a profit`; }
+$("setup").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.pid) pick.pid = b.dataset.pid; else if (b.dataset.diff) pick.diff = b.dataset.diff; else if (b.dataset.goal) pick.goal = b.dataset.goal; else if (b.dataset.len) pick.len = +b.dataset.len; else return;
+  setup();
+};
+$("go").onclick = () => { newGame(pick.pid, pick.diff, pick.goal, pick.len); save(); begin(); };
+function begin() { $("setup").hidden = true; $("end").hidden = true; $("game").hidden = false; if (S.hist.length) report(); else $("rep").hidden = true; render(); if (S.over) finish(); window.scrollTo(0, 0); }
+
+// ---------- dashboard ----------
+function avgAw() { const t = P.segs.reduce((a, s) => a + s.size, 0); return P.segs.reduce((a, s) => a + s.size * S.aw[s.id], 0) / t * 100; }
+function avgReach() { const t = P.segs.reduce((a, s) => a + s.size, 0); return P.segs.reduce((a, s) => a + s.size * reach(s.id), 0) / t * 100; }
+function hud() {
+  const sh = nowShares()[0];
+  $("hud").innerHTML = `<div><span>${P.icon} ${esc(P.name)}</span><b>${S.over ? "Final" : "Season " + S.season + " of " + S.len}</b></div><div><span>Cash</span><b class="${S.cash < 0 ? "neg" : ""}">${K(S.cash)}</b></div>
+    <div><span>Market share</span><b>${pct(sh)}</b></div><div><span>Total profit</span><b class="${S.profit < 0 ? "neg" : "pos"}">${K(S.profit)}</b></div>
+    <div><span>Goal: ${GOALS[S.goal][0]}</span><b style="font-size:16px">${goalText(S.goal, S.diff, S.len)}</b></div>`;
+}
+function dash() {
+  const sh = nowShares(), names = [P.name + " (you)", ...S.comps.map(c => c.name)], cols = [ME, ...S.comps.map(c => c.color)];
+  const lead = sh[1] >= sh[2] ? 0 : 1, L = S.comps[lead], wsum = P.segs.reduce((a, s) => a + s.size, 0);
+  const lAw = P.segs.reduce((a, s) => a + s.size * L.aw[s.id], 0) / wsum * 100, lR = P.segs.reduce((a, s) => a + s.size * L.r[s.id], 0) / wsum * 100;
+  const bars = (lab, me, them, meT, themT) => `<div>${lab}</div><div class="bars"><div title="${P.name}"><u style="width:${Math.min(100, me)}%;background:${ME}"></u></div><div title="${L.name}"><u style="width:${Math.min(100, them)}%;background:${L.color}"></u></div></div><div></div><div class="note" style="margin:-2px 0 4px">${meT} vs. ${themT}</div>`;
+  const myP = P.prices[S.pi];
+  $("dash").innerHTML = `<h2 style="font-size:20px">Market share</h2>
+    <div style="display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center"><canvas id="pie" width="300" height="300" style="width:150px"></canvas>
+      <div>${names.map((n, i) => `<div style="display:flex;gap:8px;align-items:center;font-weight:700;font-size:15px;margin:3px 0"><span style="width:13px;height:13px;border-radius:3px;background:${cols[i]};flex:none"></span><span style="flex:1">${esc(n)}</span><span>${pct(sh[i])}</span></div>`).join("")}</div></div>
+    <canvas id="line" width="820" height="360" style="width:100%;margin-top:10px"></canvas>
+    <table class="t" style="font-size:14px"><tr><th>Brand</th><th class="num">Price</th><th>Quality</th><th class="num">Share</th></tr>
+      <tr><td><b>${esc(P.name)}</b></td><td class="num">${pr(myP)}${P.per}</td><td>${qName(myQ())}</td><td class="num">${pct(sh[0])}</td></tr>
+      ${S.comps.map((c, i) => `<tr><td>${esc(c.name)}${c.cut ? ' <span class="tag">Sale</span>' : ""}</td><td class="num">${pr(c.price)}${P.per}</td><td>${qName(c.ql)}</td><td class="num">${pct(sh[i + 1])}</td></tr>`).join("")}</table>
+    <h3 style="margin:14px 0 0;font-size:16px">You vs. the leader, ${esc(L.name)}</h3>
+    <div class="vs">${bars("Awareness", avgAw(), lAw, pct(avgAw()), pct(lAw))}${bars("Reach", avgReach(), lR, pct(avgReach()), pct(lR))}
+      ${bars("Price", myP / P.prices[4] * 100, L.price / P.prices[4] * 100, pr(myP), pr(L.price))}${bars("Quality", myQ() / 1.4 * 100, L.ql / 1.4 * 100, qName(myQ()), qName(L.ql))}</div>
+    <p class="note" style="margin:6px 0 0">Awareness = % of customers who know you (Promotion). Reach = % who can find you where they shop (Place).</p>`;
+  pie($("pie"), sh, cols); line($("line"));
+}
+function pie(cv, sh, cols) {
+  const c = cv.getContext("2d"), t = sh.reduce((a, b) => a + b, 0); let a = -Math.PI / 2; c.clearRect(0, 0, 300, 300);
+  sh.forEach((v, i) => { const b = a + v / t * Math.PI * 2; c.beginPath(); c.moveTo(150, 150); c.arc(150, 150, 140, a, b); c.closePath(); c.fillStyle = cols[i]; c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 3; c.stroke(); a = b; });
+}
+function line(cv) {
+  const c = cv.getContext("2d"), W = cv.width, H = cv.height, pad = { l: 60, r: 20, t: 20, b: 44 };
+  c.clearRect(0, 0, W, H);
+  const pts = [S.share0B, ...S.hist.map(h => h.brands)], n = Math.max(S.len, 1);
+  const max = Math.min(100, Math.ceil(Math.max(...pts.flat()) / 10) * 10 + 10);
+  c.font = "600 20px system-ui, sans-serif"; c.fillStyle = "#55657a"; c.strokeStyle = "#e3e8ef"; c.lineWidth = 2;
+  for (let y = 0; y <= max; y += max > 50 ? 20 : 10) { const py = H - pad.b - y / max * (H - pad.t - pad.b); c.beginPath(); c.moveTo(pad.l, py); c.lineTo(W - pad.r, py); c.stroke(); c.textAlign = "right"; c.fillText(y + "%", pad.l - 8, py + 7); }
+  c.textAlign = "center"; for (let i = 0; i <= n; i++) { const px = pad.l + i / n * (W - pad.l - pad.r); if (n <= 8 || i % 2 === 0) c.fillText(i === 0 ? "Start" : "S" + i, px, H - 12); }
+  const cols = [ME, ...S.comps.map(x => x.color)];
+  cols.forEach((col, b) => { c.strokeStyle = col; c.fillStyle = col; c.lineWidth = b === 0 ? 6 : 4; c.beginPath();
+    pts.forEach((p, i) => { const px = pad.l + i / n * (W - pad.l - pad.r), py = H - pad.b - p[b] / max * (H - pad.t - pad.b); i ? c.lineTo(px, py) : c.moveTo(px, py); }); c.stroke();
+    pts.forEach((p, i) => { const px = pad.l + i / n * (W - pad.l - pad.r), py = H - pad.b - p[b] / max * (H - pad.t - pad.b); c.beginPath(); c.arc(px, py, b === 0 ? 6 : 4, 0, 7); c.fill(); }); });
+}
+
+// ---------- decisions ----------
+function decisions() {
+  const c = costs(), seg = S.target, lockMax = S.lock ? S.lock.max : 9, myCost = P.cost[S.qi];
+  const research = `<div class="sec" style="border:0;margin-top:0;padding-top:0"><h3>Plan season ${S.season}</h3><p class="note">Make your decisions for each of the 4 Ps, then play the season. Costs are in thousands of dollars ($50K = $50,000).</p>
+    <div class="scroll"><table class="t" style="font-size:14px"><tr><th>Customer group</th><th class="num">Size</th><th>Cares about</th><th>Price sensitivity</th><th>Best ways to reach them</th></tr>
+      ${P.segs.map(s => { const best = MEDIA.slice().sort((a, b) => s.m[b[0]] - s.m[a[0]]).slice(0, 2).map(m => mName(m[0])).join(", ");
+        const shops = P.chans.slice().sort((a, b) => b.r[s.id] - a.r[s.id]).slice(0, 2).map(x => x.name).join(", ");
+        return `<tr><td><b>${esc(s.name)}</b></td><td class="num">${Math.round(s.size * 100)}%</td>${S.prefs ? `<td>${esc(s.care)}</td><td>${lvl(s.e, 1, 1.5)}</td><td>${esc(best)}<br><small class="note">Shops at: ${esc(shops)}</small></td>` : `<td class="q">?</td><td class="q">?</td><td class="q">?</td>`}</tr>`; }).join("")}</table></div>
+    ${S.prefs ? "" : `<p class="note" style="margin:6px 0 0">The ? columns are hidden until you buy market research.</p>`}
+    ${S.intel ? `<div class="scene"><b>Research tip:</b> our team learned that <b>${esc(S.comps[S.nextCm.who].name)}</b> plans to ${CM_PLAN[S.nextCm.kind]} this season. Plan for it!</div>` : ""}
+    <div class="row" style="margin-top:8px"><button class="btn small ${S.rs ? "ghost" : ""}" id="buyRes" ${S.rs ? "disabled" : ""}>${S.rs ? "Research bought this season ✓" : "Buy market research ($20K)"}</button><span class="note">Shows what each group wants and what a rival will do next.</span></div></div>`;
+  const target = `<div class="sec"><h3><i>TARGET</i> Target market</h3><p class="note">Focus on one group, or try to reach everyone (mass marketing). Focusing makes your promotion work better for that group but weaker for others.</p>
+    <div class="chips" id="tg">${P.segs.map(s => `<button class="chip ${seg === s.id ? "on" : ""}" data-tg="${s.id}">${esc(s.name)}</button>`).join("")}<button class="chip ${seg === "mass" ? "on" : ""}" data-tg="mass">Everyone (mass marketing)</button></div></div>`;
+  const product = `<div class="sec"><h3><i>PRODUCT</i> ${P.kind === "Service" ? "Service" : "Product"} quality and features</h3><p class="note">Better quality wins customers who care about quality, but costs more to make.</p>
+    <div class="tiles" id="ql">${QUAL.map((q, i) => `<button class="tile ${S.qi === i ? "on" : ""}" data-ql="${i}"><b>${q}</b><small>${esc(P.qd[i])}<br>Costs ${pr(P.cost[i])} per ${P.one}${P.per ? " each month" : ""}</small></button>`).join("")}</div>
+    <p class="note" style="margin:10px 0 4px"><b>Launch a new feature</b> (one-time cost, lasts all game):</p>
+    <div class="tiles" id="up">${P.upg.map(u => { const own = S.upg.includes(u.id), b = S.buy.includes(u.id);
+      return `<button class="tile ${own || b ? "on" : ""}" data-up="${u.id}" ${own ? "disabled" : ""}><em>${own ? "Have it" : b ? "Buying" : K(u.cost)}</em><b>${esc(u.name)}</b><small>${esc(u.d)}</small></button>`; }).join("")}</div></div>`;
+  const price = `<div class="sec"><h3><i>PRICE</i> Price${P.per ? " per month" : ""}</h3><p class="note">A lower price attracts price-sensitive customers, but you keep less money from each sale. Rivals: ${S.comps.map(x => esc(x.name) + " " + pr(x.price) + P.per).join(" · ")}.</p>
+    <div class="chips" id="pc">${P.prices.map((p, i) => { const m = p - myCost; return `<button class="chip ${S.pi === i ? "on" : ""}" data-pc="${i}" ${i > lockMax ? "disabled" : ""}>${pr(p)}${P.per}<small>you keep ${m < 0 ? "−" : ""}${pr(Math.abs(m))} per ${P.one}</small></button>`; }).join("")}</div>
+    ${S.lock ? `<p class="note" style="margin:0">Your partner deal caps your price for ${S.lock.n} more season${S.lock.n > 1 ? "s" : ""}.</p>` : ""}</div>`;
+  const place = `<div class="sec"><h3><i>PLACE</i> Where customers can ${P.kind === "Service" ? "use" : "buy"} it</h3><p class="note">More places = more customers can find you. Each one has a one-time setup cost and a fee every season. Click to add or drop.</p>
+    <div class="tiles" id="pl">${P.chans.map(x => { const on = S.plan.includes(x.id), had = S.ch.includes(x.id);
+      return `<button class="tile ${on ? "on" : ""}" data-pl="${x.id}"><em>${on ? (had ? "Active" : "Adding") : had ? "Dropping" : "Add"}</em><b>${esc(x.name)}</b><small>${had ? "No setup cost (already open)" : "Setup " + K(x.setup)} · ${K(x.fee)} each season</small></button>`; }).join("")}</div></div>`;
+  const promo = `<div class="sec"><h3><i>PROMOTION</i> Promotion budget</h3><p class="note">Promotion builds awareness. Awareness fades each season, so you need to keep spending. Money in the right places works much better.</p>
+    <div id="md">${MEDIA.map(([m, n, d]) => `<div class="sl"><div><b>${mName(m)}</b><small>${esc(mDesc(m, d))}</small></div><input type="range" min="0" max="200" step="10" value="${S.media[m]}" data-md="${m}" aria-label="${mName(m)}"><output id="o-${m}">${K(S.media[m])}</output></div>`).join("")}</div>
+    <p style="margin:6px 0 0;font-weight:700">Total promotion: <span id="ptot">${K(c.promo)}</span></p></div>`;
+  $("dec").innerHTML = research + target + product + price + place + promo + `<div class="sec"><h3>Budget check</h3><div id="bud"></div>
+    <div class="row"><button class="btn dark" id="play">Play season ${S.season} →</button><span id="playMsg" style="font-weight:700"></span></div></div>`;
+  budget();
+}
+function mName(m) { return m === "store" && P.kind === "Service" ? "Free trial passes & flyers" : MEDIA.find(x => x[0] === m)[1]; }
+function mDesc(m, d) { return m === "store" && P.kind === "Service" ? "Get people to try it for free." : d; }
+function budget() {
+  const c = costs(), block = S.pending ? "Answer the decision in your results first." : c.total > S.cash ? `You're ${K(c.total - S.cash)} over the cash you have. Cut some costs.` : "";
+  $("bud").innerHTML = `<table class="t bud" style="font-size:14px">
+    <tr><td>Promotion</td><td class="num">${K(c.promo)}</td></tr><tr><td>Place fees (${S.plan.length} place${S.plan.length === 1 ? "" : "s"})</td><td class="num">${K(c.fees)}</td></tr>
+    ${c.setup ? `<tr><td>Setup for new places</td><td class="num">${K(c.setup)}</td></tr>` : ""}${c.upg ? `<tr><td>New features</td><td class="num">${K(c.upg)}</td></tr>` : ""}${c.res ? `<tr><td>Market research</td><td class="num">${K(c.res)}</td></tr>` : ""}
+    <tr><td>Overhead (rent, staff, office)</td><td class="num">${K(c.over)}</td></tr><tr class="tot"><td>Spending this season</td><td class="num">${K(c.total)}</td></tr>
+    <tr><td>Cash you have</td><td class="num">${K(S.cash)}</td></tr></table>
+    <p class="note" style="margin:6px 0 0">Plus the cost of making each ${P.one} you sell (${pr(P.cost[S.qi])}${P.per ? " a month" : ""}). Sales come in during the season.</p>`;
+  $("play").disabled = !!block; $("playMsg").textContent = block; $("playMsg").className = block ? "neg" : "";
+}
+$("dec").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return; const d = b.dataset;
+  if (b.id === "buyRes") { S.rs = 20; S.prefs = true; S.intel = true; }
+  else if (b.id === "play") { play(); return; }
+  else if (d.tg) S.target = d.tg; else if (d.ql) S.qi = +d.ql; else if (d.pc) S.pi = +d.pc;
+  else if (d.up) S.buy = S.buy.includes(d.up) ? S.buy.filter(x => x !== d.up) : [...S.buy, d.up];
+  else if (d.pl) { if (S.plan.includes(d.pl)) { if (S.plan.length > 1) S.plan = S.plan.filter(x => x !== d.pl); } else S.plan = [...S.plan, d.pl]; }
+  else return;
+  save(); decisions(); hud(); dash();
+});
+$("dec").addEventListener("input", e => {
+  const m = e.target.dataset && e.target.dataset.md; if (!m) return;
+  S.media[m] = +e.target.value; $("o-" + m).textContent = K(S.media[m]); $("ptot").textContent = K(costs().promo); budget(); save();
+});
+
+// ---------- a season ----------
+function play() {
+  if (S.pending || costs().total > S.cash) return;
+  playSeason(); save(); report(); render();
+  if (S.over && !S.pending) finish(); else $("rep").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function tips(h) {
+  const T = [], d = h.dec, tg = d.target, mt = Object.values(d.media).reduce((a, b) => a + b, 0), aw = avgAw(), rc = avgReach();
+  const ch = h.share - h.prev;
+  if (ch >= 1) T.push(["good", `Your share grew ${pct(ch)} points. Keep doing what's working.`]);
+  if (ch <= -.5) T.push(["warn", `Your share dropped ${pct(-ch)} points. Look at what changed: your choices, a rival's move, or the news.`]);
+  if (mt < 40) T.push(["warn", "Promotion: you spent very little, so people are forgetting your brand. Awareness fades every season."]);
+  else if (aw < 35) T.push(["warn", `Promotion: only ${pct(aw)} of customers know your brand. Build awareness with promotion that fits your target.`]);
+  if (rc < 40) T.push(["warn", `Place: only ${pct(rc)} of customers can find you where they shop. Add a place your target group uses.`]);
+  if (tg !== "mass") { const s = segOf(tg), fit = MEDIA.reduce((a, [m]) => a + d.media[m] * s.m[m], 0) / Math.max(1, mt);
+    if (mt >= 40 && fit < .95) T.push(["warn", `Promotion doesn't fit your target: ${s.name.toLowerCase()} don't respond much to where your money went.${S.prefs ? "" : " Market research shows what works."}`]);
+    if (mt >= 40 && fit >= 1.2) T.push(["good", `Your promotion fits ${s.name.toLowerCase()} well.`]);
+    const sg = h.segs.find(x => x.id === tg); if (sg && reach(tg) < .45) T.push(["warn", `Place: most ${s.name.toLowerCase()} can't find you. Add a place where they shop.`]); }
+  else if (mt > 0 && mt < 200) T.push(["warn", "Mass marketing spreads a small budget thin. Focusing on one target group usually gets more for your money."]);
+  const s0 = P.segs.reduce((a, s) => s.e > a.e ? s : a);
+  if (d.price >= P.prices[3] && (tg === s0.id || tg === "mass")) T.push(["warn", `Price: ${s0.name.toLowerCase()} are very price-sensitive, and your price is high.`]);
+  if (d.price <= P.prices[0] && h.profit < 0) T.push(["warn", "Price: your low price wins customers but leaves little money from each sale."]);
+  if (h.gross < h.costs.total) T.push(["warn", `Profit: your gross profit (${K(h.gross)}) didn't cover your other costs (${K(h.costs.total)}).`]);
+  else if (h.profit > 0 && ch >= 0) T.push(["good", `You made a ${K(h.profit)} profit.`]);
+  if (h.react) T.push(["warn", "Your growth got noticed: a rival made a move to win customers back."]);
+  return T.slice(0, 5);
+}
+function report() {
+  const h = S.hist[S.hist.length - 1], ch = h.share - h.prev, c = h.costs;
+  const pend = S.pending ? choices().find(x => x.id === S.pending) : null;
+  $("rep").hidden = false;
+  $("rep").innerHTML = `<h2>Season ${h.season} results</h2>
+    <div class="stat"><div><span>Market share</span><b>${pct(h.share)} <small class="${ch >= 0 ? "pos" : "neg"}" style="font-size:14px">${ch >= 0 ? "▲" : "▼"} ${pct(Math.abs(ch))}</small></b></div>
+      <div><span>${P.unit[0].toUpperCase() + P.unit.slice(1)} ${P.kind === "Service" ? "signed up" : "sold"}</span><b>${units(h.units)}</b></div><div><span>Net profit</span><b class="${h.profit < 0 ? "neg" : "pos"}">${K(h.profit)}</b></div><div><span>Cash now</span><b class="${h.cash < 0 ? "neg" : ""}">${K(h.cash)}</b></div></div>
+    <div class="scene"><b>📰 News:</b> ${esc(h.ev)}${h.extra ? " " + esc(h.extra) : ""}\n<b>🏁 Rivals:</b> ${esc(h.comp)}</div>
+    ${pend ? `<div class="choice"><b>Decision needed:</b> ${esc(pend.t)}<div class="opts">${pend.o.map((o, i) => `<button class="opt" data-ch="${i}">${esc(o[0])}</button>`).join("")}</div></div>` : ""}
+    ${h.choice ? `<div class="fb ok"><strong>Your decision: ${esc(h.choice.a)}</strong>${esc(h.choice.out)}</div>` : ""}
+    <h3 style="font-size:17px;margin:14px 0 4px">What drove your results</h3><ul class="tips">${tips(h).map(t => `<li class="${t[0]}">${esc(t[1])}</li>`).join("")}</ul>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Results by customer group</summary>
+      <table class="t" style="font-size:14px"><tr><th>Group</th><th class="num">Market</th><th class="num">Your share</th><th class="num">Awareness</th><th class="num">Reach</th></tr>
+      ${h.segs.map(s => `<tr><td>${esc(s.name)}${h.dec.target === s.id ? ' <span class="tag">Target</span>' : ""}</td><td class="num">${units(s.mkt)}</td><td class="num">${pct(s.share)} <small class="${s.share >= s.prev ? "pos" : "neg"}">${s.share >= s.prev ? "▲" : "▼"}${pct(Math.abs(s.share - s.prev))}</small></td><td class="num">${pct(s.aw)}</td><td class="num">${pct(s.reach)}</td></tr>`).join("")}</table></details>
+    <details style="margin-top:6px"><summary style="cursor:pointer;font-weight:700">Profit and loss statement</summary>
+      <table class="t" style="font-size:14px"><tr><td>Sales revenue (${units(h.units)} ${P.unit} × ${pr(h.dec.price)}${P.per ? " × 3 months" : ""})</td><td class="num">${K(h.revenue)}</td></tr>
+      <tr><td>− Cost of making what you sold</td><td class="num">${K(-h.cogs)}</td></tr><tr><td><b>Gross profit</b></td><td class="num"><b>${K(h.gross)}</b></td></tr>
+      <tr><td>− Promotion</td><td class="num">${K(-c.promo)}</td></tr><tr><td>− Place fees</td><td class="num">${K(-c.fees)}</td></tr>
+      ${c.setup ? `<tr><td>− Setup for new places</td><td class="num">${K(-c.setup)}</td></tr>` : ""}${c.upg ? `<tr><td>− New features</td><td class="num">${K(-c.upg)}</td></tr>` : ""}${c.res ? `<tr><td>− Market research</td><td class="num">${K(-c.res)}</td></tr>` : ""}
+      <tr><td>− Overhead</td><td class="num">${K(-c.over)}</td></tr><tr><td><b>Net profit</b></td><td class="num"><b class="${h.profit < 0 ? "neg" : "pos"}">${K(h.profit)}</b></td></tr></table></details>
+    ${S.over && !S.pending ? `<div class="row"><button class="btn dark" id="toEnd">See final results →</button></div>` : ""}`;
+}
+$("rep").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "toEnd") { finish(); return; }
+  if (b.dataset.ch != null && S.pending) { choose(+b.dataset.ch); save(); report(); render(); if (S.over) finish(); }
+});
+function render() { hud(); dash(); if (S.over) { $("dec").hidden = true; } else { $("dec").hidden = false; decisions(); } }
+
+// ---------- the end ----------
+function grade() {
+  const d = DIFF[S.diff], fin = nowShares()[0], aw = avgAw();
+  const prog = S.goal === "share" ? fin / d.share : S.goal === "profit" ? S.profit / (d.pps * S.len) : S.profit <= 0 ? Math.min(.6, aw / d.aware * .6) : aw / d.aware;
+  return { prog, stars: S.cash < 0 ? 0 : prog >= 1 ? 3 : prog >= .75 ? 2 : prog >= .5 ? 1 : 0, fin, aw };
+}
+function finish() {
+  $("game").hidden = false; $("dec").hidden = true; hud(); dash();
+  const g = grade(), bust = S.cash < 0;
+  $("endOut").innerHTML = `<h2>${bust ? "Out of cash: game over" : "Final report"}</h2>
+    <div class="stars" aria-label="${g.stars} of 3 stars">${"★".repeat(g.stars)}<span style="color:#d6dee8">${"★".repeat(3 - g.stars)}</span></div>
+    <p style="font-weight:700;margin:4px 0">${bust ? "Your company ran out of money. Big market share doesn't help if you spend more than you earn." : g.prog >= 1 ? "Goal reached! " + GOALS[S.goal][0] + ": " + goalText(S.goal, S.diff, S.len) + "." : "You got " + Math.round(g.prog * 100) + "% of the way to your goal (" + goalText(S.goal, S.diff, S.len) + ")."}</p>
+    <div class="stat"><div><span>Market share</span><b>${pct(S.share0)} → ${pct(g.fin)}</b></div><div><span>Total profit</span><b class="${S.profit < 0 ? "neg" : "pos"}">${K(S.profit)}</b></div>
+      <div><span>Cash</span><b>${K(S.start)} → ${K(S.cash)}</b></div><div><span>Brand awareness</span><b>${pct(g.aw)}</b></div></div>
+    <div class="scroll"><table class="t" style="font-size:14px"><tr><th>Season</th><th>Your mix</th><th>What happened</th><th class="num">Share</th><th class="num">Profit</th></tr>
+      ${S.hist.map(h => `<tr><td>${h.season}</td><td>${esc(mix(h))}</td><td>${esc(h.ev)}${h.choice ? "<br><small>You chose: " + esc(h.choice.a) + "</small>" : ""}</td><td class="num">${pct(h.share)}</td><td class="num ${h.profit < 0 ? "neg" : ""}">${K(h.profit)}</td></tr>`).join("")}</table></div>`;
+  $("end").hidden = false; save();
+  $("end").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function mix(h) { const d = h.dec, m = Object.values(d.media).reduce((a, b) => a + b, 0);
+  return `${pr(d.price)}${P.per} · ${QUAL[d.qi]} · ${d.target === "mass" ? "Everyone" : segOf(d.target).name} · ${K(m)} promotion · ${d.ch.length} place${d.ch.length === 1 ? "" : "s"}${d.buy.length ? " · new: " + d.buy.map(u => upgr(u).name).join(", ") : ""}`; }
+$("again").onclick = () => { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); };
+$("cp").onclick = e => { const g = grade();
+  copyRows([["Market Share Showdown"], ["Name", nm.value], ["Company", P.name + " (" + P.what + ")"], ["Difficulty", DIFF[S.diff].name], ["Goal", GOALS[S.goal][0] + ": " + goalText(S.goal, S.diff, S.len)],
+    ["Result", (S.cash < 0 ? "Ran out of cash. " : "") + Math.round(g.prog * 100) + "% of goal, " + g.stars + " of 3 stars"], ["Market share", pct(S.share0) + " → " + pct(g.fin)], ["Total profit", K(S.profit)], ["Cash", K(S.start) + " → " + K(S.cash)], ["Brand awareness", pct(g.aw)],
+    ...S.hist.map(h => ["Season " + h.season, `${mix(h)}. News: ${h.ev} Rivals: ${h.comp}${h.choice ? " Decision: " + h.choice.a + "." : ""} Share ${pct(h.share)}, profit ${K(h.profit)}`]),
+    ["Which P helped most", $("r1").value], ["Competitor or news response", $("r2").value], ["Share vs. profit", $("r3").value]], e.target); };
+
+setup();
 </script>
 </div>
 </body>

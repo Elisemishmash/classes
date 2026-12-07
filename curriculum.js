@@ -736,7 +736,7 @@ window.CURRICULUM = {
        "url": "sims/mk-market-share.html",
        "open": "view",
        "day": "d5",
-       "about": "Run a new sports drink for 6 seasons: set price, promotion and place, and grow your market share without running out of money.",
+       "about": "Run a sports drink, shoe brand or gym against two rivals: make the 4 Ps decisions, pick a target market, react to news and rival moves, and hit your goal without running out of cash.",
        "color": "coral",
        "icon": "palette"
       }
