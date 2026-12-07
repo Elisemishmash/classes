@@ -1283,7 +1283,7 @@ window.CURRICULUM = {
        "url": "sims/cr-interest-profile.html",
        "open": "view",
        "day": "w2d2",
-       "about": "Rate 30 activities and find your Holland code: the interest areas that point to careers worth exploring.",
+       "about": "Rate 60 work activities and 12 skills to find your Holland code, see your hexagon and what it means, and explore matching careers by education level.",
        "color": "sky",
        "icon": "globe"
       },

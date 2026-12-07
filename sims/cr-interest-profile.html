@@ -18,42 +18,180 @@ if(!t&&!p.length)location.replace("../");})();
 <a class="back" href="../">← Back to the class site</a>
 <div class="wrap">
   <h1>Career Interest Profile</h1>
-  <p class="sub">Careers · Week 2 · Career inventory</p>
+  <p class="sub">Careers · Week 2 · Holland code (RIASEC)</p>
   <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
-  <p style="margin:0">Rate how much you'd enjoy 30 activities. Your answers sort into six interest areas, the Holland codes that career counselors use. Your top two or three letters point to careers worth exploring.</p></div>
-  <div class="card" id="p1"><h2>How much would you enjoy…</h2><div id="items"></div>
-    <div class="row"><button class="btn dark" id="go">See my profile →</button><span class="note" id="left"></span></div></div>
-  <div class="card" id="p2" hidden><h2>Your interest profile</h2><div id="bars"></div><div id="code"></div>
-    <div class="f" style="margin-top:12px"><label for="r1">Does your code fit you? Which suggested career would you research, and why?</label><textarea id="r1" rows="3"></textarea></div>
+  <p style="margin:0">This works like the interest tests career counselors use. Rate 60 work activities and 12 skills. You'll get your <b>Holland code</b> (your top three of six interest areas), a hexagon of your scores, what your profile means, and careers that match. Takes about 15 minutes.</p></div>
+  <style>
+  .lk{display:grid;grid-template-columns:1fr;gap:0}
+  .lk .vrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+  .lk .seg button{min-width:0;padding:7px 10px;font-size:13.5px}
+  .prog{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0 2px}.prog i{display:block;height:100%;background:var(--hot)}
+  .hexwrap{display:grid;grid-template-columns:minmax(240px,340px) 1fr;gap:20px;align-items:center}
+  .sc{margin:7px 0}.sc .top{display:flex;justify-content:space-between;font-weight:700}.sc .bar{height:12px;border-radius:9px;background:var(--line);overflow:hidden;margin:3px 0}.sc .bar i{display:block;height:100%}
+  .sc small{color:var(--mute)}
+  .code{font-size:46px;font-weight:900;letter-spacing:.12em;color:var(--ink);line-height:1}
+  .insight{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;background:#fff}.insight b{display:block}
+  .jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-top:8px}
+  .job{border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;text-align:left;font:inherit;color:inherit;cursor:pointer}
+  .job.on{border-color:var(--hot);background:#f3fbfa}.job b{display:block;font-size:15.5px}.job small{display:block;color:var(--mute);font-size:12.5px}
+  .job .m{float:right;font-weight:800;font-size:12px;background:var(--pink2);border-radius:99px;padding:2px 8px}
+  .letters{display:inline-flex;gap:3px}.letters span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;color:#fff;font-weight:800;font-size:12px}
+  @media (max-width:760px){.hexwrap{grid-template-columns:1fr}.lk .vrow{grid-template-columns:1fr}}
+  </style>
+
+  <div class="card" id="p1"><h2>Part 1: Activities <span class="note" id="pg"></span></h2>
+    <p class="note" style="margin:0">How would you feel about <b>doing this as part of a job</b>? Don't think about whether you have the skills or how much it pays. Just: would you like doing it?</p>
+    <div class="prog"><i id="bar1"></i></div><div class="lk" id="items"></div>
+    <div class="row"><button class="btn ghost" id="back1">← Back</button><button class="btn dark" id="next1">Next →</button><span class="note" id="left"></span></div></div>
+
+  <div class="card" id="p2" hidden><h2>Part 2: Your skills right now</h2>
+    <p class="note" style="margin:0">Real interest tests also ask what you're already good at. Be honest: these don't change your Holland code, but they show where interests and skills line up.</p>
+    <div class="lk" id="skills"></div>
+    <div class="row"><button class="btn ghost" id="back2">← Back</button><button class="btn dark" id="go">See my profile →</button><span class="note" id="left2"></span></div></div>
+
+  <div class="card" id="p3" hidden><h2>Your interest profile</h2>
+    <div class="hexwrap"><div id="hex"></div><div><div class="note" style="font-weight:800;text-transform:uppercase;letter-spacing:.05em">Your Holland code</div><div class="code" id="code"></div><div id="codeNote"></div><div id="scores"></div></div></div>
+    <h3 style="font-size:18px;margin:18px 0 4px">What your profile says</h3><div id="insights"></div></div>
+
+  <div class="card" id="p4" hidden><h2>Careers that match your code</h2>
+    <p class="note" style="margin:0">Matches use all six of your scores, with your top letters counting most. Codes shown are typical for each job. Click up to 3 careers you'd like to research.</p>
+    <div class="row" style="margin-top:8px"><span class="note" style="margin:0">Education:</span><div class="chips" id="edu"></div></div>
+    <div class="jobs" id="jobs"></div>
+    <p class="note">Want to go further? Take the full government version, the <a href="https://www.mynextmove.org/explore/ip" target="_blank" rel="noopener">O*NET Interest Profiler on My Next Move</a> (60 questions, free), and compare its code with yours.</p></div>
+
+  <div class="card" id="p5" hidden><h2>Reflect</h2>
+    <div class="f"><label for="r1">Does your code fit you? Which letter feels most true, and which feels least true? Give an example.</label><textarea id="r1" rows="3"></textarea></div>
+    <div class="f"><label for="r2">Pick one career you clicked. Why does it interest you, and what education does it need?</label><textarea id="r2" rows="3"></textarea></div>
+    <div class="f"><label for="r3">Where do your interests and skills not match? What could you do in high school to build that skill?</label><textarea id="r3" rows="3"></textarea></div>
+    <div class="f" style="max-width:360px"><label for="r4">If you took the My Next Move profiler, what was your code there? (optional)</label><input id="r4" placeholder="Example: SAE"></div>
   <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+    <div class="row"><button class="btn small ghost" id="redo">Take it again</button></div>
   </div>
 <script src="mm.js"></script>
 <script src="pick.js"></script>
 <script>
 const nm = nameSetup();
-const AREA = { R: ["Realistic", "Doers: hands-on, tools, machines, outdoors", "Electrician, mechanic, welder, athletic trainer, carpenter, park ranger"],
-  I: ["Investigative", "Thinkers: science, research, solving problems", "Nurse, lab technician, engineer, data analyst, physical therapist, pharmacist"],
-  A: ["Artistic", "Creators: design, writing, music, performing", "Graphic designer, photographer, video editor, chef, musician, architect"],
-  S: ["Social", "Helpers: teaching, caring, coaching", "Teacher, counselor, coach, social worker, dental hygienist, physical therapist"],
-  E: ["Enterprising", "Persuaders: leading, selling, starting things", "Sales rep, marketing manager, real estate agent, business owner, lawyer, event planner"],
-  C: ["Conventional", "Organizers: details, data, keeping things in order", "Accountant, bank teller, office manager, payroll clerk, logistics coordinator, medical coder"] };
-const Q = [["Fix a bike or a car", "R"], ["Build something out of wood", "R"], ["Work outside all day", "R"], ["Use power tools", "R"], ["Take apart a machine to see how it works", "R"],
- ["Do a science experiment", "I"], ["Figure out why a computer isn't working", "I"], ["Study how the human body works", "I"], ["Solve a tricky math or logic puzzle", "I"], ["Research a topic online until you really get it", "I"],
- ["Design a logo or poster", "A"], ["Write a story or song", "A"], ["Edit a video", "A"], ["Decorate or redesign a room", "A"], ["Act, sing or perform", "A"],
- ["Teach a younger kid a new skill", "S"], ["Help a friend through a hard time", "S"], ["Coach a team", "S"], ["Volunteer at a hospital or food shelf", "S"], ["Care for someone who's sick or hurt", "S"],
- ["Sell something to raise money", "E"], ["Lead a group project", "E"], ["Start your own small business", "E"], ["Give a speech to convince people", "E"], ["Plan and run an event", "E"],
- ["Keep track of money in a spreadsheet", "C"], ["Organize files or a closet", "C"], ["Check work for mistakes", "C"], ["Follow a step-by-step process exactly", "C"], ["Make a schedule for a team", "C"]];
-const ord = Q.map((q, i) => i).sort(() => Math.random() - .5), ans = {};
-$("items").innerHTML = ord.map(i => `<div class="vrow"><span>${Q[i][0]}</span><div class="seg" role="group" aria-label="${Q[i][0]}">${["Dislike", "Not sure", "Like", "Love"].map((l, v) => `<button data-i="${i}" data-v="${v}">${l}</button>`).join("")}</div></div>`).join("");
-$("items").onclick = e => { const b = e.target.closest("button[data-i]"); if (!b) return; ans[b.dataset.i] = +b.dataset.v; b.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); $("left").textContent = `${Q.length - Object.keys(ans).length} left`; };
-let code = "", tot = {};
-$("go").onclick = () => { if (Object.keys(ans).length < Q.length) { $("left").textContent = `Answer all ${Q.length} (${Q.length - Object.keys(ans).length} left).`; return; }
-  tot = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 }; Q.forEach(([, k], i) => tot[k] += ans[i]);
-  const top = Object.entries(tot).sort((a, b) => b[1] - a[1]); code = top.slice(0, 3).map(x => x[0]).join("");
-  $("bars").innerHTML = top.map(([k, v]) => `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-weight:700"><span>${k}: ${AREA[k][0]}</span><span>${v}/15</span></div>
-    <div class="bar" style="height:14px"><i style="width:${v / 15 * 100}%;background:var(--hot)"></i></div><span class="note">${AREA[k][1]}</span></div>`).join("");
-  $("code").innerHTML = `<div class="fb ok"><strong>Your Holland code: ${code}</strong>Careers that fit your top areas: ${top.slice(0, 2).map(([k]) => `<b>${AREA[k][0]}</b>: ${AREA[k][2]}.`).join(" ")}</div>`; step("p2"); };
-$("cp").onclick = e => copyRows([["Career Interest Profile"], ["Name", nm.value], ["My Holland code", code], ...Object.entries(tot).map(([k, v]) => [AREA[k][0], v + "/15"]), ["Does it fit, and what I'd research", $("r1").value]], e.target);
+const KEY = "cr-interest-v2";
+const ORDER = ["R", "I", "A", "S", "E", "C"];
+const COL = { R: "#b45309", I: "#2563eb", A: "#be185d", S: "#0f766e", E: "#7c3aed", C: "#334155" };
+const AREA = { R: ["Realistic", "Doers", "Hands-on work with tools, machines, plants, animals or the outdoors. You like seeing real results."],
+  I: ["Investigative", "Thinkers", "Science, research and solving problems. You like figuring out how and why things work."],
+  A: ["Artistic", "Creators", "Design, writing, music and performing. You like freedom to make something original."],
+  S: ["Social", "Helpers", "Teaching, caring for and coaching people. You like making a difference for others."],
+  E: ["Enterprising", "Persuaders", "Leading, selling and starting things. You like taking charge and convincing people."],
+  C: ["Conventional", "Organizers", "Details, data and keeping things in order. You like clear steps and getting things exactly right."] };
+const Q = { R: ["Repair a car engine or a bike", "Build furniture or a deck", "Work outside on a farm, ranch or forest", "Wire electrical outlets in a new house", "Use heavy equipment like a forklift or tractor",
+    "Install heating and air conditioning", "Put out fires and rescue people", "Take care of animals at a zoo or ranch", "Assemble parts on a production line", "Lay bricks, tile or concrete"],
+  I: ["Do experiments in a science lab", "Find out why a computer program crashes", "Study how diseases spread", "Analyze data to find patterns", "Figure out how the human body works",
+    "Study weather and predict storms", "Test water or soil samples for pollution", "Solve hard math problems", "Investigate evidence at a crime scene", "Research how a new medicine works"],
+  A: ["Design logos, posters or websites", "Write stories, songs or scripts", "Shoot and edit videos", "Design the inside of a room", "Act, sing or dance on stage",
+    "Draw or animate characters", "Take photos for a magazine or brand", "Design clothes or shoes", "Create new recipes for a restaurant", "Play an instrument in a band"],
+  S: ["Teach kids a new skill", "Help someone through a hard time", "Coach a sports team", "Care for patients in a hospital", "Help people find jobs",
+    "Volunteer at a food shelf or shelter", "Help someone recover from an injury", "Plan activities for people at a senior center", "Tutor a classmate who is struggling", "Work with kids at a daycare or camp"],
+  E: ["Sell a product to customers", "Lead a team at work", "Start your own business", "Give a speech to persuade people", "Plan and run a big event",
+    "Negotiate a contract or deal", "Manage a store or restaurant", "Run for student council or office", "Market a sports team or brand", "Raise money for a cause"],
+  C: ["Keep track of money in a spreadsheet", "Organize files and records", "Check documents for mistakes", "Follow a step-by-step process exactly", "Make work schedules for a team",
+    "Count and order supplies for a store", "Enter data into a computer system", "Process payroll and paychecks", "Keep a medical office's records", "Track shipments and deliveries"] };
+const SK = { R: ["Use tools like a drill or saw", "Fix things that are broken"], I: ["Understand science and math", "Solve problems step by step"], A: ["Draw, write or make music", "Come up with creative ideas"],
+  S: ["Explain things so others understand", "Listen and help people with problems"], E: ["Lead a group", "Convince people to agree with me"], C: ["Keep my things and work organized", "Work carefully with numbers and details"] };
+const LIKE = ["Strongly dislike", "Dislike", "Not sure", "Like", "Strongly like"], SKL = ["Not yet", "A little", "Pretty good", "Very good"];
+const EDU = ["High school + on-the-job training", "Certificate or apprenticeship", "2-year degree", "4-year degree", "More than 4 years"];
+const JOBS = [["Electrician", "RIC", 1], ["Carpenter", "RCI", 1], ["Auto mechanic", "RIC", 1], ["Welder", "RCI", 1], ["HVAC technician", "RIC", 1], ["Firefighter", "RSE", 1], ["Landscaper", "RCE", 0], ["Wind turbine technician", "RIC", 1],
+  ["Diesel mechanic", "RIC", 1], ["Heavy equipment operator", "RCI", 0], ["Veterinary technician", "RIS", 2], ["Park ranger", "RSI", 3],
+  ["Software developer", "ICR", 3], ["Data analyst", "ICE", 3], ["Pharmacist", "ICS", 4], ["Lab technician", "IRC", 2], ["Mechanical engineer", "IRC", 3], ["Civil engineer", "RIC", 3], ["Doctor", "ISR", 4], ["Meteorologist", "IRC", 3],
+  ["Forensic science technician", "IRC", 3], ["Veterinarian", "IRS", 4], ["Cybersecurity analyst", "ICR", 3], ["Physician assistant", "SIR", 4],
+  ["Graphic designer", "AER", 3], ["Photographer", "ARE", 1], ["Video editor", "AIE", 3], ["Chef", "ERA", 1], ["Musician", "AES", 0], ["Architect", "AIR", 4], ["Interior designer", "AEC", 3], ["Writer", "AIE", 3],
+  ["Animator", "AIR", 3], ["Fashion designer", "AER", 3], ["Hair stylist", "ASE", 1], ["Social media manager", "AEC", 3],
+  ["Teacher", "SAE", 3], ["School counselor", "SAI", 4], ["Social worker", "SIE", 3], ["Coach", "SER", 3], ["Registered nurse", "SIC", 2], ["Occupational therapist", "SIR", 4], ["Childcare worker", "SAC", 0],
+  ["Police officer", "SRE", 1], ["Paramedic", "SRI", 1], ["Physical therapist", "SIR", 4], ["Dental hygienist", "SRC", 2], ["Athletic trainer", "SRI", 4],
+  ["Sales representative", "ECS", 0], ["Marketing manager", "EAC", 3], ["Real estate agent", "ECS", 1], ["Lawyer", "EIS", 4], ["Business owner", "ECS", 0], ["Event planner", "ECS", 3], ["Sports agent", "ESC", 3],
+  ["Restaurant manager", "ECS", 0], ["Financial advisor", "ECS", 3], ["Construction manager", "ERC", 3],
+  ["Accountant", "CEI", 3], ["Bank teller", "CES", 0], ["Medical records specialist", "CIS", 1], ["Payroll clerk", "CEI", 0], ["Paralegal", "CEI", 2], ["Logistics coordinator", "CEI", 3], ["Administrative assistant", "CES", 0],
+  ["Insurance underwriter", "CEI", 3], ["Pharmacy technician", "CRS", 1], ["Actuary", "CIE", 3]];
+
+// 60 activities: 10 per area, shuffled so the areas are mixed (saved so a reload keeps the same order)
+let st = { ord: null, a: {}, s: {}, page: 0, edu: -1, pick: [] };
+try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.ord) st = Object.assign(st, x); } catch (e) {}
+const ITEMS = []; ORDER.forEach(k => Q[k].forEach((t, i) => ITEMS.push([k + i, t, k])));
+if (!st.ord) st.ord = ITEMS.map((x, i) => i).sort(() => Math.random() - .5);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const PER = 12, PAGES = Math.ceil(ITEMS.length / PER);
+function page1() {
+  const ids = st.ord.slice(st.page * PER, st.page * PER + PER);
+  $("pg").textContent = `(page ${st.page + 1} of ${PAGES})`;
+  $("bar1").style.width = Object.keys(st.a).length / ITEMS.length * 100 + "%";
+  $("items").innerHTML = ids.map(i => { const [id, t] = ITEMS[i]; return `<div class="vrow"><span>${esc(t)}</span><div class="seg" role="group" aria-label="${esc(t)}">${LIKE.map((l, v) => `<button data-a="${id}" data-v="${v}" class="${st.a[id] === v ? "on" : ""}">${l}</button>`).join("")}</div></div>`; }).join("");
+  $("back1").disabled = st.page === 0; $("left").textContent = `${ITEMS.length - Object.keys(st.a).length} of ${ITEMS.length} left`;
+  $("next1").textContent = st.page < PAGES - 1 ? "Next →" : "On to skills →";
+}
+$("items").onclick = e => { const b = e.target.closest("button[data-a]"); if (!b) return; st.a[b.dataset.a] = +b.dataset.v; save();
+  b.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); $("bar1").style.width = Object.keys(st.a).length / ITEMS.length * 100 + "%"; $("left").textContent = `${ITEMS.length - Object.keys(st.a).length} of ${ITEMS.length} left`; };
+$("next1").onclick = () => { const ids = st.ord.slice(st.page * PER, st.page * PER + PER), miss = ids.filter(i => st.a[ITEMS[i][0]] == null).length;
+  if (miss) { $("left").textContent = `Answer all ${ids.length} on this page (${miss} left).`; return; }
+  if (st.page < PAGES - 1) { st.page++; save(); page1(); $("p1").scrollIntoView({ behavior: "smooth" }); } else { skills(); $("p1").hidden = true; step("p2"); } };
+$("back1").onclick = () => { if (st.page > 0) { st.page--; save(); page1(); } };
+function skills() {
+  $("skills").innerHTML = ORDER.flatMap(k => SK[k].map((t, j) => [k + j, t])).sort((a, b) => a[1].length - b[1].length).map(([id, t]) => `<div class="vrow"><span>I can ${esc(t.charAt(0).toLowerCase() + t.slice(1))}</span><div class="seg" role="group" aria-label="${esc(t)}">${SKL.map((l, v) => `<button data-s="${id}" data-v="${v}" class="${st.s[id] === v ? "on" : ""}">${l}</button>`).join("")}</div></div>`).join("");
+}
+$("skills").onclick = e => { const b = e.target.closest("button[data-s]"); if (!b) return; st.s[b.dataset.s] = +b.dataset.v; save(); b.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
+$("back2").onclick = () => { $("p2").hidden = true; step("p1"); };
+$("go").onclick = () => { const miss = 12 - Object.keys(st.s).length; if (miss > 0) { $("left2").textContent = `Answer all 12 (${miss} left).`; return; } st.done = true; save(); results(); };
+
+let R = null;
+function scores() {
+  const sc = {}, sk = {}; ORDER.forEach(k => { sc[k] = Q[k].reduce((t, _, i) => t + (st.a[k + i] || 0), 0); sk[k] = (st.s[k + 0] || 0) + (st.s[k + 1] || 0); });
+  const top = ORDER.slice().sort((a, b) => sc[b] - sc[a] || ORDER.indexOf(a) - ORDER.indexOf(b));
+  return { sc, sk, top, code: top.slice(0, 3).join("") };
+}
+function hex(sc) {
+  const cx = 170, cy = 165, R0 = 120, pt = (i, r) => [cx + r * Math.sin(i * Math.PI / 3), cy - r * Math.cos(i * Math.PI / 3)];
+  const ring = f => ORDER.map((k, i) => pt(i, R0 * f).join(",")).join(" ");
+  const poly = ORDER.map((k, i) => pt(i, R0 * Math.max(.04, sc[k] / 40)).join(",")).join(" ");
+  return `<svg viewBox="0 0 340 330" role="img" aria-label="Holland hexagon of your scores" style="width:100%;max-width:340px">
+    ${[.25, .5, .75, 1].map(f => `<polygon points="${ring(f)}" fill="none" stroke="#e3e8ef" stroke-width="1.5"/>`).join("")}
+    ${ORDER.map((k, i) => { const [x, y] = pt(i, R0); return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#e3e8ef"/>`; }).join("")}
+    <polygon points="${poly}" fill="rgba(15,118,110,.22)" stroke="#0f766e" stroke-width="3"/>
+    ${ORDER.map((k, i) => { const [x, y] = pt(i, R0 * Math.max(.04, sc[k] / 40)), [lx, ly] = pt(i, R0 + 24); return `<circle cx="${x}" cy="${y}" r="5" fill="${COL[k]}"/><text x="${lx}" y="${ly + 6}" text-anchor="middle" font-weight="800" font-size="18" fill="${COL[k]}">${k}</text><text x="${lx}" y="${ly + 22}" text-anchor="middle" font-size="11" fill="#55657a">${sc[k]}</text>`; }).join("")}</svg>`;
+}
+const dist = (a, b) => { const d = Math.abs(ORDER.indexOf(a) - ORDER.indexOf(b)); return Math.min(d, 6 - d); };
+function results() {
+  R = scores(); const { sc, sk, top, code } = R;
+  $("hex").innerHTML = hex(sc); $("code").innerHTML = code.split("").map(k => `<span style="color:${COL[k]}">${k}</span>`).join("");
+  const ties = []; for (let i = 0; i < 4; i++) if (sc[top[i]] === sc[top[i + 1]] && (i < 3)) ties.push([top[i], top[i + 1]]);
+  $("codeNote").innerHTML = `<p style="margin:4px 0 8px;font-weight:700">${top.slice(0, 3).map(k => AREA[k][0]).join(" · ")}</p>${ties.length ? `<p class="note" style="margin:0 0 6px">Tie: ${ties.map(t => t.join(" and ")).join(", ")} have the same score, so your code could also be written with those letters switched. Both are right.</p>` : ""}`;
+  $("scores").innerHTML = top.map(k => `<div class="sc"><div class="top"><span style="color:${COL[k]}">${k} · ${AREA[k][0]} <small>(${AREA[k][1]})</small></span><span>${sc[k]}/40</span></div><div class="bar"><i style="width:${sc[k] / 40 * 100}%;background:${COL[k]}"></i></div><small>${AREA[k][2]}</small></div>`).join("");
+  const hi = sc[top[0]], lo = sc[top[5]], spread = hi - lo, d12 = dist(top[0], top[1]);
+  const skTop = ORDER.slice().sort((a, b) => sk[b] - sk[a])[0], gaps = top.slice(0, 3).filter(k => sk[k] <= 2), hidden = ORDER.filter(k => sk[k] >= 5 && top.indexOf(k) >= 3);
+  const ins = [];
+  ins.push(["How strong are your interests?", hi < 16 ? `Your highest score is only ${hi} out of 40. You may not have tried many of these activities yet, or you were careful with "Like." That's normal at your age. Try new things (clubs, jobs, classes) and take it again.`
+    : spread <= 8 ? `Your scores are close together (only ${spread} points from highest to lowest). You like many kinds of work, which gives you lots of options, but your code is less certain. Look at careers for your top four letters, not just three.`
+    : spread >= 20 ? `Your scores are spread out (${spread} points from highest to lowest), so your interests are clear. Careers that match ${top[0]} and ${top[1]} are a strong place to start.`
+    : `Your top areas stand out (${spread} points from highest to lowest). Your code is a solid guide, so start with careers that match your first two letters.`]);
+  ins.push(["Do your top two letters go together?", d12 === 1 ? `${AREA[top[0]][0]} and ${AREA[top[1]][0]} sit next to each other on the hexagon, so they're closely related. Lots of careers mix them, which makes it easier to find a good fit.`
+    : d12 === 2 ? `${AREA[top[0]][0]} and ${AREA[top[1]][0]} are one step apart on the hexagon. They share some things, and some careers combine both.`
+    : `${AREA[top[0]][0]} and ${AREA[top[1]][0]} are opposite each other on the hexagon. Fewer careers mix both, so you might choose a job for one and a hobby or side job for the other (for example, an accountant who plays in a band).`]);
+  ins.push(["Interests vs. skills", (gaps.length ? `You're interested in ${gaps.map(k => AREA[k][0]).join(" and ")} but rated your skills there low. That's the most common pattern for teens: skills come from practice. Classes, clubs and jobs can build them. ` : `Your skills match your top interests well. `) +
+    (hidden.length ? `You're skilled at ${hidden.map(k => AREA[k][0]).join(" and ")} work but it's not a top interest. Being good at something doesn't mean you'll enjoy it every day as a job.` : `Your strongest skill area is ${AREA[skTop][0]}.`)]);
+  $("insights").innerHTML = ins.map(([h, t]) => `<div class="insight"><b>${h}</b>${esc(t)}</div>`).join("");
+  ["p1", "p2"].forEach(id => $(id).hidden = true); ["p3", "p4", "p5"].forEach(id => $(id).hidden = false); jobs(); $("p3").scrollIntoView({ behavior: "smooth" });
+}
+function match(j) { const w = [3, 2, 1]; const max = 3 * 40 + 2 * 40 + 40; return Math.round(j[1].split("").reduce((t, k, i) => t + w[i] * R.sc[k], 0) / max * 100); }
+function jobs() {
+  $("edu").innerHTML = [["-1", "Any"], ...EDU.map((e, i) => [String(i), e])].map(([v, l]) => `<button class="chip ${String(st.edu) === v ? "on" : ""}" data-e="${v}">${l}</button>`).join("");
+  const list = JOBS.filter(j => st.edu < 0 || j[2] === st.edu).map(j => [...j, match(j)]).sort((a, b) => b[3] - a[3]).slice(0, 12);
+  $("jobs").innerHTML = list.map(j => `<button class="job ${st.pick.includes(j[0]) ? "on" : ""}" data-j="${esc(j[0])}"><span class="m">${j[3]}% match</span><b>${esc(j[0])}</b>
+    <span class="letters">${j[1].split("").map(k => `<span style="background:${COL[k]}">${k}</span>`).join("")}</span><small>${EDU[j[2]]}</small></button>`).join("") || `<p class="note">No careers in this list for that education level.</p>`;
+}
+$("edu").onclick = e => { const b = e.target.closest("[data-e]"); if (!b) return; st.edu = +b.dataset.e; save(); jobs(); };
+$("jobs").onclick = e => { const b = e.target.closest("[data-j]"); if (!b) return; const n = b.dataset.j;
+  st.pick = st.pick.includes(n) ? st.pick.filter(x => x !== n) : st.pick.length < 3 ? [...st.pick, n] : st.pick; save(); jobs(); };
+$("redo").onclick = () => { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); };
+$("cp").onclick = e => { const { sc, sk, code } = R;
+  copyRows([["Career Interest Profile"], ["Name", nm.value], ["My Holland code", code], ...R.top.map(k => [AREA[k][0] + " (" + k + ")", `interest ${sc[k]}/40, skills ${sk[k]}/6`]),
+    ...[...$("insights").querySelectorAll(".insight")].map(el => [el.querySelector("b").textContent, el.textContent.slice(el.querySelector("b").textContent.length)]),
+    ["Careers I picked to research", st.pick.map(n => { const j = JOBS.find(x => x[0] === n); return `${n} (${j[1]}, ${EDU[j[2]]})`; }).join("; ")],
+    ["Does my code fit?", $("r1").value], ["A career I'd research", $("r2").value], ["Interests vs. skills", $("r3").value], ["My Next Move code", $("r4").value]], e.target); };
+if (st.done && Object.keys(st.a).length === ITEMS.length) { page1(); skills(); results(); } else page1();
 </script>
 </div>
 </body>
