@@ -21,9 +21,17 @@ if(!t&&!p.length)location.replace("../");})();
   <h1>smart goal builder</h1>
   <p class="sub">Money Management · Day 6 · Turn a wish into a plan</p>
   <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
-  <div class="grid2"><div class="f"><label for="pay">How often do you get paid?</label><select id="pay"><option value="52">Every week</option><option value="26" selected>Every 2 weeks</option><option value="12">Once a month</option></select></div>
-  <div class="f"><label for="can">About how much could you save each month?</label><input id="can" inputmode="decimal" placeholder="$100"></div></div>
-  <p class="note" style="margin:0">Build one short-term, one medium-term and one long-term goal. The checklist turns green as each goal becomes SMART.</p></div>
+  </div>
+  <div class="card"><h2 style="font-size:20px">Step 1: Where does your money come from?</h2>
+    <p class="note" style="margin:0 0 8px">Most teens don't get the same paycheck every month. Add every way money comes to you, even if it's only a few times a year. Leave a row blank if it doesn't apply. Guess if you're not sure.</p>
+    <div id="srcs"></div>
+    <div class="row"><button class="btn small ghost" id="addSrc">+ Add another way</button></div>
+    <div id="inc"></div>
+    <div class="f" style="margin-top:12px"><label for="rate">Your savings rule: save <b id="rateV">25%</b> of every dollar you get</label><input id="rate" type="range" min="5" max="100" step="5" value="25" style="width:100%;max-width:420px"></div>
+    <div id="saveOut"></div>
+  </div>
+  <div class="card" style="padding-bottom:6px"><h2 style="font-size:20px;margin:0">Step 2: Build your goals</h2>
+  <p class="note">Build one short-term, one medium-term and one long-term goal. The checklist turns green as each goal becomes SMART.</p></div>
   <div id="goals"></div>
   <div class="card"><div class="row" style="margin-top:0"><button class="btn" id="cp">Copy my goals</button><span style="font-weight:700"></span></div></div>
 <script src="mm.js"></script>
@@ -42,42 +50,66 @@ function draw() {
       <div class="f"><label>How much will it cost? (Measurable)</label><input data-f="cost" inputmode="decimal" placeholder="$"></div>
       <div class="f"><label>Already saved</label><input data-f="saved" inputmode="decimal" placeholder="$0"></div>
       <div class="f"><label>By when? (Time-bound)</label><input data-f="when" type="month"></div>
-      <div class="f"><label>How will you save for it?</label><input data-f="how" placeholder="Part of every paycheck into savings"></div>
+      <div class="f"><label>How will you save for it?</label><input data-f="how" placeholder="Save 25% of every babysitting job and half my birthday money"></div>
     </div><div data-out></div></div>`).join("");
   document.querySelectorAll(".goal").forEach(el => { const g = G[+el.dataset.g]; el.querySelectorAll("[data-f]").forEach(inp => inp.value = g[inp.dataset.f]); out(+el.dataset.g); });
 }
+const OFTEN = [["week", "every week", 52], ["month", "every month", 12], ["few", "a few times a year", 4], ["year", "once a year", 1], ["summer", "each week, summer only", 10]];
+const SRC = [{ name: "Part-time job", amt: "", often: "week" }, { name: "Babysitting, mowing, odd jobs", amt: "", often: "few" }, { name: "Birthday and holiday money", amt: "", often: "year" }, { name: "Allowance or chores", amt: "", often: "week" }];
+function srcs() {
+  document.getElementById("srcs").innerHTML = `<table class="t"><tr><th>Where the money comes from</th><th>About how much each time</th><th>How often</th></tr>${SRC.map((x, i) => `<tr><td><input data-s="${i}" data-k="name" value="${esc(x.name)}" aria-label="Money source"></td><td><input data-s="${i}" data-k="amt" value="${esc(x.amt)}" inputmode="decimal" placeholder="$" style="max-width:120px" aria-label="Amount each time"></td>
+    <td><select data-s="${i}" data-k="often" aria-label="How often">${OFTEN.map(o => `<option value="${o[0]}" ${x.often === o[0] ? "selected" : ""}>${o[1]}</option>`).join("")}</select></td></tr>`).join("")}</table>`;
+}
+function income() { const yr = SRC.reduce((t, x) => t + num(x.amt) * OFTEN.find(o => o[0] === x.often)[2], 0), rate = num(document.getElementById("rate").value) / 100; return { yr, mo: yr / 12, rate, save: yr * rate / 12, saveYr: yr * rate }; }
+function incOut() {
+  const c = income(); document.getElementById("rateV").textContent = Math.round(c.rate * 100) + "%";
+  document.getElementById("inc").innerHTML = c.yr ? `<p style="margin:8px 0 0"><b>About ${money(c.yr)} a year</b> comes to you. That averages ${money(c.mo)} a month, but real months won't be even: some months you'll get a lot, some months nothing.</p>`
+    : `<p class="note" style="margin:8px 0 0">No money coming in right now? That's OK. Your goals can include <i>how you'll earn</i> the money (like a summer job or selling things you don't use). Add it above as an amount you plan to earn.</p>`;
+  document.getElementById("saveOut").innerHTML = c.yr ? `<div class="sentence" style="font-weight:600">Saving ${Math.round(c.rate * 100)}% of everything you get = about <b>${money(c.saveYr)} a year</b>, or <b>${money(c.save)} a month on average</b>. When money comes in, save your share right away, before you spend any.</div>` : "";
+  SLOTS.forEach((_, i) => out(i)); total();
+}
+function total() {
+  const c = income(), need = [0, 1].reduce((t, i) => { const k = calc(i); return t + (k.mo > 0 ? k.monthly : 0); }, 0);
+  let el = document.getElementById("tot"); if (!el) { el = document.createElement("div"); el.id = "tot"; el.className = "card"; document.getElementById("goals").after(el); }
+  el.hidden = !need; if (!need) return;
+  el.innerHTML = `<h2 style="font-size:20px">Do all your goals fit?</h2><p style="margin:0">Your short-term and medium-term goals need about <b>${money(need)} a month</b> together (you're saving for them at the same time). Your savings rule saves about <b>${money(c.save)} a month</b>.</p>
+    <p class="${need <= c.save ? "pos" : "neg"}" style="font-weight:700;margin:6px 0 0">${!c.yr ? "Add your money sources in Step 1 to check." : need <= c.save ? "Your plan works. Anything extra can go to your long-term goal now, and more of it once you're working after high school." : "Not enough yet. Save a bigger share, push a date back, lower a cost, or earn more (a summer job, selling things you don't use)."}</p>`;
+}
 function calc(i) {
-  const g = G[i], s = SLOTS[i], cost = num(g.cost), left = Math.max(0, cost - num(g.saved)), mo = monthsUntil(g.when), per = num(document.getElementById("pay").value), can = num(document.getElementById("can").value);
-  const monthly = mo > 0 ? left / mo : 0, perPay = mo > 0 ? left / (mo / 12 * per) : 0;
-  const share = can ? can / 3 : 0;  // the monthly amount split across 3 goals
-  const checks = { S: g.what.trim().length > 3, M: cost > 0, A: mo > 0 && (!can || monthly <= can), R: g.why.trim().length > 3, T: mo > 0 };
+  const g = G[i], s = SLOTS[i], cost = num(g.cost), left = Math.max(0, cost - num(g.saved)), mo = monthsUntil(g.when), inc = income();
+  const monthly = mo > 0 ? left / mo : 0, room = i === 2 ? inc.save * 3 : inc.save;  // long-term: income usually grows after high school
+  const checks = { S: g.what.trim().length > 3, M: cost > 0, A: mo > 0 && inc.yr > 0 && monthly <= room, R: g.why.trim().length > 3, T: mo > 0 };
   const fits = mo > s[2] - (i ? 0 : 1) && mo <= s[3];
-  return { cost, left, mo, monthly, perPay, per, checks, fits, can, share };
+  return { cost, left, mo, monthly, checks, fits, inc, room };
 }
 function out(i) {
-  const g = G[i], c = calc(i), s = SLOTS[i], el = document.querySelector(`.goal[data-g="${i}"] [data-out]`);
-  const L = { S: "Specific: says exactly what", M: "Measurable: has a dollar amount", A: "Achievable: fits what you can save", R: "Relevant: says why it matters", T: "Time-bound: has a date in the future" };
-  const payWord = { 52: "weekly paycheck", 26: "paycheck (every 2 weeks)", 12: "monthly paycheck" }[c.per];
+  const g = G[i], c = calc(i), s = SLOTS[i], el = document.querySelector(`.goal[data-g="${i}"] [data-out]`); if (!el) return;
+  const L = { S: "Specific: says exactly what", M: "Measurable: has a dollar amount", A: "Achievable: fits what your savings rule saves", R: "Relevant: says why it matters", T: "Time-bound: has a date in the future" };
+  const pct = c.inc.yr ? c.monthly * 12 / c.inc.yr * 100 : 0;
   el.innerHTML = `<ul class="check">${Object.keys(L).map(k => `<li class="${c.checks[k] ? "on" : "off"}">${L[k]}</li>`).join("")}</ul>
-    ${c.mo > 0 && c.cost ? `<p style="margin:4px 0"><b>Goal math:</b> ${money(c.left)} ÷ ${c.mo} months = <b>${money(c.monthly)} a month</b> (about ${money(c.perPay)} per ${payWord}).</p>` : ""}
+    ${c.mo > 0 && c.cost ? `<p style="margin:4px 0"><b>Goal math:</b> ${money(c.left)} ÷ ${c.mo} months = <b>${money(c.monthly)} a month on average</b>${c.inc.yr ? (pct > 100 ? " (more than all the money you get right now)" : ` (about ${Math.round(pct)}% of the money you get)`) : ""}.</p>` : ""}
     ${c.mo > 0 && !c.fits ? `<p class="neg" style="margin:4px 0;font-weight:700">This date is ${c.mo} months away, which doesn't match a ${s[0].toLowerCase()} (${s[1]}). Change the date or move the goal.</p>` : ""}
-    ${c.mo > 0 && c.can && c.monthly > c.can ? `<p class="neg" style="margin:4px 0;font-weight:700">That's more than the ${money(c.can)} a month you said you could save. Push the date back, lower the cost, or find more money.</p>` : ""}
+    ${c.mo > 0 && c.cost && !c.inc.yr ? `<p class="neg" style="margin:4px 0;font-weight:700">Add your money sources in Step 1 to see if this is achievable.</p>` : ""}
+    ${i === 2 && c.inc.yr ? `<p class="note" style="margin:4px 0">Long-term goals: your income will likely grow after high school, so this checks against 3 times what you save now (${money(c.room)} a month).</p>` : ""}
+    ${c.mo > 0 && c.inc.yr && c.monthly > c.room ? `<p class="neg" style="margin:4px 0;font-weight:700">That's more than your plan can save (${money(c.room)} a month on average). Push the date back, lower the cost, save a bigger share, or plan a way to earn more.</p>` : ""}
     ${c.mo <= 0 && g.when ? `<p class="neg" style="margin:4px 0;font-weight:700">Pick a date in the future.</p>` : ""}
     <div class="sentence">${sentence(i)}</div>`;
 }
 function sentence(i) {
   const g = G[i], c = calc(i);
-  return `I will save ${c.cost ? money(c.cost) : "$___"} for ${esc(g.what.trim() || "___")} by ${fmtMonth(g.when)}${c.mo > 0 && c.cost ? ` by saving ${money(c.monthly)} a month` : ""}${g.how.trim() ? ` (${esc(g.how.trim())})` : ""}${g.why.trim() ? `, because ${esc(g.why.trim())}` : ""}.`;
+  return `I will save ${c.cost ? money(c.cost) : "$___"} for ${esc(g.what.trim() || "___")} by ${fmtMonth(g.when)}${c.mo > 0 && c.cost ? ` by saving about ${money(c.monthly)} a month on average` : ""}${g.how.trim() ? ` (${esc(g.how.trim())})` : ""}${g.why.trim() ? `, because ${esc(g.why.trim())}` : ""}.`;
 }
-document.getElementById("goals").addEventListener("input", e => { const f = e.target.dataset.f; if (!f) return; const i = +e.target.closest(".goal").dataset.g; G[i][f] = e.target.value; out(i); });
-["pay", "can"].forEach(id => document.getElementById(id).addEventListener("input", () => SLOTS.forEach((_, i) => out(i))));
-document.getElementById("pay").addEventListener("change", () => SLOTS.forEach((_, i) => out(i)));
+document.getElementById("goals").addEventListener("input", e => { const f = e.target.dataset.f; if (!f) return; const i = +e.target.closest(".goal").dataset.g; G[i][f] = e.target.value; out(i); total(); });
+document.getElementById("srcs").addEventListener("input", e => { const d = e.target.dataset; if (d.s == null) return; SRC[+d.s][d.k] = e.target.value; incOut(); });
+document.getElementById("srcs").addEventListener("change", e => { const d = e.target.dataset; if (d.s == null) return; SRC[+d.s][d.k] = e.target.value; incOut(); });
+document.getElementById("addSrc").onclick = () => { SRC.push({ name: "", amt: "", often: "few" }); srcs(); };
+document.getElementById("rate").addEventListener("input", incOut);
 document.getElementById("cp").onclick = e => {
-  const rows = [["SMART Goal Builder"], ["Name", nm.value]];
+  const inc = income(), rows = [["SMART Goal Builder"], ["Name", nm.value], ["My money", SRC.filter(x => num(x.amt)).map(x => `${x.name}: ${money(num(x.amt))} ${OFTEN.find(o => o[0] === x.often)[1]}`).join("; ") || "No regular money yet"], ["Per year", money(inc.yr)], ["Savings rule", `Save ${Math.round(inc.rate * 100)}% of everything I get (about ${money(inc.save)} a month on average)`]];
   SLOTS.forEach((s, i) => { const c = calc(i); rows.push([s[0], sentence(i).replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')]); rows.push(["SMART checklist", Object.keys(c.checks).map(k => k + (c.checks[k] ? " ✓" : " ✗")).join("  ")]); });
   copyRows(rows, e.target);
 };
-draw();
+srcs(); draw(); incOut();
 </script>
 </div>
 </body>
