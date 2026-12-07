@@ -871,7 +871,8 @@ function planUnit(c, ci, u, ui, show, head) {
   const blocks = inOrder(days).map(([d, yi]) => {
     const mine = things.filter(t => dayOf(t.x) === d.id), isToday = dayIsToday(u, d);
     // Students see a day once it has something released on it, once its date comes, or (with no date) once it has a note or question
-    if (!EDIT && !mine.length && !(d.date ? d.date <= todayStr() : d.note || d.question)) return "";
+    // Students see a day only once something on it is released, or once its date arrives (and it has a note or question to show)
+    if (!EDIT && !mine.length && !(d.date && d.date <= todayStr() && (d.note || d.question))) return "";
     const elId = "day-" + d.id;
     if (isToday) today = `<button class="todaybar" data-act="jump-today" data-id="${esc(elId)}"><span>${u.plan === "weeks" ? "This week" : "Today"}: ${esc(u.title)}, ${dayName(u, yi)}${d.title ? " · " + esc(d.title) : ""}</span>Go →</button>`;
     return `<div class="day ${isToday ? "today" : ""}${cz("d:" + d.id)}" id="${esc(elId)}" data-ck="d:${esc(d.id)}"><div class="dayhead"><span class="daynum">${dayName(u, yi)}</span>
