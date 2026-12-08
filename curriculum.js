@@ -717,6 +717,15 @@ window.CURRICULUM = {
        "icon": "palette"
       },
       {
+       "key": "res-mk-u1-review-game",
+       "as": "res",
+       "title": "Unit 1 Review Game (Jeopardy style, teacher runs it on the projector)",
+       "kind": "Activity",
+       "url": "sims/mk-u1-review-game.html",
+       "open": "view",
+       "day": "d6"
+      },
+      {
        "key": "act-mk-ad-builder.html",
        "as": "asg",
        "title": "Sports Ad Builder",
