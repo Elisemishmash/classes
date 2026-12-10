@@ -292,6 +292,13 @@ footer{background:var(--navy-dk);color:#9fb0c3}
 .cp-day,.cp-rows{border-radius:var(--r)}
 .cp-row .go{color:var(--green);font-weight:600}
 .cp-tag{border-radius:5px}
+
+.cp-wrap[draggable=true]{cursor:grab}.cp-wrap[draggable=true]:hover .cp-row{background:#f7f9fc}
+.cp-dh[draggable=true]{cursor:grab}
+.dragging{opacity:.45}
+.is-dragging [data-drop-day],.is-dragging [data-drop-unit]{transition:box-shadow .1s}
+.drop-on{box-shadow:0 0 0 2px var(--green) !important;background:#f1f8f7 !important}
+.cp-hint{color:var(--muted);font-size:13px;margin:-6px 0 12px}
 </style>
 </head>
 <body>
@@ -1082,7 +1089,8 @@ function cpRow(t) {
   const row = x.url ? `<a class="cp-row${draft ? " draft" : ""}"${linkAttrs(openUrl(x))}>${inner}<span class="go">${t.kind === "Simulation" ? "Play" : "Open"} →</span></a>` : `<div class="cp-row draft">${inner}<span class="k">No link yet</span></div>`;
   if (!EDIT) return row;
   const r = t.ref; const n = r.m === "sim" ? DATA.sims.length : DATA.classes[r.c].units[r.u].items.length, pos = r.m === "sim" ? r.s : r.i;
-  return `<div class="cp-wrap">${row}${tools(r.m, r.m === "sim" ? { s: r.s } : { c: r.c, u: r.u, i: r.i }, pos, n, r.m === "sim" ? "assignment" : "resource")}</div>`;
+  const dk = r.m === "sim" ? "sim:" + r.s : "item:" + r.c + ":" + r.u + ":" + r.i;
+  return `<div class="cp-wrap" draggable="true" data-drag="${dk}" title="Drag to another day or unit">${row.replace(/^<a /, '<a draggable="false" ')}${tools(r.m, r.m === "sim" ? { s: r.s } : { c: r.c, u: r.u, i: r.i }, pos, n, r.m === "sim" ? "assignment" : "resource")}</div>`;
 }
 const CPCHEV = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function currentUnit(c) {
@@ -1096,7 +1104,7 @@ function classView(c, ci, uref) {
   const cur = currentUnit(c);
   let sel = units.find(o => o.u.id === uref || String(o.ui) === uref) || units.find(o => o.ui === cur) || units[units.length - 1];
   const ordered = NEWEST() ? units.slice().reverse() : units;
-  const tiles = `<div class="cp-tiles" role="navigation" aria-label="Units">${ordered.map(o => `<a class="cp-tile ${o === sel ? "on" : ""}" href="#/class/${esc(c.id)}/u/${esc(o.u.id || o.ui)}" aria-current="${o === sel}">${o.ui === cur ? `<span class="now">Now</span>` : ""}<small>Unit ${o.ui + 1}</small><b>${esc(o.u.title)}</b><span>${o.things.length} thing${o.things.length === 1 ? "" : "s"}${TEACHER && o.things.some(t => !isLive(t.x)) ? ` · ${o.things.filter(t => !isLive(t.x)).length} draft` : ""}</span></a>`).join("")}${EDIT ? `<button class="cp-tile add" data-act="add-unit" data-c="${ci}">+ Unit</button>` : ""}</div>`;
+  const tiles = `<div class="cp-tiles" role="navigation" aria-label="Units">${ordered.map(o => `<a class="cp-tile ${o === sel ? "on" : ""}" data-drop-unit="${ci}:${o.ui}" draggable="false" href="#/class/${esc(c.id)}/u/${esc(o.u.id || o.ui)}" aria-current="${o === sel}">${o.ui === cur ? `<span class="now">Now</span>` : ""}<small>Unit ${o.ui + 1}</small><b>${esc(o.u.title)}</b><span>${o.things.length} thing${o.things.length === 1 ? "" : "s"}${TEACHER && o.things.some(t => !isLive(t.x)) ? ` · ${o.things.filter(t => !isLive(t.x)).length} draft` : ""}</span></a>`).join("")}${EDIT ? `<button class="cp-tile add" data-act="add-unit" data-c="${ci}">+ Unit</button>` : ""}</div>`;
   const { u, ui, things } = sel, days = planDays(u), ids = new Set(days.map(d => d.id)), dayOf = x => ids.has(x.day) ? x.day : "";
   const n = c.units.length;
   const head = `<div class="cp-head"><div><h2>${esc(u.title)}</h2>${u.about ? `<p>${esc(u.about)}</p>` : ""}</div>${EDIT ? `<button class="eb" data-act="cp-add" data-c="${ci}" data-u="${ui}">+ Add</button>` : ""}${tools("unit", { c: ci, u: ui, ...revAttrs() }, shownPos(ui, n), n, "unit")}</div>`;
@@ -1107,19 +1115,43 @@ function classView(c, ci, uref) {
     const mine = things.filter(t => dayOf(t.x) === d.id), isT = dayIsToday(u, d);
     if (!EDIT && !mine.length && !(d.date && d.date <= todayStr() && d.question)) return;
     const name = dayName(u, yi), rows = mine.length ? `<div class="cp-rows">${mine.map(cpRow).join("")}</div>` : `<div class="cp-empty">${EDIT ? "Nothing on this " + dayWord(u).toLowerCase() + " yet." : ""}</div>`;
-    if (isT) { today = `<section class="cp-today" id="day-${esc(d.id)}"><div class="cp-head" style="margin:0"><div><div class="lbl">${u.plan === "weeks" ? "This week" : "Today"} · ${esc(name)}${d.date ? " · " + esc(dayDate(u, d)) : ""}</div><h3>${esc(d.title || name)}</h3></div>${tools("day", { c: ci, u: ui, y: yi, ...revAttrs() }, shownPos(yi, days.length), days.length, dayWord(u).toLowerCase())}</div>${note(d)}${qotd(u, yi, d)}${rows}${addBtns(d)}</section>`; return; }
+    if (isT) { today = `<section class="cp-today" id="day-${esc(d.id)}" data-drop-day="${esc(d.id)}" data-cu="${ci}:${ui}"><div class="cp-head" style="margin:0"><div><div class="lbl">${u.plan === "weeks" ? "This week" : "Today"} · ${esc(name)}${d.date ? " · " + esc(dayDate(u, d)) : ""}</div><h3>${esc(d.title || name)}</h3></div>${tools("day", { c: ci, u: ui, y: yi, ...revAttrs() }, shownPos(yi, days.length), days.length, dayWord(u).toLowerCase())}</div>${note(d)}${qotd(u, yi, d)}${rows}${addBtns(d)}</section>`; return; }
     const open = !!OPEN[d.id];  // every day starts closed; a click opens it
     firstShown = false;
-    list += `<div class="cp-day${open ? " open" : ""}" data-day-id="${esc(d.id)}"><div class="cp-dh" data-act="cp-toggle" data-id="${esc(d.id)}" role="button" aria-expanded="${open}"><span class="n">${esc(name)}</span><span class="t">${esc(d.title || (EDIT ? "No title yet" : ""))}${d.date ? `<small>${esc(dayDate(u, d))}</small>` : ""}</span><span class="c">${mine.length ? mine.length + (mine.length === 1 ? " thing" : " things") : ""}${TEACHER && mine.some(t => !isLive(t.x)) ? " · " + mine.filter(t => !isLive(t.x)).length + " draft" : ""}</span>${tools("day", { c: ci, u: ui, y: yi, ...revAttrs() }, shownPos(yi, days.length), days.length, dayWord(u).toLowerCase())}${CPCHEV}</div>
+    list += `<div class="cp-day${open ? " open" : ""}" data-day-id="${esc(d.id)}" data-drop-day="${esc(d.id)}" data-cu="${ci}:${ui}"><div class="cp-dh"${EDIT ? ` draggable="true" data-drag="day:${ci}:${ui}:${yi}"` : ""} data-act="cp-toggle" data-id="${esc(d.id)}" role="button" aria-expanded="${open}"><span class="n">${esc(name)}</span><span class="t">${esc(d.title || (EDIT ? "No title yet" : ""))}${d.date ? `<small>${esc(dayDate(u, d))}</small>` : ""}</span><span class="c">${mine.length ? mine.length + (mine.length === 1 ? " thing" : " things") : ""}${TEACHER && mine.some(t => !isLive(t.x)) ? " · " + mine.filter(t => !isLive(t.x)).length + " draft" : ""}</span>${tools("day", { c: ci, u: ui, y: yi, ...revAttrs() }, shownPos(yi, days.length), days.length, dayWord(u).toLowerCase())}${CPCHEV}</div>
       <div class="cp-db">${note(d)}${qotd(u, yi, d)}${rows}${addBtns(d)}</div></div>`;
   });
   const loose = things.filter(t => !dayOf(t.x));
-  const looseHtml = loose.length ? `<div class="cp-sub">${days.length ? (EDIT ? "Not on a " + dayWord(u).toLowerCase() + " yet" : "Also in this unit") : "In this unit"}</div><div class="cp-rows">${loose.map(cpRow).join("")}</div>` : "";
+  const looseHtml = loose.length || (EDIT && days.length) ? `<div data-drop-day="" data-cu="${ci}:${ui}"><div class="cp-sub">${days.length ? (EDIT ? "Not on a " + dayWord(u).toLowerCase() + " yet" : "Also in this unit") : "In this unit"}</div>${loose.length ? `<div class="cp-rows">${loose.map(cpRow).join("")}</div>` : `<div class="cp-empty" style="border:1px dashed var(--line);border-radius:var(--r);padding:12px;text-align:center">Drop things here to take them off a ${dayWord(u).toLowerCase()}.</div>`}</div>` : "";
   const setup = EDIT && !days.length ? `<div class="cp-note" style="margin-top:6px">Want to plan this unit day by day? <button class="eb" data-act="set-plan" data-c="${ci}" data-u="${ui}" data-p="days">Break it into days</button> <button class="eb" data-act="set-plan" data-c="${ci}" data-u="${ui}" data-p="weeks">Into weeks</button></div>` : "";
   const dayHead = list ? `<div class="cp-sub">${today ? "Other " + dayWord(u).toLowerCase() + "s" : dayWord(u) + "s"}${EDIT ? `<button class="eb" data-act="add-day" data-c="${ci}" data-u="${ui}">+ Add a ${dayWord(u).toLowerCase()}</button>` : ""}</div>` : (EDIT && days.length ? `<div class="cp-sub"><button class="eb" data-act="add-day" data-c="${ci}" data-u="${ui}">+ Add a ${dayWord(u).toLowerCase()}</button></div>` : "");
   const empty = !today && !list && !looseHtml && !setup ? `<div class="empty">${EDIT ? "Nothing in this unit yet. Use + Add." : "Nothing here yet."}</div>` : "";
-  return tiles + head + today + dayHead + list + looseHtml + setup + empty;
+  const hint = EDIT ? `<p class="cp-hint">Tip: drag any assignment or resource onto a different ${dayWord(u).toLowerCase()} or unit tile. Drag a ${dayWord(u).toLowerCase()} by its title bar to reorder.</p>` : "";
+  return tiles + head + hint + today + dayHead + list + looseHtml + setup + empty;
 }
+
+/* ---------- Drag and drop on the class page (teacher only) ---------- */
+let DRAG = null;
+document.addEventListener("dragstart", e => { const el = e.target.closest && e.target.closest("[data-drag]"); if (!el || !EDIT) return;
+  DRAG = el.dataset.drag; e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", DRAG); } catch (x) {}
+  (el.closest(".cp-day") && DRAG.startsWith("day") ? el.closest(".cp-day") : el).classList.add("dragging"); document.body.classList.add("is-dragging"); });
+document.addEventListener("dragend", () => { DRAG = null; document.querySelectorAll(".dragging,.drop-on").forEach(x => x.classList.remove("dragging", "drop-on")); document.body.classList.remove("is-dragging"); });
+function dropTarget(e) { if (!DRAG) return null; const t = e.target.closest && e.target.closest(DRAG.startsWith("day") ? ".cp-day" : "[data-drop-day],[data-drop-unit]"); return t; }
+document.addEventListener("dragover", e => { const t = dropTarget(e); if (!t) return; e.preventDefault(); e.dataTransfer.dropEffect = "move";
+  document.querySelectorAll(".drop-on").forEach(x => x !== t && x.classList.remove("drop-on")); t.classList.add("drop-on"); });
+document.addEventListener("dragleave", e => { const t = e.target.closest && e.target.closest(".drop-on"); if (t && !t.contains(e.relatedTarget)) t.classList.remove("drop-on"); });
+document.addEventListener("drop", e => { const t = dropTarget(e); if (!t) return; e.preventDefault(); const src = DRAG.split(":"); DRAG = null;
+  if (src[0] === "day") { const [, c, u, y] = src.map(Number), days = DATA.classes[c].units[u].days, from = +y;
+    const toId = t.dataset.dropDay, to = days.findIndex(d => d.id === toId); if (to < 0 || to === from || t.dataset.cu !== c + ":" + u) return;
+    change(() => { const [d] = days.splice(from, 1); days.splice(to, 0, d); }, "Moved"); return; }
+  const x = src[0] === "sim" ? DATA.sims[+src[1]] : DATA.classes[+src[1]].units[+src[2]].items[+src[3]]; if (!x) return;
+  if (t.dataset.dropUnit != null) { const [c, u] = t.dataset.dropUnit.split(":").map(Number), cl = DATA.classes[c], unit = cl.units[u];
+    if (src[0] === "sim") { if (x.unit === unit.id && x.classId === cl.id) return; if (!unit.id) unit.id = newId(); change(() => { x.classId = cl.id; x.unit = unit.id; x.day = ""; }, "Moved to " + unit.title); }
+    else { if (+src[1] === c && +src[2] === u) return; change(() => { DATA.classes[+src[1]].units[+src[2]].items.splice(+src[3], 1); x.day = ""; unit.items.push(x); }, "Moved to " + unit.title); }
+    return; }
+  const day = t.dataset.dropDay; if ((x.day || "") === day) return;
+  if (src[0] === "item" && t.dataset.cu !== src[1] + ":" + src[2]) return;
+  change(() => { x.day = day; }, day ? "Moved" : "Taken off the day"); });
 const classroomBtn = () => `<a class="btn"${linkAttrs(DATA.site.classroomUrl)}>Open Google Classroom</a>`;
 const spacer = `<div style="padding-top:12px"></div>`;
 

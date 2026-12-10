@@ -40,7 +40,7 @@ input[type=range]{accent-color:var(--hot)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Professional banking look */
 a.back{background:var(--ink);color:#fff;border-bottom:0;font-weight:600}
-h1{font-weight:700;letter-spacing:-.01em}
+h1{font-weight:700;letter-spacing:-.01em;text-transform:uppercase}
 .sub{color:var(--hot);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:14px}
 .card{border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,42,68,.06)}
 .btn{border-radius:8px;font-weight:700}.btn.small{border-radius:8px}

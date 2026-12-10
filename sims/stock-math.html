@@ -22,7 +22,7 @@ if(!t&&!p.length)location.replace("../");})();
   <p class="sub">Investing · Lesson 5 · Current yield, total return, EPS and P/E</p>
   <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
   <p style="font-weight:700;margin:0 0 6px">Practice:</p><div class="row" style="margin-top:0" id="modes"></div>
-  <p class="note" style="margin:8px 0 0">New numbers every time. Round money to the cent and percents to one decimal place.</p></div>
+  <p class="note" style="margin:8px 0 0">New numbers every time. Round money to the cent and percents to one decimal place.</p><p style="margin:10px 0 0;font-weight:700" id="goal"></p></div>
   <div class="card" id="q"></div>
   <div class="card"><h2>Your progress</h2><table class="t" id="prog"></table>
     <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div></div>
@@ -44,13 +44,14 @@ const GEN = {
   "P/E ratio": () => { const eps = R([1.5, 2, 2.5, 3, 4, 5, 6]), pe = R([8, 10, 12, 15, 20, 25, 30, 40, 50]), p = eps * pe; const c = R(CO);
     return { q: `${c}'s stock sells for ${money(p)} per share. Its EPS over the last 12 months was ${money(eps)}. What is its P/E ratio?`, ans: pe, unit: "", steps: `${money(p)} ÷ ${money(eps)} = ${pe}. Investors pay $${pe} for every $1 of yearly profit. ${pe >= 30 ? "That's high: investors expect fast growth." : pe <= 15 ? "That's low: it may be a bargain, or a slow-growing company." : "That's in the middle."}`, formula: "Share price ÷ EPS" }; }
 };
+const NEED = Math.max(1, Math.min(10, parseInt(new URLSearchParams(location.search).get("need")) || 3));  // correct answers needed per skill (?need=5 to change)
 const stats = {}; Object.keys(GEN).forEach(k => stats[k] = { right: 0, tries: 0, streak: 0 });
 let mode = "Mixed", cur, curType;
 $("modes").innerHTML = ["Mixed"].concat(Object.keys(GEN)).map(m => `<button class="btn small ghost" data-m="${m}">${m}</button>`).join("");
 $("modes").onclick = e => { const b = e.target.closest("[data-m]"); if (b) { mode = b.dataset.m; next(); } };
 function next() {
   document.querySelectorAll("#modes [data-m]").forEach(b => b.className = "btn small " + (b.dataset.m === mode ? "dark" : "ghost"));
-  curType = mode === "Mixed" ? R(Object.keys(GEN)) : mode; cur = GEN[curType]();
+  const todo = Object.keys(GEN).filter(k => stats[k].right < NEED); curType = mode === "Mixed" ? R(todo.length ? todo : Object.keys(GEN)) : mode; cur = GEN[curType]();
   $("q").innerHTML = `<span class="tag">${curType}</span><p style="font-size:20px;font-weight:700;line-height:1.4">${cur.q}</p><p class="note">Formula: ${cur.formula}</p>
     <div class="row" style="margin-top:0"><input id="a" inputmode="decimal" style="max-width:220px;font:inherit;font-size:20px;padding:10px;border:2px solid var(--line);border-radius:12px" placeholder="${cur.unit === "%" ? "answer in %" : cur.unit === "$" ? "$" : "answer"}" aria-label="Your answer"><button class="btn dark" id="go">Check</button></div><div id="fb"></div>`;
   $("go").onclick = check; $("a").onkeydown = e => { if (e.key === "Enter") check(); }; $("a").focus(); prog();
@@ -62,8 +63,10 @@ function check() {
   $("fb").innerHTML = `<div class="fb ${ok ? "ok" : "no"}"><strong>${ok ? (s.streak >= 3 ? s.streak + " in a row!" : "Correct!") : "Not quite."}</strong>${cur.steps}</div><div class="row"><button class="btn dark" id="nx">Next problem →</button></div>`;
   $("nx").onclick = next; $("nx").focus(); prog();
 }
-function prog() { $("prog").innerHTML = "<tr><th>Skill</th><th>Right</th><th>Streak</th></tr>" + Object.keys(stats).map(k => `<tr><td>${k}</td><td>${stats[k].right} of ${stats[k].tries}</td><td>${stats[k].streak}</td></tr>`).join(""); }
-$("cp").onclick = e => copyRows([["Stock Math Trainer"], ["Name", nm.value]].concat(Object.keys(stats).map(k => [k, stats[k].right + " of " + stats[k].tries + " right"])), e.target);
+const left = () => Object.keys(stats).reduce((t, k) => t + Math.max(0, NEED - stats[k].right), 0);
+function prog() { $("prog").innerHTML = "<tr><th>Skill</th><th>Correct</th><th>Goal</th><th>Streak</th></tr>" + Object.keys(stats).map(k => `<tr><td>${k}</td><td>${stats[k].right} of ${stats[k].tries} tries</td><td class="${stats[k].right >= NEED ? "pos" : ""}">${stats[k].right >= NEED ? "✓ Done" : (NEED - stats[k].right) + " more"}</td><td>${stats[k].streak}</td></tr>`).join("");
+  const l = left(); $("goal").innerHTML = l ? `Goal: get ${NEED} correct of each skill (${NEED * 4} total). <span class="neg">${l} more to go.</span> Use Mixed practice and it will give you the skills you still need.` : `<span class="pos">Goal complete! You got at least ${NEED} correct of each skill.</span> Copy your results and turn them in.`; }
+$("cp").onclick = e => { if (left()) { const sp = e.target.nextElementSibling; if (sp) { sp.className = "neg"; sp.textContent = `Not yet: you need ${left()} more correct answers (${NEED} of each skill).`; } return; } copyRows([["Stock Math Trainer"], ["Name", nm.value]].concat([["Goal", NEED + " correct of each skill: complete"]], Object.keys(stats).map(k => [k, stats[k].right + " correct out of " + stats[k].tries + " tries"])), e.target); };
 next();
 </script>
 </div>
