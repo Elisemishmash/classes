@@ -213,6 +213,41 @@ footer a{color:var(--sun)}
 @media (max-width:760px){.hero-in{grid-template-columns:1fr}.hero svg{max-height:200px}}
 @media (max-width:560px){.item{gap:6px 12px}.kind{width:auto;padding:4px 10px}.item .label{flex-basis:100%;order:3}.item .go{margin-left:auto}.unit-head{padding:16px}.item{padding:12px 16px}.item .tools{order:4}}
 @media (prefers-reduced-motion:reduce){a.card,.toast{transition:none}a.card:hover{transform:none}}
+
+/* ---- Class page: unit tiles + today first ---- */
+.cp-tiles{display:flex;flex-wrap:nowrap;gap:10px;overflow-x:auto;padding:4px 2px 12px;margin-top:-6px;scrollbar-width:thin}
+.cp-tile{flex:0 0 190px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:3px;position:relative}
+.cp-tile:hover{border-color:#b9cfc5}.cp-tiles .cp-tile.on{background:#fff;color:var(--ink);border-color:var(--green);box-shadow:0 0 0 3px var(--mint)}
+.cp-tile small{color:var(--muted);font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.cp-tile b{font-size:16px;line-height:1.25}
+.cp-tile span{color:var(--muted);font-size:13px}.cp-tile .now{position:absolute;top:10px;right:10px;background:var(--sun);color:#3d2c00;font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;text-transform:uppercase}
+.cp-tile.add{border-style:dashed;align-items:center;justify-content:center;color:var(--green);font-weight:800;flex-basis:130px;cursor:pointer;font:inherit;font-weight:800}
+.cp-head{display:flex;align-items:flex-start;gap:12px;margin:14px 0 12px}.cp-head h2{margin:0;font-size:26px}.cp-head p{margin:2px 0 0;color:var(--muted)}.cp-head>div{flex:1}
+.cp-today{background:var(--mint);border:1.5px solid #bfe0cf;border-radius:18px;padding:16px 18px;margin-bottom:16px}
+.cp-today .lbl{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--green)}
+.cp-today h3{margin:2px 0 8px;font-size:21px}
+.cp-today .qotd{margin:10px 0;background:#fff}
+.cp-rows{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cp-row{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:50px}
+.cp-row:last-child{border-bottom:0}.cp-row:hover{background:#f7fbf9}
+.cp-row .dot{width:10px;height:10px;border-radius:50%;flex:none}.cp-row .t{flex:1;min-width:0;font-weight:600}.cp-row .t small{display:block;font-weight:400;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp-row .k{color:var(--muted);font-size:13px;white-space:nowrap}.cp-row .go{color:var(--green);font-weight:800;white-space:nowrap}
+.cp-row.draft{background:#fafafa}.cp-row.draft .t{color:var(--muted)}
+.cp-tag{display:inline-block;font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:1px;background:#eceff1;color:#455a64;text-transform:uppercase}
+.cp-tag.due{background:#fff3e0;color:#8a4b00}
+.cp-wrap{display:flex;align-items:center}.cp-wrap>a,.cp-wrap>div:first-child{flex:1;min-width:0}.cp-wrap .dots{margin-right:6px}
+.cp-sub{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:18px 2px 8px;display:flex;align-items:center;gap:10px}
+.cp-day{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.cp-dh{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;min-height:50px}
+.cp-dh .n{font-size:12px;font-weight:800;color:var(--green);background:var(--mint);border-radius:99px;padding:3px 9px;white-space:nowrap}
+.cp-dh .t{flex:1;font-weight:700;min-width:0}.cp-dh .t small{font-weight:500;color:var(--muted);font-size:13px;margin-left:6px}
+.cp-dh .c{color:var(--muted);font-size:13px;white-space:nowrap}
+.cp-dh svg{transition:transform .15s;color:var(--muted);flex:none}.cp-day.open .cp-dh svg{transform:rotate(180deg)}
+.cp-db{display:none;padding:0 14px 12px}.cp-day.open .cp-db{display:block}
+.cp-note{color:var(--muted);font-size:14px;white-space:pre-line;margin:0 0 10px;background:#f7f9f8;border-radius:10px;padding:8px 10px}
+.cp-note b{color:var(--ink);font-size:12px;text-transform:uppercase;letter-spacing:.04em;display:block}
+.cp-empty{color:var(--muted);font-size:14px;padding:6px 2px}
+.cp-add{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+@media (max-width:640px){.cp-tile{flex-basis:160px}.cp-row .k{display:none}.cp-head h2{font-size:22px}}
 </style>
 </head>
 <body>
@@ -682,6 +717,14 @@ const ACT = {
   "edit-link": d => { const l = DATA.links[d.l]; openForm("Edit quick link", F.link, l, v => change(() => Object.assign(l, v)), () => ACT["del-link"](d)); },
   "del-link": d => confirmDelete(`the "${DATA.links[d.l].label}" link`, () => change(() => DATA.links.splice(d.l, 1), "Link deleted")),
   "move-link": d => change(() => move(DATA.links, +d.l, +d.d), "Moved"),
+  "cp-toggle": (d, b) => { const el = b.closest(".cp-day"); const on = !el.classList.contains("open"); el.classList.toggle("open", on); b.setAttribute("aria-expanded", on); OPEN[d.id] = on; saveOpen(); },
+  "cp-add": (d, b) => { const c = DATA.classes[d.c], u = c.units[d.u];
+    showMenu(b, [{ label: "Add an assignment", act: "add-sim", data: { c: d.c, unit: u.id || "" } }, { label: "Add a resource", act: "add-item", data: { c: d.c, u: d.u } }, { label: "Add several at once", act: "add-many", data: { c: d.c, u: d.u } }, "-",
+      { label: "Add a " + dayWord(u).toLowerCase(), act: planDays(u).length ? "add-day" : "set-plan", data: planDays(u).length ? { c: d.c, u: d.u } : { c: d.c, u: d.u, p: "days" } }]); },
+  "move-day-of": d => { const x = relTarget(d), c = d.m === "sim" ? classOf(x.classId) : DATA.classes[d.c], u = d.m === "sim" ? unitById(c, x.unit) : c.units[d.u]; if (!u) return;
+    const days = planDays(u);
+    openForm("Which " + dayWord(u).toLowerCase() + "?", [{ k: "day", label: "Put it on", type: "select", options: [["", "Not on a " + dayWord(u).toLowerCase()], ...days.map((y, yi) => [y.id, dayName(u, yi) + (y.title ? " · " + y.title : "")])] }], { day: x.day || "" },
+      v => change(() => { x.day = v.day; }, "Moved")); },
   "menu": (d, btn) => {
     if (openMenuBtn === btn) return closeMenu();
     const data = {}; Object.keys(d).forEach(k => { if (!["act", "m", "n", "pos", "w", "side"].includes(k)) data[k] = d[k]; });
@@ -694,6 +737,8 @@ const ACT = {
     if (d.m === "sim" && DATA.sims[d.s] && DATA.sims[d.s].unit && DATA.sims[d.s].classId) entries.push({ label: "Move to Resources", act: "assign-to-item", data });
     if (d.m === "sim" || d.m === "item") {
       const x = d.m === "sim" ? DATA.sims[d.s] : DATA.classes[d.c].units[d.u].items[d.i];
+      const uu = d.m === "sim" ? unitById(classOf(x.classId), x.unit) : DATA.classes[d.c].units[d.u];
+      if (uu && planDays(uu).length) entries.push({ label: "Move to another " + dayWord(uu).toLowerCase() + "…", act: "move-day-of", data: { ...data, m: d.m } });
       entries.push("-");
       if (!isLive(x)) entries.push({ label: "Release now", act: "rel-now", data: { ...data, m: d.m } });
       if (x.release !== "draft") entries.push({ label: "Hide from students (back to draft)", act: "rel-draft", data: { ...data, m: d.m } });
@@ -977,6 +1022,60 @@ function newForYou() {
   rows.sort((a, b) => b.r.localeCompare(a.r));
   return `<section class="sec" style="margin-top:0"><div class="sec-head"><h2>New for you this week</h2></div><div class="unit">${rows.slice(0, 8).map(x => x.html).join("")}</div></section>`;
 }
+
+/* ---------- Class page: unit tiles across the top, today first, then each day as one line ---------- */
+let OPEN = {}; try { OPEN = JSON.parse(localStorage.getItem("mishmash-open")) || {}; } catch (e) {}
+const saveOpen = () => { try { localStorage.setItem("mishmash-open", JSON.stringify(OPEN)); } catch (e) {} };
+const seeIt = x => TEACHER || (isLive(x) && !!x.url);
+function unitThings(c, u) {
+  return [...u.items.map((it, ii) => ({ x: it, kind: it.kind, title: it.label, about: "", ref: { m: "item", c: DATA.classes.indexOf(c), u: c.units.indexOf(u), i: ii } })),
+    ...DATA.sims.filter(s => s.classId === c.id && u.id && s.unit === u.id).map(s => ({ x: s, kind: typeOf(s), title: s.title, about: s.about || "", ref: { m: "sim", s: DATA.sims.indexOf(s) } }))].filter(t => seeIt(t.x));
+}
+function cpRow(t) {
+  const x = t.x, [dc] = col(KIND_COLORS[t.kind] || "green"), draft = TEACHER && !isLive(x);
+  const tags = (draft ? `<span class="cp-tag">${x.release === "draft" ? "Draft" : "Opens " + esc(niceDate(x.release))}</span>` : "") + (x.due ? `<span class="cp-tag due">Due ${esc(niceDate(x.due))}</span>` : "");
+  const inner = `<span class="dot" style="background:${dc}"></span><span class="t">${esc(t.title)}${tags}${t.about ? `<small>${esc(t.about)}</small>` : ""}</span><span class="k">${esc(t.kind)}</span>`;
+  const row = x.url ? `<a class="cp-row${draft ? " draft" : ""}"${linkAttrs(openUrl(x))}>${inner}<span class="go">${t.kind === "Simulation" ? "Play" : "Open"} →</span></a>` : `<div class="cp-row draft">${inner}<span class="k">No link yet</span></div>`;
+  if (!EDIT) return row;
+  const r = t.ref; const n = r.m === "sim" ? DATA.sims.length : DATA.classes[r.c].units[r.u].items.length, pos = r.m === "sim" ? r.s : r.i;
+  return `<div class="cp-wrap">${row}${tools(r.m, r.m === "sim" ? { s: r.s } : { c: r.c, u: r.u, i: r.i }, pos, n, r.m === "sim" ? "assignment" : "resource")}</div>`;
+}
+const CPCHEV = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function currentUnit(c) {
+  for (let i = c.units.length - 1; i >= 0; i--) if ((c.units[i].days || []).some(d => dayIsToday(c.units[i], d))) return i;
+  for (let i = c.units.length - 1; i >= 0; i--) if (unitThings(c, c.units[i]).some(t => isLive(t.x) && t.x.url)) return i;
+  return c.units.length - 1;
+}
+function classView(c, ci, uref) {
+  const units = c.units.map((u, ui) => ({ u, ui, things: unitThings(c, u) })).filter(o => EDIT || o.things.length || (o.u.days || []).some(d => d.date && d.date <= todayStr() && d.question));
+  if (!units.length) return EDIT ? `<button class="add" data-act="add-unit" data-c="${ci}">+ Add a unit</button>` : `<div class="empty">Nothing here yet. Check back soon.</div>`;
+  const cur = currentUnit(c);
+  let sel = units.find(o => o.u.id === uref || String(o.ui) === uref) || units.find(o => o.ui === cur) || units[units.length - 1];
+  const ordered = NEWEST() ? units.slice().reverse() : units;
+  const tiles = `<div class="cp-tiles" role="navigation" aria-label="Units">${ordered.map(o => `<a class="cp-tile ${o === sel ? "on" : ""}" href="#/class/${esc(c.id)}/u/${esc(o.u.id || o.ui)}" aria-current="${o === sel}">${o.ui === cur ? `<span class="now">Now</span>` : ""}<small>Unit ${o.ui + 1}</small><b>${esc(o.u.title)}</b><span>${o.things.length} thing${o.things.length === 1 ? "" : "s"}${TEACHER && o.things.some(t => !isLive(t.x)) ? ` · ${o.things.filter(t => !isLive(t.x)).length} draft` : ""}</span></a>`).join("")}${EDIT ? `<button class="cp-tile add" data-act="add-unit" data-c="${ci}">+ Unit</button>` : ""}</div>`;
+  const { u, ui, things } = sel, days = planDays(u), ids = new Set(days.map(d => d.id)), dayOf = x => ids.has(x.day) ? x.day : "";
+  const n = c.units.length;
+  const head = `<div class="cp-head"><div><h2>${esc(u.title)}</h2>${u.about ? `<p>${esc(u.about)}</p>` : ""}</div>${EDIT ? `<button class="eb" data-act="cp-add" data-c="${ci}" data-u="${ui}">+ Add</button>` : ""}${tools("unit", { c: ci, u: ui, ...revAttrs() }, shownPos(ui, n), n, "unit")}</div>`;
+  const note = d => TEACHER && d.note ? `<div class="cp-note"><b>Your notes (students don't see this)</b>${esc(d.note)}</div>` : "";
+  const addBtns = (d) => EDIT ? `<div class="cp-add"><button class="eb" data-act="add-sim" data-c="${ci}" data-unit="${esc(u.id || "")}" data-day="${esc(d.id)}">+ Assignment</button><button class="eb" data-act="add-item" data-c="${ci}" data-u="${ui}" data-day="${esc(d.id)}">+ Resource</button><button class="eb" data-act="add-many" data-c="${ci}" data-u="${ui}" data-day="${esc(d.id)}">+ Several</button></div>` : "";
+  let today = "", list = "", firstShown = true; const hasToday = days.some(d => dayIsToday(u, d));
+  inOrder(days).forEach(([d, yi]) => {
+    const mine = things.filter(t => dayOf(t.x) === d.id), isT = dayIsToday(u, d);
+    if (!EDIT && !mine.length && !(d.date && d.date <= todayStr() && d.question)) return;
+    const name = dayName(u, yi), rows = mine.length ? `<div class="cp-rows">${mine.map(cpRow).join("")}</div>` : `<div class="cp-empty">${EDIT ? "Nothing on this " + dayWord(u).toLowerCase() + " yet." : ""}</div>`;
+    if (isT) { today = `<section class="cp-today" id="day-${esc(d.id)}"><div class="cp-head" style="margin:0"><div><div class="lbl">${u.plan === "weeks" ? "This week" : "Today"} · ${esc(name)}${d.date ? " · " + esc(dayDate(u, d)) : ""}</div><h3>${esc(d.title || name)}</h3></div>${tools("day", { c: ci, u: ui, y: yi, ...revAttrs() }, shownPos(yi, days.length), days.length, dayWord(u).toLowerCase())}</div>${note(d)}${qotd(u, yi, d)}${rows}${addBtns(d)}</section>`; return; }
+    const open = d.id in OPEN ? OPEN[d.id] : (firstShown && !hasToday && !EDIT);
+    firstShown = false;
+    list += `<div class="cp-day${open ? " open" : ""}" data-day-id="${esc(d.id)}"><div class="cp-dh" data-act="cp-toggle" data-id="${esc(d.id)}" role="button" aria-expanded="${open}"><span class="n">${esc(name)}</span><span class="t">${esc(d.title || (EDIT ? "No title yet" : ""))}${d.date ? `<small>${esc(dayDate(u, d))}</small>` : ""}</span><span class="c">${mine.length ? mine.length + (mine.length === 1 ? " thing" : " things") : ""}${TEACHER && mine.some(t => !isLive(t.x)) ? " · " + mine.filter(t => !isLive(t.x)).length + " draft" : ""}</span>${tools("day", { c: ci, u: ui, y: yi, ...revAttrs() }, shownPos(yi, days.length), days.length, dayWord(u).toLowerCase())}${CPCHEV}</div>
+      <div class="cp-db">${note(d)}${qotd(u, yi, d)}${rows}${addBtns(d)}</div></div>`;
+  });
+  const loose = things.filter(t => !dayOf(t.x));
+  const looseHtml = loose.length ? `<div class="cp-sub">${days.length ? (EDIT ? "Not on a " + dayWord(u).toLowerCase() + " yet" : "Also in this unit") : "In this unit"}</div><div class="cp-rows">${loose.map(cpRow).join("")}</div>` : "";
+  const setup = EDIT && !days.length ? `<div class="cp-note" style="margin-top:6px">Want to plan this unit day by day? <button class="eb" data-act="set-plan" data-c="${ci}" data-u="${ui}" data-p="days">Break it into days</button> <button class="eb" data-act="set-plan" data-c="${ci}" data-u="${ui}" data-p="weeks">Into weeks</button></div>` : "";
+  const dayHead = list ? `<div class="cp-sub">${today ? "Other " + dayWord(u).toLowerCase() + "s" : dayWord(u) + "s"}${EDIT ? `<button class="eb" data-act="add-day" data-c="${ci}" data-u="${ui}">+ Add a ${dayWord(u).toLowerCase()}</button>` : ""}</div>` : (EDIT && days.length ? `<div class="cp-sub"><button class="eb" data-act="add-day" data-c="${ci}" data-u="${ui}">+ Add a ${dayWord(u).toLowerCase()}</button></div>` : "");
+  const empty = !today && !list && !looseHtml && !setup ? `<div class="empty">${EDIT ? "Nothing in this unit yet. Use + Add." : "Nothing here yet."}</div>` : "";
+  return tiles + head + today + dayHead + list + looseHtml + setup + empty;
+}
 const classroomBtn = () => `<a class="btn"${linkAttrs(DATA.site.classroomUrl)}>Open Google Classroom</a>`;
 const spacer = `<div style="padding-top:12px"></div>`;
 
@@ -999,48 +1098,13 @@ const pages = {
           : `<a${linkAttrs(openUrl(l))}>${LINK_ICON}${esc(l.label)}</a>`).join("")}${EDIT ? `<button class="eb" style="min-height:46px;padding:10px 18px;border-style:dashed" data-act="add-link">+ Add a link</button>` : ""}</div></section>` : ""}`;
   },
   classes() { hero("Classes", "Pick your class to see its units and resources."); return spacer + classCards(); },
-  class(id, tab) {
+  class(id, sub, uref) {
     const ci = DATA.classes.findIndex(c => c.id === id);
     if (ci < 0) return pages.notfound();
-    const c = DATA.classes[ci], [d] = col(c.color);
-    hero(c.name, (c.term ? c.term + " · " : "") + (c.blurb || ""), { edit: `<button class="eb" data-act="edit-class" data-c="${ci}">✎ Edit class</button> <button class="eb" data-act="new-term" data-c="${ci}">Start a new trimester</button>`,
-      btns: TEACHER && CODES[c.id] ? `<div class="codebox">Class password <b>${esc(CODES[c.id])}</b><button class="eb" data-act="copy-code" data-id="${esc(c.id)}">Copy</button><button class="eb" data-act="set-code" data-id="${esc(c.id)}">Change</button></div>` : "" });
-    const show = x => TEACHER || isLive(x);
-    const mine = DATA.sims.filter(s => (s.classId === c.id || !s.classId) && show(s));
-    const inUnit = (s, u) => s.classId === c.id && u.id && s.unit === u.id;
-    const loose = mine.filter(s => !c.units.some(u => inUnit(s, u)));
-    const nRes = c.units.reduce((a, u) => a + u.items.filter(show).length, 0);
-    const hasPlan = c.units.some(u => planDays(u).length);
-    tab = ["resources", "assignments", "plan"].includes(tab) ? tab : hasPlan ? "plan" : "assignments";
-    const n = c.units.length;
-    const head = (u, ui) => `<div class="unit-head"><div class="unit-num" style="background:${d}">Unit<br>${ui + 1}</div>
-      <div><h3>${esc(u.title)}</h3>${u.about ? `<p>${esc(u.about)}</p>` : ""}</div>${tools("unit", { c: ci, u: ui, ...revAttrs() }, shownPos(ui, n), n, "unit")}${CHEV(ukey(u))}</div>`;
-    const tabs = `<div class="ctabs" role="tablist">
-      <a role="tab" aria-selected="${tab === "plan"}" class="ctab ${tab === "plan" ? "on" : ""}" href="#/class/${esc(c.id)}/plan">${TAB_P}Unit plan</a>
-      <a role="tab" aria-selected="${tab === "assignments"}" class="ctab ${tab === "assignments" ? "on" : ""}" href="#/class/${esc(c.id)}/assignments">${TAB_A}Assignments <span>${mine.length}</span></a>
-      <a role="tab" aria-selected="${tab === "resources"}" class="ctab ${tab === "resources" ? "on" : ""}" href="#/class/${esc(c.id)}/resources">${TAB_R}Resources <span>${nRes}</span></a></div>
-      <p class="tabnote">${tab === "plan" ? "Each unit, day by day: what we're doing and what to open." : tab === "assignments" ? "Do these, copy your results, and turn them in on Google Classroom." : "Slides, notes, readings and videos to help you learn. Nothing to turn in here."}</p>`;
-    let body = "";
-    if (tab === "plan") {
-      let todayBar = "";
-      body = inOrder(c.units).map(([u, ui]) => { const r = planUnit(c, ci, u, ui, show, head); if (r.today && !todayBar) todayBar = r.today; return r.html; }).join("");
-      if (!body && !EDIT) body = `<div class="empty">Nothing here yet. Check back soon.</div>`;
-      body = todayBar + body;
-    } else if (tab === "assignments") {
-      body = inOrder(c.units).map(([u, ui]) => { const list = mine.filter(s => inUnit(s, u)); if (!list.length && !EDIT) return "";
-        return `<section class="unit${cz(ukey(u))}" data-ck="${esc(ukey(u))}">${head(u, ui)}${list.map(s => assignRow(s, ci, u.id)).join("")}
-          ${!list.length ? `<div class="item soon"><span class="label">No assignments in this unit yet.</span></div>` : ""}
-          ${EDIT ? `<div class="addrow" style="padding:12px 22px"><button class="add" data-act="add-sim" data-c="${ci}" data-unit="${esc(u.id || "")}">+ Add an assignment to this unit</button><button class="add" data-act="add-many" data-c="${ci}" data-u="${ui}">+ Add several at once</button></div>` : ""}</section>`; }).join("") +
-        (loose.length || (EDIT && !n) ? `<section class="unit"><div class="unit-head"><div class="unit-num" style="background:${d}">More</div><div><h3>${n ? "Other assignments" : "Assignments"}</h3>${n ? `<p>Not part of a unit.</p>` : ""}</div></div>
-          ${loose.map(s => assignRow(s, ci, "")).join("")}${EDIT ? `<button class="add" data-act="add-sim" data-c="${ci}">+ Add an assignment</button>` : ""}</section>` : "");
-      if (!mine.length && !EDIT) body = `<div class="empty">No assignments yet. Check back soon.</div>`;
-    } else {
-      body = inOrder(c.units).map(([u, ui]) => { const list = u.items.map((it, ii) => show(it) ? itemRow(it, ci, ui, ii, u.items.length) : "").join(""); if (!list && !EDIT) return "";
-        return `<section class="unit${cz(ukey(u))}" data-ck="${esc(ukey(u))}">${head(u, ui)}${list || `<div class="item soon"><span class="label">No resources in this unit yet.</span></div>`}
-          ${EDIT ? `<button class="add" data-act="add-item" data-c="${ci}" data-u="${ui}">+ Add a resource to this unit</button>` : ""}</section>`; }).join("");
-      if (!nRes && !EDIT) body = `<div class="empty">No resources yet. Check back soon.</div>`;
-    }
-    return spacer + tabs + (body.includes("data-ck") ? collapseBar() : "") + body + (EDIT ? `<button class="add" data-act="add-unit" data-c="${ci}">+ Add a unit</button>` : "");
+    const c = DATA.classes[ci];
+    hero(c.name, (c.term ? c.term + " · " : "") + (c.blurb || ""), {
+      btns: TEACHER ? `<div class="tools" style="margin-top:12px;align-items:center">${CODES[c.id] ? `<div class="codebox" style="margin:0">Class password <b>${esc(CODES[c.id])}</b><button class="eb" data-act="copy-code" data-id="${esc(c.id)}">Copy</button><button class="eb" data-act="set-code" data-id="${esc(c.id)}">Change</button></div>` : ""}${EDIT ? `<button class="eb" data-act="edit-class" data-c="${ci}">Class settings</button><button class="eb" data-act="new-term" data-c="${ci}">New trimester</button>` : ""}</div>` : "" });
+    return spacer + classView(c, ci, sub === "u" ? uref : "");
   },
   assignments() {
     hero("Assignments", "Do these here, then copy your results and turn them in on Google Classroom.");
@@ -1099,7 +1163,7 @@ const pages = {
 
 function render(keepScroll) {
   const y = window.scrollY;
-  const [page, id, sub] = location.hash.replace(/^#\/?/, "").split("/");
+  const [page, id, sub, ref] = location.hash.replace(/^#\/?/, "").split("/");
   document.title = DATA.site.title;
   $("site-title").textContent = DATA.site.title;
   $("footer").innerHTML = `${esc(DATA.site.title)} · All assignments are turned in on <a${linkAttrs(DATA.site.classroomUrl)}>Google Classroom</a>`;
@@ -1110,7 +1174,7 @@ function render(keepScroll) {
   $("fabwrap").innerHTML = EDIT ? `<button class="create" data-act="create" aria-haspopup="true" aria-expanded="false"><b>+</b> Create</button>` : "";
   nav(page || "");
   const fn = pages[page || "home"];
-  $("app").innerHTML = fn ? fn(id, sub) : pages.notfound();
+  $("app").innerHTML = fn ? fn(id, sub, ref) : pages.notfound();
   const f = $("simframe"); if (f && typeof SIM_HTML !== "undefined") f.srcdoc = SIM_HTML[f.dataset.file] || "<p style='font:16px sans-serif;padding:20px'>This simulation isn't in the preview.</p>";
   window.scrollTo(0, keepScroll ? y : 0);
 }
