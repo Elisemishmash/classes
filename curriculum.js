@@ -1275,12 +1275,12 @@ window.CURRICULUM = {
       {
        "key": "act-cr-work-values.html",
        "as": "asg",
-       "title": "Work Values Sort",
+       "title": "Work Values",
        "type": "Simulation",
        "url": "sims/cr-work-values.html",
        "open": "view",
        "day": "w2d4",
-       "about": "Decide which work values matter most, see which careers match, and pick your top 3 to research.",
+       "about": "Rate 17 work values, make 10 tough job trade-offs, rank your top 5, see careers that fit, pick your top 3, and choose between two job offers built from your values.",
        "color": "sky",
        "icon": "globe"
       },

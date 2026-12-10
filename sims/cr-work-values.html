@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Work Values Sort</title>
+<title>Work Values</title>
 <link rel="stylesheet" href="pro.css">
 <script src="../config.js"></script>
 <script src="copy.js"></script>
@@ -17,50 +17,158 @@ if(!t&&!p.length)location.replace("../");})();
 <body>
 <a class="back" href="../">← Back to the class site</a>
 <div class="wrap">
-  <h1>Work Values Sort</h1>
+  <h1>Work Values</h1>
   <p class="sub">Careers · Week 2 · What do you need from a job?</p>
   <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
-  <p style="margin:0"><b>Part 1:</b> decide how much each work value matters to you. <b>Part 2:</b> see which careers match your must-haves, then pick your top 3 to research this trimester. There are no wrong answers.</p></div>
-  <div class="card"><h2>Part 1: How much does it matter?</h2><div id="vals"></div>
-    <div class="row"><button class="btn dark" id="go">See my career matches →</button><span class="note" id="vnote"></span></div></div>
-  <div class="card" id="p2" hidden><h2>Part 2: Careers that fit your values</h2><p class="note">Match = how many of your must-haves and nice-to-haves each career usually offers. Tick your top 3.</p><div id="matches"></div>
-    <div class="f" style="margin-top:12px"><label for="why">Why did you pick your top 3? Which value matters most to you?</label><textarea id="why" rows="3"></textarea></div>
+  <p style="margin:0">Your <b>work values</b> are what you need from a job to feel satisfied: things like pay, schedule, helping people or freedom. You'll rate 17 values, make 10 tough choices between jobs, rank your top 5, see careers that fit, and choose between two job offers built from your values. There are no wrong answers.</p></div>
+  <style>
+  .vrow small{display:block;color:var(--mute);font-size:12.5px}
+  .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch;margin:10px 0}
+  .offer{border:2px solid var(--line);border-radius:14px;padding:14px;background:#fff;text-align:left;font:inherit;color:inherit;cursor:pointer}
+  .offer:hover{border-color:var(--hot)}.offer.on{border-color:var(--hot);background:#f3fbfa;box-shadow:0 0 0 3px rgba(15,118,110,.15)}
+  .offer b{display:block;font-size:17px;margin-bottom:6px}.offer ul{margin:0;padding-left:18px}.offer li{margin:3px 0}
+  .offer li.g::marker{content:"+  ";color:var(--green);font-weight:800}.offer li.b::marker{content:"−  ";color:#c62828;font-weight:800}
+  .or{display:grid;place-items:center;font-weight:900;color:var(--mute)}
+  .rank{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px 0;background:#fff}
+  .rank .n{font-weight:900;font-size:20px;color:var(--hot);text-align:center}.rank button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:2px 9px;cursor:pointer;font-weight:800}
+  .rank small{display:block;color:var(--mute)}
+  .gb{margin:8px 0}.gb .top{display:flex;justify-content:space-between;font-weight:700}.gb .bar{height:12px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:3px}.gb .bar i{display:block;height:100%;background:var(--hot)}
+  .warn{background:#fff8eb;border:1px solid #f5d79e;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px}
+  .jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+  .job{border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;text-align:left;font:inherit;color:inherit;cursor:pointer}
+  .job.on{border-color:var(--hot);background:#f3fbfa}.job b{font-size:15.5px}.job .m{float:right;font-weight:800;font-size:12px;background:var(--pink2);border-radius:99px;padding:2px 8px}
+  .job small{display:block;font-size:12.5px;margin-top:4px;color:var(--mute)}.job small.ok{color:#1b5e20}.job small.no{color:#b45309}
+  @media (max-width:700px){.vs{grid-template-columns:1fr}.or{padding:2px}}
+  </style>
+
+  <div class="card" id="s1"><h2>Part 1: How much does each one matter?</h2>
+    <p class="note" style="margin:0">Think about a job you'd have for years, not a summer job. You can pick <b>up to 5 must-haves</b>. Real jobs can't have everything, so choose carefully.</p>
+    <div id="vals"></div><div class="row"><button class="btn dark" id="go1">Next: tough choices →</button><span class="note" id="n1"></span></div></div>
+
+  <div class="card" id="s2" hidden><h2>Part 2: Tough choices <span class="note" id="tc"></span></h2>
+    <p class="note" style="margin:0">Every job has trade-offs. Pick the job you'd rather take. Everything else about the two jobs is the same.</p>
+    <div id="pair"></div></div>
+
+  <div class="card" id="s3" hidden><h2>Part 3: Your top 5 work values</h2>
+    <p class="note" style="margin:0">Ranked from your ratings and your tough choices. Use the arrows if the order isn't quite right.</p>
+    <div id="rank"></div><div id="warns"></div>
+    <h3 style="font-size:17px;margin:16px 0 4px">What kind of worker are you?</h3><div id="groups"></div>
+    <div class="row"><button class="btn dark" id="go3">See careers that fit →</button></div></div>
+
+  <div class="card" id="s4" hidden><h2>Part 4: Careers that fit your values</h2>
+    <p class="note" style="margin:0">Match is based on your ranked values. "Watch out" shows a must-have the job usually <i>doesn't</i> give you. Click your top 3 to research this trimester.</p>
+    <div class="jobs" id="jobs" style="margin-top:8px"></div>
+    <div class="f" style="margin-top:12px;max-width:420px"><label for="own">Not on the list? Add a career you're curious about</label><input id="own" placeholder="Sports broadcaster"></div>
+    <div class="row"><button class="btn dark" id="go4">Last step: the job offer →</button><span class="note" id="n4"></span></div></div>
+
+  <div class="card" id="s5" hidden><h2>Part 5: Two job offers</h2>
+    <p class="note" style="margin:0">Two employers want to hire you. Each offer is built from <b>your</b> top values, so neither one is perfect. Pick one and explain why.</p>
+    <div id="offers"></div>
+    <div class="f"><label for="r1">Which offer did you take? Explain using at least two of your values.</label><textarea id="r1" rows="3"></textarea></div>
+    <div class="f"><label for="r2">Which of your top 3 careers fits your values best? What's one trade-off you'd have to accept?</label><textarea id="r2" rows="3"></textarea></div>
+    <div class="f"><label for="r3">Have your values changed in the last few years, or might they change in 10 years? Why?</label><textarea id="r3" rows="3"></textarea></div>
   <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+    <div class="row"><button class="btn small ghost" id="redo">Start over</button></div>
   </div>
 <script src="mm.js"></script>
 <script src="pick.js"></script>
 <script>
 const nm = nameSetup();
-const V = [["pay", "High pay"], ["sched", "A regular schedule (days, no nights or weekends)"], ["help", "Helping other people"], ["create", "Being creative"], ["secure", "Job security"],
- ["indep", "Working on my own"], ["team", "Working on a team"], ["out", "Working outdoors or moving around"], ["lead", "Leading or being in charge"], ["variety", "Variety: every day is different"],
- ["learn", "Always learning new things"], ["school", "Starting work without a 4-year degree"]];
-const C = [["Registered nurse", "help secure team variety learn pay"], ["Electrician", "pay secure out school indep variety"], ["Graphic designer", "create indep variety learn"], ["Teacher", "help sched secure team learn"],
- ["Software developer", "pay create indep learn secure"], ["Physical therapist", "help pay team learn"], ["Police officer", "help secure team out variety lead"], ["Chef", "create team variety school"],
- ["Accountant", "pay sched secure indep"], ["Marketing manager", "create lead team pay variety"], ["Sports coach", "help lead team out"], ["Dental hygienist", "help sched secure school pay"],
- ["Welder", "pay secure school indep"], ["Social worker", "help team learn"], ["Landscape designer", "create out indep variety school"], ["Real estate agent", "indep pay variety lead"],
- ["Firefighter", "help team secure variety out school"], ["Veterinary technician", "help team learn school"], ["Photographer", "create indep variety out"], ["Construction manager", "lead pay out team variety"],
- ["Cosmetologist", "create help indep school"], ["Pharmacist", "pay secure help sched learn"], ["Sales representative", "pay indep variety lead"], ["Engineer", "pay learn create team secure"],
- ["Athletic trainer", "help out team variety learn"], ["Plumber", "pay secure school indep variety"], ["Video game designer", "create team learn"], ["Business owner", "lead indep create pay variety"]];
-const LV = ["Must have", "Nice to have", "Doesn't matter"]; const pick = {};
-$("vals").innerHTML = V.map(([k, l]) => `<div class="vrow"><span>${l}</span><div class="seg" role="group" aria-label="${l}">${LV.map((x, i) => `<button data-k="${k}" data-v="${i}">${x}</button>`).join("")}</div></div>`).join("");
-$("vals").onclick = e => { const b = e.target.closest("button[data-k]"); if (!b) return; pick[b.dataset.k] = +b.dataset.v; b.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
-let ranked = [];
-$("go").onclick = () => {
-  if (Object.keys(pick).length < V.length) { $("vnote").textContent = `Choose for all 12 values (${V.length - Object.keys(pick).length} left).`; return; }
-  const must = V.filter(([k]) => pick[k] === 0).map(v => v[0]);
-  if (!must.length) { $("vnote").textContent = "Pick at least one Must have."; return; }
-  $("vnote").textContent = "";
-  ranked = C.map(([n, t]) => { const tags = t.split(" "); const pts = tags.reduce((s, x) => s + (pick[x] === 0 ? 2 : pick[x] === 1 ? 1 : 0), 0);
-    const max = V.reduce((s, [k]) => s + (pick[k] === 0 ? 2 : pick[k] === 1 ? 1 : 0), 0); const hit = must.filter(m => tags.includes(m)).map(m => V.find(v => v[0] === m)[1]);
-    return { n, pct: Math.round(pts / Math.max(max, 1) * 100), hit }; }).sort((a, b) => b.pct - a.pct).slice(0, 10);
-  $("matches").innerHTML = `<table class="t"><tr><th>Top 3</th><th>Career</th><th class="num">Match</th><th>Must-haves it offers</th></tr>${ranked.map((r, i) =>
-    `<tr><td><input type="checkbox" data-c="${i}" aria-label="Pick ${r.n}"></td><td><b>${r.n}</b></td><td class="num">${r.pct}%</td><td>${r.hit.join(", ") || "—"}</td></tr>`).join("")}</table>
-    <div class="f" style="margin-top:12px"><label for="own">Not on the list? Add a career you're curious about</label><input id="own" placeholder="Sports broadcaster"></div>`;
-  step("p2");
-};
-$("cp").onclick = e => { const top = [...document.querySelectorAll("[data-c]:checked")].map(b => ranked[+b.dataset.c].n); const own = ($("own") || {}).value || "";
-  copyRows([["Work Values Sort"], ["Name", nm.value], ["Must have", V.filter(([k]) => pick[k] === 0).map(v => v[1]).join("; ")], ["Nice to have", V.filter(([k]) => pick[k] === 1).map(v => v[1]).join("; ")],
-    ["Best matches", ranked.slice(0, 5).map(r => r.n + " (" + r.pct + "%)").join(", ")], ["My top 3 careers to research", top.concat(own ? [own] : []).join(", ")], ["Why", $("why").value]], e.target); };
+// value: [label, short good phrase for a job offer, short bad phrase, group]
+const V = { pay: ["High pay", "Pays $68,000 a year", "Pays $41,000 a year", "Rewards"], secure: ["Job security", "Stable employer, little risk of layoffs", "Contract job, renewed year to year", "Rewards"],
+  benefits: ["Good benefits (health insurance, retirement)", "Full health insurance and retirement match", "No health insurance or retirement plan", "Rewards"],
+  sched: ["A regular schedule (no nights or weekends)", "Monday to Friday, 8 to 4", "Some nights, weekends and holidays", "Lifestyle"], flex: ["Flexible hours or working from home", "Set your own hours, 2 days from home", "Set hours, always on site", "Lifestyle"],
+  close: ["Living near family and friends", "In your hometown", "You'd move 500 miles away", "Lifestyle"], out: ["Working outdoors or moving around", "Outside and on your feet", "At a desk all day", "Lifestyle"],
+  indep: ["Working on my own", "You plan and manage your own work", "A boss checks your work all day", "Work style"], team: ["Working on a team", "A close team that works together daily", "You work alone most of the day", "Work style"],
+  lead: ["Leading or being in charge", "Chance to lead a team within a year", "No chance to lead for years", "Work style"], variety: ["Variety: every day is different", "Every day is different", "The same tasks every day", "Work style"],
+  structure: ["Clear routine and rules", "Clear steps and a steady routine", "Constant change, figure it out as you go", "Work style"],
+  help: ["Helping other people", "You help people directly every day", "Little contact with the people it helps", "Meaning"], create: ["Being creative", "Lots of room for your own ideas", "Follow set procedures, few new ideas", "Meaning"],
+  learn: ["Always learning new things", "Paid training and new skills every year", "Little training after the first week", "Meaning"], recog: ["Respect and recognition", "A respected job, awards for top work", "Behind the scenes, rarely noticed", "Meaning"],
+  school: ["Starting work without a 4-year degree", "Start after high school with paid training", "Needs a 4-year degree first", "Rewards"] };
+const KEYS = Object.keys(V), GROUPS = { Rewards: "Money, security and getting started", Lifestyle: "How work fits the rest of your life", "Work style": "How you like to work each day", Meaning: "Why the work matters to you" };
+const PAIRS = [["pay", "sched"], ["help", "pay"], ["secure", "variety"], ["create", "structure"], ["indep", "team"], ["close", "pay"], ["flex", "benefits"], ["out", "recog"], ["learn", "school"], ["lead", "flex"]];
+const LV = ["Must have", "Nice to have", "Doesn't matter"];
+// career: good values, values it usually lacks
+const C = [["Registered nurse", "help secure benefits team learn pay", "sched"], ["Electrician", "pay secure out school indep variety", "flex"], ["Teacher", "help sched secure benefits team learn", "pay"],
+  ["Software developer", "pay create indep learn flex benefits", "out"], ["Physical therapist", "help pay team learn benefits", "school"], ["Police officer", "help secure team out variety benefits", "sched"],
+  ["Chef", "create team variety school", "sched"], ["Accountant", "pay sched secure indep structure benefits", "out"], ["Marketing manager", "create lead team pay variety", "structure"],
+  ["Sports coach", "help lead team out recog", "sched"], ["Dental hygienist", "help sched secure structure pay", "variety"], ["Welder", "pay secure school indep out", "flex"],
+  ["Social worker", "help team learn benefits", "pay"], ["Landscape designer", "create out indep variety", "benefits"], ["Real estate agent", "indep pay variety flex lead", "secure"],
+  ["Firefighter", "help team secure variety out recog benefits school", "sched"], ["Veterinary technician", "help team learn school out", "pay"], ["Photographer", "create indep variety flex", "secure"],
+  ["Construction manager", "lead pay out team variety", "flex"], ["Hair stylist", "create help indep school flex", "benefits"], ["Pharmacist", "pay secure help structure benefits", "variety"],
+  ["Sales representative", "pay indep variety lead flex", "secure"], ["Engineer", "pay learn create team secure benefits", "school"], ["Athletic trainer", "help out team variety learn", "sched"],
+  ["Plumber", "pay secure school indep variety out", "flex"], ["Video game designer", "create team learn flex", "secure"], ["Business owner", "lead indep create pay variety flex", "secure"],
+  ["Paramedic", "help variety team out recog school", "sched"], ["Graphic designer", "create indep flex learn", "out"], ["Lawyer", "pay recog lead learn", "sched"],
+  ["Bank teller", "sched structure team school benefits", "pay"], ["Park ranger", "out help variety secure", "close"], ["Military service member", "secure benefits team learn lead school", "close"],
+  ["Childcare worker", "help team school sched", "pay"], ["Data analyst", "pay indep learn flex structure", "out"], ["Wind turbine technician", "out pay school variety learn", "close"],
+  ["Physician", "help pay recog learn secure", "sched"], ["Event planner", "variety create lead team", "sched"], ["Truck driver", "indep pay school out", "close"], ["Journalist", "create variety learn recog", "secure"]];
+
+let st = { r: {}, t: {}, ord: null, pick: [], offer: null, at: 0 };
+const KEY = "cr-work-values-v2";
+try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.r) st = Object.assign(st, x); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const musts = () => KEYS.filter(k => st.r[k] === 0);
+
+function vals() {
+  $("vals").innerHTML = KEYS.map(k => `<div class="vrow"><span>${esc(V[k][0])}<small>${esc(V[k][3])}</small></span><div class="seg" role="group" aria-label="${esc(V[k][0])}">${LV.map((x, i) =>
+    `<button data-k="${k}" data-v="${i}" class="${st.r[k] === i ? "on" : ""}" ${i === 0 && st.r[k] !== 0 && musts().length >= 5 ? "disabled title='You already have 5 must-haves'" : ""}>${x}</button>`).join("")}</div></div>`).join("");
+  $("n1").textContent = `${musts().length} of 5 must-haves · ${KEYS.length - Object.keys(st.r).length} left to rate`;
+}
+$("vals").onclick = e => { const b = e.target.closest("button[data-k]"); if (!b || b.disabled) return; st.r[b.dataset.k] = +b.dataset.v; save(); vals(); };
+$("go1").onclick = () => { const left = KEYS.length - Object.keys(st.r).length; if (left) { $("n1").textContent = `Rate all ${KEYS.length} (${left} left).`; return; }
+  if (!musts().length) { $("n1").textContent = "Pick at least one must-have."; return; } st.at = 0; st.t = {}; save(); pair(); $("s2").hidden = false; step("s2"); };
+function pair() {
+  if (st.at >= PAIRS.length) { $("tc").textContent = ""; $("pair").innerHTML = `<p style="font-weight:700;margin:8px 0 0">All 10 done ✓ <button class="btn small ghost" id="redoT">Redo tough choices</button></p>`; ranks(); return; }
+  const [a, b] = PAIRS[st.at]; $("tc").textContent = `(${st.at + 1} of ${PAIRS.length})`;
+  const job = (x, y, id) => `<button class="offer" data-w="${x}"><b>Job ${id}</b><ul><li class="g">${esc(V[x][1])}</li><li class="b">${esc(V[y][2])}</li></ul></button>`;
+  $("pair").innerHTML = `<div class="vs">${job(a, b, "A")}<div class="or">OR</div>${job(b, a, "B")}</div><div style="height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px"><i style="display:block;height:100%;background:var(--hot);width:${st.at / PAIRS.length * 100}%"></i></div>`;
+}
+$("pair").onclick = e => { if (e.target.id === "redoT") { st.at = 0; st.t = {}; st.ord = null; save(); $("s3").hidden = true; pair(); return; } const b = e.target.closest("button[data-w]"); if (!b) return; st.t[st.at] = b.dataset.w; st.at++; save(); pair(); };
+function vScore(k) { const w = [3, 1, 0][st.r[k]] || 0; const t = PAIRS.reduce((s, p, i) => s + (st.t[i] === k ? 1.5 : p.includes(k) && st.t[i] ? -.5 : 0), 0); return w + t; }
+function ranks() {
+  if (!st.ord) st.ord = KEYS.slice().sort((a, b) => vScore(b) - vScore(a)).slice(0, 5); save();
+  $("rank").innerHTML = st.ord.map((k, i) => `<div class="rank"><span class="n">${i + 1}</span><span><b>${esc(V[k][0])}</b><small>${esc(V[k][3])} · ${LV[st.r[k]]}</small></span><span><button data-up="${i}" ${i ? "" : "disabled"} aria-label="Move up">↑</button> <button data-dn="${i}" ${i < 4 ? "" : "disabled"} aria-label="Move down">↓</button> <select data-sw="${i}" aria-label="Swap for another value"><option value="">Swap…</option>${KEYS.filter(x => !st.ord.includes(x)).map(x => `<option value="${x}">${esc(V[x][0])}</option>`).join("")}</select></span></div>`).join("");
+  // conflicts: a must-have that lost a tough choice
+  const W = []; PAIRS.forEach(([a, b], i) => { const win = st.t[i], lose = win === a ? b : a; if (win && st.r[lose] === 0 && st.r[win] !== 0) W.push(`You said <b>${esc(V[lose][0].toLowerCase())}</b> is a must-have, but you gave it up for <b>${esc(V[win][0].toLowerCase())}</b>. Which one really matters more?`); });
+  $("warns").innerHTML = W.length ? `<div class="warn"><b>Think about it:</b><ul style="margin:4px 0 0;padding-left:20px">${W.map(w => `<li>${w}</li>`).join("")}</ul></div>` : `<p class="note">Your tough choices matched your must-haves. Your values are clear.</p>`;
+  const g = {}; Object.keys(GROUPS).forEach(n => g[n] = 0); KEYS.forEach(k => g[V[k][3]] += Math.max(0, vScore(k))); const mx = Math.max(...Object.values(g), 1);
+  const topG = Object.keys(g).sort((a, b) => g[b] - g[a])[0];
+  $("groups").innerHTML = Object.keys(GROUPS).map(n => `<div class="gb"><div class="top"><span>${n} <span class="note">· ${GROUPS[n]}</span></span></div><div class="bar"><i style="width:${g[n] / mx * 100}%"></i></div></div>`).join("") +
+    `<p style="margin:8px 0 0"><b>You care most about ${topG.toLowerCase()}:</b> ${{ Rewards: "you want work that pays well and feels secure.", Lifestyle: "you want a job that fits the life you want outside of work.", "Work style": "how you spend your day at work matters a lot to you.", Meaning: "you want work that feels worth doing." }[topG]}</p>`;
+  st.topG = topG; save(); $("s3").hidden = false; step("s3");
+}
+$("rank").onclick = e => { const b = e.target.closest("button"); if (!b) return; const o = st.ord;
+  if (b.dataset.up) { const i = +b.dataset.up; [o[i - 1], o[i]] = [o[i], o[i - 1]]; } else if (b.dataset.dn) { const i = +b.dataset.dn; [o[i + 1], o[i]] = [o[i], o[i + 1]]; } save(); ranks(); };
+$("rank").onchange = e => { const i = e.target.dataset.sw; if (i == null || !e.target.value) return; st.ord[+i] = e.target.value; save(); ranks(); };
+$("go3").onclick = () => { jobs(); $("s4").hidden = false; step("s4"); };
+function jobs() {
+  const w = {}; st.ord.forEach((k, i) => w[k] = 5 - i); KEYS.forEach(k => { if (!(k in w)) w[k] = st.r[k] === 0 ? 1.5 : st.r[k] === 1 ? .5 : 0; });
+  const max = Object.values(w).sort((a, b) => b - a).slice(0, 5).reduce((s, x) => s + x, 0);
+  const list = C.map(([n, g, c]) => { const good = g.split(" "), lack = c.split(" "); const sc = good.reduce((s, k) => s + w[k], 0) - lack.reduce((s, k) => s + w[k] * .8, 0);
+    return { n, pct: Math.max(0, Math.min(99, Math.round(sc / max * 100))), fits: st.ord.filter(k => good.includes(k)), warn: lack.filter(k => st.r[k] === 0 || st.ord.includes(k)) }; })
+    .sort((a, b) => b.pct - a.pct).slice(0, 14);
+  st.list = list.map(x => x.n); save();
+  $("jobs").innerHTML = list.map(j => `<button class="job ${st.pick.includes(j.n) ? "on" : ""}" data-j="${esc(j.n)}"><span class="m">${j.pct}% match</span><b>${esc(j.n)}</b>
+    ${j.fits.length ? `<small class="ok">Fits: ${j.fits.map(k => esc(V[k][0].toLowerCase())).join(", ")}</small>` : ""}${j.warn.length ? `<small class="no">Watch out: usually lacks ${j.warn.map(k => esc(V[k][0].toLowerCase())).join(", ")}</small>` : ""}</button>`).join("");
+}
+$("jobs").onclick = e => { const b = e.target.closest("[data-j]"); if (!b) return; const n = b.dataset.j; st.pick = st.pick.includes(n) ? st.pick.filter(x => x !== n) : st.pick.length < 3 ? [...st.pick, n] : st.pick; save(); jobs(); };
+$("go4").onclick = () => { if (st.pick.length + (($("own").value || "").trim() ? 1 : 0) < 3) { $("n4").textContent = "Pick 3 careers (or 2 plus your own)."; return; } $("n4").textContent = ""; offers(); $("s5").hidden = false; step("s5"); };
+function offers() {
+  const [a, b, c] = st.ord; // A wins your #1 and #3, B wins your #2 and #3's opposite... each offer loses something you care about
+  const A = [[a, 1], [c, 1], [b, 2]], B = [[b, 1], [st.ord[3], 1], [a, 2]];
+  const card = (id, L, title) => `<button class="offer ${st.offer === id ? "on" : ""}" data-o="${id}"><b>${title}</b><ul>${L.map(([k, g]) => `<li class="${g === 1 ? "g" : "b"}">${esc(V[k][g])}</li>`).join("")}</ul></button>`;
+  $("offers").innerHTML = `<div class="vs">${card("A", A, "Offer A: Northstar Group")}<div class="or">OR</div>${card("B", B, "Offer B: Lakeview Co.")}</div>`;
+}
+$("offers").onclick = e => { const b = e.target.closest("[data-o]"); if (!b) return; st.offer = b.dataset.o; save(); offers(); };
+$("redo").onclick = () => { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); };
+$("cp").onclick = e => { const own = ($("own").value || "").trim();
+  copyRows([["Work Values"], ["Name", nm.value], ["Must-haves", musts().map(k => V[k][0]).join("; ")], ["Nice to have", KEYS.filter(k => st.r[k] === 1).map(k => V[k][0]).join("; ")],
+    ["Tough choices", PAIRS.map(([a, b], i) => st.t[i] ? `${V[st.t[i]][0]} over ${V[st.t[i] === a ? b : a][0]}` : "").filter(Boolean).join("; ")],
+    ["My top 5 values", (st.ord || []).map((k, i) => (i + 1) + ". " + V[k][0]).join("; ")], ["I care most about", st.topG || ""],
+    ["My top 3 careers", st.pick.concat(own ? [own] : []).join(", ")], ["Job offer I took", st.offer ? "Offer " + st.offer : ""],
+    ["Why that offer", $("r1").value], ["Best-fit career and trade-off", $("r2").value], ["Will my values change?", $("r3").value]], e.target); };
+vals();
+if (Object.keys(st.r).length === KEYS.length && st.at >= PAIRS.length) { pair(); ranks(); $("s2").hidden = false; }
 </script>
 </div>
 </body>
