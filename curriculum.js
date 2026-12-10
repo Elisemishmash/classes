@@ -767,14 +767,14 @@ window.CURRICULUM = {
      "days": [
       {
        "key": "d1",
-       "title": "The marketing mix",
-       "note": "Learning target: I can identify the 4 Ps of the marketing mix.\nToday: Warm-up: can you name them? · Notes: product, place, price, promotion · Assignment: 4 Ps Strategy Sort (due 11:59 tonight)",
+       "title": "The marketing mix: I Know My 4 P's",
+       "note": "Learning target: I can describe the four P's of the marketing mix.\nToday: Warm-up: can you name them? · Notes + student examples: the 4 Ps · I Know My 4 P's Planner (on this site) · Assignment: I Know My 4 P's slides (due 11:59 tonight)",
        "question": "The marketing mix has 4 Ps. Can you name them?"
       },
       {
        "key": "d2",
-       "title": "I know my 4 Ps",
-       "note": "Learning target: I can apply the 4 Ps to real products and events.\nToday: Video: the marketing mix · Examples: 4 Ps of real products · Assignment: I Know My 4 Ps (due 11:59 tonight)",
+       "title": "Marketing mix strategies",
+       "note": "Learning target: I can sort marketing decisions into the 4 Ps.\nToday: Video: the marketing mix · Share: show a partner one slide from your 4 Ps deck · Assignment: 4 Ps Strategy Sort (due 11:59 tonight)",
        "question": ""
       },
       {
@@ -804,11 +804,11 @@ window.CURRICULUM = {
      ],
      "items": [
       {
-       "key": "1Grm33Fc25kC4tiKmshxzqn0iYWTYUU_5fGp4PbCbLZo",
+       "key": "1a--uo9y3LsIEEPGLiX_dV88v7fTflc0rMvffFhshFN4",
        "as": "res",
        "title": "Marketing Mix and Segmentation slides",
        "kind": "Slides",
-       "url": "https://docs.google.com/presentation/d/1Grm33Fc25kC4tiKmshxzqn0iYWTYUU_5fGp4PbCbLZo/edit",
+       "url": "https://docs.google.com/presentation/d/1a--uo9y3LsIEEPGLiX_dV88v7fTflc0rMvffFhshFN4/edit",
        "open": "view",
        "day": ""
       },
@@ -819,20 +819,32 @@ window.CURRICULUM = {
        "type": "Worksheet",
        "url": "https://docs.google.com/document/d/1K7yAq8eFKsEIY9MdmUCqQEY4mBYmCAOIWsYenPHr6kg/edit",
        "open": "copy",
-       "day": "d1",
+       "day": "d2",
        "about": "Sort marketing decisions into the right P, then apply all 4 Ps to a sports product.",
        "color": "coral",
        "icon": "palette"
       },
       {
-       "key": "1ERUxs82JwqXAEQQeEvH36Ji2I24wpPr3FKe3z-GneYw",
+       "key": "act-mk-4ps-planner.html",
        "as": "asg",
-       "title": "I Know My 4 Ps",
-       "type": "Worksheet",
-       "url": "https://docs.google.com/document/d/1ERUxs82JwqXAEQQeEvH36Ji2I24wpPr3FKe3z-GneYw/edit",
-       "open": "copy",
-       "day": "d2",
-       "about": "Make your own 4 Ps slides for 3 products, like today's examples.",
+       "title": "I Know My 4 P's Planner",
+       "type": "Activity",
+       "url": "sims/mk-4ps-planner.html",
+       "open": "view",
+       "day": "d1",
+       "about": "Sort real examples into the 4 P's, pick the more specific answer, then plan your illustration and all five product slides before you build them.",
+       "color": "coral",
+       "icon": "palette"
+      },
+      {
+       "key": "1puQFqbjAZ8No536t1TpEhvHp9JzKJfOv2ZrC0bzDaQA",
+       "as": "asg",
+       "title": "I Know My 4 P's",
+       "type": "Slides project",
+       "url": "https://docs.google.com/document/d/1puQFqbjAZ8No536t1TpEhvHp9JzKJfOv2ZrC0bzDaQA/edit",
+       "open": "view",
+       "day": "d1",
+       "about": "Directions for your 7-slide I Know My 4 P's deck: a title slide, a 4 P's illustration, and the 4 P's of a sporting event, a concert, a fast food place, a clothing store and a candy.",
        "color": "coral",
        "icon": "palette"
       },

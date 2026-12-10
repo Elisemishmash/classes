@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I Know My 4 P's Planner</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script src="translate.js" defer></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+<style>
+  .slides { display: grid; gap: 14px; }
+  details.sl { border: 1px solid #d5dbe4; border-radius: 10px; background: #fff; }
+  details.sl > summary { cursor: pointer; padding: 12px 14px; font-weight: 700; display: flex; justify-content: space-between; gap: 10px; align-items: center; list-style: none; }
+  details.sl > summary::-webkit-details-marker { display: none; }
+  details.sl > summary::before { content: "▸"; margin-right: 8px; color: #5b6472; }
+  details.sl[open] > summary::before { content: "▾"; }
+  details.sl .in { padding: 0 14px 14px; }
+  .count { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #eef1f5; color: #3a4556; white-space: nowrap; }
+  .count.done { background: #dcefe9; color: #135f55; }
+  .pgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pbox { border: 1px solid #d5dbe4; border-radius: 8px; padding: 10px; }
+  .pbox h3 { margin: 0 0 2px; font-size: 15px; }
+  .pbox .hint { margin: 0 0 6px; font-size: 13px; color: #5b6472; }
+  .pbox textarea, .pbox input { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 8px 10px; border: 1px solid #c5cbd6; border-radius: 8px; background: #fff; color: inherit; }
+  .pbox input { margin-top: 6px; font-size: 14px; }
+  details.sl > summary > span:first-of-type { flex: 1; text-align: left; }
+  .flag { font-size: 12.5px; margin-top: 4px; min-height: 16px; }
+  .flag.ok { color: #135f55; } .flag.no { color: #8a4b0f; }
+  .prog { font-weight: 700; margin: 0 0 8px; }
+  @media (max-width: 640px) { .pgrid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>I Know My 4 P's Planner</h1>
+  <p class="sub">Sports Marketing · Unit 2 · Day 1 · I can describe the four P's of the marketing mix.</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0">Use this before you build your <b>I Know My 4 P's</b> slides. <b>Part 1:</b> sort real examples into the 4 P's. <b>Part 2:</b> pick the more specific answer. <b>Part 3:</b> plan your illustration and all five product slides. Your plan saves on this computer as you type. When you're done, copy it and paste it in Google Classroom with your slides.</p></div>
+
+  <div class="card" id="p1"><h2>Part 1: Which P is it?</h2><p class="note" style="margin-top:0">These come from past students' slides on the Super Bowl, a Kendrick Lamar concert, McDonald's, Birkenstocks and Jolly Ranchers.</p><div id="g1"></div></div>
+  <div class="card" id="p2" hidden><h2>Part 2: Specific beats general</h2><p class="note" style="margin-top:0">Your slides earn more points for real prices, real places and real ads. Pick the stronger answer.</p><div id="g2"></div></div>
+
+  <div class="card" id="p3" hidden><h2>Part 3: Plan your slides</h2>
+    <p class="prog" id="prog"></p>
+    <div class="slides">
+      <details class="sl" id="s2"><summary><span>Slide 2: Your marketing mix illustration</span><span class="count" id="c2">Not started</span></summary><div class="in">
+        <div class="grid2">
+          <div class="f"><label for="ilay">How will you show the 4 P's?</label><select id="ilay"><option value="">Choose one…</option><option>A wheel cut into 4 parts</option><option>A puzzle with 4 pieces</option><option>A pizza with 4 slices</option><option>4 boxes with arrows to the center</option><option>A game plan or playbook</option><option>My own idea</option></select></div>
+          <div class="f"><label for="iex">One example you'll run through all 4 P's (like the circus)</label><input id="iex" placeholder="A Twins game"></div>
+        </div>
+        <div class="f"><label for="inote">Describe what you'll draw or build, and what goes in each part</label><textarea id="inote" rows="3" placeholder="Product: the game experience. Place: Target Field…"></textarea></div>
+      </div></details>
+      <div id="slots"></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="cp">Copy my plan</button><span style="font-weight:700"></span></div>
+    <p class="note">Paste your plan in Google Classroom, then build your slides in the 4 P's template.</p>
+  </div>
+
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+const PS = ["Product", "Place", "Price", "Promotion"];
+const SORT = [
+  ["The Super Bowl moves to large, warm cities to bring in the most money.", 1, "Where and when customers get it: place."],
+  ["The NFL charges a high price for Super Bowl tickets.", 2, "How much it costs: price."],
+  ["The NFL buys lots of ads to get attention on the game.", 3, "Telling people about it: promotion."],
+  ["The Super Bowl is a service: you pay for an experience.", 0, "What is being sold: product."],
+  ["Kendrick Lamar's tour came to Minneapolis.", 1, "Where customers can buy it: place."],
+  ["Kendrick made T-shirts to get his name out.", 3, "Spreading the word: promotion."],
+  ["McDonald's food is quick and tastes good.", 0, "Describing what you get: product."],
+  ["McDonald's is cheap enough that almost anyone can eat there.", 2, "How much it costs: price."],
+  ["Birkenstocks are sold at almost any shoe store in the world.", 1, "Where the consumer shops: place."],
+  ["Birkenstocks are comfortable, good-quality sandals.", 0, "Quality is part of the product."],
+  ["A 2.5 lb bag of Jolly Ranchers costs about $5.", 2, "A real price: price."],
+  ["Jolly Ranchers ran a Super Bowl ad.", 3, "Advertising is promotion."]];
+const SPEC = [
+  { tag: "Price", q: "Which Price answer is stronger?", opts: [["Tickets cost about $120 for an upper-level seat, so the team makes a profit.", true, "It gives a real price and the reason behind it."], ["Tickets are kind of expensive.", false, "It doesn't say how much or why."]] },
+  { tag: "Place", q: "Which Place answer is stronger?", opts: [["You can buy it at stores.", false, "Which stores? Where?"], ["Sold at Target, Walmart and gas stations, and online on Amazon.", true, "It names real places customers shop."]] },
+  { tag: "Promotion", q: "Which Promotion answer is stronger?", opts: [["They advertise a lot.", false, "Where? What kind of ads?"], ["TikTok ads with athletes, plus a Super Bowl commercial.", true, "It names real ads and where they run."]] },
+  { tag: "Product", q: "Which Product answer is stronger?", opts: [["A service: a 3-hour concert with special effects and the artist's biggest songs.", true, "It says what kind of product it is and what customers get."], ["It's a concert.", false, "That's just the name, not the product."]] },
+  { tag: "Price", q: "Which Price answer is stronger?", opts: [["It's a good price.", false, "Good compared to what?"], ["About $8 for a meal, which is cheaper than a sit-down restaurant.", true, "A real price, compared with competitors."]] }];
+const SLOTS = [
+  { k: "s3", n: 3, cat: "Sporting event", ph: "Super Bowl, a Twins game, the X Games…" },
+  { k: "s4", n: 4, cat: "Concert", ph: "A tour stop in Minneapolis, a music festival…" },
+  { k: "s5", n: 5, cat: "Fast food place", ph: "McDonald's, Chick-fil-A, Culver's…" },
+  { k: "s6", n: 6, cat: "Clothing store", ph: "Nike, Target, Scheels, American Eagle…" },
+  { k: "s7", n: 7, cat: "Candy product", ph: "Skittles, Reese's, Sour Patch Kids…" }];
+const HINT = { Product: "What exactly is sold? Good, service or idea? What makes it special?", Place: "Where and when can customers get it?", Price: "How much does it cost? Why that price?", Promotion: "How do customers hear about it? Name real ads." };
+const PIC = { Product: "the product itself", Place: "the store, venue or website", Price: "a price tag or menu", Promotion: "an ad, post or billboard" };
+
+let l1 = [], l2 = [], S = {};
+try { S = JSON.parse(localStorage.getItem("mk-4ps-planner")) || {}; } catch (e) {}
+const save = () => { try { localStorage.setItem("mk-4ps-planner", JSON.stringify(S)); } catch (e) {} };
+
+$("slots").innerHTML = SLOTS.map(s => `<details class="sl" id="${s.k}"><summary><span>Slide ${s.n}: ${s.cat}</span><span class="count" id="c${s.n}">0 of 4 P's</span></summary><div class="in">
+  <div class="f" style="max-width:460px"><label for="${s.k}-name">${s.cat} name (goes in the slide title)</label><input id="${s.k}-name" placeholder="${esc(s.ph)}"></div>
+  <div class="pgrid">${PS.map(p => `<div class="pbox"><h3>${p}</h3><p class="hint">${HINT[p]}</p>
+    <textarea id="${s.k}-${p}" rows="3"></textarea><div class="flag" id="${s.k}-${p}-f"></div>
+    <input id="${s.k}-${p}-pic" placeholder="Picture idea: ${PIC[p]}"></div>`).join("")}</div></div></details>`).join("");
+
+const ids = ["ilay", "iex", "inote", ...SLOTS.flatMap(s => [s.k + "-name", ...PS.flatMap(p => [s.k + "-" + p, s.k + "-" + p + "-pic"])])];
+ids.forEach(id => { const el = $(id); if (S[id]) el.value = S[id]; el.addEventListener("input", () => { S[id] = el.value; save(); check(); }); });
+
+/* Gentle checks on each P: long enough, and specific where it counts */
+function flag(p, t) {
+  const w = words(t);
+  if (!w) return ["", ""];
+  if (w < 6) return ["no", "Add more: aim for at least one full sentence."];
+  if (p === "Price" && !/\$|\d|dollar|free/i.test(t)) return ["no", "Add a real price (a $ amount)."];
+  if (p === "Product" && !/good|service|idea/i.test(t)) return ["no", "Say if it's a good, a service or an idea."];
+  return ["ok", "✓ Looks specific."];
+}
+function check() {
+  let done = 0, total = 0;
+  SLOTS.forEach(s => {
+    let n = 0;
+    PS.forEach(p => { const t = $(s.k + "-" + p).value, [c, m] = flag(p, t), f = $(s.k + "-" + p + "-f");
+      f.className = "flag " + c; f.textContent = m; if (c === "ok" && $(s.k + "-" + p + "-pic").value.trim()) n++; });
+    const named = $(s.k + "-name").value.trim();
+    const c = $("c" + s.n); c.textContent = (named ? "" : "No name yet · ") + n + " of 4 P's"; c.classList.toggle("done", n === 4 && !!named);
+    done += n; total += 4;
+  });
+  const ill = $("ilay").value && $("iex").value.trim() && words($("inote").value) >= 6;
+  $("c2").textContent = ill ? "Planned" : "Not started"; $("c2").classList.toggle("done", !!ill);
+  $("prog").textContent = `Plan progress: ${done} of ${total} P's ready${ill ? " · illustration planned" : ""}. A P counts once it's specific and has a picture idea.`;
+}
+check();
+if (Object.keys(S).some(k => S[k])) $("p3").hidden = false;   // coming back to a saved plan
+
+sorter($("g1"), SORT, PS, l => { l1 = l; $("g1").innerHTML = sortResults(l); step("p2");
+  quiz($("g2"), SPEC, l => { l2 = l; $("g2").innerHTML = quizResults(l); step("p3"); $("s2").open = true; }); });
+
+$("cp").onclick = e => {
+  const v = id => $(id).value.trim();
+  const rows = [["I Know My 4 P's Plan"], ["Name", nm.value], ["Which P? sort", score(l1)], ["Specific beats general", score(l2)],
+    ["SLIDE 2: ILLUSTRATION"], ["Layout", v("ilay")], ["Example", v("iex")], ["Plan", v("inote")]];
+  SLOTS.forEach(s => { rows.push(["SLIDE " + s.n + ": " + s.cat.toUpperCase()], ["Name", v(s.k + "-name")]);
+    PS.forEach(p => rows.push([p, v(s.k + "-" + p) + (v(s.k + "-" + p + "-pic") ? " (Picture: " + v(s.k + "-" + p + "-pic") + ")" : "")])); });
+  copyRows(rows, e.target);
+};
+</script>
+</div>
+</body>
+</html>

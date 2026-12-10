@@ -1227,6 +1227,36 @@ function migrate(D, teacher) {
     }
     D.v = 8; changed = true;
   }
+  // v9: Marketing Unit 2 reorder. Day 1 is now the I Know My 4 P's slides project (with its direction sheet and the
+  // I Know My 4 P's Planner activity, a draft), the 4 Ps Strategy Sort moves to Day 2, and the unit slides link to the new deck.
+  // Day titles and notes change only if the teacher hasn't edited them.
+  if (teacher && D.v < 9) {
+    const fid = url => { const m = String(url || "").match(/\/d\/([\w-]{20,})/); return m ? m[1] : ""; };
+    const OLD_DECK = "1Grm33Fc25kC4tiKmshxzqn0iYWTYUU_5fGp4PbCbLZo", NEW_DECK = "https://docs.google.com/presentation/d/1a--uo9y3LsIEEPGLiX_dV88v7fTflc0rMvffFhshFN4/edit";
+    const OLD_IKNOW = "1ERUxs82JwqXAEQQeEvH36Ji2I24wpPr3FKe3z-GneYw", SORT = "1K7yAq8eFKsEIY9MdmUCqQEY4mBYmCAOIWsYenPHr6kg";
+    const DIRECTIONS = "https://docs.google.com/document/d/1puQFqbjAZ8No536t1TpEhvHp9JzKJfOv2ZrC0bzDaQA/edit";
+    D.classes.forEach(c => c.units.forEach(u => u.items.forEach(it => { if (fid(it.url) === OLD_DECK) it.url = NEW_DECK; })));
+    const sort = D.sims.find(s => fid(s.url) === SORT), iknow = D.sims.find(s => fid(s.url) === OLD_IKNOW);
+    const home = sort || iknow, c = home && D.classes.find(x => x.id === home.classId), u = c && c.units.find(x => x.id === home.unit);
+    const day = k => u && (u.days || []).find(d => d.src === "mk-u2/" + k);
+    const d1 = day("d1"), d2 = day("d2");
+    const fix = (d, oldTitle, title, oldNote, note) => { if (!d) return; if (d.title === oldTitle) d.title = title; if (d.note === oldNote) d.note = note; };
+    fix(d1, "The marketing mix", "The marketing mix: I Know My 4 P's",
+      "Learning target: I can identify the 4 Ps of the marketing mix.\nToday: Warm-up: can you name them? · Notes: product, place, price, promotion · Assignment: 4 Ps Strategy Sort (due 11:59 tonight)",
+      "Learning target: I can describe the four P's of the marketing mix.\nToday: Warm-up: can you name them? · Notes + student examples: the 4 Ps · I Know My 4 P's Planner (on this site) · Assignment: I Know My 4 P's slides (due 11:59 tonight)");
+    fix(d2, "I know my 4 Ps", "Marketing mix strategies",
+      "Learning target: I can apply the 4 Ps to real products and events.\nToday: Video: the marketing mix · Examples: 4 Ps of real products · Assignment: I Know My 4 Ps (due 11:59 tonight)",
+      "Learning target: I can sort marketing decisions into the 4 Ps.\nToday: Video: the marketing mix · Share: show a partner one slide from your 4 Ps deck · Assignment: 4 Ps Strategy Sort (due 11:59 tonight)");
+    if (sort && d2) sort.day = d2.id;
+    if (iknow) Object.assign(iknow, { title: "I Know My 4 P's", type: "Slides project", url: DIRECTIONS, open: "view", day: d1 ? d1.id : iknow.day,
+      about: "Directions for your 7-slide I Know My 4 P's deck: a title slide, a 4 P's illustration, and the 4 P's of a sporting event, a concert, a fast food place, a clothing store and a candy." });
+    if (c && !D.sims.some(s => /mk-4ps-planner\.html$/.test(s.url))) {
+      const at = iknow ? D.sims.indexOf(iknow) : D.sims.length;
+      D.sims.splice(at, 0, { title: "I Know My 4 P's Planner", type: "Activity", about: "Sort real examples into the 4 P's, pick the more specific answer, then plan your illustration and all five product slides before you build them.",
+        classId: c.id, unit: u ? u.id : "", day: d1 ? d1.id : "", color: "coral", icon: "palette", url: "sims/mk-4ps-planner.html", open: "view", release: "draft" });
+    }
+    D.v = 9; changed = true;
+  }
   if (teacher && weeksToDays(D)) changed = true;
   if (teacher && applyCurriculum(D)) changed = true;
   return changed;
