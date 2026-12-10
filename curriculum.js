@@ -143,6 +143,15 @@ window.CURRICULUM = {
        "icon": "book"
       },
       {
+       "key": "res-mm-review-game",
+       "as": "res",
+       "title": "Money Management Review Game (Jeopardy style, teacher runs it on the projector)",
+       "kind": "Activity",
+       "url": "sims/money-review-game.html",
+       "open": "view",
+       "day": "d12"
+      },
+      {
        "key": "1B8QCJK0bcZR3lrrLYeOwnm-z-7bf9oNcffEE_99dejk",
        "as": "asg",
        "title": "Money Management Study Guide",

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Money Management Review</title>
+<script src="../config.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+<style>
+:root{--blue:#0b1a8c;--blue2:#0a1475;--gold:#ffcc33;--ink:#fff;--line:#000}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:#050b45;color:#fff;font-family:"Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column;min-height:100vh}
+button{font:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:12px;padding:8px 16px;background:#02062b}
+header h1{font-size:20px;margin:0;flex:1;letter-spacing:.02em}header h1 small{color:#9fb0ff;font-weight:600;font-size:14px;margin-left:10px}
+.hb{background:#1b2a9e;color:#fff;border:1px solid #3346c9;border-radius:8px;padding:6px 12px;font-weight:700;font-size:14px}.hb:hover{background:#2537b8}
+a.hb{text-decoration:none}
+main{flex:1;display:flex;flex-direction:column;padding:12px 16px;gap:12px;min-height:0}
+.board{flex:1;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:auto repeat(5,1fr);gap:8px;min-height:0}
+.cat{background:var(--blue);display:grid;place-items:center;text-align:center;padding:10px 8px;font-weight:900;text-transform:uppercase;font-size:clamp(13px,1.45vw,22px);line-height:1.15;border:3px solid #000;min-height:84px;text-shadow:2px 2px 0 #000}
+.cell{background:var(--blue);border:3px solid #000;color:var(--gold);font-weight:900;font-size:clamp(28px,4vw,64px);text-shadow:3px 3px 0 #000;display:grid;place-items:center;transition:transform .1s}
+.cell:hover:not(:disabled){transform:scale(1.03);background:#1428b5}
+.cell:disabled{background:#071060;color:transparent;text-shadow:none;cursor:default}
+.scores{display:flex;gap:8px;flex-wrap:wrap}
+.team{flex:1;min-width:150px;background:var(--blue);border:3px solid #000;border-radius:6px;padding:6px 10px;text-align:center}
+.team.ctrl{outline:4px solid var(--gold)}
+.team input{background:transparent;border:0;color:#fff;font-weight:800;font-size:17px;text-align:center;width:100%;border-bottom:1px dashed transparent}.team input:focus{outline:0;border-bottom-color:#9fb0ff}
+.team .pts{font-size:clamp(24px,2.6vw,40px);font-weight:900}.team .pts.neg{color:#ff8a8a}
+.team .adj{display:flex;gap:4px;justify-content:center;margin-top:2px}.team .adj button{background:#1b2a9e;color:#fff;border:1px solid #3346c9;border-radius:6px;padding:1px 8px;font-size:13px}
+#clue{position:fixed;inset:0;background:var(--blue);display:none;flex-direction:column;z-index:10}
+#clue.on{display:flex}
+.ctop{display:flex;justify-content:space-between;align-items:center;padding:12px 22px;font-weight:800;color:#c9d3ff;font-size:clamp(16px,1.6vw,24px);text-transform:uppercase}
+.ctext{flex:1;display:grid;place-items:center;padding:2vh 6vw;text-align:center;font-size:clamp(28px,4.2vw,68px);font-weight:800;text-shadow:3px 3px 0 #000;line-height:1.2;text-transform:uppercase}
+.ans{color:var(--gold);font-size:clamp(26px,3.6vw,58px);margin-top:3vh}
+.dd{color:var(--gold);font-size:clamp(48px,8vw,130px);font-weight:900;text-shadow:5px 5px 0 #000;letter-spacing:.04em}
+.timer{font-variant-numeric:tabular-nums;font-size:clamp(22px,2.4vw,36px);color:#fff;background:#02062b;border-radius:10px;padding:4px 14px}
+.timer.low{color:#ff8a8a}.timer:empty{display:none}
+.cbot{background:#02062b;padding:12px 22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.big{background:var(--gold);color:#000;border:0;border-radius:10px;padding:12px 22px;font-weight:900;font-size:18px}
+.big.sec{background:#1b2a9e;color:#fff;border:1px solid #3346c9}
+.mark{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.mk{background:#0b1a8c;border:2px solid #3346c9;border-radius:10px;padding:6px 10px;display:flex;align-items:center;gap:6px;font-weight:800}
+.mk button{border:0;border-radius:8px;padding:6px 12px;font-weight:900;font-size:16px;background:#22306f;color:#fff}
+.mk button.y.on{background:#18a558}.mk button.n.on{background:#d33}
+.mk input{width:80px;padding:6px;border-radius:6px;border:0;font-weight:800;font-size:16px}
+.hint{color:#9fb0ff;font-size:14px;text-align:center;width:100%}
+#setup{position:fixed;inset:0;background:rgba(2,6,43,.97);display:none;place-items:center;z-index:20;overflow:auto;padding:20px}
+#setup.on{display:grid}
+.panel{background:#0b1a8c;border:3px solid #000;border-radius:14px;padding:22px 26px;max-width:640px;width:100%}
+.panel h2{margin:0 0 6px;color:var(--gold);font-size:30px}.panel p{color:#dfe5ff;line-height:1.45}
+.panel label{display:block;font-weight:800;margin:14px 0 6px}
+.panel input[type=text]{width:100%;padding:8px 10px;border-radius:8px;border:0;font-size:16px;margin-bottom:6px}
+.opt{display:flex;gap:8px;align-items:center;font-weight:600;margin:8px 0}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{background:#22306f;color:#fff;border:1px solid #3346c9;border-radius:8px;padding:6px 14px;font-weight:800}.seg button.on{background:var(--gold);color:#000}
+.win{font-size:clamp(30px,4vw,60px);color:var(--gold);font-weight:900;text-align:center}
+@media (max-width:700px){.board{grid-template-columns:repeat(3,1fr)}}
+</style></head><body>
+<header><h1 id="ttl"></h1><button class="hb" id="finalBtn">Final round</button><button class="hb" id="fs">Full screen</button><button class="hb" id="setupBtn">Teams & settings</button><a class="hb" href="../">Class site</a></header>
+<main><div class="board" id="board"></div><div class="scores" id="scores"></div></main>
+<div id="clue"><div class="ctop"><span id="cCat"></span><span class="timer" id="timer"></span><span id="cVal"></span></div><div class="ctext" id="cText"></div><div class="cbot" id="cBot"></div></div>
+<div id="setup"><div class="panel" id="panel"></div></div>
+<script>
+const G = {"title": "Money Management Review", "sub": "Personal Finance · Unit 1", "cats": [{"name": "Records & Choices", "q": [["The day-to-day financial activities needed to get the most out of your money", "Money management", ""], ["Name 2 documents you should keep forever", "Any 2: birth certificate, Social Security card, passport, marriage license", ""], ["How long you keep a pay stub", "Until it matches your W-2", ""], ["A small, secure box you rent at a bank for a yearly fee to store hard-to-replace originals", "A safe deposit box", ""], ["What you give up when you choose one thing over another, like a $60 concert ticket instead of two tanks of gas", "Opportunity cost", ""]]}, {"name": "Net Worth", "q": [["Everything you own, like cash, a car or investments", "Assets", ""], ["Everything you owe, like a car loan or a phone bill", "Liabilities", ""], ["Assets minus liabilities", "Net worth", "It can be positive or negative."], ["Sort these into assets and liabilities: car loan, savings account, phone bill, laptop", "Assets: savings account, laptop. Liabilities: car loan, phone bill.", "All 4 for credit."], ["Assets are $8,000 and liabilities are $9,500. What is the net worth?", "−$1,500", "$8,000 − $9,500 = −$1,500"]]}, {"name": "Cash Flow", "q": [["Your pay before taxes and deductions", "Gross pay", ""], ["Your pay after taxes and deductions, also called net income", "Take-home pay", ""], ["When your income is more than your expenses", "A surplus", ""], ["Income is $1,200 and expenses are $1,350. Surplus or deficit, and by how much?", "A deficit of $150", "$1,200 − $1,350 = −$150. Both parts for credit."], ["The money left after taxes and essentials, to save or spend", "Discretionary income", ""]]}, {"name": "SMART Goals", "q": [["What the S in SMART stands for", "Specific", ""], ["What the T in SMART stands for", "Time-bound", ""], ["A goal more than 5 years away, like a home or retirement", "A long-term goal", ""], ["You want $1,200 for a car down payment in 8 months. How much do you save each month?", "$150", "$1,200 ÷ 8 = $150"], ["Make this goal SMART: “I want a car someday.”", "Example: “I will save $2,000 for a used-car down payment in 10 months by saving $200 a month.”", "Teacher's call: it needs what, how much, and by when."]]}, {"name": "Budgets", "q": [["A plan for spending, saving and investing your money", "A budget", ""], ["An expense that's the same amount every month, like rent or a phone plan", "A fixed expense", ""], ["The difference between what you budgeted and what you actually spent", "Budget variance", ""], ["The budgeting method where every dollar gets a job, so income minus planned dollars equals $0", "Zero-based budgeting", ""], ["Take-home pay is $2,000. Using 50/30/20, how much goes to needs, wants and savings?", "$1,000 needs, $600 wants, $400 savings", "All 3 for credit."]]}, {"name": "Salary & Cost of Living", "q": [["What it costs to live in a certain place: housing, transportation, taxes and everyday prices", "Cost of living", ""], ["The cost that is usually the biggest difference between living in one place and another", "Housing", ""], ["Your salary is $60,000 a year. What is your monthly gross pay?", "$5,000", "$60,000 ÷ 12 = $5,000"], ["Alex earns $42,500 a year and pays a 12% tax rate. What is Alex's monthly take-home pay?", "$3,116.67", "$42,500 × 0.88 ÷ 12 = $3,116.67"], ["Rent is $550 and monthly gross pay is $5,000. What percent of gross pay goes to rent?", "11%", "$550 ÷ $5,000 = 0.11 = 11%"]]}], "final": {"cat": "Putting It All Together", "q": ["Jordan takes home $2,400 a month and spends $2,100. What is Jordan's cash flow, is it a surplus or a deficit, AND how much would the 50/30/20 method put toward savings?", "+$300, a surplus, and $480 for savings", "$2,400 − $2,100 = $300. $2,400 × 20% = $480. All parts needed."]}};
+const KEY = "jeopardy-" + location.pathname.split("/").pop();
+const VALS = [100, 200, 300, 400, 500];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+let S = null;
+function fresh(n) {
+  const dd = []; while (dd.length < 2) { const c = Math.floor(Math.random() * 6), r = 2 + Math.floor(Math.random() * 3), k = c + "-" + r; if (!dd.includes(k) && !dd.some(x => x[0] === String(c))) dd.push(k); }
+  return { teams: Array.from({ length: n }, (_, i) => ({ name: "Team " + (i + 1), pts: 0 })), used: [], dd, ctrl: 0, secs: 30, minus: false, ddOn: true, started: false };
+}
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+if (!S || !S.teams) S = fresh(4);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+$("ttl").innerHTML = esc(G.title) + "<small>" + esc(G.sub) + "</small>";
+
+function board() {
+  $("board").innerHTML = G.cats.map(c => `<div class="cat">${esc(c.name)}</div>`).join("") +
+    VALS.map((v, r) => G.cats.map((c, ci) => { const k = ci + "-" + r; return `<button class="cell" data-k="${k}" ${S.used.includes(k) ? "disabled" : ""} aria-label="${esc(c.name)} for ${v}">${v}</button>`; }).join("")).join("");
+  scores();
+}
+function scores() {
+  $("scores").innerHTML = S.teams.map((t, i) => `<div class="team ${S.ctrl === i ? "ctrl" : ""}" title="Gold outline = team that picks next"><input data-tn="${i}" value="${esc(t.name)}" aria-label="Team name">
+    <div class="pts ${t.pts < 0 ? "neg" : ""}">${t.pts.toLocaleString()}</div><div class="adj"><button data-adj="${i}" data-d="-100">−100</button><button data-pick="${i}">Picks next</button><button data-adj="${i}" data-d="100">+100</button></div></div>`).join("");
+}
+$("scores").addEventListener("input", e => { const i = e.target.dataset.tn; if (i != null) { S.teams[+i].name = e.target.value; save(); } });
+$("scores").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.adj != null) S.teams[+b.dataset.adj].pts += +b.dataset.d; if (b.dataset.pick != null) S.ctrl = +b.dataset.pick; save(); scores(); });
+
+// ----- a clue -----
+let cur = null, tick = null, left = 0;
+function timer(sec) { clearInterval(tick); left = sec; const show = () => { $("timer").textContent = left > 0 ? Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") : "Time!"; $("timer").classList.toggle("low", left <= 5); };
+  if (!sec) { $("timer").textContent = ""; return; } show(); tick = setInterval(() => { left--; show(); if (left <= 0) { clearInterval(tick); beep(); } }, 1000); }
+function beep() { try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value = 330; g.gain.value = .15; o.start(); o.stop(a.currentTime + .7); } catch (e) {} }
+$("board").addEventListener("click", e => { const b = e.target.closest(".cell"); if (!b || b.disabled) return; open(b.dataset.k); });
+function open(k) {
+  const [ci, r] = k.split("-").map(Number), c = G.cats[ci], q = c.q[r];
+  cur = { k, ci, r, val: VALS[r], q, dd: S.ddOn && S.dd.includes(k), stage: 0, marks: {}, wager: {} };
+  $("cCat").textContent = c.name; $("cVal").textContent = cur.dd ? "Daily Double" : cur.val + " points";
+  $("clue").classList.add("on"); cur.dd ? ddScreen() : clueScreen();
+}
+function ddScreen() {
+  const t = S.teams[S.ctrl], max = Math.max(500, t.pts);
+  $("cText").innerHTML = `<div><div class="dd">DAILY DOUBLE!</div><div style="font-size:.6em;margin-top:2vh">${esc(t.name)} wagers up to ${max.toLocaleString()} points. Only this team answers.</div></div>`;
+  $("cBot").innerHTML = `<div class="mk">Team <select id="ddTeam" style="font-size:16px;padding:6px;border-radius:6px">${S.teams.map((x, i) => `<option value="${i}" ${i === S.ctrl ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select> Wager <input id="ddW" inputmode="numeric" value="${Math.min(500, max)}"></div><button class="big" id="ddGo">Show the clue</button>`;
+  timer(0);
+}
+function clueScreen() {
+  cur.stage = 1; $("cText").innerHTML = `<div>${esc(cur.q[0])}</div>`;
+  $("cBot").innerHTML = `<button class="big" id="reveal">Show answer (space)</button><button class="big sec" id="again">Restart timer</button><button class="big sec" id="close">Back to board (esc)</button><div class="hint">${cur.dd ? "Daily Double: only the wagering team answers." : "Every team writes an answer on its whiteboard. When time's up, boards up!"}</div>`;
+  timer(S.secs);
+}
+function answerScreen() {
+  cur.stage = 2; clearInterval(tick); $("timer").textContent = "";
+  $("cText").innerHTML = `<div>${esc(cur.q[0])}<div class="ans">${esc(cur.q[1])}</div>${cur.q[2] ? `<div style="font-size:.45em;color:#c9d3ff;margin-top:1.5vh;text-transform:none">${esc(cur.q[2])}</div>` : ""}</div>`;
+  const teams = cur.dd ? [cur.ddTeam] : S.teams.map((_, i) => i);
+  $("cBot").innerHTML = `<div class="mark">${teams.map(i => `<div class="mk">${esc(S.teams[i].name)} <button class="y" data-m="${i}" data-v="1" aria-label="Right">✓</button><button class="n" data-m="${i}" data-v="-1" aria-label="Wrong">✗</button></div>`).join("")}</div>
+    <button class="big" id="done">Score it & back to board</button><div class="hint">Tap ✓ for every team whose board is right${S.minus || cur.dd ? ", ✗ for wrong (loses points)" : ". Wrong answers don't lose points"}. Blank = no change.</div>`;
+}
+function finishClue() {
+  const v = cur.dd ? cur.ddW : cur.val; let firstRight = null;
+  Object.entries(cur.marks).forEach(([i, m]) => { if (m === 1) { S.teams[+i].pts += v; if (firstRight === null) firstRight = +i; } else if (m === -1 && (S.minus || cur.dd)) S.teams[+i].pts -= v; });
+  if (firstRight !== null && cur.dd) S.ctrl = firstRight; else if (!cur.dd) S.ctrl = (S.ctrl + 1) % S.teams.length;
+  close(true);
+}
+function close(used) { clearInterval(tick); if (used && cur && !S.used.includes(cur.k)) S.used.push(cur.k); S.started = true; save(); $("clue").classList.remove("on"); cur = null; board(); if (S.used.length === 30) setTimeout(() => finalIntro(), 300); }
+$("cBot").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || !cur) return;
+  if (b.id === "reveal") answerScreen(); else if (b.id === "again") timer(S.secs); else if (b.id === "close") close(false);
+  else if (b.id === "ddGo") { cur.ddTeam = +$("ddTeam").value; const t = S.teams[cur.ddTeam], max = Math.max(500, t.pts); cur.ddW = Math.max(0, Math.min(max, parseInt($("ddW").value) || 0)); S.ctrl = cur.ddTeam; clueScreen(); }
+  else if (b.dataset.m != null) { const i = b.dataset.m, v = +b.dataset.v; cur.marks[i] = cur.marks[i] === v ? 0 : v; b.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", cur.marks[i] === +x.dataset.v)); }
+  else if (b.id === "done") finishClue();
+  else if (b.id === "fReveal") finalAnswer(); else if (b.id === "fDone") finalScore(); else if (b.id === "fClue") finalClue(); else if (b.id === "fEnd") { $("clue").classList.remove("on"); cur = null; } });
+document.addEventListener("keydown", e => { if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  if (!cur) return; if (e.key === " " && cur.stage === 1) { e.preventDefault(); cur.final ? finalAnswer() : answerScreen(); } if (e.key === "Escape" && !cur.final) close(false); });
+
+// ----- final round -----
+function finalIntro() {
+  cur = { final: true, stage: 0, marks: {}, wager: {} }; $("cCat").textContent = "Final round"; $("cVal").textContent = "";
+  $("clue").classList.add("on"); timer(0);
+  $("cText").innerHTML = `<div><div style="font-size:.6em;color:#c9d3ff">Final round category</div><div class="dd" style="font-size:1.4em">${esc(G.final.cat)}</div><div style="font-size:.5em;margin-top:2vh;text-transform:none">Each team secretly writes a wager on its whiteboard: any amount from 0 up to its score.</div></div>`;
+  $("cBot").innerHTML = `<div class="mark">${S.teams.map((t, i) => `<div class="mk">${esc(t.name)} <span style="color:#9fb0ff">(${t.pts})</span> <input data-w="${i}" inputmode="numeric" placeholder="wager" aria-label="${esc(t.name)} wager"></div>`).join("")}</div><button class="big" id="fClue">Show the final clue</button>`;
+}
+function finalClue() {
+  S.teams.forEach((t, i) => { const el = document.querySelector(`[data-w="${i}"]`); cur.wager[i] = Math.max(0, Math.min(Math.max(0, t.pts), parseInt(el && el.value) || 0)); });
+  cur.stage = 1; $("cText").innerHTML = `<div>${esc(G.final.q[0])}</div>`;
+  $("cBot").innerHTML = `<button class="big" id="fReveal">Show answer (space)</button><button class="big sec" id="again">Restart timer</button><div class="hint">Teams write their answers. 60 seconds.</div>`; timer(60);
+}
+function finalAnswer() {
+  cur.stage = 2; clearInterval(tick); $("timer").textContent = "";
+  $("cText").innerHTML = `<div>${esc(G.final.q[0])}<div class="ans">${esc(G.final.q[1])}</div>${G.final.q[2] ? `<div style="font-size:.45em;color:#c9d3ff;margin-top:1.5vh;text-transform:none">${esc(G.final.q[2])}</div>` : ""}</div>`;
+  $("cBot").innerHTML = `<div class="mark">${S.teams.map((t, i) => `<div class="mk">${esc(t.name)} (wager ${cur.wager[i]}) <button class="y" data-m="${i}" data-v="1">✓</button><button class="n" data-m="${i}" data-v="-1">✗</button></div>`).join("")}</div><button class="big" id="fDone">Final scores</button>`;
+}
+function finalScore() {
+  S.teams.forEach((t, i) => { if (cur.marks[i] === 1) t.pts += cur.wager[i]; else if (cur.marks[i] === -1) t.pts -= cur.wager[i]; });
+  S.finalDone = true; save(); scores();
+  const top = Math.max(...S.teams.map(t => t.pts)), w = S.teams.filter(t => t.pts === top);
+  $("cText").innerHTML = `<div><div class="win">${w.map(t => esc(t.name)).join(" & ")} win${w.length > 1 ? "" : "s"}!</div><div style="font-size:.55em;margin-top:3vh">${S.teams.slice().sort((a, b) => b.pts - a.pts).map(t => `${esc(t.name)}: ${t.pts.toLocaleString()}`).join("<br>")}</div></div>`;
+  $("cBot").innerHTML = `<button class="big" id="fEnd">Back to board</button>`;
+}
+$("finalBtn").onclick = () => { if (confirm("Go to the final round now? (Unplayed clues stay on the board.)")) finalIntro(); };
+
+// ----- setup -----
+function setup() {
+  $("panel").innerHTML = `<h2>${esc(G.title)}</h2><p>Put this on the projector. Groups answer every clue on their whiteboards; you reveal the answer and tap ✓ for each team that got it right. Two clues hide a Daily Double. The final round has wagers.</p>
+    <label>How many teams?</label><div class="seg" id="nT">${[2, 3, 4, 5, 6, 7, 8].map(n => `<button class="${S.teams.length === n ? "on" : ""}" data-n="${n}">${n}</button>`).join("")}</div>
+    <label>Team names</label><div id="names">${S.teams.map((t, i) => `<input type="text" data-nm="${i}" value="${esc(t.name)}" aria-label="Team ${i + 1} name">`).join("")}</div>
+    <label>Seconds to answer each clue</label><div class="seg" id="secs">${[0, 15, 20, 30, 45, 60].map(n => `<button class="${S.secs === n ? "on" : ""}" data-s="${n}">${n ? n + "s" : "No timer"}</button>`).join("")}</div>
+    <div class="opt"><input type="checkbox" id="minus" ${S.minus ? "checked" : ""}><label for="minus" style="margin:0">Wrong answers lose points (like the real show)</label></div>
+    <div class="opt"><input type="checkbox" id="ddOn" ${S.ddOn ? "checked" : ""}><label for="ddOn" style="margin:0">Use Daily Doubles</label></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="big" id="play">${S.started ? "Keep playing" : "Start the game"}</button><button class="big sec" id="newG">New game (reset board & scores)</button></div>
+    <p style="font-size:14px;margin-bottom:0">Tips: press <b>space</b> to show the answer and <b>Esc</b> to go back. Click a team's name to rename it. The gold outline shows which team picks next. The game saves in this browser if you refresh.</p>`;
+  $("setup").classList.add("on");
+}
+$("panel").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.n) { const n = +b.dataset.n; while (S.teams.length < n) S.teams.push({ name: "Team " + (S.teams.length + 1), pts: 0 }); S.teams.length = n; S.ctrl = Math.min(S.ctrl, n - 1); save(); setup(); board(); }
+  else if (b.dataset.s) { S.secs = +b.dataset.s; save(); setup(); }
+  else if (b.id === "play") { $("setup").classList.remove("on"); board(); }
+  else if (b.id === "newG") { if (!confirm("Reset the board and all scores?")) return; const names = S.teams.map(t => t.name), keep = { secs: S.secs, minus: S.minus, ddOn: S.ddOn }; S = Object.assign(fresh(names.length), keep); S.teams.forEach((t, i) => t.name = names[i]); save(); setup(); board(); } });
+$("panel").addEventListener("input", e => { const i = e.target.dataset.nm; if (i != null) { S.teams[+i].name = e.target.value; save(); scores(); } });
+$("panel").addEventListener("change", e => { if (e.target.id === "minus") S.minus = e.target.checked; if (e.target.id === "ddOn") S.ddOn = e.target.checked; save(); });
+$("setupBtn").onclick = setup;
+$("fs").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); };
+board(); setup();
+</script></body></html>
