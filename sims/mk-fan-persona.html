@@ -18,45 +18,202 @@ if(!t&&!p.length)location.replace("../");})();
 <a class="back" href="../">← Back to the class site</a>
 <div class="wrap">
   <h1>Fan Persona Builder</h1>
-  <p class="sub">Sports Marketing · Unit 2 · Psychographics, behavior and the 80/20 rule</p>
+  <p class="sub">Sports Marketing · Unit 2 · Segmentation, personas and the 80/20 rule</p>
   <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
-  <p style="margin:0">Build two fans for one team: a <b>loyal</b> fan (the 20% who bring in 80% of sales) and a <b>casual</b> fan. Pick their demographics, psychographics and buying behavior, then get marketing ideas for each.</p></div>
-  <div class="card"><div class="f" style="max-width:420px"><label for="team">Team</label><input id="team" placeholder="Minnesota Lynx"></div></div>
-  <div class="grid2"><div class="card" id="A"></div><div class="card" id="B"></div></div>
-  <div class="card"><h2>The 80/20 rule</h2><div class="scene" id="rule"></div>
-    <div class="f"><label for="r1">Which fan should the team spend more marketing money on? Should it use mass marketing or segmentation to reach them? Explain.</label><textarea id="r1" rows="3"></textarea></div>
+  <p style="margin:0">Build three <b>fan personas</b> for a team, a loyal fan, a casual fan and someone who isn't a fan yet, using all four types of segmentation. Then test the <b>80/20 rule</b> with their spending, plan marketing for each, and split a $100,000 budget.</p></div>
+  <style>
+  .teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+  .tm{border:2px solid var(--line);border-radius:12px;padding:12px;background:#fff;text-align:left;font:inherit;color:inherit;cursor:pointer}
+  .tm.on{border-color:var(--hot);background:#f3fbfa}.tm b{display:block;font-size:16px}.tm small{color:var(--mute)}
+  .ptabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .ptabs button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;color:inherit}
+  .ptabs button.on{border-color:var(--ink);background:var(--ink);color:#fff}.ptabs button .ok{color:#16a34a;margin-left:4px}
+  .seglab{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--hot);margin:16px 0 2px;border-top:1px solid var(--line);padding-top:12px}
+  .sl{display:grid;grid-template-columns:1fr 70px;gap:10px;align-items:center}.sl output{font-weight:800;text-align:right}
+  .sheet{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+  .sheet .top{background:var(--ink);color:#fff;padding:14px 16px;display:flex;gap:14px;align-items:center}
+  .av{width:56px;height:56px;border-radius:50%;background:var(--hot);display:grid;place-items:center;font-weight:900;font-size:20px;flex:none}
+  .sheet .top b{font-size:19px;display:block}.sheet .top small{opacity:.8}
+  .sheet .body{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0}
+  .sheet .body div{padding:10px 14px;border-top:1px solid var(--line);font-size:14px}.sheet .body div b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+  .quote{font-style:italic;padding:10px 16px;border-top:1px solid var(--line);background:#f8fafb}
+  .split{display:flex;height:34px;border-radius:9px;overflow:hidden;margin:8px 0;font-weight:800;font-size:13px;color:#fff}
+  .split div{display:grid;place-items:center;min-width:0;white-space:nowrap;overflow:hidden}
+  .fit li{margin:4px 0}.fit li.g::marker{content:"✓  ";color:#16a34a}.fit li.b::marker{content:"!  ";color:#b45309;font-weight:800}
+  </style>
+
+  <div class="card" id="c1"><h2>Step 1: Pick your team</h2>
+    <p class="note" style="margin:0 0 8px">You're the marketing manager. Pick a team (all made up) or type your own.</p>
+    <div class="teams" id="teams"></div>
+    <div class="f" style="max-width:420px;margin-top:10px"><label for="own">Or your own team</label><input id="own" placeholder="Your school's team, or any team"></div></div>
+
+  <div class="card" id="c2"><h2>Step 2: The 4 ways to segment a market</h2>
+    <p class="note" style="margin:0 0 4px">Before you build fans, sort these facts into the right segmentation type.</p><div id="sortgame"></div></div>
+
+  <div class="card" id="c3" hidden><h2>Step 3: Build three fan personas</h2>
+    <p class="note" style="margin:0 0 8px">A <b>persona</b> is a made-up person who stands for a whole segment. Build all three. Make them realistic: a loyal fan should act very differently from someone who isn't a fan yet.</p>
+    <div class="ptabs" id="ptabs"></div><div id="pform"></div></div>
+
+  <div class="card" id="c4" hidden><h2>Step 4: Your persona sheets</h2><div id="sheets" class="grid2"></div></div>
+
+  <div class="card" id="c5" hidden><h2>Step 5: Test the 80/20 rule</h2><div id="rule"></div></div>
+
+  <div class="card" id="c6" hidden><h2>Step 6: A marketing plan for each fan</h2>
+    <p class="note" style="margin:0 0 8px">Pick an offer and a channel for each persona, and write the message. The checklist tells you if the plan fits the persona you built.</p>
+    <div id="plans"></div></div>
+
+  <div class="card" id="c7" hidden><h2>Step 7: Split your $100,000 budget</h2>
+    <p class="note" style="margin:0 0 8px">Keeping a fan usually costs much less than winning a new one, but a team that never adds new fans shrinks. How would you split the money?</p>
+    <div id="bud"></div>
+    <div class="f"><label for="r1">Explain your budget split. Use the 80/20 rule and at least one number from your personas.</label><textarea id="r1" rows="3"></textarea></div>
+    <div class="f"><label for="r2">Which persona was hardest to market to, and why?</label><textarea id="r2" rows="2"></textarea></div>
   <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
   </div>
 <script src="mm.js"></script>
 <script src="pick.js"></script>
 <script>
 const nm = nameSetup();
-const G = { age: ["13–17", "18–24", "25–34", "35–49", "50+"], income: ["Student / no income", "Lower", "Middle", "Upper"], where: ["Same city", "Same state", "Out of state"],
-  interest: ["Fantasy sports", "Gaming", "Fitness", "Fashion and merch", "Family time", "Social media", "Music and events", "Tailgating"],
-  value: ["Loyalty", "Community", "Winning", "Fun", "Saving money", "Being seen"], buy: ["Season tickets", "A few games a year", "Streams games", "Buys merch online", "Buys at the arena", "Only on deals"],
-  hear: ["Team app", "Instagram / TikTok", "TV", "Email", "Friends and family", "Radio or podcasts"] };
-const L = { age: "Age", income: "Income", where: "Lives", interest: "Interests (pick 2)", value: "Values", buy: "How they buy", hear: "How they hear about games" };
-const P = { A: { kind: "Loyal fan (top 20%)", pick: {} }, B: { kind: "Casual fan", pick: {} } };
-function card(k) { const p = P[k];
-  $(k).innerHTML = `<h2>${p.kind}</h2><div class="grid2"><div class="f"><label for="n${k}">Name</label><input id="n${k}"></div><div class="f"><label for="j${k}">Job</label><input id="j${k}"></div></div>` +
-    Object.keys(G).map(g => `<div class="f"><label>${L[g]}</label><div class="chips" data-g="${g}">${G[g].map(o => `<button class="chip ${(p.pick[g] || []).includes(o) ? "on" : ""}" data-v="${o}">${o}</button>`).join("")}</div></div>`).join("") + `<div id="tip${k}"></div>`;
-  $(k).querySelectorAll(".chips").forEach(box => box.onclick = e => { const b = e.target.closest(".chip"); if (!b) return; const g = box.dataset.g, max = g === "interest" ? 2 : 1, cur = p.pick[g] || [];
-    const val = b.dataset.v;
-    if (cur.includes(val)) p.pick[g] = cur.filter(x => x !== val); else { cur.push(val); p.pick[g] = cur.slice(-max); }
-    box.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", p.pick[g].includes(x.dataset.v))); tips(k); }); tips(k); }
-function tips(k) { const p = P[k].pick, out = [];
-  if ((p.hear || [])[0]) out.push(`Reach them through <b>${p.hear[0]}</b>.`);
-  if ((p.buy || []).includes("Only on deals") || (p.income || [])[0] === "Student / no income") out.push("Offer <b>student or flash-sale tickets</b>.");
-  if ((p.buy || []).includes("Season tickets")) out.push("Reward loyalty: <b>early access, members-only merch, meet-the-players nights</b>.");
-  if ((p.interest || []).includes("Family time")) out.push("Promote <b>family 4-packs and kids' zones</b>.");
-  if ((p.interest || []).includes("Gaming") || (p.interest || []).includes("Fantasy sports")) out.push("Try <b>in-app challenges or a fantasy league with prizes</b>.");
-  if ((p.value || [])[0] === "Being seen") out.push("Make it shareable: <b>photo spots and limited-edition gear</b>.");
-  if ((p.where || [])[0] === "Out of state") out.push("Sell <b>streaming and online merch</b>, not just tickets.");
-  $("tip" + k).innerHTML = out.length ? `<div class="fb ok" style="margin-top:8px"><strong>Marketing ideas</strong>${out.join(" ")}</div>` : ""; }
-card("A"); card("B");
-$("rule").textContent = "Say the team sells $10,000,000 in tickets and merch a year. The 80/20 rule says about 80% of it comes from the most loyal 20% of fans. That's $8,000,000 from loyal fans and $2,000,000 from everyone else.";
-const sum = k => { const p = P[k].pick; return `${$("n" + k).value || "(no name)"}, ${$("j" + k).value}; ` + Object.keys(G).map(g => L[g].replace(" (pick 2)", "") + ": " + (p[g] || []).join(" & ")).join("; "); };
-$("cp").onclick = e => copyRows([["Fan Persona Builder"], ["Name", nm.value], ["Team", $("team").value], ["Loyal fan", sum("A")], ["Casual fan", sum("B")], ["Where to spend and how to reach them", $("r1").value]], e.target);
+const KEY = "mk-fan-persona-v2";
+const TEAMS = { thunder: ["Twin Cities Thunder", "Pro women's basketball", 60000, 32, 20], otters: ["River City Otters", "Minor league baseball", 40000, 14, 70],
+  fc: ["North Shore FC", "Pro soccer", 50000, 28, 17], frost: ["Frostbite Gaming", "Esports team", 80000, 20, 12] };
+const KIND = [["A", "Loyal fan", "The top 20% of fans", "Keep them and reward them"], ["B", "Casual fan", "Comes now and then", "Get them to come more often"], ["C", "Not a fan yet", "A new fan to win", "Turn them into a fan"]];
+const F = {
+  age: ["Age", ["13–17", "18–24", "25–34", "35–49", "50–64", "65+"], "Demographic"], stage: ["Life stage", ["Student", "Single, no kids", "Couple, no kids", "Parent with young kids", "Parent with teens", "Retired"], "Demographic"],
+  income: ["Income", ["No income / student", "Lower", "Middle", "Upper"], "Demographic"],
+  where: ["Where they live", ["In the city", "Suburbs", "Small town in the state", "Out of state"], "Geographic"],
+  interest: ["Interests (pick 2)", ["Fantasy sports", "Gaming", "Fitness", "Fashion & merch", "Family time", "Social media", "Music & events", "Tailgating", "Food", "Outdoors"], "Psychographic"],
+  value: ["What they value most", ["Loyalty", "Community", "Winning", "Fun", "Saving money", "Being seen"], "Psychographic"],
+  life: ["Lifestyle", ["Busy, packed schedule", "Social, always out", "Homebody", "Budget-minded", "Trend-setter"], "Psychographic"],
+  loyal: ["Loyalty status", ["Die-hard", "Regular", "Bandwagon (only when we win)", "Not a fan yet"], "Behavioral"],
+  benefit: ["What they want from a game", ["A fun night out", "Seeing a win", "Time with friends", "Family memories", "A good deal", "Status and photos"], "Behavioral"],
+  hear: ["How they hear about games", ["Team app", "Instagram / TikTok", "TV or streaming", "Email", "Friends and family", "Radio or podcasts", "School or work"], "Behavioral"],
+  pain: ["What stops them from coming more (pick 2)", ["Ticket prices", "Parking and traffic", "Games start too late", "Long lines", "Nothing for kids", "Too far away", "Nobody to go with", "Doesn't know the players"], "Behavioral"] };
+const MULTI = { interest: 2, pain: 2 };
+const OFFERS = [["season", "Season-ticket upgrade with members-only perks", "keep"], ["early", "Early access to playoff tickets", "keep"], ["meet", "Meet-the-players night", "keep"],
+  ["flex", "Flex pack: pick any 5 games", "more"], ["friends", "Bring-a-friend 2-for-1 night", "more"], ["family", "Family 4-pack with food", "more"], ["student", "$10 student night", "new"],
+  ["theme", "Theme night (music, college, cultural heritage)", "new"], ["free", "Free first game with app download", "new"], ["stream", "Streaming pass + online merch deal", "more"], ["park", "Free parking + early-start weekend games", "more"]];
+const CH = ["Team app", "Instagram / TikTok", "TV or streaming", "Email", "Friends and family", "Radio or podcasts", "School or work"];
+const SORT = [["Is 16 years old", 0, "Age is demographic."], ["Lives in a suburb of the city", 1, "Where someone lives is geographic."], ["Values being part of a community", 2, "Values, interests and lifestyle are psychographic."],
+  ["Buys season tickets every year", 3, "What people do and buy is behavioral."], ["Is a parent with two young kids", 0, "Life stage and family are demographic."], ["Lives out of state", 1, "Geographic: where they are."],
+  ["Loves posting photos at events", 2, "A lifestyle and personality trait: psychographic."], ["Only comes when tickets are on sale", 3, "A buying habit: behavioral."]];
+const BINS = ["Demographic (who they are)", "Geographic (where they are)", "Psychographic (how they think and live)", "Behavioral (what they do and buy)"];
+let S = { team: "thunder", P: { A: { p: { loyal: ["Die-hard"] }, g: 14, spend: 45, merch: 150, stream: 1 }, B: { p: { loyal: ["Regular"] }, g: 3, spend: 35, merch: 25, stream: 0 }, C: { p: { loyal: ["Not a fan yet"] }, g: 0, spend: 0, merch: 0, stream: 0 } }, plan: {}, bud: [40, 35], tab: "A", sorted: false };
+try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.P) S = Object.assign(S, x); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const T = () => TEAMS[S.team] || TEAMS.thunder, teamName = () => ($("own").value.trim() || T()[0]);
+const dollars = n => "$" + Math.round(n).toLocaleString();
+const yearly = k => { const p = S.P[k]; return p.g * p.spend + p.merch + (p.stream ? 60 : 0); };
+
+function teams() { $("teams").innerHTML = Object.entries(TEAMS).map(([k, t]) => `<button class="tm ${S.team === k && !$("own").value.trim() ? "on" : ""}" data-t="${k}"><b>${t[0]}</b><small>${t[1]} · ${t[2].toLocaleString()} fans · ${t[4]} home games · $${t[3]} average ticket</small></button>`).join(""); }
+$("teams").onclick = e => { const b = e.target.closest("[data-t]"); if (!b) return; S.team = b.dataset.t; $("own").value = ""; save(); teams(); };
+$("own").oninput = () => { S.own = $("own").value; save(); teams(); };
+
+function sortStep() {
+  if (S.sorted) { $("sortgame").innerHTML = `<p class="pos" style="font-weight:700;margin:6px 0 0">Done ✓ You know the 4 segmentation types. Use all four for each persona.</p>`; $("c3").hidden = false; return; }
+  sorter($("sortgame"), SORT, BINS, log => { S.sorted = true; S.sortScore = log.filter(l => l.ok).length + " of " + log.length; save();
+    $("sortgame").insertAdjacentHTML("beforeend", `<div class="row"><button class="btn dark" id="toP">Build my personas →</button></div>`);
+    $("toP").onclick = () => { $("c3").hidden = false; form(); step("c3"); }; });
+}
+function done(k) { const p = S.P[k].p; return Object.keys(F).every(f => (p[f] || []).length >= (MULTI[f] || 1)) && (S.P[k].name || "").trim(); }
+function tabs() { $("ptabs").innerHTML = KIND.map(([k, n]) => `<button class="${S.tab === k ? "on" : ""}" data-tab="${k}">${n}${done(k) ? '<span class="ok">✓</span>' : ""}</button>`).join(""); }
+$("ptabs").onclick = e => { const b = e.target.closest("[data-tab]"); if (!b) return; S.tab = b.dataset.tab; save(); form(); };
+function form() {
+  tabs(); const k = S.tab, P = S.P[k], kind = KIND.find(x => x[0] === k), t = T();
+  let last = "";
+  $("pform").innerHTML = `<p style="margin:0 0 6px"><b>${kind[1]}:</b> ${kind[2]}. Goal: ${kind[3].toLowerCase()}.</p>
+    <div class="grid2"><div class="f"><label for="pn">Name</label><input id="pn" value="${esc(P.name || "")}" placeholder="Jordan"></div><div class="f"><label for="pj">Job or school</label><input id="pj" value="${esc(P.job || "")}" placeholder="Nurse, high school junior…"></div></div>` +
+    Object.entries(F).map(([f, [lab, opts, seg]]) => { const h = seg !== last ? `<div class="seglab">${seg}</div>` : ""; last = seg;
+      return h + `<div class="f"><label>${lab}</label><div class="chips" data-f="${f}">${opts.map((o, i) => `<button class="chip ${(P.p[f] || []).includes(o) ? "on" : ""}" data-i="${i}">${o}</button>`).join("")}</div></div>`; }).join("") +
+    `<div class="seglab">Behavioral: spending</div>
+    <div class="f sl"><label for="pg">Home games they go to each year (of ${t[4]})</label><output id="og">${P.g}</output><input type="range" id="pg" min="0" max="${t[4]}" value="${Math.min(P.g, t[4])}" style="grid-column:1/-1"></div>
+    <div class="f sl"><label for="ps">Spent at each game (ticket, food, parking)</label><output id="os">$${P.spend}</output><input type="range" id="ps" min="0" max="200" step="5" value="${P.spend}" style="grid-column:1/-1"></div>
+    <div class="f sl"><label for="pm">Merch bought each year</label><output id="om">$${P.merch}</output><input type="range" id="pm" min="0" max="500" step="5" value="${P.merch}" style="grid-column:1/-1"></div>
+    <div class="f"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="pst" ${P.stream ? "checked" : ""} style="width:18px;height:18px;margin:0"> Pays $60 a year to stream games</label></div>
+    <div class="scene" id="pv"></div>
+    <div class="f"><label for="pq">Something this fan would say (a quote)</label><input id="pq" value="${esc(P.quote || "")}" placeholder="&quot;I'd go more if games started earlier.&quot;"></div>
+    <div class="row"><button class="btn dark" id="pnext">${k === "C" ? "See my persona sheets →" : "Next persona →"}</button><span class="note" id="pmsg"></span></div>`;
+  pv();
+}
+function pv() { const k = S.tab, P = S.P[k], st = (P.p.loyal || [])[0], g = T()[4], w = [];
+  if (k === "A" && st && !["Die-hard", "Regular"].includes(st)) w.push("A loyal fan is usually a die-hard or regular fan, not " + st.toLowerCase() + ".");
+  if (k === "A" && P.g < g * .25) w.push(`Loyal fans go to a lot of games. ${P.g} of ${g} is low for the top 20%.`);
+  if (k === "B" && st === "Die-hard") w.push("A die-hard fan isn't casual. Pick another loyalty status.");
+  if (k === "B" && P.g > g * .4) w.push(`${P.g} of ${g} games is a lot for a casual fan.`);
+  if (k === "C" && st && st !== "Not a fan yet") w.push("This persona isn't a fan yet, so loyalty status should be \"Not a fan yet.\"");
+  if (k === "C" && (P.g || P.merch)) w.push("Someone who isn't a fan yet probably doesn't go to games or buy merch.");
+  $("pv").innerHTML = `<b>${esc(P.name || "This fan")} spends about ${dollars(yearly(k))} a year</b> on the ${esc(teamName())}.` + (w.length ? `<div class="neg" style="margin-top:6px;font-weight:600">Does this fit? ${w.join(" ")}</div>` : ""); }
+$("pform").addEventListener("click", e => { const b = e.target.closest(".chip"); const P = S.P[S.tab];
+  if (b) { const f = b.parentElement.dataset.f, val = F[f][1][+b.dataset.i], max = MULTI[f] || 1, cur = (P.p[f] || []).slice();
+    P.p[f] = cur.includes(val) ? cur.filter(x => x !== val) : [...cur, val].slice(-max); save();
+    b.parentElement.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", P.p[f].includes(F[f][1][+x.dataset.i]))); tabs(); return; }
+  if (e.target.id === "pnext") { if (!done(S.tab)) { const miss = Object.keys(F).filter(f => (P.p[f] || []).length < (MULTI[f] || 1)).map(f => F[f][0].replace(" (pick 2)", ""));
+      $("pmsg").textContent = "Still need: " + (!(P.name || "").trim() ? ["Name", ...miss] : miss).join(", "); return; }
+    const nx = { A: "B", B: "C" }[S.tab]; if (nx) { S.tab = nx; save(); form(); step("c3"); } else if (["A", "B", "C"].every(done)) results(); else { S.tab = ["A", "B", "C"].find(k => !done(k)); form(); $("pmsg").textContent = "Finish this persona too."; } } });
+$("pform").addEventListener("input", e => { const P = S.P[S.tab], id = e.target.id;
+  if (id === "pn") P.name = e.target.value; if (id === "pj") P.job = e.target.value; if (id === "pq") P.quote = e.target.value;
+  if (id === "pg") { P.g = +e.target.value; $("og").textContent = P.g; } if (id === "ps") { P.spend = +e.target.value; $("os").textContent = "$" + P.spend; }
+  if (id === "pm") { P.merch = +e.target.value; $("om").textContent = "$" + P.merch; } if (id === "pst") P.stream = e.target.checked ? 1 : 0;
+  save(); tabs(); if (["pg", "ps", "pm", "pst", "pn"].includes(id)) pv(); });
+$("pform").addEventListener("change", e => { if (e.target.id === "pst") { S.P[S.tab].stream = e.target.checked ? 1 : 0; save(); pv(); } });
+
+const one = (k, f) => (S.P[k].p[f] || []).join(" & ");
+function sheet(k) { const P = S.P[k], kind = KIND.find(x => x[0] === k), ini = (P.name || "?").trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+  return `<div class="sheet"><div class="top"><span class="av">${esc(ini)}</span><div><b>${esc(P.name || "")}</b><small>${kind[1]} · ${esc(one(k, "age"))} · ${esc(P.job || "")}</small></div></div>
+    <div class="body"><div><b>Demographic</b>${esc(one(k, "stage"))}, ${esc(one(k, "income").toLowerCase())} income</div><div><b>Geographic</b>${esc(one(k, "where"))}</div>
+      <div><b>Psychographic</b>Into ${esc(one(k, "interest").toLowerCase())}. Values ${esc(one(k, "value").toLowerCase())}. ${esc(one(k, "life"))}.</div>
+      <div><b>Behavioral</b>${esc(one(k, "loyal"))}. Wants ${esc(one(k, "benefit").toLowerCase())}. Hears about games from ${esc(one(k, "hear").toLowerCase())}.</div>
+      <div><b>Blocks</b>${esc(one(k, "pain"))}</div><div><b>Yearly value</b>${dollars(yearly(k))} (${P.g} games × $${P.spend} + $${P.merch} merch${P.stream ? " + $60 streaming" : ""})</div></div>
+    ${P.quote ? `<div class="quote">“${esc(P.quote.replace(/^["“]|["”]$/g, ""))}”</div>` : ""}</div>`; }
+function results() {
+  ["c4", "c5", "c6", "c7"].forEach(id => $(id).hidden = false);
+  $("sheets").innerHTML = ["A", "B", "C"].map(sheet).join("");
+  const t = T(), fans = t[2], a = yearly("A"), b = yearly("B"), la = fans * .2 * a, lb = fans * .8 * b, share = la / Math.max(1, la + lb) * 100;
+  const verdict = a <= b ? `Your loyal fan spends <b>less</b> than your casual fan. That doesn't fit a loyal fan. Go back and change ${esc(S.P.A.name)}'s games or spending.` :
+    share >= 70 ? `Your personas match the 80/20 rule closely: a small group of loyal fans brings in most of the money.` : share >= 50 ? `Loyal fans bring in most of the money, but less than 80%. Real die-hard fans usually spend even more than casual fans.` :
+    `Loyal fans bring in less than half. In real teams the top 20% spend much more than everyone else. Try more games or merch for ${esc(S.P.A.name)}.`;
+  S.share = Math.round(share); save();
+  $("rule").innerHTML = `<p style="margin:0">The ${esc(teamName())} have about <b>${fans.toLocaleString()} fans</b>. If 20% act like <b>${esc(S.P.A.name)}</b> and 80% act like <b>${esc(S.P.B.name)}</b>:</p>
+    <div class="stat"><div><span>${(fans * .2).toLocaleString()} loyal fans × ${dollars(a)}</span><b>${dollars(la)}</b></div><div><span>${(fans * .8).toLocaleString()} casual fans × ${dollars(b)}</span><b>${dollars(lb)}</b></div></div>
+    <div class="split"><div style="width:${share}%;background:var(--hot)">Loyal ${Math.round(share)}%</div><div style="width:${100 - share}%;background:#64748b">Casual ${Math.round(100 - share)}%</div></div>
+    <p class="note" style="margin:0">The 80/20 rule predicts about 80% from the loyal 20%.</p><div class="fb ${a > b && share >= 50 ? "ok" : "no"}" style="margin-top:8px"><strong>${a > b && share >= 70 ? "That's the 80/20 rule." : "Look closer."}</strong>${verdict}</div>
+    <p style="margin:10px 0 0">And ${esc(S.P.C.name)}? Not a fan yet, so ${dollars(yearly("C"))} a year. If you turned just 1,000 people like them into casual fans, that's <b>${dollars(1000 * b)}</b> more a year.</p>`;
+  plans(); bud(); step("c4");
+}
+function fit(k) { const P = S.P[k].p, pl = S.plan[k] || {}, out = [], goal = { A: "keep", B: "more", C: "new" }[k], off = OFFERS.find(o => o[0] === pl.offer);
+  if (!off) return [];
+  out.push(off[2] === goal ? ["g", `This offer fits the goal: ${KIND.find(x => x[0] === k)[3].toLowerCase()}.`] : ["b", `This offer is built to ${{ keep: "reward loyal fans", more: "get casual fans to come more", new: "win new fans" }[off[2]]}, but this persona's goal is to ${KIND.find(x => x[0] === k)[3].toLowerCase()}.`]);
+  if (pl.ch) out.push((P.hear || []).includes(pl.ch) ? ["g", `They hear about games through ${pl.ch.toLowerCase()}, so they'll see it.`] : ["b", `${S.P[k].name} hears about games through ${(P.hear || ["?"])[0].toLowerCase()}, not ${pl.ch.toLowerCase()}. They might never see this.`]);
+  const pains = P.pain || [], fixes = { "Ticket prices": ["student", "friends", "flex", "free", "family"], "Parking and traffic": ["park"], "Games start too late": ["park"], "Nothing for kids": ["family"], "Too far away": ["stream"], "Nobody to go with": ["friends", "theme"], "Doesn't know the players": ["meet", "theme"], "Long lines": [] };
+  const fixed = pains.filter(p => (fixes[p] || []).includes(pl.offer));
+  out.push(fixed.length ? ["g", `It fixes what stops them: ${fixed.join(", ").toLowerCase()}.`] : ["b", `It doesn't fix what stops them (${pains.join(", ").toLowerCase()}).`]);
+  if ((P.income || [])[0] === "No income / student" && ["season", "early"].includes(pl.offer)) out.push(["b", "This is pricey for someone with no income."]);
+  if ((pl.msg || "").trim().split(/\s+/).length >= 5) out.push(["g", "You wrote a message."]); else out.push(["b", "Write a message of at least 5 words."]);
+  return out; }
+function plans() {
+  $("plans").innerHTML = KIND.map(([k, n, , g]) => { const pl = S.plan[k] || {}, f = fit(k);
+    return `<div class="dq" style="border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px"><h3 style="margin:0 0 4px">${n}: ${esc(S.P[k].name)}</h3><p class="note" style="margin:0 0 8px">Goal: ${g.toLowerCase()}. Blocks: ${esc(one(k, "pain").toLowerCase())}.</p>
+      <div class="grid2"><div class="f"><label for="of${k}">Offer</label><select id="of${k}" data-pk="${k}" data-pf="offer"><option value="">Pick an offer</option>${OFFERS.map(o => `<option value="${o[0]}" ${pl.offer === o[0] ? "selected" : ""}>${o[1]}</option>`).join("")}</select></div>
+        <div class="f"><label for="ch${k}">Channel</label><select id="ch${k}" data-pk="${k}" data-pf="ch"><option value="">Pick a channel</option>${CH.map(c => `<option value="${c}" ${pl.ch === c ? "selected" : ""}>${c}</option>`).join("")}</select></div></div>
+      <div class="f"><label for="ms${k}">Your message (a headline or post)</label><input id="ms${k}" data-pk="${k}" data-pf="msg" value="${esc(pl.msg || "")}" placeholder="Bring your crew: 2-for-1 tickets Friday!"></div>
+      <ul class="fit" id="fit${k}">${f.map(([c, t]) => `<li class="${c}">${t}</li>`).join("")}</ul></div>`; }).join("");
+}
+const fitHtml = k => fit(k).map(([c, t]) => `<li class="${c}">${t}</li>`).join("");
+$("plans").addEventListener("change", e => { const d = e.target.dataset; if (!d.pk) return; (S.plan[d.pk] = S.plan[d.pk] || {})[d.pf] = e.target.value; save(); $("fit" + d.pk).innerHTML = fitHtml(d.pk); });
+$("plans").addEventListener("input", e => { const d = e.target.dataset; if (!d.pk || d.pf !== "msg") return; (S.plan[d.pk] = S.plan[d.pk] || {}).msg = e.target.value; save(); $("fit" + d.pk).innerHTML = fitHtml(d.pk); });
+function bud() { const [a, b] = S.bud, c = 100 - a - b;
+  $("bud").innerHTML = `<div class="f sl"><label for="ba">Keep loyal fans (${esc(S.P.A.name)})</label><output>$${a},000</output><input type="range" id="ba" min="0" max="100" step="5" value="${a}" style="grid-column:1/-1"></div>
+    <div class="f sl"><label for="bb">Bring casual fans back more (${esc(S.P.B.name)})</label><output>$${b},000</output><input type="range" id="bb" min="0" max="100" step="5" value="${b}" style="grid-column:1/-1"></div>
+    <div class="split"><div style="width:${a}%;background:var(--hot)">${a ? a + "%" : ""}</div><div style="width:${b}%;background:#64748b">${b ? b + "%" : ""}</div><div style="width:${c}%;background:#b45309">${c ? c + "%" : ""}</div></div>
+    <p class="note" style="margin:0">Win new fans (${esc(S.P.C.name)}): <b>$${c},000</b> (whatever's left).</p>`; }
+$("bud").addEventListener("input", e => { let [a, b] = S.bud; if (e.target.id === "ba") { a = +e.target.value; if (a + b > 100) b = 100 - a; } if (e.target.id === "bb") { b = +e.target.value; if (a + b > 100) a = 100 - b; } S.bud = [a, b]; save(); bud(); $(e.target.id).focus(); });
+
+$("cp").onclick = e => { const P = S.P, rows = [["Fan Persona Builder"], ["Name", nm.value], ["Team", teamName()], ["Segmentation sort", S.sortScore || ""]];
+  KIND.forEach(([k, n]) => { const p = P[k]; rows.push([n + ": " + (p.name || ""), `${p.job || ""}. Demographic: ${one(k, "age")}, ${one(k, "stage")}, ${one(k, "income")} income. Geographic: ${one(k, "where")}. Psychographic: ${one(k, "interest")}; values ${one(k, "value")}; ${one(k, "life")}. Behavioral: ${one(k, "loyal")}; wants ${one(k, "benefit")}; hears via ${one(k, "hear")}; blocked by ${one(k, "pain")}. Spends ${dollars(yearly(k))} a year. Quote: ${p.quote || ""}`]);
+    const pl = S.plan[k] || {}, off = OFFERS.find(o => o[0] === pl.offer); rows.push(["Plan for " + (p.name || n), `${off ? off[1] : ""} via ${pl.ch || ""}. Message: ${pl.msg || ""}`]); });
+  rows.push(["80/20 test", `Loyal fans bring in ${S.share || 0}% of fan spending`], ["Budget", `Loyal $${S.bud[0]}K, casual $${S.bud[1]}K, new fans $${100 - S.bud[0] - S.bud[1]}K`], ["Why this split", $("r1").value], ["Hardest persona", $("r2").value]);
+  copyRows(rows, e.target); };
+if (S.own) $("own").value = S.own;
+teams(); sortStep(); if (S.sorted) form(); if (S.sorted && ["A", "B", "C"].every(done)) results();
 </script>
 </div>
 </body>
