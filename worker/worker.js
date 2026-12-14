@@ -221,7 +221,8 @@ const SC_FIELDS = ["school.name", "school.city", "school.state", "school.ownersh
   "latest.completion.completion_rate_less_than_4yr_150nt", "latest.aid.median_debt.completers.overall",
   "latest.earnings.10_yrs_after_entry.median", "latest.admissions.sat_scores.average.overall",
   "latest.admissions.act_scores.midpoint.cumulative", "latest.cost.tuition.in_state", "latest.cost.tuition.out_of_state",
-  "latest.cost.roomboard.oncampus", "latest.cost.roomboard.offcampus", "latest.cost.booksupply", "latest.cost.otherexpense.oncampus"].join(",");
+  "latest.cost.roomboard.oncampus", "latest.cost.roomboard.offcampus", "latest.cost.booksupply", "latest.cost.otherexpense.oncampus",
+  "latest.cost.tuition.program_year", "school.degrees_awarded.predominant", "school.degrees_awarded.highest"].join(",");
 
 async function fedData(id, env) {
   const rows = await scorecard({ id: String(id), fields: SC_FIELDS }, env);
@@ -238,7 +239,8 @@ async function fedData(id, env) {
     satAvg: g("latest.admissions.sat_scores.average.overall"), actMid: g("latest.admissions.act_scores.midpoint.cumulative"),
     tuitionIn: g("latest.cost.tuition.in_state"), tuitionOut: g("latest.cost.tuition.out_of_state"),
     roomBoard: g("latest.cost.roomboard.oncampus"), roomBoardOff: g("latest.cost.roomboard.offcampus"),
-    books: g("latest.cost.booksupply"), otherExp: g("latest.cost.otherexpense.oncampus")
+    books: g("latest.cost.booksupply"), otherExp: g("latest.cost.otherexpense.oncampus"),
+    tuitionProg: g("latest.cost.tuition.program_year"), predDeg: g("school.degrees_awarded.predominant"), highDeg: g("school.degrees_awarded.highest")
   };
 }
 
@@ -247,7 +249,7 @@ async function getCollege(req, env) {
   const name = String(req.name || "").trim().slice(0, 150);
   const major = String(req.major || "").trim().slice(0, 80);
   if (!name) throw new Error("pick a college first");
-  const key = ("c2:" + (req.id || "") + "|" + name + "|" + major).toLowerCase().slice(0, 400);
+  const key = ("c3:" + (req.id || "") + "|" + name + "|" + major).toLowerCase().slice(0, 400);
   const hit = await env.DB.prepare("SELECT value FROM store WHERE key = ? AND expires > ?").bind(key, now()).first();
   if (hit) return JSON.parse(hit.value);
   let fed = null;

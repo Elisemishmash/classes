@@ -229,7 +229,8 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 const API_URL = String(window.MISHMASH_API || "").replace(/\/+$/, "");
 {
 const PICKS=[
- ["Minnesota",["University of Minnesota-Twin Cities","Minnesota State University-Mankato","St Cloud State University","Winona State University","University of Minnesota-Duluth","Minnesota State University Moorhead","Metropolitan State University","University of St Thomas","Dunwoody College of Technology","Saint Paul College","Normandale Community College","Hennepin Technical College"]],
+ ["Minnesota colleges and universities",["University of Minnesota-Twin Cities","Minnesota State University-Mankato","St Cloud State University","Winona State University","University of Minnesota-Duluth","Minnesota State University Moorhead","Metropolitan State University","University of St Thomas","Saint Paul College","Normandale Community College"]],
+ ["Trade, technical and beauty schools (Minnesota)",["Dunwoody College of Technology","Hennepin Technical College","Anoka Technical College","Dakota County Technical College","St Cloud Technical and Community College","Lake Superior College","Minnesota State Community and Technical College","Aveda Arts & Sciences Institute Minneapolis","Minnesota School of Cosmetology-Woodbury Campus","Nova Academy of Cosmetology Woodbury"]],
  ["Reciprocity (Wisconsin and North Dakota)",["University of Wisconsin-Madison","University of Wisconsin-Eau Claire","University of Wisconsin-River Falls","University of Wisconsin-Stout","University of Wisconsin-La Crosse","North Dakota State University-Main Campus","University of North Dakota"]],
  ["Nearby states",["Iowa State University","University of Iowa","South Dakota State University","University of Nebraska-Lincoln"]],
  ["Popular picks",["University of Michigan-Ann Arbor","University of California-Los Angeles","The University of Texas at Austin","Ohio State University-Main Campus","Arizona State University Campus Immersion","University of Colorado Boulder","Purdue University-Main Campus","Harvard University","Stanford University"]]
@@ -312,12 +313,19 @@ async function load(s){
   if(d.ai&&d.ai._error&&!d.fed){status(d.ai._error);return}
   status(d.ai&&d.ai._error?"Got the federal data, but the AI lookup failed ("+d.ai._error+"). Try again in a minute for the rest.":"");
   cur=d;cur.aiError=d.ai&&d.ai._error?d.ai._error:(!d.ai||Object.keys(d.ai).filter(k=>k[0]!=="_").length===0?"the AI answered but didn't find any facts":"");if(!cur.ai||cur.ai._error)cur.ai={};
+  {const ty=schoolType(d.fed,d.name);ch.years=/Beauty|Trade/.test(ty)?1:/2-year/.test(ty)?2:4;}
   const st=(d.fed&&d.fed.state)||s.state||"";ch.res=(st===HOME_STATE||isPrivate())?"in":RECIP_STATES.includes(st)?"recip":"out";
   showSchool();renderSim();
   $("schoolSec").classList.remove("hide");$("simSec").classList.remove("hide");
   $("schoolSec").scrollIntoView({behavior:"smooth"});
  }catch(err){clearInterval(t);status("That didn't work: "+err.message)}
 }
+function schoolType(f,name){f=f||{};const n=String(name||f.name||"");
+ if(/cosmetolog|beauty|aveda|barber|esthetic|paul mitchell|salon/i.test(n))return"Beauty school";
+ if(f.highDeg===1||f.predDeg===1)return"Trade / career school (certificates)";
+ if(f.highDeg===2||f.predDeg===2||/technical|community college/i.test(n))return"2-year / technical college";
+ if(f.highDeg>=3||f.predDeg>=3)return"4-year college or university";return"";}
+const yrsTxt=Y=>Y<1?"Less than 1 year":Y+(Y===1?" year":" years");
 const isPrivate=()=>cur&&cur.fed&&/Private/.test(cur.fed.ownership||"");
 
 function showSchool(){
@@ -325,7 +333,7 @@ function showSchool(){
  $("sName").textContent=cur.name;
  $("penTxt").textContent=cur.name.split(/[\s-]+/).filter(w=>/^[A-Z]/.test(w)&&!/^(Of|The|And|At)$/i.test(w)).map(w=>w[0]).join("").slice(0,5);
  const loc=f.city?f.city+", "+f.state:txt(a.location);
- $("sMeta").innerHTML=[esc(loc),f.ownership?esc(f.ownership):"",f.url?`<a href="https://${esc(String(f.url).replace(/^https?:\/\//,""))}" target="_blank" rel="noopener">College website</a>`:"",f.priceCalc?`<a href="https://${esc(String(f.priceCalc).replace(/^https?:\/\//,""))}" target="_blank" rel="noopener">Net price calculator</a>`:""].filter(Boolean).map(x=>`<span>${x}</span>`).join("");
+ $("sMeta").innerHTML=[esc(loc),schoolType(f,cur.name)?esc(schoolType(f,cur.name)):"",f.ownership?esc(f.ownership):"",f.url?`<a href="https://${esc(String(f.url).replace(/^https?:\/\//,""))}" target="_blank" rel="noopener">College website</a>`:"",f.priceCalc?`<a href="https://${esc(String(f.priceCalc).replace(/^https?:\/\//,""))}" target="_blank" rel="noopener">Net price calculator</a>`:""].filter(Boolean).map(x=>`<span>${x}</span>`).join("");
  const pct=v=>v==null?null:Math.round(v*100)+"%";
  const stats=[[f.size?Number(f.size).toLocaleString():null,"undergrad students"],[pct(f.admitRate),"of applicants get in"],[pct(f.gradRate),"graduate within 6 years"],[money(f.medianDebt)!=="—"?money(f.medianDebt):null,"typical debt at graduation"],[f.earnings10?money(f.earnings10):null,"typical pay 10 years after starting"]].filter(x=>x[0]);
  $("stats").innerHTML=stats.length?stats.map(([v,l])=>`<div class="stat"><b>${esc(v)}</b><span>${l} <span class="tag fed">Federal</span></span></div>`).join(""):"";
@@ -346,22 +354,22 @@ function showSchool(){
 
 function base(){
  const f=cur.fed||{},a=cur.ai;
- const tIn=num(f.tuitionIn)||num(a.tuition_in),tOut=num(f.tuitionOut)||num(a.tuition_out)||tIn;
+ const tIn=num(f.tuitionIn)||num(f.tuitionProg)||num(a.tuition_in),tOut=num(f.tuitionOut)||num(a.tuition_out)||tIn;
  const rb=num(f.roomBoard)||num(a.room_board)||11000;
  const off=num(f.roomBoardOff)||(num(a.rent_2br)?num(a.rent_2br)/2*12+3600:rb);
  const st=f.state||"",recipAI=num(a.reciprocity_tuition),ins=num(a.car_insurance_month);
  const car=ins?Math.round(ins*12+1800+(num(a.parking_permit)||300)):3000;
- return{st,tRecip:recipAI||tIn,recipEst:!recipAI,car,tIn,tOut,rb,off,books:num(f.books)||num(a.books)||1200,trip:num(a.transportation)||1200,medSchool:num(a.medical)||2500,pers:num(f.otherExp)||num(a.personal)||2500,salary:num(a.starting_salary)};
+ return{prog:!num(f.tuitionIn)&&!!num(f.tuitionProg),st,tRecip:recipAI||tIn,recipEst:!recipAI,car,tIn,tOut,rb,off,books:num(f.books)||num(a.books)||1200,trip:num(a.transportation)||1200,medSchool:num(a.medical)||2500,pers:num(f.otherExp)||num(a.personal)||2500,salary:num(a.starting_salary)};
 }
 function opts(){
  const b=base(),priv=isPrivate();
  return[
-  {k:"res",t:"Residency",o:priv?[["in","Private school","Everyone pays the same: "+money(b.tIn)]]:[["in",b.st===HOME_STATE?"In-state (Minnesota)":"In-state","Tuition "+money(b.tIn)+"/yr"]].concat(RECIP_STATES.includes(b.st)?[["recip","Minnesota reciprocity","Tuition "+money(b.tRecip)+"/yr"+(b.recipEst?" (estimate)":"")]]:[]).concat([["out","Out-of-state","Tuition "+money(b.tOut)+"/yr"]])},
+  {k:"res",t:"Residency",o:priv?[["in","Private school","Everyone pays the same: "+money(b.tIn)+(b.prog?" for the whole program":"")]]:[["in",b.st===HOME_STATE?"In-state (Minnesota)":"In-state","Tuition "+money(b.tIn)+(b.prog?" for the whole program":"/yr")]].concat(RECIP_STATES.includes(b.st)?[["recip","Minnesota reciprocity","Tuition "+money(b.tRecip)+"/yr"+(b.recipEst?" (estimate)":"")]]:[]).concat([["out","Out-of-state","Tuition "+money(b.tOut)+"/yr"]])},
   {k:"house",t:"Where you'll live",o:[["dorm","Dorm + meal plan",money(b.rb)+"/yr"],["off","Apartment with a roommate",money(b.off)+"/yr with food"],["home","Live at home","About $2,000/yr for food"]]},
   {k:"trans",t:"Getting around",o:[["none","No car","Rides home a few times: $500"],["trips","Travel home on breaks",money(b.trip)+"/yr"],["car","Bring a car","Gas, insurance, parking: "+money(b.car)+"/yr"]]},
   {k:"med",t:"Health insurance",o:[["parents","Stay on a parent's plan","Copays: about $400"],["school","Buy the student plan",money(b.medSchool)+"/yr"]]},
   {k:"pers",t:"Personal spending",o:[["low","Thrifty",money(b.pers*.7)+"/yr"],["avg","Average",money(b.pers)+"/yr"],["high","Spender",money(b.pers*1.5)+"/yr"]]},
-  {k:"years",t:"Program length",o:[[1,"1 year","Certificate"],[2,"2 years","Associate / technical"],[4,"4 years","Bachelor's"],[5,"5 years","Many students take this long"]]}
+  {k:"years",t:"Program length",o:[[0.5,"Less than 1 year","Short certificate (CDL, CNA, some trades)"],[1,"1 year","Certificate, beauty school"],[2,"2 years","Associate / technical"],[4,"4 years","Bachelor's"],[5,"5 years","Many students take this long"]]}
  ];
 }
 function calc(){
@@ -379,8 +387,8 @@ function calc(){
  const work=ch.hours*14*30,other=ch.grants*Y,free=other+meritTotal,fam=ch.family*Y,job=work*Y;
  const gapYr=Math.max(0,year-ch.grants-meritAvg-ch.family-work);
  const caps=[5500,6500,7500,7500,7500];let fed=0;
- for(let i=0;i<Y;i++)fed+=Math.min(gapYr,caps[i],Math.max(0,31000-fed));
- const priv=gapYr*Y-fed;
+ for(let i=0;i<Y;i++)fed+=Math.min(gapYr*Math.min(1,Y-i),caps[i],Math.max(0,31000-fed));
+ const priv=Math.max(0,gapYr*Y-fed);
  const pay=(P,r)=>P<=0?0:P*(r/12)/(1-Math.pow(1+r/12,-120));
  const monthly=pay(fed,.064)+pay(priv,.09);
  const extra=Math.max(0,ch.grants+meritAvg+ch.family+work-year)*Y;
@@ -403,7 +411,7 @@ $("ctl").addEventListener("click",e=>{const b=e.target.closest(".seg button");if
 function update(){
  const r=calc();
  $("gV").textContent=money(ch.grants)+"/yr";$("fV").textContent=money(ch.family)+"/yr";$("hV").textContent=ch.hours+" hrs = "+money(ch.hours*14*30)+"/yr";
- $("totLbl").textContent=`Total cost for ${r.Y} year${r.Y>1?"s":""}`;
+ $("totLbl").textContent=r.Y<1?"Total cost for a short program (about 6 months)":`Total cost for ${r.Y} year${r.Y>1?"s":""}`;
  $("tot").textContent=money(r.total);$("perYr").textContent=money(r.year)+" per year";
  $("costBar").innerHTML=r.items.map(i=>`<div style="width:${i.v/r.year*100}%;background:${i.c}" title="${esc(i.n)}"></div>`).join("");
  $("costLeg").innerHTML=r.items.map(i=>`<div><i style="background:${i.c}"></i><span>${esc(i.n)}</span><b>${money(i.v)}/yr</b></div>`).join("");
@@ -448,16 +456,16 @@ $("add").addEventListener("click",()=>{
 /* For the Careers College Comparison doc: the facts its Part 2 table and Part 3 math ask for */
 function careersInfo(r){
  const f=cur.fed||{},a=cur.ai||{},Y=r.Y,tuition=r.items[0].v,housing=r.items[1].v,aidYr=Math.round(r.free/Y),netYr=Math.max(0,tuition-aidYr);
- const own={1:"public",2:"private nonprofit",3:"for-profit"}[f.ownership]||"";
+ const own=String(f.ownership||"").toLowerCase();
  const adm=[a.grades,a.sat?"SAT "+a.sat:"",a.act?"ACT "+a.act:"",a.essay?"Essay: "+a.essay:""].filter(x=>x&&String(x).trim()).join("; ");
- return{city:f.city?f.city+", "+f.state:(a.location||""),type:(Y<=2?"2-year / technical":"4-year")+(own?", "+own:""),program:$("major").value.trim(),Y,tuition,netYr,aidYr,housing,
+ return{city:f.city?f.city+", "+f.state:(a.location||""),type:(schoolType(f,cur.name)||(Y<=2?"2-year / technical":"4-year"))+(own?", "+own:""),program:$("major").value.trim(),Y,tuition,netYr,aidYr,housing,
   house:{dorm:"dorm + meal plan",off:"apartment with a roommate",home:"living at home"}[ch.house]||"",adm,deadline:a.application_deadline||"",stand:a.program_notes||a.ranking||""};
 }
 function copyCareers(){
  const L=compare.filter(c=>c.cr);if(!L.length)return;
  const m=v=>money(v).replace(".00","");
  const rows=[[""].concat(L.map((c,i)=>"School "+(i+1)))].concat([
-  ["Name and city",c=>c.name+", "+c.cr.city],["Type of school",c=>c.cr.type],["Program for my career",c=>c.cr.program||$("major").value],["Length of program",c=>c.cr.Y+(c.cr.Y===1?" year":" years")],
+  ["Name and city",c=>c.name+", "+c.cr.city],["Type of school",c=>c.cr.type],["Program for my career",c=>c.cr.program||$("major").value],["Length of program",c=>yrsTxt(c.cr.Y)],
   ["Tuition per year",c=>m(c.cr.tuition)],["Average net price (tuition after grants and scholarships)",c=>m(c.cr.netYr)+(c.cr.aidYr?" ("+m(c.cr.aidYr)+" aid a year)":"")],
   ["Housing per year (or living at home)",c=>m(c.cr.housing)+" ("+c.cr.house+")"],["Admission requirements",c=>c.cr.adm],["Application deadline",c=>c.cr.deadline],["1 thing that stands out",c=>c.cr.stand],
   ["PART 3: Total cost = (net price + housing) × years",()=>""],["My math",c=>"("+m(c.cr.netYr)+" + "+m(c.cr.housing)+") × "+c.cr.Y],["Total",c=>m((c.cr.netYr+c.cr.housing)*c.cr.Y)]
@@ -468,7 +476,7 @@ function copyCareers(){
 function renderCmp(){
  $("copy").disabled=$("copyAll").disabled=!compare.length;if($("copyCr"))$("copyCr").disabled=!compare.some(c=>c.cr);
  if(!compare.length){$("cmpWrap").innerHTML='<p class="empty">No schools added yet.</p>';return}
- const rows=[["Location",c=>esc(c.loc),0],["Tuition per year",c=>money(c.tuition),1],["Total per year",c=>money(c.year),1],["Program total",c=>money(c.total)+` <span class="sub">(${c.Y} yr)</span>`,1],["Merit scholarship (total)",c=>money(c.merit||0),1],["All grants and scholarships",c=>money(c.free),1],["Loans",c=>money(c.debt),1],["Monthly loan payment",c=>money(c.monthly),1],["Starting salary in field",c=>money(c.salary),1]];
+ const rows=[["Location",c=>esc(c.loc),0],["Tuition per year",c=>money(c.tuition),1],["Total per year",c=>money(c.year),1],["Program total",c=>money(c.total)+` <span class="sub">(${c.Y<1?"under 1":c.Y} yr)</span>`,1],["Merit scholarship (total)",c=>money(c.merit||0),1],["All grants and scholarships",c=>money(c.free),1],["Loans",c=>money(c.debt),1],["Monthly loan payment",c=>money(c.monthly),1],["Starting salary in field",c=>money(c.salary),1]];
  $("cmpWrap").innerHTML=`<div class="scroll"><table><thead><tr><th></th>${compare.map((c,i)=>`<th>${esc(c.name)}<br><button class="x" type="button" data-i="${i}">Remove</button></th>`).join("")}</tr></thead><tbody>${rows.map(([l,fn,n])=>`<tr><td>${l}</td>${compare.map(c=>`<td class="${n?"n":""}">${fn(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 $("cmpWrap").addEventListener("click",e=>{const b=e.target.closest(".x");if(!b)return;compare.splice(+b.dataset.i,1);save();renderCmp()});
