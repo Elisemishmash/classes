@@ -250,7 +250,8 @@ const run=async(fn,arg)=>{
  return j.data};
 
 let setup={gemini:true,scorecard:true},cur=null,compare=[];
-const ch={res:"in",house:"dorm",trans:"none",med:"parents",pers:"avg",years:4,grants:0,family:2000,hours:10};
+const INC=[["0","Under $30,000"],["1","$30,001–$48,000"],["2","$48,001–$75,000"],["3","$75,001–$110,000"],["4","Over $110,000"],["avg","Not sure"]];
+const ch={inc:"",res:"in",house:"dorm",trans:"none",med:"parents",pers:"avg",years:4,grants:0,family:2000,hours:10};
 try{const s=JSON.parse(localStorage.getItem("collegeSim")||"{}");if(s.compare)compare=s.compare;if(s.stu)$("stu").value=s.stu;if(s.major)$("major").value=s.major;["gpa","act","sat"].forEach(k=>{if(s[k])$(k).value=s[k]})}catch(e){}
 const save=()=>{try{localStorage.setItem("collegeSim",JSON.stringify({compare,stu:$("stu").value,major:$("major").value,gpa:$("gpa").value,act:$("act").value,sat:$("sat").value}))}catch(e){}};
 /* GPA and test scores stay on this device. They are never sent anywhere. */
@@ -270,9 +271,16 @@ function meritList(){
    if(pass)why.push(req+" ✓");else if(!has){need();why.push("needs "+req)}else{fail();why.push("needs "+req)}}
   return Object.assign({},m,{st,why:why.join(" · ")})});
 }
-function bestMerit(){return meritList().filter(m=>m.st==="yes").sort((a,b)=>b.amount_per_year-a.amount_per_year)[0]||null}
+/* Grants from federal data: what families in the chosen income range actually got at this school (cost of attendance − their average net price).
+   The income range is only used here: it isn't saved or copied anywhere. */
+function dataAid(){const f=cur&&cur.fed;if(!f||!ch.inc||!num(f.coa))return null;
+ const raw=ch.inc==="avg"?f.avgNet:(f.netInc||[])[+ch.inc];const net=raw==null||raw===""?(ch.inc==="avg"?null:num(f.avgNet)||null):num(raw);if(net==null)return null;
+ return Math.max(0,Math.round(num(f.coa)-net));}
+const hasIncData=()=>{const f=cur&&cur.fed;return!!(f&&num(f.coa)&&((f.netInc||[]).some(x=>num(x))||num(f.avgNet)))};
+function bestMerit(){if(dataAid()!=null)return null;return meritList().filter(m=>m.st==="yes").sort((a,b)=>b.amount_per_year-a.amount_per_year)[0]||null}
 function renderMerit(r){
  const L=meritList(),box=$("meritBox");if(!box)return;
+ if(r.da!=null){box.innerHTML='<p class="sub" style="margin:0">Already counted: the grant amount below is what families in your income range got here, and it includes this college\'s own scholarships.</p>';return}
  if(!L.length){box.innerHTML='<p class="sub" style="margin:0">No automatic scholarships were found on this college\'s website. Check its scholarships page, then add any you find under Other grants below.</p>';return}
  const best=r.merit;
  box.innerHTML=(score("gpa")==null?'<p class="sub" style="margin:0 0 8px">Type your GPA at the top to see which of these you qualify for.</p>':"")+
@@ -384,40 +392,47 @@ function calc(){
  ].map(([n,c,v])=>({n,c,v:Math.round(v)}));
  const year=items.reduce((s,i)=>s+i.v,0),Y=ch.years,total=year*Y;
  const merit=bestMerit(),meritTotal=merit?merit.amount_per_year*Math.min(merit.years,Y):0,meritAvg=meritTotal/Y;
- const work=ch.hours*14*30,other=ch.grants*Y,free=other+meritTotal,fam=ch.family*Y,job=work*Y;
- const gapYr=Math.max(0,year-ch.grants-meritAvg-ch.family-work);
+ const da=dataAid(),G=da!=null?da:ch.grants;
+ const work=ch.hours*14*30,other=G*Y,free=other+meritTotal,fam=ch.family*Y,job=work*Y;
+ const gapYr=Math.max(0,year-G-meritAvg-ch.family-work);
  const caps=[5500,6500,7500,7500,7500];let fed=0;
  for(let i=0;i<Y;i++)fed+=Math.min(gapYr*Math.min(1,Y-i),caps[i],Math.max(0,31000-fed));
  const priv=Math.max(0,gapYr*Y-fed);
  const pay=(P,r)=>P<=0?0:P*(r/12)/(1-Math.pow(1+r/12,-120));
  const monthly=pay(fed,.064)+pay(priv,.09);
- const extra=Math.max(0,ch.grants+meritAvg+ch.family+work-year)*Y;
- return{b,items,year,Y,total,free,other,merit,meritTotal,fam,job,fed,priv,monthly,extra,net:total-free};
+ const extra=Math.max(0,G+meritAvg+ch.family+work-year)*Y;
+ return{da,G,b,items,year,Y,total,free,other,merit,meritTotal,fam,job,fed,priv,monthly,extra,net:total-free};
 }
 
 function renderSim(){
  $("ctl").innerHTML=opts().map(g=>`<div class="grp"><b>${g.t}</b><div class="seg">${g.o.map(([v,l,s])=>`<button type="button" data-k="${g.k}" data-v="${v}" aria-pressed="${String(ch[g.k])===String(v)}">${esc(l)}<small>${esc(s)}</small></button>`).join("")}</div></div>`).join("")+
- `<div class="grp"><b>Scholarships from this college</b><div id="meritBox"></div></div>
+ `<div class="grp"><b>Your family's income <span class="tag fed">Private</span></b><p class="sub" style="margin:0 0 6px">Pick the range closest to your household's yearly income before taxes. Guess if you don't know. It's used only to estimate aid: it is <b>not saved</b> and <b>not included</b> in your results or copied tables.</p>
+  <div class="seg">${INC.map(([v,l])=>`<button type="button" data-k="inc" data-v="${v}" aria-pressed="${ch.inc===v}">${l}</button>`).join("")}</div>
+  ${cur&&cur.fed&&!hasIncData()?'<p class="sub" style="margin:6px 0 0">This school doesn\'t report aid by family income, so the grant slider starts at a Pell Grant estimate for your range. Adjust it, or use the school\'s net price calculator.</p>':""}</div>
+ <div class="grp"><b>Scholarships from this college</b><div id="meritBox"></div></div>
  <div class="grp"><b>Money that helps each year</b>
-  <div class="rng"><label for="grants">Other grants (Pell, state and private scholarships)<b id="gV"></b></label><input type="range" id="grants" min="0" max="40000" step="500" value="${ch.grants}"></div>
+  ${dataAid()!=null?`<div class="rng"><label>Grants and scholarships<b id="gV"></b></label><p class="sub" style="margin:2px 0 8px">Federal data: what families in your income range got from all grants and scholarships here (Pell, state grants like the North Star Promise, and the college's own).${ch.res!=="in"&&!isPrivate()?" Based on in-state students, so out-of-state aid may be lower.":""}</p></div>`:`<div class="rng"><label for="grants">Other grants (Pell, state and private scholarships)<b id="gV"></b></label><input type="range" id="grants" min="0" max="40000" step="500" value="${ch.grants}"></div>`}
   <div class="rng"><label for="family">Savings or family help<b id="fV"></b></label><input type="range" id="family" min="0" max="40000" step="500" value="${ch.family}"></div>
   <div class="rng"><label for="hours">Part-time job, hours a week<b id="hV"></b></label><input type="range" id="hours" min="0" max="25" step="1" value="${ch.hours}"></div>
   <p class="sub" style="margin:8px 0 0">Not sure about other grants? Try the school's net price calculator (link at the top), or ask your counselor about Pell Grants and state scholarships.</p></div>`;
- ["grants","family","hours"].forEach(id=>$(id).addEventListener("input",e=>{ch[id]=+e.target.value;update()}));
+ ["grants","family","hours"].filter(id=>$(id)).forEach(id=>$(id).addEventListener("input",e=>{ch[id]=+e.target.value;update()}));
  update();
 }
-$("ctl").addEventListener("click",e=>{const b=e.target.closest(".seg button");if(!b)return;const k=b.dataset.k;ch[k]=k==="years"?+b.dataset.v:b.dataset.v;renderSim()});
+/* No income data at this school: start the grant slider at a rough Pell Grant estimate for the range (max Pell is $7,395 a year). Students can still adjust it. */
+const PELL={"0":7000,"1":4500,"2":1500,"3":0,"4":0};
+$("ctl").addEventListener("click",e=>{const b=e.target.closest(".seg button");if(!b)return;const k=b.dataset.k;ch[k]=k==="years"?+b.dataset.v:b.dataset.v;
+ if(k==="inc"&&!hasIncData()&&ch.inc in PELL)ch.grants=PELL[ch.inc]*(ch.years<1?.5:1);renderSim()});
 
 function update(){
  const r=calc();
- $("gV").textContent=money(ch.grants)+"/yr";$("fV").textContent=money(ch.family)+"/yr";$("hV").textContent=ch.hours+" hrs = "+money(ch.hours*14*30)+"/yr";
+ $("gV").textContent=money(r.G)+"/yr";$("fV").textContent=money(ch.family)+"/yr";$("hV").textContent=ch.hours+" hrs = "+money(ch.hours*14*30)+"/yr";
  $("totLbl").textContent=r.Y<1?"Total cost for a short program (about 6 months)":`Total cost for ${r.Y} year${r.Y>1?"s":""}`;
  $("tot").textContent=money(r.total);$("perYr").textContent=money(r.year)+" per year";
  $("costBar").innerHTML=r.items.map(i=>`<div style="width:${i.v/r.year*100}%;background:${i.c}" title="${esc(i.n)}"></div>`).join("");
  $("costLeg").innerHTML=r.items.map(i=>`<div><i style="background:${i.c}"></i><span>${esc(i.n)}</span><b>${money(i.v)}/yr</b></div>`).join("");
  renderMerit(r);
  const meritU=Math.min(r.meritTotal,r.total),otherU=Math.min(r.other,r.total-meritU),used=meritU+otherU,famU=Math.min(r.fam,r.total-used),jobU=Math.min(r.job,r.total-used-famU);
- const pays=[["Merit scholarship","#0e6e43",meritU],["Other grants","#1d9a5b",otherU],["Savings and family","#4fb3a0",famU],["Your job","#e0b000",jobU],["Federal loans","#ff6b4a",r.fed],["Private or parent loans","#d7263d",r.priv]].filter(p=>p[2]>0);
+ const pays=[["Merit scholarship","#0e6e43",meritU],[r.da!=null?"Grants and scholarships":"Other grants","#1d9a5b",otherU],["Savings and family","#4fb3a0",famU],["Your job","#e0b000",jobU],["Federal loans","#ff6b4a",r.fed],["Private or parent loans","#d7263d",r.priv]].filter(p=>p[2]>0);
  const T=pays.reduce((s,p)=>s+p[2],0)||1;
  $("payBar").innerHTML=pays.map(p=>`<div style="width:${p[2]/T*100}%;background:${p[1]}"></div>`).join("");
  $("payLeg").innerHTML=pays.map(p=>`<div><i style="background:${p[1]}"></i><span>${p[0]}</span><b>${money(p[2])}</b></div>`).join("")+(r.extra>0?`<div><i style="background:transparent"></i><span>Money left over</span><b>${money(r.extra)}</b></div>`:"");

@@ -222,7 +222,9 @@ const SC_FIELDS = ["school.name", "school.city", "school.state", "school.ownersh
   "latest.earnings.10_yrs_after_entry.median", "latest.admissions.sat_scores.average.overall",
   "latest.admissions.act_scores.midpoint.cumulative", "latest.cost.tuition.in_state", "latest.cost.tuition.out_of_state",
   "latest.cost.roomboard.oncampus", "latest.cost.roomboard.offcampus", "latest.cost.booksupply", "latest.cost.otherexpense.oncampus",
-  "latest.cost.tuition.program_year", "school.degrees_awarded.predominant", "school.degrees_awarded.highest"].join(",");
+  "latest.cost.tuition.program_year", "school.degrees_awarded.predominant", "school.degrees_awarded.highest",
+  "latest.cost.attendance.academic_year", "latest.cost.attendance.program_year", "latest.cost.avg_net_price.public", "latest.cost.avg_net_price.private",
+  "latest.cost.net_price.public.by_income_level.0-30000", "latest.cost.net_price.public.by_income_level.30001-48000", "latest.cost.net_price.public.by_income_level.48001-75000", "latest.cost.net_price.public.by_income_level.75001-110000", "latest.cost.net_price.public.by_income_level.110001-plus", "latest.cost.net_price.private.by_income_level.0-30000", "latest.cost.net_price.private.by_income_level.30001-48000", "latest.cost.net_price.private.by_income_level.48001-75000", "latest.cost.net_price.private.by_income_level.75001-110000", "latest.cost.net_price.private.by_income_level.110001-plus"].join(",");
 
 async function fedData(id, env) {
   const rows = await scorecard({ id: String(id), fields: SC_FIELDS }, env);
@@ -240,7 +242,10 @@ async function fedData(id, env) {
     tuitionIn: g("latest.cost.tuition.in_state"), tuitionOut: g("latest.cost.tuition.out_of_state"),
     roomBoard: g("latest.cost.roomboard.oncampus"), roomBoardOff: g("latest.cost.roomboard.offcampus"),
     books: g("latest.cost.booksupply"), otherExp: g("latest.cost.otherexpense.oncampus"),
-    tuitionProg: g("latest.cost.tuition.program_year"), predDeg: g("school.degrees_awarded.predominant"), highDeg: g("school.degrees_awarded.highest")
+    tuitionProg: g("latest.cost.tuition.program_year"),
+    coa: g("latest.cost.attendance.academic_year") != null ? g("latest.cost.attendance.academic_year") : g("latest.cost.attendance.program_year"),
+    avgNet: g("latest.cost.avg_net_price.public") != null ? g("latest.cost.avg_net_price.public") : g("latest.cost.avg_net_price.private"),
+    netInc: ["0-30000", "30001-48000", "48001-75000", "75001-110000", "110001-plus"].map(b => { const v = g("latest.cost.net_price.public.by_income_level." + b); return v != null ? v : g("latest.cost.net_price.private.by_income_level." + b); }), predDeg: g("school.degrees_awarded.predominant"), highDeg: g("school.degrees_awarded.highest")
   };
 }
 
@@ -249,7 +254,7 @@ async function getCollege(req, env) {
   const name = String(req.name || "").trim().slice(0, 150);
   const major = String(req.major || "").trim().slice(0, 80);
   if (!name) throw new Error("pick a college first");
-  const key = ("c3:" + (req.id || "") + "|" + name + "|" + major).toLowerCase().slice(0, 400);
+  const key = ("c4:" + (req.id || "") + "|" + name + "|" + major).toLowerCase().slice(0, 400);
   const hit = await env.DB.prepare("SELECT value FROM store WHERE key = ? AND expires > ?").bind(key, now()).first();
   if (hit) return JSON.parse(hit.value);
   let fed = null;
