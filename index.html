@@ -305,7 +305,7 @@ footer{background:var(--navy-dk);color:#9fb0c3}
 .cp-cal .cp-db{display:none;padding:0 12px 12px}.cp-cal.open .cp-db{display:block}
 .cp-cal-add{margin:0 0 10px}
 
-.ac-today{display:grid;grid-template-columns:150px 1fr;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:18px}
+.ac-today{display:grid;grid-template-columns:150px 1fr;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin:4px 0 8px}
 .ac-date{background:var(--navy);color:#fff;padding:18px 16px;display:flex;flex-direction:column;justify-content:center}.ac-date span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#5eead4}.ac-date b{font-size:22px;line-height:1.2;margin-top:4px}
 .ac-tbody{padding:16px 18px}.ac-tbody .lbl{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--green)}.ac-tbody h2{margin:2px 0 10px;font-size:21px}
 .ac-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
@@ -794,6 +794,7 @@ const ACT = {
   "edit-link": d => { const l = DATA.links[d.l]; openForm("Edit quick link", F.link, l, v => change(() => Object.assign(l, v)), () => ACT["del-link"](d)); },
   "del-link": d => confirmDelete(`the "${DATA.links[d.l].label}" link`, () => change(() => DATA.links.splice(d.l, 1), "Link deleted")),
   "move-link": d => change(() => move(DATA.links, +d.l, +d.d), "Moved"),
+  "ac-unit": d => { ACT_UNIT[d.c] = d.u; render(true); },
   "ac-toggle": (d, b) => { const el = b.closest(".ac-unit"); const on = !el.classList.contains("open"); el.classList.toggle("open", on); b.setAttribute("aria-expanded", on); OPEN[d.id] = on; saveOpen(); },
   "fill-dates": d => { const u = DATA.classes[d.c].units[d.u], days = u.days || [];
     openForm("Fill in dates", [{ k: "start", label: "Date of " + dayName(u, 0), type: "date", req: true, help: u.plan === "weeks" ? "Each week after it gets the next week's date." : "Each day after it gets the next school day. Weekends are skipped. Change any single date later (for days off) from that day's menu, then run this again from the day after." }], { start: (days[0] && days[0].date) || todayStr() },
@@ -1136,6 +1137,7 @@ function classActivities(c, u) {
 }
 function actCard(a, u) { const dd = u && a.x.day ? (u.days || []).find(d => d.id === a.x.day) : null; const f = String(a.x.url).replace(/^sims\//, ""), t = ACT_TYPE(f), draft = TEACHER && !isLive(a.x);
   return `<a class="ac-card${draft ? " draft" : ""}"${linkAttrs(openUrl(a.x))}><span class="ac-type" style="color:${TYPE_COLOR[t]}">${t}${draft ? " · Draft" : ""}</span><b>${esc(a.title)}</b>${dd && dd.date ? `<span class="ac-about" style="font-weight:600">${esc(dayDate(u, dd))}</span>` : ""}${a.about ? `<span class="ac-about">${esc(a.about)}</span>` : ""}<span class="ac-go">${t === "Game" ? "Play" : "Start"} →</span></a>`; }
+const ACT_UNIT = {};
 function activitiesPage(c) {
   const ci = DATA.classes.indexOf(c), cur = currentUnit(c);
   const now = new Date(), dateTxt = now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
@@ -1148,10 +1150,10 @@ function activitiesPage(c) {
         ${todayActs.length ? `<div class="ac-grid">${todayActs.map(a => actCard(a)).join("")}</div>` : `<p class="sub" style="margin:4px 0 0">No activity today. See the full plan for today's work.</p>`}
         <a class="eb" href="#/class/${esc(c.id)}" style="margin-top:10px;display:inline-block">Today's full plan and question of the day →</a>`
       : `<h2 style="margin:0">Nothing scheduled for today</h2><p class="sub" style="margin:4px 0 0">Pick an activity below, or check the <a href="#/class/${esc(c.id)}">class plan</a>.</p>`}</div></section>`;
-  const sections = ordered.map(o => { const key = "ac-" + (o.u.id || o.ui), isOpen = key in OPEN ? OPEN[key] : o.ui === cur;
-    return `<section class="ac-unit${isOpen ? " open" : ""}"><div class="ac-uh" data-act="ac-toggle" data-id="${esc(key)}" role="button" aria-expanded="${isOpen}"><span class="n">Unit ${o.ui + 1}</span><b>${esc(o.u.title)}</b>${o.ui === cur ? `<span class="cp-tag" style="background:#e7f2f1;color:var(--green)">Now</span>` : ""}<span class="c">${o.acts.length} activit${o.acts.length === 1 ? "y" : "ies"}</span>${CPCHEV}</div>
-      <div class="ac-ub"><div class="ac-grid">${o.acts.map(a => actCard(a, o.u)).join("")}</div></div></section>`; }).join("");
-  return spacer + todayCard + (sections || `<div class="empty">No activities yet. Check back soon.</div>`);
+  const sel = ordered.find(o => (o.u.id || String(o.ui)) === ACT_UNIT[c.id]) || ordered.find(o => o.ui === cur) || ordered[0];
+  const tiles = ordered.length ? `<div class="cp-tiles" role="navigation" aria-label="Units">${ordered.map(o => `<button class="cp-tile ${o === sel ? "on" : ""}" data-act="ac-unit" data-c="${esc(c.id)}" data-u="${esc(o.u.id || String(o.ui))}" aria-pressed="${o === sel}" style="text-align:left;font:inherit;cursor:pointer">${o.ui === cur ? `<span class="now">Now</span>` : ""}<small>Unit ${o.ui + 1}</small><b>${esc(o.u.title)}</b><span>${o.acts.length} activit${o.acts.length === 1 ? "y" : "ies"}</span></button>`).join("")}</div>` : "";
+  const sections = sel ? `<div class="cp-head"><div><h2>${esc(sel.u.title)}</h2>${sel.u.about ? `<p>${esc(sel.u.about)}</p>` : ""}</div></div><div class="ac-grid">${sel.acts.map(a => actCard(a, sel.u)).join("")}</div>` : "";
+  return spacer + tiles + todayCard + (sections || `<div class="empty">No activities yet. Check back soon.</div>`);
 }
 /* ---------- Class page: unit tiles across the top, today first, then each day as one line ---------- */
 let OPEN = {}; try { OPEN = JSON.parse(localStorage.getItem("mishmash-open")) || {}; } catch (e) {}
