@@ -299,6 +299,11 @@ footer{background:var(--navy-dk);color:#9fb0c3}
 .is-dragging [data-drop-day],.is-dragging [data-drop-unit]{transition:box-shadow .1s}
 .drop-on{box-shadow:0 0 0 2px var(--green) !important;background:#f1f8f7 !important}
 .cp-hint{color:var(--muted);font-size:13px;margin:-6px 0 12px}
+
+.cp-cal{background:#fff;border:1px solid var(--line);border-radius:var(--r);margin:0 0 14px;overflow:hidden}
+.cp-cal .cp-dh svg:last-child{transition:transform .15s}.cp-cal.open .cp-dh svg:last-child{transform:rotate(180deg)}
+.cp-cal .cp-db{display:none;padding:0 12px 12px}.cp-cal.open .cp-db{display:block}
+.cp-cal-add{margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -609,7 +614,8 @@ const F = {
     { k: "name", label: "Class name", req: true },
     { k: "blurb", label: "Short description", type: "textarea" },
     { k: "color", label: "Color", type: "select", options: COLOR_OPTS },
-    { k: "icon", label: "Picture", type: "select", options: ICON_OPTS }
+    { k: "icon", label: "Picture", type: "select", options: ICON_OPTS },
+    { k: "calendar", label: "Google Calendar link (optional)", ph: "https://calendar.google.com/calendar/embed?src=…", help: "In Google Calendar: Settings → your class calendar → copy the \"Public URL\" or the \"Shareable link.\" Turn on \"Make available to public\" so students can see it." }
   ],
   unit: [ { k: "title", label: "Unit name", req: true, ph: "Budgeting" }, { k: "about", label: "Short description", type: "textarea" },
     { k: "plan", label: "Break this unit into", type: "select", options: [["", "Nothing. Keep one list."], ["days", "Days"], ["weeks", "Weeks"]], help: "Days or weeks show up on the class's Unit plan tab." },
@@ -672,7 +678,11 @@ function simSave(target) {
 const ACT = {
   "site": () => openForm("Edit welcome and announcement", F.site, DATA.site, v => change(() => Object.assign(DATA.site, v))),
   "add-class": () => openForm("Add a class", F.cls, { color: "sky", icon: "book" }, v => change(() => { DATA.classes.push({ id: uniqueId(v.name), name: v.name, blurb: v.blurb, color: v.color, icon: v.icon, units: [] }); }, "Class added")),
-  "edit-class": d => { const c = DATA.classes[d.c]; openForm("Edit class", F.cls, c, v => change(() => Object.assign(c, v)), () => ACT["del-class"](d)); },
+  "edit-class": d => { const c = DATA.classes[d.c]; openForm("Edit class", F.cls, c, v => { v.calendar = (v.calendar || "").trim();
+    if (v.calendar && !/^https:\/\/(calendar\.google\.com|www\.google\.com\/calendar)\//i.test(v.calendar)) return { k: "calendar", msg: "That doesn't look like a Google Calendar link. It should start with https://calendar.google.com/" };
+    change(() => Object.assign(c, v)); }, () => ACT["del-class"](d)); },
+  "cal-toggle": (d, b) => { const el = b.closest(".cp-cal"); const on = !el.classList.contains("open"); el.classList.toggle("open", on); b.setAttribute("aria-expanded", on);
+    if (on) { const f = el.querySelector("iframe[data-src]"); if (f && !f.src) f.src = f.dataset.src; } },
   "del-class": d => confirmDelete(`"${DATA.classes[d.c].name}", everything in it, its assignments, and its student list`, () => change(() => {
     const [c] = DATA.classes.splice(d.c, 1); DATA.sims = DATA.sims.filter(s => s.classId !== c.id);
     if (location.hash.includes(c.id)) location.hash = "#/";
@@ -1074,6 +1084,21 @@ function newForYou() {
   return `<section class="sec" style="margin-top:0"><div class="sec-head"><h2>New for you this week</h2></div><div class="unit">${rows.slice(0, 8).map(x => x.html).join("")}</div></section>`;
 }
 
+
+/* Class calendar: turn any Google Calendar link into an embeddable agenda (when we can find the calendar's id) */
+function calEmbed(url) {
+  try { const u = new URL(url); if (/\/calendar\/(u\/\d+\/)?embed/.test(u.pathname)) return url;
+    let id = u.searchParams.get("src") || "";
+    if (!id && u.searchParams.get("cid")) { try { id = atob(u.searchParams.get("cid").replace(/-/g, "+").replace(/_/g, "/")); } catch (e) { id = u.searchParams.get("cid"); } }
+    const ical = u.pathname.match(/\/ical\/([^/]+)\//); if (!id && ical) id = decodeURIComponent(ical[1]);
+    return id ? "https://calendar.google.com/calendar/embed?src=" + encodeURIComponent(id) + "&ctz=" + encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Chicago") + "&mode=AGENDA&showTitle=0&showPrint=0&showCalendars=0" : "";
+  } catch (e) { return ""; } }
+function calSection(c, ci) {
+  if (!c.calendar) return EDIT ? `<div class="cp-cal-add"><button class="eb" data-act="edit-class" data-c="${ci}">+ Add a class calendar</button></div>` : "";
+  const em = calEmbed(c.calendar);
+  return `<div class="cp-cal"><div class="cp-dh" data-act="cal-toggle" role="button" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="transform:none;color:var(--green)"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="t">Class calendar</span><a class="eb" href="${esc(c.calendar)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open in Google Calendar ↗</a>${CPCHEV}</div>
+    <div class="cp-db">${em ? `<iframe data-src="${esc(em)}" title="Class calendar" style="width:100%;height:520px;border:0;border-radius:8px;background:#fff" loading="lazy"></iframe><p class="note" style="margin:6px 0 0;padding:8px 12px">Calendar blank or asking you to sign in? Use "Open in Google Calendar."${EDIT ? " (Teacher tip: the calendar must be set to \u201cMake available to public\u201d in Google Calendar settings.)" : ""}</p>` : `<p style="margin:4px 0 0">Use the button above to open the class calendar.</p>`}</div></div>`;
+}
 /* ---------- Class page: unit tiles across the top, today first, then each day as one line ---------- */
 let OPEN = {}; try { OPEN = JSON.parse(localStorage.getItem("mishmash-open")) || {}; } catch (e) {}
 const saveOpen = () => { try { localStorage.setItem("mishmash-open", JSON.stringify(OPEN)); } catch (e) {} };
@@ -1180,7 +1205,7 @@ const pages = {
     const c = DATA.classes[ci];
     hero(c.name, (c.term ? c.term + " · " : "") + (c.blurb || ""), {
       btns: TEACHER ? `<div class="tools" style="margin-top:12px;align-items:center">${CODES[c.id] ? `<div class="codebox" style="margin:0">Class password <b>${esc(CODES[c.id])}</b><button class="eb" data-act="copy-code" data-id="${esc(c.id)}">Copy</button><button class="eb" data-act="set-code" data-id="${esc(c.id)}">Change</button></div>` : ""}${EDIT ? `<button class="eb" data-act="edit-class" data-c="${ci}">Class settings</button><button class="eb" data-act="new-term" data-c="${ci}">New trimester</button>` : ""}</div>` : "" });
-    return spacer + classView(c, ci, sub === "u" ? uref : "");
+    return spacer + calSection(c, ci) + classView(c, ci, sub === "u" ? uref : "");
   },
   assignments() {
     hero("Assignments", "Do these here, then copy your results and turn them in on Google Classroom.");
