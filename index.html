@@ -305,20 +305,23 @@ footer{background:var(--navy-dk);color:#9fb0c3}
 .cp-cal .cp-db{display:none;padding:0 12px 12px}.cp-cal.open .cp-db{display:block}
 .cp-cal-add{margin:0 0 10px}
 
-.ac-today{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--green);border-radius:var(--r);padding:9px 14px;margin:2px 0 16px;font-size:14px}
-.ac-today .d{font-weight:700;color:var(--navy);white-space:nowrap}.ac-today .d small{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--green);margin-right:6px}
-.ac-today .t{color:var(--muted)}.ac-today .chip{display:inline-flex;align-items:center;gap:4px;background:#eef6f5;color:var(--green);font-weight:600;border-radius:999px;padding:3px 10px;text-decoration:none;font-size:13px}
-.ac-today .chip:hover{background:#dcefec}.ac-today .more{margin-left:auto;font-size:13px;white-space:nowrap}
-.ac-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:8px}
-.ac-card{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 12px;text-decoration:none;color:var(--ink);min-height:92px}
+.ac-today{background:#fff;border:1px solid var(--line);border-left:5px solid var(--green);border-radius:var(--r);padding:16px 20px 18px;margin:4px 0 22px;box-shadow:0 2px 10px -6px rgba(16,24,40,.15)}
+.ac-today .top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.ac-today .lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--green)}
+.ac-today .d{font-size:24px;font-weight:700;color:var(--navy);line-height:1.2}.ac-today .more{margin-left:auto;font-size:14px;white-space:nowrap}
+.ac-today .t{font-size:17px;margin:6px 0 0;color:var(--ink)}.ac-today .t small{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:1px}
+.ac-today .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ac-today .chip{display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff;font-weight:600;border-radius:8px;padding:10px 16px;text-decoration:none;font-size:15px}
+.ac-today .chip:hover{background:#163a5c}.ac-today .chip em{font-style:normal;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#5eead4}
+.ac-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.ac-card{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 11px;text-decoration:none;color:var(--ink);gap:2px}
 .ac-card:hover{border-color:#b8c4d2;box-shadow:0 4px 14px -6px rgba(16,24,40,.18)}.ac-card.draft{background:#fafafa;opacity:.8}
-.ac-type{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}.ac-card b{font-size:14.5px;line-height:1.3}
-.ac-about{color:var(--muted);font-size:12.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ac-go{margin-top:auto;color:var(--green);font-weight:600;font-size:13px;padding-top:4px}
+.ac-type{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}.ac-card b{font-size:13.5px;line-height:1.25}
+.ac-about{color:var(--muted);font-size:12.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ac-go{margin-top:auto;color:var(--green);font-weight:600;font-size:12px;padding-top:2px}
 .ac-unit{background:#fff;border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
 .ac-uh{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer}.ac-uh .n{font-size:12px;font-weight:700;background:#eef1f5;border-radius:6px;padding:3px 8px;white-space:nowrap}.ac-uh b{font-size:17px;flex:0 1 auto}.ac-uh .c{margin-left:auto;color:var(--muted);font-size:13px;white-space:nowrap}
 .ac-uh svg{transition:transform .15s;color:var(--muted)}.ac-unit.open .ac-uh svg{transform:rotate(180deg)}
 .ac-ub{display:none;padding:0 16px 16px}.ac-unit.open .ac-ub{display:block}
-@media (max-width:640px){.ac-today .more{margin-left:0}}
+@media (max-width:640px){.ac-today .more{margin-left:0;width:100%}.ac-today .d{font-size:20px}.ac-today .chip{width:100%;justify-content:space-between}}
 </style>
 </head>
 <body>
@@ -1137,7 +1140,7 @@ function classActivities(c, u) {
     ...u.items.filter(isAct).map(it => ({ x: it, title: it.label, about: "" }))];
 }
 function actCard(a, u) { const dd = u && a.x.day ? (u.days || []).find(d => d.id === a.x.day) : null; const f = String(a.x.url).replace(/^sims\//, ""), t = ACT_TYPE(f), draft = TEACHER && !isLive(a.x);
-  return `<a class="ac-card${draft ? " draft" : ""}"${linkAttrs(openUrl(a.x))}><span class="ac-type" style="color:${TYPE_COLOR[t]}">${t}${draft ? " · Draft" : ""}</span><b>${esc(a.title)}</b>${dd && dd.date ? `<span class="ac-about" style="font-weight:600">${esc(dayDate(u, dd))}</span>` : ""}${a.about ? `<span class="ac-about">${esc(a.about)}</span>` : ""}<span class="ac-go">${t === "Game" ? "Play" : "Start"} →</span></a>`; }
+  return `<a class="ac-card${draft ? " draft" : ""}"${linkAttrs(openUrl(a.x))}${a.about ? ` title="${esc(a.about)}"` : ""}><span class="ac-type" style="color:${TYPE_COLOR[t]}">${t}${draft ? " · Draft" : ""}</span><b>${esc(a.title)}</b>${dd && dd.date ? `<span class="ac-about" style="font-weight:600">${esc(dayDate(u, dd))}</span>` : ""}<span class="ac-go">${t === "Game" ? "Play" : "Start"} →</span></a>`; }
 const ACT_UNIT = {};
 function activitiesPage(c) {
   const ci = DATA.classes.indexOf(c), cur = currentUnit(c);
@@ -1146,9 +1149,9 @@ function activitiesPage(c) {
   const todayActs = today ? classActivities(c, today.u).filter(a => a.x.day === today.d.id) : [];
   const units = c.units.map((u, ui) => ({ u, ui, acts: classActivities(c, u) })).filter(o => o.acts.length);
   const ordered = NEWEST() ? units.slice().reverse() : units;
-  const todayCard = `<section class="ac-today" aria-label="Today"><span class="d"><small>Today</small>${esc(dateTxt)}</span>${today
-      ? `<span class="t">${esc(today.u.title)}: ${esc(today.d.title || "Today's plan")}</span>${todayActs.map(a => `<a class="chip"${linkAttrs(openUrl(a.x))}>${esc(a.title)} →</a>`).join("")}`
-      : `<span class="t">Nothing scheduled</span>`}<a class="more" href="#/class/${esc(c.id)}">Full plan →</a></section>`;
+  const todayCard = `<section class="ac-today" aria-label="Today"><div class="top"><span class="lbl">Today</span><span class="d">${esc(dateTxt)}</span><a class="more" href="#/class/${esc(c.id)}">Full plan and question of the day →</a></div>${today
+      ? `<div class="t"><small>${esc(today.u.title)}</small>${esc(today.d.title || "Today's plan")}</div>${todayActs.length ? `<div class="acts">${todayActs.map(a => `<a class="chip"${linkAttrs(openUrl(a.x))}><em>${ACT_TYPE(String(a.x.url).replace(/^sims\//, ""))}</em>${esc(a.title)} →</a>`).join("")}</div>` : ""}`
+      : `<div class="t">Nothing scheduled today. Pick an activity below.</div>`}</section>`;
   const sel = ordered.find(o => (o.u.id || String(o.ui)) === ACT_UNIT[c.id]) || ordered.find(o => o.ui === cur) || ordered[0];
   const tiles = ordered.length ? `<div class="cp-tiles" role="navigation" aria-label="Units">${ordered.map(o => `<button class="cp-tile ${o === sel ? "on" : ""}" data-act="ac-unit" data-c="${esc(c.id)}" data-u="${esc(o.u.id || String(o.ui))}" aria-pressed="${o === sel}" style="text-align:left;font:inherit;cursor:pointer">${o.ui === cur ? `<span class="now">Now</span>` : ""}<small>Unit ${o.ui + 1}</small><b>${esc(o.u.title)}</b><span>${o.acts.length} activit${o.acts.length === 1 ? "y" : "ies"}</span></button>`).join("")}</div>` : "";
   const sections = sel ? `<div class="cp-head"><div><h2>${esc(sel.u.title)}</h2>${sel.u.about ? `<p>${esc(sel.u.about)}</p>` : ""}</div></div><div class="ac-grid">${sel.acts.map(a => actCard(a, sel.u)).join("")}</div>` : "";
