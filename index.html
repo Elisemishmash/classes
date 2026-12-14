@@ -304,6 +304,20 @@ footer{background:var(--navy-dk);color:#9fb0c3}
 .cp-cal .cp-dh svg:last-child{transition:transform .15s}.cp-cal.open .cp-dh svg:last-child{transform:rotate(180deg)}
 .cp-cal .cp-db{display:none;padding:0 12px 12px}.cp-cal.open .cp-db{display:block}
 .cp-cal-add{margin:0 0 10px}
+
+.ac-today{display:grid;grid-template-columns:150px 1fr;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:18px}
+.ac-date{background:var(--navy);color:#fff;padding:18px 16px;display:flex;flex-direction:column;justify-content:center}.ac-date span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#5eead4}.ac-date b{font-size:22px;line-height:1.2;margin-top:4px}
+.ac-tbody{padding:16px 18px}.ac-tbody .lbl{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--green)}.ac-tbody h2{margin:2px 0 10px;font-size:21px}
+.ac-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.ac-card{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;text-decoration:none;color:var(--ink);min-height:120px}
+.ac-card:hover{border-color:#b8c4d2;box-shadow:0 4px 14px -6px rgba(16,24,40,.18)}.ac-card.draft{background:#fafafa;opacity:.8}
+.ac-type{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}.ac-card b{font-size:16px;line-height:1.3}
+.ac-about{color:var(--muted);font-size:13.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.ac-go{margin-top:auto;color:var(--green);font-weight:600;font-size:14px;padding-top:6px}
+.ac-unit{background:#fff;border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.ac-uh{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer}.ac-uh .n{font-size:12px;font-weight:700;background:#eef1f5;border-radius:6px;padding:3px 8px;white-space:nowrap}.ac-uh b{font-size:17px;flex:0 1 auto}.ac-uh .c{margin-left:auto;color:var(--muted);font-size:13px;white-space:nowrap}
+.ac-uh svg{transition:transform .15s;color:var(--muted)}.ac-unit.open .ac-uh svg{transform:rotate(180deg)}
+.ac-ub{display:none;padding:0 16px 16px}.ac-unit.open .ac-ub{display:block}
+@media (max-width:640px){.ac-today{grid-template-columns:1fr}.ac-date{padding:12px 16px}.ac-date b{font-size:18px}}
 </style>
 </head>
 <body>
@@ -431,7 +445,9 @@ const dayWord = u => u && u.plan === "weeks" ? "Week" : "Day";
 function dayName(u, yi) { return dayWord(u) + " " + (yi + (Number(u.start) > 0 ? Number(u.start) : 1)); }
 function dayIsToday(u, d) { if (!d.date) return false; const n = -daysUntil(d.date); return u.plan === "weeks" ? n >= 0 && n < 7 : n === 0; }
 function dayDate(u, d) { return d.date ? (u.plan === "weeks" ? "Week of " + niceDate(d.date).replace(/^\w+, /, "") : niceDate(d.date)) : ""; }
-function dayTag(u, id) { const days = planDays(u), yi = days.findIndex(d => d.id === id); return yi < 0 ? "" : `<span class="daytag">${dayName(u, yi)}</span>`; }
+/* Show the date when a day has one ("Mon, Dec 14"); otherwise "Day 11". */
+function dayLabel(u, d, yi) { return d && d.date ? dayDate(u, d) : dayName(u, yi); }
+function dayTag(u, id) { const days = planDays(u), yi = days.findIndex(d => d.id === id); return yi < 0 ? "" : `<span class="daytag">${dayLabel(u, days[yi], yi)}</span>`; }
 const daysUntil = d => Math.round((new Date(d + "T12:00:00") - new Date(todayStr() + "T12:00:00")) / 864e5);
 function dueBadge(x) {
   if (!x.due) return "";
@@ -704,7 +720,7 @@ const ACT = {
   "copy-q": d => { const f = findDay(d.id); if (f) clip(f.d.question, "Question copied"); },
   "copy-qa": d => { const f = findDay(d.id); if (!f) return; const a = (document.querySelector(`[data-qa="${CSS.escape(d.id)}"]`) || {}).value || "";
     if (!a.trim()) return toast("Type your answer first.", true);
-    clip(`${f.u.title}, ${dayName(f.u, f.yi)}${f.d.title ? ": " + f.d.title : ""}\nQuestion: ${f.d.question}\nMy answer: ${a.trim()}`, "Copied. Paste it into Google Classroom."); },
+    clip(`${f.u.title}, ${dayLabel(f.u, f.d, f.yi)}${f.d.title ? ": " + f.d.title : ""}\nQuestion: ${f.d.question}\nMy answer: ${a.trim()}`, "Copied. Paste it into Google Classroom."); },
   /* Add several at once: tick existing items onto a day, and/or paste new ones (one per line: name, link) */
   "add-many": d => {
     const cs = d.c != null && d.c !== "" ? [+d.c] : DATA.classes.map((c, i) => i);
@@ -778,13 +794,20 @@ const ACT = {
   "edit-link": d => { const l = DATA.links[d.l]; openForm("Edit quick link", F.link, l, v => change(() => Object.assign(l, v)), () => ACT["del-link"](d)); },
   "del-link": d => confirmDelete(`the "${DATA.links[d.l].label}" link`, () => change(() => DATA.links.splice(d.l, 1), "Link deleted")),
   "move-link": d => change(() => move(DATA.links, +d.l, +d.d), "Moved"),
+  "ac-toggle": (d, b) => { const el = b.closest(".ac-unit"); const on = !el.classList.contains("open"); el.classList.toggle("open", on); b.setAttribute("aria-expanded", on); OPEN[d.id] = on; saveOpen(); },
+  "fill-dates": d => { const u = DATA.classes[d.c].units[d.u], days = u.days || [];
+    openForm("Fill in dates", [{ k: "start", label: "Date of " + dayName(u, 0), type: "date", req: true, help: u.plan === "weeks" ? "Each week after it gets the next week's date." : "Each day after it gets the next school day. Weekends are skipped. Change any single date later (for days off) from that day's menu, then run this again from the day after." }], { start: (days[0] && days[0].date) || todayStr() },
+      v => { const t = new Date(v.start + "T12:00:00"); if (isNaN(t)) return { k: "start", msg: "Pick a date." };
+        change(() => days.forEach((day, i) => { if (i) { if (u.plan === "weeks") t.setDate(t.getDate() + 7); else { do t.setDate(t.getDate() + 1); while (t.getDay() === 0 || t.getDay() === 6); } }
+          day.date = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); }), "Dates filled in"); }); },
   "cp-toggle": (d, b) => { const el = b.closest(".cp-day"); const on = !el.classList.contains("open"); el.classList.toggle("open", on); b.setAttribute("aria-expanded", on); OPEN[d.id] = on; saveOpen(); },
   "cp-add": (d, b) => { const c = DATA.classes[d.c], u = c.units[d.u];
     showMenu(b, [{ label: "Add an assignment", act: "add-sim", data: { c: d.c, unit: u.id || "" } }, { label: "Add a resource", act: "add-item", data: { c: d.c, u: d.u } }, { label: "Add several at once", act: "add-many", data: { c: d.c, u: d.u } }, "-",
+      ...(planDays(u).length ? [{ label: "Fill in dates for every " + dayWord(u).toLowerCase(), act: "fill-dates", data: { c: d.c, u: d.u } }] : []),
       { label: "Add a " + dayWord(u).toLowerCase(), act: planDays(u).length ? "add-day" : "set-plan", data: planDays(u).length ? { c: d.c, u: d.u } : { c: d.c, u: d.u, p: "days" } }]); },
   "move-day-of": d => { const x = relTarget(d), c = d.m === "sim" ? classOf(x.classId) : DATA.classes[d.c], u = d.m === "sim" ? unitById(c, x.unit) : c.units[d.u]; if (!u) return;
     const days = planDays(u);
-    openForm("Which " + dayWord(u).toLowerCase() + "?", [{ k: "day", label: "Put it on", type: "select", options: [["", "Not on a " + dayWord(u).toLowerCase()], ...days.map((y, yi) => [y.id, dayName(u, yi) + (y.title ? " · " + y.title : "")])] }], { day: x.day || "" },
+    openForm("Which " + dayWord(u).toLowerCase() + "?", [{ k: "day", label: "Put it on", type: "select", options: [["", "Not on a " + dayWord(u).toLowerCase()], ...days.map((y, yi) => [y.id, dayLabel(u, y, yi) + (y.title ? " · " + y.title : "")])] }], { day: x.day || "" },
       v => change(() => { x.day = v.day; }, "Moved")); },
   "menu": (d, btn) => {
     if (openMenuBtn === btn) return closeMenu();
@@ -937,9 +960,10 @@ function currentClassIndex() { const [p, id] = location.hash.replace(/^#\/?/, ""
 
 /* ---------- Rendering ---------- */
 function nav(active) {
-  const pages = [["", "Home"]];
-  if (DATA.classes.length === 1 && !TEACHER) pages.push(["class/" + DATA.classes[0].id, DATA.classes[0].name]);
+  const pages = [["", TEACHER ? "Home" : "Activities"]];
+  if (DATA.classes.length === 1 && !TEACHER) pages.push(["class/" + DATA.classes[0].id, "Class plan"]);
   else pages.push(["classes", "Classes"]);
+  if (TEACHER) pages.push(["activities", "Activities"]);
   pages.push(["assignments", "Assignments"]);
   if (DATA.site.calendarEmbedUrl) pages.push(["calendar", "Calendar"]);
   pages.push(["help", "How it works"]);
@@ -1099,6 +1123,36 @@ function calSection(c, ci) {
   return `<div class="cp-cal"><div class="cp-dh" data-act="cal-toggle" role="button" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="transform:none;color:var(--green)"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="t">Class calendar</span><a class="eb" href="${esc(c.calendar)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open in Google Calendar ↗</a>${CPCHEV}</div>
     <div class="cp-db">${em ? `<iframe data-src="${esc(em)}" title="Class calendar" style="width:100%;height:520px;border:0;border-radius:8px;background:#fff" loading="lazy"></iframe><p class="note" style="margin:6px 0 0;padding:8px 12px">Calendar blank or asking you to sign in? Use "Open in Google Calendar."${EDIT ? " (Teacher tip: the calendar must be set to \u201cMake available to public\u201d in Google Calendar settings.)" : ""}</p>` : `<p style="margin:4px 0 0">Use the button above to open the class calendar.</p>`}</div></div>`;
 }
+
+/* ---------- Activities landing page: one class, its hands-on activities by unit, today's date on top ---------- */
+const ACT_TYPE = f => /review-game|money-review|fundamentals-challenge|objection-gym|sales-floor/.test(f) ? "Game"
+  : /stock-math|register|check-lab|records-sort|reconcile|stock-types|net-worth|cash-flow|bullet-builder|email-fixer|resume-fixer|split-lab/.test(f) ? "Practice"
+  : /meal-planner|smart-goals|college|fan-persona|ad-builder|4ps-planner|cover-letter|job-posting|career-budget|cluster-planner|goal-coach|savings-planner|happy-20|type-talk|interview-prep/.test(f) ? "Project tool" : "Simulation";
+const TYPE_COLOR = { Simulation: "#0f766e", Game: "#b4532a", Practice: "#1f5f99", "Project tool": "#5b4a8a" };
+function classActivities(c, u) {
+  const isAct = x => /^sims\//.test(String(x.url || "")) && (TEACHER || isLive(x));
+  return [...DATA.sims.filter(s => s.classId === c.id && u.id && s.unit === u.id && isAct(s)).map(s => ({ x: s, title: s.title, about: s.about || "" })),
+    ...u.items.filter(isAct).map(it => ({ x: it, title: it.label, about: "" }))];
+}
+function actCard(a, u) { const dd = u && a.x.day ? (u.days || []).find(d => d.id === a.x.day) : null; const f = String(a.x.url).replace(/^sims\//, ""), t = ACT_TYPE(f), draft = TEACHER && !isLive(a.x);
+  return `<a class="ac-card${draft ? " draft" : ""}"${linkAttrs(openUrl(a.x))}><span class="ac-type" style="color:${TYPE_COLOR[t]}">${t}${draft ? " · Draft" : ""}</span><b>${esc(a.title)}</b>${dd && dd.date ? `<span class="ac-about" style="font-weight:600">${esc(dayDate(u, dd))}</span>` : ""}${a.about ? `<span class="ac-about">${esc(a.about)}</span>` : ""}<span class="ac-go">${t === "Game" ? "Play" : "Start"} →</span></a>`; }
+function activitiesPage(c) {
+  const ci = DATA.classes.indexOf(c), cur = currentUnit(c);
+  const now = new Date(), dateTxt = now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+  let today = null; c.units.forEach((u, ui) => (u.days || []).forEach((d, yi) => { if (dayIsToday(u, d)) today = { u, ui, d, yi }; }));
+  const todayActs = today ? classActivities(c, today.u).filter(a => a.x.day === today.d.id) : [];
+  const units = c.units.map((u, ui) => ({ u, ui, acts: classActivities(c, u) })).filter(o => o.acts.length);
+  const ordered = NEWEST() ? units.slice().reverse() : units;
+  const todayCard = `<section class="ac-today"><div class="ac-date"><span>Today</span><b>${esc(dateTxt)}</b></div><div class="ac-tbody">
+      ${today ? `<div class="lbl">${esc(today.u.title)}</div><h2>${esc(today.d.title || "Today's plan")}</h2>
+        ${todayActs.length ? `<div class="ac-grid">${todayActs.map(a => actCard(a)).join("")}</div>` : `<p class="sub" style="margin:4px 0 0">No activity today. See the full plan for today's work.</p>`}
+        <a class="eb" href="#/class/${esc(c.id)}" style="margin-top:10px;display:inline-block">Today's full plan and question of the day →</a>`
+      : `<h2 style="margin:0">Nothing scheduled for today</h2><p class="sub" style="margin:4px 0 0">Pick an activity below, or check the <a href="#/class/${esc(c.id)}">class plan</a>.</p>`}</div></section>`;
+  const sections = ordered.map(o => { const key = "ac-" + (o.u.id || o.ui), isOpen = key in OPEN ? OPEN[key] : o.ui === cur;
+    return `<section class="ac-unit${isOpen ? " open" : ""}"><div class="ac-uh" data-act="ac-toggle" data-id="${esc(key)}" role="button" aria-expanded="${isOpen}"><span class="n">Unit ${o.ui + 1}</span><b>${esc(o.u.title)}</b>${o.ui === cur ? `<span class="cp-tag" style="background:#e7f2f1;color:var(--green)">Now</span>` : ""}<span class="c">${o.acts.length} activit${o.acts.length === 1 ? "y" : "ies"}</span>${CPCHEV}</div>
+      <div class="ac-ub"><div class="ac-grid">${o.acts.map(a => actCard(a, o.u)).join("")}</div></div></section>`; }).join("");
+  return spacer + todayCard + (sections || `<div class="empty">No activities yet. Check back soon.</div>`);
+}
 /* ---------- Class page: unit tiles across the top, today first, then each day as one line ---------- */
 let OPEN = {}; try { OPEN = JSON.parse(localStorage.getItem("mishmash-open")) || {}; } catch (e) {}
 const saveOpen = () => { try { localStorage.setItem("mishmash-open", JSON.stringify(OPEN)); } catch (e) {} };
@@ -1139,11 +1193,11 @@ function classView(c, ci, uref) {
   inOrder(days).forEach(([d, yi]) => {
     const mine = things.filter(t => dayOf(t.x) === d.id), isT = dayIsToday(u, d);
     if (!EDIT && !mine.length && !(d.date && d.date <= todayStr() && d.question)) return;
-    const name = dayName(u, yi), rows = mine.length ? `<div class="cp-rows">${mine.map(cpRow).join("")}</div>` : `<div class="cp-empty">${EDIT ? "Nothing on this " + dayWord(u).toLowerCase() + " yet." : ""}</div>`;
-    if (isT) { today = `<section class="cp-today" id="day-${esc(d.id)}" data-drop-day="${esc(d.id)}" data-cu="${ci}:${ui}"><div class="cp-head" style="margin:0"><div><div class="lbl">${u.plan === "weeks" ? "This week" : "Today"} · ${esc(name)}${d.date ? " · " + esc(dayDate(u, d)) : ""}</div><h3>${esc(d.title || name)}</h3></div>${tools("day", { c: ci, u: ui, y: yi, ...revAttrs() }, shownPos(yi, days.length), days.length, dayWord(u).toLowerCase())}</div>${note(d)}${qotd(u, yi, d)}${rows}${addBtns(d)}</section>`; return; }
+    const name = dayLabel(u, d, yi), rows = mine.length ? `<div class="cp-rows">${mine.map(cpRow).join("")}</div>` : `<div class="cp-empty">${EDIT ? "Nothing on this " + dayWord(u).toLowerCase() + " yet." : ""}</div>`;
+    if (isT) { today = `<section class="cp-today" id="day-${esc(d.id)}" data-drop-day="${esc(d.id)}" data-cu="${ci}:${ui}"><div class="cp-head" style="margin:0"><div><div class="lbl">${u.plan === "weeks" ? "This week" : "Today"} · ${esc(name)}</div><h3>${esc(d.title || name)}</h3></div>${tools("day", { c: ci, u: ui, y: yi, ...revAttrs() }, shownPos(yi, days.length), days.length, dayWord(u).toLowerCase())}</div>${note(d)}${qotd(u, yi, d)}${rows}${addBtns(d)}</section>`; return; }
     const open = !!OPEN[d.id];  // every day starts closed; a click opens it
     firstShown = false;
-    list += `<div class="cp-day${open ? " open" : ""}" data-day-id="${esc(d.id)}" data-drop-day="${esc(d.id)}" data-cu="${ci}:${ui}"><div class="cp-dh"${EDIT ? ` draggable="true" data-drag="day:${ci}:${ui}:${yi}"` : ""} data-act="cp-toggle" data-id="${esc(d.id)}" role="button" aria-expanded="${open}"><span class="n">${esc(name)}</span><span class="t">${esc(d.title || (EDIT ? "No title yet" : ""))}${d.date ? `<small>${esc(dayDate(u, d))}</small>` : ""}</span><span class="c">${mine.length ? mine.length + (mine.length === 1 ? " thing" : " things") : ""}${TEACHER && mine.some(t => !isLive(t.x)) ? " · " + mine.filter(t => !isLive(t.x)).length + " draft" : ""}</span>${tools("day", { c: ci, u: ui, y: yi, ...revAttrs() }, shownPos(yi, days.length), days.length, dayWord(u).toLowerCase())}${CPCHEV}</div>
+    list += `<div class="cp-day${open ? " open" : ""}" data-day-id="${esc(d.id)}" data-drop-day="${esc(d.id)}" data-cu="${ci}:${ui}"><div class="cp-dh"${EDIT ? ` draggable="true" data-drag="day:${ci}:${ui}:${yi}"` : ""} data-act="cp-toggle" data-id="${esc(d.id)}" role="button" aria-expanded="${open}"><span class="n">${esc(name)}</span><span class="t">${esc(d.title || (EDIT ? "No title yet" : ""))}${d.date && EDIT ? `<small>${esc(dayName(u, yi))}</small>` : ""}</span><span class="c">${mine.length ? mine.length + (mine.length === 1 ? " thing" : " things") : ""}${TEACHER && mine.some(t => !isLive(t.x)) ? " · " + mine.filter(t => !isLive(t.x)).length + " draft" : ""}</span>${tools("day", { c: ci, u: ui, y: yi, ...revAttrs() }, shownPos(yi, days.length), days.length, dayWord(u).toLowerCase())}${CPCHEV}</div>
       <div class="cp-db">${note(d)}${qotd(u, yi, d)}${rows}${addBtns(d)}</div></div>`;
   });
   const loose = things.filter(t => !dayOf(t.x));
@@ -1181,7 +1235,14 @@ const classroomBtn = () => `<a class="btn"${linkAttrs(DATA.site.classroomUrl)}>O
 const spacer = `<div style="padding-top:12px"></div>`;
 
 const pages = {
+  activities(id) {
+    const c = DATA.classes.find(x => x.id === id) || (DATA.classes.length === 1 ? DATA.classes[0] : null);
+    if (!c) { hero("Your activities", "Pick your class."); return spacer + `<div class="grid">${DATA.classes.map(x => `<a class="card" href="#/activities/${esc(x.id)}"><div class="body"><h3>${esc(x.name)}</h3><p>${esc(x.blurb || "")}</p><span class="meta">Activities →</span></div></a>`).join("")}</div>`; }
+    hero(c.name, c.blurb || "", { btns: `<div class="btns"><a class="btn" href="#/class/${esc(c.id)}">Class plan and slides</a>${classroomBtn()}</div>` });
+    return activitiesPage(c);
+  },
   home() {
+    if (!TEACHER) return pages.activities(DATA.classes.length === 1 ? DATA.classes[0].id : "");
     const S = DATA.site;
     hero(`Welcome to ${S.title}`, S.welcome, { art: HERO_ART,
       btns: `<div class="btns">${classroomBtn()}<a class="btn line" href="#/assignments">See assignments</a></div>`,
