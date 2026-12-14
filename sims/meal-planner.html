@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meal Plan Builder</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script src="translate.js" defer></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>Meal Plan Builder</h1>
+  <p class="sub">Personal Finance · Money Management · Cost of Living Project, Part 4</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0">Plan a week of meals for your Cost of Living family, price every ingredient at a real store, and see your monthly food budget. It does the math for you (weekday cost × 4.5, weekend cost × 4) and builds your shopping list.</p></div>
+  <style>
+  .secs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .secs button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer;color:inherit;text-align:left}
+  .secs button.on{border-color:var(--ink);background:var(--ink);color:#fff}.secs button small{display:block;font-weight:500;font-size:12.5px;opacity:.8}
+  .slots{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+  .slot{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700;background:#fff}
+  .slot.ok{background:#e7f2f1;border-color:#9fd3cb;color:#0b5a54}.slot.miss{background:#fff4e5;border-color:#f5c98a;color:#8a4b00}.slot.dbl{background:#fdecea;border-color:#f3a6a0;color:#a12a20}
+  .meal{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:#fff}
+  .mh{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .mh input.mn{font-weight:800;font-size:16px;border:1px solid transparent;border-radius:8px;padding:6px 8px;min-width:180px;flex:1}.mh input.mn:hover,.mh input.mn:focus{border-color:var(--line)}
+  .mh .cost{font-weight:900;font-size:18px;white-space:nowrap}
+  .days{display:flex;gap:4px;flex-wrap:wrap;padding:8px 12px 0}
+  .days button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 9px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:inherit}
+  .days button.on{background:var(--hot);border-color:var(--hot);color:#fff}
+  .ings{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+  .ings th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);text-align:left;padding:4px 6px;font-weight:800}
+  .ings td{padding:3px 4px;border-top:1px solid var(--line);vertical-align:middle}
+  .ings input,.ings select{width:100%;min-width:0;padding:6px 7px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:14px}
+  .ings .n{width:74px}.ings .s{width:120px}.ings .p{width:82px}.ings .u{width:150px}.ings .c{width:86px;text-align:right;font-weight:800;white-space:nowrap}
+  .ings .x{border:0;background:none;color:var(--mute);font-size:18px;cursor:pointer;padding:2px 6px}
+  .ings .hint{display:block;font-size:11.5px;color:var(--mute);font-weight:500}.ings .warn{color:#b45309}
+  .pack{display:flex;gap:4px;align-items:center}.pack input{width:56px}.pack span{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80px}
+  .mf{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 12px 12px}
+  .grp{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;margin:2px 3px 2px 0}
+  .g-Grains{background:#f6ecd8;color:#7a5200}.g-Protein{background:#f7e3e3;color:#9b2c2c}.g-Dairy{background:#e3eefb;color:#1f5f99}.g-Fruit{background:#fbe6f1;color:#9b2463}.g-Vegetables{background:#e3f4e6;color:#1f6b33}.g-Other{background:#eceff3;color:#4b5563}
+  .tmpl{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+  .warn{color:#b45309}
+  .bench div{display:grid;grid-template-columns:150px 1fr 90px;gap:8px;align-items:center;margin:4px 0;font-size:14px}
+  .bench .bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.bench .bar i{display:block;height:100%;background:#94a3b8}.bench .me .bar i{background:var(--hot)}.bench b{text-align:right}
+  @media (max-width:760px){.ings thead{display:none}.ings tr{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:6px 0;border-top:1px solid var(--line)}.ings td{border:0}.ings td:first-child{grid-column:1/-1}.ings .c{text-align:left}}
+  </style>
+
+  <div class="card"><h2>Your family</h2>
+    <p style="margin:0">Married, two kids, living in the Mankato area. Your elementary student gets <b>school breakfast and lunch ($71 a month)</b>, and daycare feeds your younger child on weekdays. Plan every other meal below, and price <b>every ingredient</b> at a real Mankato-area store (Hy-Vee, Cub, ALDI, Walmart, Target…). Use the store's website or app.</p>
+    <p class="note" style="margin:8px 0 0"><b>How cost works:</b> type the price of the whole package and how much it holds, then how much one meal uses. The planner figures the cost of what you actually use. Example: a dozen eggs is $3.60, and breakfast uses 4 eggs each time. On 3 mornings that's 12 eggs = $3.60.</p></div>
+
+  <div class="card"><div class="secs" id="secs"></div><div id="sec"></div></div>
+
+  <div class="card"><h2>Food budget for the month</h2><div id="totals"></div>
+    <h3 style="font-size:17px;margin:16px 0 4px">How does your plan compare?</h3><div class="bench" id="bench"></div>
+    <p class="note" id="benchNote"></p></div>
+
+  <div class="card"><h2>Shopping list for one week</h2><p class="note" style="margin:0 0 6px">Everything your plan uses in a week, grouped by store.</p><div id="shop"></div></div>
+
+  <div class="card"><h2>Reflect</h2>
+    <div class="f"><label for="r1">Which meal cost the most per person? What's one swap that would make it cheaper?</label><textarea id="r1" rows="2"></textarea></div>
+    <div class="f"><label for="r2">Is your plan balanced? Which food group is missing or low, and how could you add it?</label><textarea id="r2" rows="2"></textarea></div>
+    <p class="note">Copy my results gives you tables you can paste right into your Cost of Living slides.</p>
+  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+    <div class="row"><button class="btn small ghost" id="reset">Start over</button></div>
+  </div>
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+const KEY = "meal-planner-v1";
+const GROUPS = ["Grains", "Protein", "Dairy", "Fruit", "Vegetables", "Other"];
+const STORES = ["Hy-Vee", "Cub", "ALDI", "Walmart", "Target", "Kwik Trip", "Other"];
+// key: [label, group, package holds, unit, typical price range, used per person each meal]
+const ING = {
+  bread: ["Bread (loaf)", "Grains", 20, "slices", [2, 4.5], 2], eggs: ["Eggs (dozen)", "Protein", 12, "eggs", [2.5, 5.5], 2], milk: ["Milk (1 gallon)", "Dairy", 16, "cups", [3, 5], 1],
+  cereal: ["Cereal (box)", "Grains", 12, "bowls", [3, 6], 1], oats: ["Oatmeal (canister)", "Grains", 30, "bowls", [3, 6], 1], banana: ["Bananas (bunch)", "Fruit", 6, "bananas", [1.2, 2.5], 1],
+  berries: ["Strawberries (1 lb)", "Fruit", 4, "servings", [2.5, 5], 1], yogurt: ["Yogurt (32 oz tub)", "Dairy", 4, "cups", [3, 6], 1], granola: ["Granola (bag)", "Grains", 10, "servings", [3, 6], 1],
+  butter: ["Butter (1 lb)", "Dairy", 32, "tablespoons", [4, 7], 1], pbutter: ["Peanut butter (16 oz)", "Protein", 14, "servings", [2.5, 5], 1], jelly: ["Jelly (jar)", "Other", 20, "servings", [2.5, 4.5], 1],
+  juice: ["Orange juice (52 oz)", "Fruit", 6, "glasses", [3, 5], 1], coffee: ["Coffee (bag)", "Other", 30, "cups", [6, 12], 1],
+  turkey: ["Deli turkey (1 lb)", "Protein", 8, "servings", [6, 11], 1], cslice: ["Sliced cheese (12 slices)", "Dairy", 12, "slices", [3, 5], 1], lettuce: ["Lettuce (head)", "Vegetables", 8, "servings", [1.5, 3], 1],
+  tomato: ["Tomatoes (1 lb)", "Vegetables", 4, "servings", [2, 4], 1], apple: ["Apples (3 lb bag)", "Fruit", 9, "apples", [4, 7], 1], chips: ["Chips (bag)", "Other", 10, "servings", [3, 5.5], 1],
+  salad: ["Bagged salad", "Vegetables", 4, "servings", [2.5, 5], 1], dressing: ["Salad dressing", "Other", 16, "servings", [2.5, 4.5], 1],
+  pasta: ["Spaghetti (1 lb)", "Grains", 8, "servings", [1, 2.5], 1], sauce: ["Pasta sauce (24 oz)", "Vegetables", 6, "servings", [2, 4.5], 1], beef: ["Ground beef (1 lb)", "Protein", 4, "servings", [5, 8], 1],
+  chicken: ["Chicken breasts (3 lb pack)", "Protein", 9, "servings", [9, 16], 1], tortillas: ["Tortillas (10 count)", "Grains", 10, "tortillas", [2.5, 4.5], 2], taco: ["Taco seasoning", "Other", 4, "servings", [.8, 2], 1],
+  shred: ["Shredded cheese (8 oz)", "Dairy", 8, "servings", [2.5, 4.5], 1], rice: ["Rice (2 lb bag)", "Grains", 20, "servings", [2, 4], 1], fveg: ["Frozen vegetables (12 oz)", "Vegetables", 4, "servings", [1.2, 2.5], 1],
+  broccoli: ["Broccoli (1 lb)", "Vegetables", 4, "servings", [2, 3.5], 1], potatoes: ["Potatoes (5 lb bag)", "Vegetables", 10, "servings", [3.5, 6], 1], oil: ["Cooking oil", "Other", 48, "servings", [3, 7], 1],
+  fpizza: ["Frozen pizza", "Grains", 4, "slices", [4, 8], 1], beans: ["Canned beans", "Protein", 3, "servings", [.9, 1.8], 1], ctom: ["Canned tomatoes", "Vegetables", 3, "servings", [1, 2], 1],
+  onion: ["Onions (3 lb bag)", "Vegetables", 12, "servings", [2.5, 4.5], 1], pancake: ["Pancake mix", "Grains", 20, "servings", [2.5, 4.5], 1], syrup: ["Syrup", "Other", 16, "servings", [3, 6], 1],
+  bacon: ["Bacon (12 oz)", "Protein", 6, "servings", [5, 9], 1], buns: ["Buns (8 count)", "Grains", 8, "buns", [2, 4], 1], fries: ["Frozen fries (2 lb)", "Vegetables", 8, "servings", [2.5, 5], 1],
+  soup: ["Tomato soup (can)", "Vegetables", 2, "servings", [1, 2.5], 1], hotdogs: ["Hot dogs (8 count)", "Protein", 8, "hot dogs", [2.5, 6], 1], fruitcup: ["Fruit cups (4 pack)", "Fruit", 4, "cups", [2, 4], 1] };
+const T = { b: [["Scrambled eggs and toast", "eggs bread butter juice"], ["Cereal, milk and a banana", "cereal milk banana"], ["Oatmeal and berries", "oats berries milk"], ["Yogurt parfait", "yogurt granola berries"], ["Peanut butter toast and a banana", "bread pbutter banana"]],
+  l: [["Turkey and cheese sandwiches", "bread turkey cslice lettuce apple chips"], ["PB and J", "bread pbutter jelly apple"], ["Chicken salad bowl", "salad chicken dressing"], ["Leftovers", ""]],
+  d: [["Spaghetti and meat sauce", "pasta sauce beef salad dressing"], ["Tacos", "tortillas beef taco shred lettuce tomato"], ["Chicken stir-fry", "chicken rice fveg oil"], ["Sheet-pan chicken and potatoes", "chicken potatoes broccoli oil"], ["Pizza night", "fpizza salad dressing"], ["Chili", "beef beans ctom onion shred"]],
+  w: [["Pancakes and bacon", "pancake syrup bacon milk berries"], ["Grilled cheese and tomato soup", "bread cslice butter soup"], ["Burgers and fries", "beef buns cslice lettuce tomato fries"], ["Hot dogs and fruit", "hotdogs buns fruitcup chips"]] };
+const WD = ["Mon", "Tue", "Wed", "Thu", "Fri"], WE = ["Sat breakfast", "Sat lunch", "Sat dinner", "Sun breakfast", "Sun lunch", "Sun dinner"];
+const SECS = [["wb", "Weekday breakfast", "You and your spouse", 2, WD, 4.5, ["b"]], ["wl", "Weekday lunch", "You and your spouse", 2, WD, 4.5, ["l"]], ["wd", "Weekday dinner", "Whole family of 4", 4, WD, 4.5, ["d"]], ["we", "Weekend meals", "Whole family of 4, Sat and Sun", 4, WE, 4, ["w", "b", "d"]]];
+let S = { sec: "wb", m: { wb: [], wl: [], wd: [], we: [] } };
+try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.m) S = x; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const sec = id => SECS.find(s => s[0] === id);
+const n = v => { const x = parseFloat(String(v || "").replace(/[^0-9.]/g, "")); return isFinite(x) ? x : 0; };
+const $$ = v => "$" + (Math.round(v * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const ingCost = (it, times) => n(it.size) ? n(it.price) * n(it.use) * times / n(it.size) : 0;
+const mealCost = m => m.ings.reduce((t, it) => t + ingCost(it, m.days.length), 0);
+const secCost = id => S.m[id].reduce((t, m) => t + mealCost(m), 0);
+const priced = it => n(it.price) > 0 && n(it.size) > 0 && n(it.use) > 0;
+
+function newMeal(id, tname, list) {
+  const people = sec(id)[3], ings = (list || "").split(" ").filter(Boolean).map(k => { const d = ING[k]; return { k, name: d[0], group: d[1], store: "", price: "", size: d[2], unit: d[3], use: d[5] * people }; });
+  return { name: tname || "", days: [], ings, open: true };
+}
+function tabs() {
+  $("secs").innerHTML = SECS.map(([id, name, who, , slots, mult]) => { const c = cover(id), ok = c.every(x => x === 1);
+    return `<button class="${S.sec === id ? "on" : ""}" data-sec="${id}">${name} ${ok ? "✓" : ""}<small>${who} · ${$$(secCost(id))}/${slots.length > 5 ? "weekend" : "week"}</small></button>`; }).join("");
+}
+function cover(id) { const s = sec(id), c = s[4].map(() => 0); S.m[id].forEach(m => m.days.forEach(d => c[d]++)); return c; }
+function render() {
+  tabs(); const [id, name, who, people, slots, mult, tk] = sec(S.sec), c = cover(id), ms = S.m[id];
+  const groups = new Set(ms.flatMap(m => m.ings.map(i => i.group)));
+  $("sec").innerHTML = `<h2 style="margin:0">${name} <span class="note" style="font-size:15px;font-weight:600">for ${who.toLowerCase()}</span></h2>
+    <p class="note" style="margin:2px 0 0">Every ${slots.length > 5 ? "meal slot" : "day"} needs a meal. Cost per ${slots.length > 5 ? "weekend" : "week"} × ${mult} = cost per month.</p>
+    <div class="slots">${slots.map((d, i) => `<span class="slot ${c[i] === 1 ? "ok" : c[i] ? "dbl" : "miss"}">${d}${c[i] === 1 ? " ✓" : c[i] ? " ×" + c[i] : " ?"}</span>`).join("")}</div>
+    <div class="note" style="margin:0">Food groups this ${slots.length > 5 ? "weekend" : "week"}: ${GROUPS.slice(0, 5).map(g => `<span class="grp g-${g}" style="${groups.has(g) ? "" : "opacity:.35;text-decoration:line-through"}">${g}</span>`).join("")}</div>
+    <div id="meals">${ms.map((m, i) => mealCard(id, m, i, slots)).join("") || `<p class="note">No meals yet. Start from an idea below or build your own.</p>`}</div>
+    <p style="font-weight:700;margin:12px 0 2px">Add a meal</p><div class="tmpl">${tk.flatMap(k => T[k]).map(([t, l], j) => `<button class="chip" data-tm="${esc(t)}" data-tl="${l}">${esc(t)}</button>`).join("")}<button class="chip" data-tm="" data-tl="" style="border-style:dashed">+ My own meal</button></div>
+    <div class="scene" style="margin-top:10px"><b>${name}: ${$$(secCost(id))} per ${slots.length > 5 ? "weekend" : "week"} × ${mult} = ${$$(secCost(id) * mult)} a month</b>${c.some(x => x !== 1) ? `<br><span class="warn">${c.filter(x => !x).length ? c.filter(x => !x).length + " " + (slots.length > 5 ? "meal slot" : "day") + (c.filter(x => !x).length > 1 ? "s have" : " has") + " no meal yet. " : ""}${c.some(x => x > 1) ? "Some days have two meals: pick one per day." : ""}</span>` : ""}</div>`;
+  totals(); tabs();
+}
+function mealCard(id, m, i, slots) { const cost = mealCost(m), people = sec(id)[3], times = m.days.length, missing = m.ings.filter(it => !priced(it)).length;
+  return `<div class="meal" data-mi="${i}"><div class="mh"><input class="mn" data-f="name" value="${esc(m.name)}" placeholder="Meal name" aria-label="Meal name">
+      <span class="note" style="margin:0">${times ? `${times} time${times > 1 ? "s" : ""} · ${$$(times ? cost / times / people : 0)} per person per meal` : "Pick the days"}</span><span class="cost">${$$(cost)}</span>
+      <button class="eb" data-del="${i}" aria-label="Remove meal">Remove</button></div>
+    <div class="days">${slots.map((d, j) => `<button data-day="${j}" class="${m.days.includes(j) ? "on" : ""}">${d}</button>`).join("")}</div>
+    <table class="ings"><thead><tr><th>Ingredient</th><th>Group</th><th>Store</th><th>Package price</th><th>Package holds</th><th>One meal uses</th><th class="c">Cost</th><th></th></tr></thead><tbody>
+    ${m.ings.map((it, k) => { const d = ING[it.k], lo = d && d[4][0], hi = d && d[4][1], p = n(it.price), off = d && p && (p < lo * .5 || p > hi * 2);
+      return `<tr data-ii="${k}"><td><input data-f="iname" value="${esc(it.name)}" placeholder="Ingredient" aria-label="Ingredient">${d ? `<span class="hint">Typical: $${lo.toFixed(2)}–$${hi.toFixed(2)}</span>` : ""}</td>
+        <td class="s"><select data-f="group" aria-label="Food group">${GROUPS.map(g => `<option ${it.group === g ? "selected" : ""}>${g}</option>`).join("")}</select></td>
+        <td class="s"><select data-f="store" aria-label="Store"><option value="">Store?</option>${STORES.map(s => `<option ${it.store === s ? "selected" : ""}>${s}</option>`).join("")}</select></td>
+        <td class="p"><input data-f="price" value="${esc(it.price)}" inputmode="decimal" placeholder="$" aria-label="Package price">${off ? `<span class="hint warn">Double-check this price</span>` : ""}</td>
+        <td class="u"><div class="pack"><input data-f="size" value="${esc(it.size)}" inputmode="decimal" aria-label="Package holds"><input data-f="unit" value="${esc(it.unit)}" style="width:80px" aria-label="Unit" placeholder="servings"></div></td>
+        <td class="n"><input data-f="use" value="${esc(it.use)}" inputmode="decimal" aria-label="One meal uses"></td>
+        <td class="c">${priced(it) && times ? $$(ingCost(it, times)) : "—"}</td><td><button class="x" data-dx="${k}" aria-label="Remove ingredient">×</button></td></tr>`; }).join("")}</tbody></table>
+    <div class="mf"><button class="eb" data-addi="1">+ Ingredient</button>${missing ? `<span class="note warn" style="margin:0">${missing} ingredient${missing > 1 ? "s need" : " needs"} a price, package size and amount.</span>` : m.ings.length ? `<span class="note" style="margin:0">Groups: ${[...new Set(m.ings.map(x => x.group))].filter(g => g !== "Other").map(g => `<span class="grp g-${g}">${g}</span>`).join("")}</span>` : `<span class="note" style="margin:0">Leftovers? Make sure your dinners make enough food, or add ingredients here.</span>`}</div></div>`; }
+$("secs").onclick = e => { const b = e.target.closest("[data-sec]"); if (!b) return; S.sec = b.dataset.sec; save(); render(); };
+$("sec").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const id = S.sec, mEl = b.closest("[data-mi]"), m = mEl && S.m[id][+mEl.dataset.mi];
+  if (b.dataset.tm != null) { S.m[id].push(newMeal(id, b.dataset.tm, b.dataset.tl)); save(); render(); const last = document.querySelectorAll("#meals .meal"); last[last.length - 1].scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  if (b.dataset.del != null) { S.m[id].splice(+b.dataset.del, 1); save(); render(); return; }
+  if (!m) return;
+  if (b.dataset.day != null) { const d = +b.dataset.day; m.days = m.days.includes(d) ? m.days.filter(x => x !== d) : [...m.days, d].sort(); save(); render(); return; }
+  if (b.dataset.addi) { m.ings.push({ k: "", name: "", group: "Other", store: "", price: "", size: "", unit: "servings", use: "" }); save(); render(); return; }
+  if (b.dataset.dx != null) { m.ings.splice(+b.dataset.dx, 1); save(); render(); } });
+let typing = null;
+$("sec").addEventListener("input", e => { const t = e.target, f = t.dataset.f, mEl = t.closest("[data-mi]"); if (!f || !mEl) return; const m = S.m[S.sec][+mEl.dataset.mi];
+  if (f === "name") m.name = t.value; else { const it = m.ings[+t.closest("[data-ii]").dataset.ii]; if (f === "iname") { it.name = t.value; it.k = ""; } else it[f] = t.value; }
+  save(); clearTimeout(typing); typing = setTimeout(() => { const pos = t.selectionStart, sel = `[data-mi="${mEl.dataset.mi}"] ${t.closest("[data-ii]") ? `[data-ii="${t.closest("[data-ii]").dataset.ii}"] ` : ""}[data-f="${f}"]`; render(); const nt = document.querySelector(sel); if (nt) { nt.focus(); try { nt.setSelectionRange(pos, pos); } catch (x) {} } }, 500); });
+$("sec").addEventListener("change", e => { const t = e.target, f = t.dataset.f; if (t.tagName !== "SELECT" || !f) return; const mEl = t.closest("[data-mi]"), it = S.m[S.sec][+mEl.dataset.mi].ings[+t.closest("[data-ii]").dataset.ii]; it[f] = t.value; save(); render(); });
+
+function totals() {
+  const rows = [["School meals (elementary student)", 71, "Given"], ...SECS.map(([id, name, , , slots, mult]) => [name, secCost(id) * mult, `${$$(secCost(id))} per ${slots.length > 5 ? "weekend" : "week"} × ${mult}`])], tot = rows.reduce((t, r) => t + r[1], 0);
+  S.total = tot;
+  $("totals").innerHTML = `<table class="t"><tr><th>Food</th><th>Math</th><th class="num">Monthly cost</th></tr>${rows.map(r => `<tr><td>${r[0]}</td><td class="note" style="margin:0">${r[2]}</td><td class="num">${$$(r[1])}</td></tr>`).join("")}<tr><td><b>Total food</b></td><td></td><td class="num"><b>${$$(tot)}</b></td></tr></table>`;
+  const B = [["USDA thrifty", 1018], ["USDA low-cost", 1122], ["USDA moderate", 1387], ["USDA liberal", 1675]], max = Math.max(tot, ...B.map(b => b[1]));
+  $("bench").innerHTML = [["Your plan", tot, 1], ...B].map(([l, v, me]) => `<div class="${me ? "me" : ""}"><span>${l}</span><span class="bar"><i style="width:${v / max * 100}%"></i></span><b>${$$(v)}</b></div>`).join("");
+  $("benchNote").innerHTML = `USDA monthly grocery estimates for a family of four eating every meal at home (2026). Your plan doesn't include snacks, drinks, the younger child's weekday meals or eating out, so it should come in somewhat lower. ${tot < 500 ? "Yours is very low: check that every day has a meal and that amounts are realistic." : tot > 1700 ? "Yours is above even the liberal plan: look for cheaper swaps." : ""}`;
+  // shopping list: weekly amounts by store
+  const L = {}; SECS.forEach(([id]) => S.m[id].forEach(m => m.ings.forEach(it => { if (!it.name) return; const st = it.store || "Store not picked", key = st + "|" + it.name.toLowerCase();
+    const used = n(it.use) * m.days.length; const e = L[key] = L[key] || { st, name: it.name, used: 0, unit: it.unit, size: n(it.size), price: n(it.price), cost: 0 }; e.used += used; e.cost += ingCost(it, m.days.length); })));
+  const byStore = {}; Object.values(L).forEach(e => (byStore[e.st] = byStore[e.st] || []).push(e));
+  $("shop").innerHTML = Object.keys(byStore).length ? Object.entries(byStore).map(([st, list]) => `<h3 style="font-size:16px;margin:12px 0 4px">${esc(st)}</h3><table class="t"><tr><th>Item</th><th>Used in a week</th><th>Packages to buy</th><th class="num">Cost used</th></tr>${list.map(e => `<tr><td>${esc(e.name)}</td><td>${Math.round(e.used * 10) / 10} ${esc(e.unit)}</td><td>${e.size ? Math.max(1, Math.ceil(e.used / e.size - .001)) : "?"}</td><td class="num">${$$(e.cost)}</td></tr>`).join("")}</table>`).join("") : `<p class="note">Add meals to build your list.</p>`;
+}
+$("reset").onclick = () => { if (!confirm("Clear your whole meal plan?")) return; try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); };
+$("cp").onclick = e => {
+  const rows = [["Meal Plan Builder: Cost of Living Project"], ["Name", nm.value]];
+  SECS.forEach(([id, name, who, , slots, mult]) => { rows.push(["", ""], [name.toUpperCase() + " (" + who + ")", "Cost for the " + (slots.length > 5 ? "weekend" : "week")]);
+    S.m[id].forEach(m => rows.push([`${m.name || "Meal"} (${m.days.map(d => slots[d]).join(", ")})`, `${m.ings.map(it => `${it.name}: ${it.store || "?"} $${n(it.price).toFixed(2)}`).join("; ")} = ${$$(mealCost(m))}`]));
+    rows.push([name + " total", `${$$(secCost(id))} × ${mult} = ${$$(secCost(id) * mult)} a month`]); });
+  rows.push(["", ""], ["School meals", "$71.00"], ["TOTAL FOOD PER MONTH", $$(S.total || 0)], ["Most expensive meal and a swap", $("r1").value], ["Is it balanced?", $("r2").value]);
+  copyRows(rows, e.target); };
+render();
+</script>
+</div>
+</body>
+</html>

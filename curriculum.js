@@ -153,6 +153,18 @@ window.CURRICULUM = {
        "about": "Answer every question and star anything you're unsure about. Due at the start of quiz day.",
        "color": "sky",
        "icon": "book"
+      },
+      {
+       "key": "act-meal-planner.html",
+       "as": "asg",
+       "title": "Meal Plan Builder (Cost of Living Part 4)",
+       "type": "Simulation",
+       "url": "sims/meal-planner.html",
+       "open": "view",
+       "day": "d11",
+       "about": "Plan a week of meals for your Cost of Living family, price every ingredient at a real store, and get your monthly food cost and shopping list.",
+       "color": "sky",
+       "icon": "globe"
       }
      ],
      "place": [
