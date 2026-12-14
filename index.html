@@ -305,19 +305,20 @@ footer{background:var(--navy-dk);color:#9fb0c3}
 .cp-cal .cp-db{display:none;padding:0 12px 12px}.cp-cal.open .cp-db{display:block}
 .cp-cal-add{margin:0 0 10px}
 
-.ac-today{display:grid;grid-template-columns:150px 1fr;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin:4px 0 8px}
-.ac-date{background:var(--navy);color:#fff;padding:18px 16px;display:flex;flex-direction:column;justify-content:center}.ac-date span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#5eead4}.ac-date b{font-size:22px;line-height:1.2;margin-top:4px}
-.ac-tbody{padding:16px 18px}.ac-tbody .lbl{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--green)}.ac-tbody h2{margin:2px 0 10px;font-size:21px}
-.ac-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.ac-card{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;text-decoration:none;color:var(--ink);min-height:120px}
+.ac-today{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--green);border-radius:var(--r);padding:9px 14px;margin:2px 0 16px;font-size:14px}
+.ac-today .d{font-weight:700;color:var(--navy);white-space:nowrap}.ac-today .d small{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--green);margin-right:6px}
+.ac-today .t{color:var(--muted)}.ac-today .chip{display:inline-flex;align-items:center;gap:4px;background:#eef6f5;color:var(--green);font-weight:600;border-radius:999px;padding:3px 10px;text-decoration:none;font-size:13px}
+.ac-today .chip:hover{background:#dcefec}.ac-today .more{margin-left:auto;font-size:13px;white-space:nowrap}
+.ac-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:8px}
+.ac-card{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 12px;text-decoration:none;color:var(--ink);min-height:92px}
 .ac-card:hover{border-color:#b8c4d2;box-shadow:0 4px 14px -6px rgba(16,24,40,.18)}.ac-card.draft{background:#fafafa;opacity:.8}
-.ac-type{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}.ac-card b{font-size:16px;line-height:1.3}
-.ac-about{color:var(--muted);font-size:13.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.ac-go{margin-top:auto;color:var(--green);font-weight:600;font-size:14px;padding-top:6px}
+.ac-type{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}.ac-card b{font-size:14.5px;line-height:1.3}
+.ac-about{color:var(--muted);font-size:12.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ac-go{margin-top:auto;color:var(--green);font-weight:600;font-size:13px;padding-top:4px}
 .ac-unit{background:#fff;border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
 .ac-uh{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer}.ac-uh .n{font-size:12px;font-weight:700;background:#eef1f5;border-radius:6px;padding:3px 8px;white-space:nowrap}.ac-uh b{font-size:17px;flex:0 1 auto}.ac-uh .c{margin-left:auto;color:var(--muted);font-size:13px;white-space:nowrap}
 .ac-uh svg{transition:transform .15s;color:var(--muted)}.ac-unit.open .ac-uh svg{transform:rotate(180deg)}
 .ac-ub{display:none;padding:0 16px 16px}.ac-unit.open .ac-ub{display:block}
-@media (max-width:640px){.ac-today{grid-template-columns:1fr}.ac-date{padding:12px 16px}.ac-date b{font-size:18px}}
+@media (max-width:640px){.ac-today .more{margin-left:0}}
 </style>
 </head>
 <body>
@@ -1145,11 +1146,9 @@ function activitiesPage(c) {
   const todayActs = today ? classActivities(c, today.u).filter(a => a.x.day === today.d.id) : [];
   const units = c.units.map((u, ui) => ({ u, ui, acts: classActivities(c, u) })).filter(o => o.acts.length);
   const ordered = NEWEST() ? units.slice().reverse() : units;
-  const todayCard = `<section class="ac-today"><div class="ac-date"><span>Today</span><b>${esc(dateTxt)}</b></div><div class="ac-tbody">
-      ${today ? `<div class="lbl">${esc(today.u.title)}</div><h2>${esc(today.d.title || "Today's plan")}</h2>
-        ${todayActs.length ? `<div class="ac-grid">${todayActs.map(a => actCard(a)).join("")}</div>` : `<p class="sub" style="margin:4px 0 0">No activity today. See the full plan for today's work.</p>`}
-        <a class="eb" href="#/class/${esc(c.id)}" style="margin-top:10px;display:inline-block">Today's full plan and question of the day →</a>`
-      : `<h2 style="margin:0">Nothing scheduled for today</h2><p class="sub" style="margin:4px 0 0">Pick an activity below, or check the <a href="#/class/${esc(c.id)}">class plan</a>.</p>`}</div></section>`;
+  const todayCard = `<section class="ac-today" aria-label="Today"><span class="d"><small>Today</small>${esc(dateTxt)}</span>${today
+      ? `<span class="t">${esc(today.u.title)}: ${esc(today.d.title || "Today's plan")}</span>${todayActs.map(a => `<a class="chip"${linkAttrs(openUrl(a.x))}>${esc(a.title)} →</a>`).join("")}`
+      : `<span class="t">Nothing scheduled</span>`}<a class="more" href="#/class/${esc(c.id)}">Full plan →</a></section>`;
   const sel = ordered.find(o => (o.u.id || String(o.ui)) === ACT_UNIT[c.id]) || ordered.find(o => o.ui === cur) || ordered[0];
   const tiles = ordered.length ? `<div class="cp-tiles" role="navigation" aria-label="Units">${ordered.map(o => `<button class="cp-tile ${o === sel ? "on" : ""}" data-act="ac-unit" data-c="${esc(c.id)}" data-u="${esc(o.u.id || String(o.ui))}" aria-pressed="${o === sel}" style="text-align:left;font:inherit;cursor:pointer">${o.ui === cur ? `<span class="now">Now</span>` : ""}<small>Unit ${o.ui + 1}</small><b>${esc(o.u.title)}</b><span>${o.acts.length} activit${o.acts.length === 1 ? "y" : "ies"}</span></button>`).join("")}</div>` : "";
   const sections = sel ? `<div class="cp-head"><div><h2>${esc(sel.u.title)}</h2>${sel.u.about ? `<p>${esc(sel.u.about)}</p>` : ""}</div></div><div class="ac-grid">${sel.acts.map(a => actCard(a, sel.u)).join("")}</div>` : "";
