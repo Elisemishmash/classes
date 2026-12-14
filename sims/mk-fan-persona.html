@@ -180,15 +180,38 @@ function results() {
   plans(); bud(); step("c4");
 }
 function fit(k) { const P = S.P[k].p, pl = S.plan[k] || {}, out = [], goal = { A: "keep", B: "more", C: "new" }[k], off = OFFERS.find(o => o[0] === pl.offer);
-  if (!off) return [];
+  if (!off) return msgChecks(k);
   out.push(off[2] === goal ? ["g", `This offer fits the goal: ${KIND.find(x => x[0] === k)[3].toLowerCase()}.`] : ["b", `This offer is built to ${{ keep: "reward loyal fans", more: "get casual fans to come more", new: "win new fans" }[off[2]]}, but this persona's goal is to ${KIND.find(x => x[0] === k)[3].toLowerCase()}.`]);
   if (pl.ch) out.push((P.hear || []).includes(pl.ch) ? ["g", `They hear about games through ${pl.ch.toLowerCase()}, so they'll see it.`] : ["b", `${S.P[k].name} hears about games through ${(P.hear || ["?"])[0].toLowerCase()}, not ${pl.ch.toLowerCase()}. They might never see this.`]);
   const pains = P.pain || [], fixes = { "Ticket prices": ["student", "friends", "flex", "free", "family"], "Parking and traffic": ["park"], "Games start too late": ["park"], "Nothing for kids": ["family"], "Too far away": ["stream"], "Nobody to go with": ["friends", "theme"], "Doesn't know the players": ["meet", "theme"], "Long lines": [] };
   const fixed = pains.filter(p => (fixes[p] || []).includes(pl.offer));
   out.push(fixed.length ? ["g", `It fixes what stops them: ${fixed.join(", ").toLowerCase()}.`] : ["b", `It doesn't fix what stops them (${pains.join(", ").toLowerCase()}).`]);
   if ((P.income || [])[0] === "No income / student" && ["season", "early"].includes(pl.offer)) out.push(["b", "This is pricey for someone with no income."]);
-  if ((pl.msg || "").trim().split(/\s+/).length >= 5) out.push(["g", "You wrote a message."]); else out.push(["b", "Write a message of at least 5 words."]);
-  return out; }
+  return out.concat(msgChecks(k)); }
+/* Read the message itself: does it name the offer, speak to this fan, tell them what to do, and fit the channel? */
+const OFFER_WORDS = { season: ["season", "member", "perk", "exclusive", "vip", "renew", "upgrade"], early: ["early", "first", "before", "playoff", "priority", "presale"], meet: ["meet", "players", "autograph", "photo", "night"],
+  flex: ["flex", "any 5", "pick", "choose", "5 games", "five games"], friends: ["friend", "2-for-1", "2 for 1", "two for one", "bring", "buddy", "crew", "squad"], family: ["family", "kids", "4-pack", "four-pack", "parents", "food"],
+  student: ["student", "$10", "10 dollars", "id"], theme: ["theme", "night", "music", "college", "heritage", "celebrate"], free: ["free", "download", "app", "first game"], stream: ["stream", "watch", "online", "merch", "anywhere"], park: ["parking", "park", "early", "weekend", "afternoon", "start"] };
+const FAN_WORDS = { "Student": ["student", "school", "cheap", "$"], "Parent with young kids": ["family", "kids", "children"], "Parent with teens": ["family", "teen"], "Retired": ["relax", "afternoon", "seniors"],
+  "Saving money": ["save", "deal", "cheap", "free", "$", "off", "discount"], "Being seen": ["photo", "exclusive", "vip", "post", "limited"], "Community": ["together", "community", "neighbor", "city"], "Winning": ["win", "playoff", "champion"],
+  "Loyalty": ["loyal", "thank", "member", "you"], "Fun": ["fun", "party", "music"], "Family time": ["family", "kids"], "Social media": ["post", "share", "#"], "Food": ["food", "eat", "snack"], "Music & events": ["music", "concert", "dj"],
+  "Tailgating": ["tailgate", "lot"], "Gaming": ["game", "challenge", "play"], "Fantasy sports": ["fantasy", "league", "stats"], "Fashion & merch": ["merch", "jersey", "gear", "drip"], "Fitness": ["fit", "run", "active"], "Outdoors": ["outside", "summer", "sun"] };
+const CTA = /\b(get|grab|buy|join|sign up|download|come|bring|order|save|claim|reserve|book|tap|click|visit|call|text|watch|stream|renew|upgrade|pick|lock in|don't miss|see you)\b/i;
+function msgChecks(k) {
+  const pl = S.plan[k] || {}, msg = (pl.msg || "").trim(), low = msg.toLowerCase(), words = msg ? msg.split(/\s+/).length : 0, P = S.P[k].p;
+  if (words < 3) return [["b", "Write your message: a headline or post this fan would actually see."]];
+  const out = [], has = list => list.some(w => low.includes(w));
+  if (pl.offer) out.push(has(OFFER_WORDS[pl.offer] || []) ? ["g", "Your message mentions the offer."] : ["b", `Your message doesn't say what the offer is. Mention the ${OFFERS.find(o => o[0] === pl.offer)[1].toLowerCase()}.`]);
+  const picks = [...(P.stage || []), ...(P.value || []), ...(P.interest || []), ...(P.income || []).map(x => x === "No income / student" ? "Student" : x)];
+  const hit = picks.filter(p => FAN_WORDS[p] && has(FAN_WORDS[p]));
+  out.push(hit.length ? ["g", `It speaks to ${S.P[k].name}: it connects to ${hit.slice(0, 2).map(x => x.toLowerCase()).join(" and ")}.`] : ["b", `It could be for anyone. Use a word that connects to ${S.P[k].name}'s ${[(P.value || [])[0], (P.interest || [])[0], (P.stage || [])[0]].filter(Boolean).map(x => x.toLowerCase()).join(", ") || "life"}.`]);
+  const team = teamName().toLowerCase().split(/\s+/).filter(w => w.length > 3 && !["city", "north", "twin", "river", "shore", "gaming"].includes(w));
+  out.push(team.some(w => low.includes(w)) || /\bwe\b|\bour\b/.test(low) ? ["g", "It's clear which team it's from."] : ["b", `Add the team's name (${teamName()}) so fans know who it's from.`]);
+  out.push(CTA.test(msg) ? ["g", "It tells them what to do (a call to action)."] : ["b", "Add a call to action: tell them what to do, like \"Grab your tickets\" or \"Download the app.\""]);
+  const short = ["Instagram / TikTok", "Team app", "Radio or podcasts", "Friends and family"].includes(pl.ch);
+  if (pl.ch) out.push(short && words > 20 ? ["b", `That's ${words} words. On ${pl.ch.toLowerCase()} keep it under 20 so people read it all.`] : !short && words < 6 && pl.ch === "Email" ? ["b", "An email can say more. Add a detail like the date or price."] : ["g", `Good length for ${pl.ch.toLowerCase()} (${words} words).`]);
+  return out;
+}
 function plans() {
   $("plans").innerHTML = KIND.map(([k, n, , g]) => { const pl = S.plan[k] || {}, f = fit(k);
     return `<div class="dq" style="border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px"><h3 style="margin:0 0 4px">${n}: ${esc(S.P[k].name)}</h3><p class="note" style="margin:0 0 8px">Goal: ${g.toLowerCase()}. Blocks: ${esc(one(k, "pain").toLowerCase())}.</p>
@@ -209,7 +232,7 @@ $("bud").addEventListener("input", e => { let [a, b] = S.bud; if (e.target.id ==
 
 $("cp").onclick = e => { const P = S.P, rows = [["Fan Persona Builder"], ["Name", nm.value], ["Team", teamName()], ["Segmentation sort", S.sortScore || ""]];
   KIND.forEach(([k, n]) => { const p = P[k]; rows.push([n + ": " + (p.name || ""), `${p.job || ""}. Demographic: ${one(k, "age")}, ${one(k, "stage")}, ${one(k, "income")} income. Geographic: ${one(k, "where")}. Psychographic: ${one(k, "interest")}; values ${one(k, "value")}; ${one(k, "life")}. Behavioral: ${one(k, "loyal")}; wants ${one(k, "benefit")}; hears via ${one(k, "hear")}; blocked by ${one(k, "pain")}. Spends ${dollars(yearly(k))} a year. Quote: ${p.quote || ""}`]);
-    const pl = S.plan[k] || {}, off = OFFERS.find(o => o[0] === pl.offer); rows.push(["Plan for " + (p.name || n), `${off ? off[1] : ""} via ${pl.ch || ""}. Message: ${pl.msg || ""}`]); });
+    const pl = S.plan[k] || {}, off = OFFERS.find(o => o[0] === pl.offer), f = fit(k); rows.push(["Plan for " + (p.name || n), `${off ? off[1] : ""} via ${pl.ch || ""}. Message: ${pl.msg || ""} (plan checklist: ${f.filter(x => x[0] === "g").length} of ${f.length})`]); });
   rows.push(["80/20 test", `Loyal fans bring in ${S.share || 0}% of fan spending`], ["Budget", `Loyal $${S.bud[0]}K, casual $${S.bud[1]}K, new fans $${100 - S.bud[0] - S.bud[1]}K`], ["Why this split", $("r1").value], ["Hardest persona", $("r2").value]);
   copyRows(rows, e.target); };
 if (S.own) $("own").value = S.own;
