@@ -20,43 +20,286 @@ if(!t&&!p.length)location.replace("../");})();
   <h1>Positioning Map</h1>
   <p class="sub">Sports Marketing · Unit 2 · Positioning</p>
   <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
-  <p style="margin:0">Marketers use a positioning map to see where brands sit in customers' minds. Place 6 running-shoe brands, find the gap nobody owns, then position your own brand there.</p></div>
-  <div class="card"><h2>Step 1: Place the brands</h2><p class="note">Pick a brand, then click the map where you think it belongs. Left to right = price. Bottom to top = performance focus vs. everyday style.</p>
+  <p style="margin:0">Marketers use a positioning map to see where brands sit in customers' minds. In <b>Part 1</b> you place 6 running-shoe brands. In <b>Part 2</b> you launch your own shoe brand: read the map, decide which gap is worth filling, design the shoe, write a positioning statement, and defend your spot when a competitor fights back.</p></div>
+  <style>
+  .part{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--hot);margin:28px 0 6px}
+  .gaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+  .gap{border:2px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+  .gap h3{margin:0 0 4px;font-size:17px}.gap .lt{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-weight:900;font-size:14px;margin-right:6px}
+  .gap ul{margin:6px 0 10px;padding-left:18px;font-size:14.5px}.gap li{margin:3px 0}
+  .gap .seg button{font-size:13px;padding:6px 8px}
+  .gap.pick{border-color:var(--hot);box-shadow:0 0 0 3px var(--pink2)}
+  .gfb{font-size:14px;margin-top:8px}
+  .sl{display:grid;grid-template-columns:1fr 110px;gap:12px;align-items:center}.sl output{font-weight:800;text-align:right}
+  .sl input{width:100%}
+  .feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+  .feat{display:flex;gap:8px;align-items:flex-start;border:2px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;cursor:pointer;font-size:15px}
+  .feat input{margin-top:4px}.feat small{display:block;color:var(--mute)}
+  .feat.on{border-color:var(--hot);background:var(--pink2)}
+  .check li.warn::before{content:"! ";color:#b45309;font-weight:900}
+  .mapbox{position:relative;max-width:560px;margin:10px auto}
+  .mapbox canvas{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:crosshair}
+  .resp{display:grid;gap:8px}
+  </style>
+
+  <p class="part">Part 1 · Read the market</p>
+  <div class="card"><h2>Step 1: Place the brands</h2><p class="note">Pick a brand, then click the map where you think it belongs. Left to right = price. Bottom to top = everyday style vs. performance focus.</p>
     <div class="chips" id="brands"></div>
-    <div style="position:relative;max-width:560px;margin:10px auto"><canvas id="map" width="560" height="560" style="width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:crosshair"></canvas></div>
+    <div class="mapbox"><canvas id="map" width="560" height="560"></canvas></div>
     <div class="row"><button class="btn dark" id="done1">Compare with the class key →</button></div><div id="fb1"></div></div>
-  <div class="card" id="p2" hidden><h2>Step 2: Position your brand</h2><p class="note">Click the map where your new brand will sit, ideally in an open space.</p>
-    <div class="grid2"><div class="f"><label for="bn">Your brand name</label><input id="bn" placeholder="Trailhawk"></div><div class="f"><label for="way">Which way are you positioning?</label><select id="way"><option value="Look for an underserved market">Look for an underserved market</option><option value="Play to the competition's weaknesses">Play to the competition's weaknesses</option><option value="Lead with your strengths">Lead with your strengths</option><option value="Target a different market segment">Target a different market segment</option></select></div></div>
-    <div class="f"><label for="stmt">Positioning statement: For [target market], [brand] is the [category] that [benefit], unlike [competitor].</label><textarea id="stmt" rows="3"></textarea></div>
-  <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+
+  <div id="part2" hidden>
+  <p class="part">Part 2 · Launch your own brand</p>
+  <div class="card" id="p2"><h2>Step 2: Read the map</h2>
+    <p class="note" style="margin:0 0 8px">Use the class key (dashed circles on the map above) to answer. A positioning map only helps if you can read it.</p>
+    <div id="quiz"></div></div>
+
+  <div class="card" id="p3" hidden><h2>Step 3: Is the gap worth filling?</h2>
+    <p class="note" style="margin:0 0 8px">An empty spot on the map is not automatically a good idea. Sometimes a spot is empty because <b>nobody wants it</b> or <b>nobody can make money there</b>. Your research team found 5 possible spots (lettered on the map). Rate each one (your first answer counts), then pick the one you'll launch in.</p>
+    <p class="small" style="margin:0 0 10px;color:var(--mute)">Market research is made up for this activity.</p>
+    <div class="gaps" id="gaps"></div>
+    <div id="fb3"></div></div>
+
+  <div class="card" id="p4" hidden><h2>Step 4: Design your shoe</h2>
+    <p class="note" style="margin:0 0 8px">Name your brand, set the price and focus (or click the map), and pick <b>3 features</b>. The checklist tells you if your shoe fits the spot you picked and if you can make money.</p>
+    <div class="f" style="max-width:360px"><label for="bn">Your brand name</label><input id="bn" placeholder="Trailhawk"></div>
+    <div class="f"><label for="pr">Price</label><div class="sl"><input type="range" id="pr" min="30" max="250" step="5" value="90"><output id="prv"></output></div></div>
+    <div class="f"><label for="pf">Everyday style ← → Performance</label><div class="sl"><input type="range" id="pf" min="0" max="100" step="1" value="70"><output id="pfv"></output></div></div>
+    <label style="font-weight:700;display:block;margin:10px 0 6px">Features (pick 3)</label>
+    <div class="feats" id="feats"></div>
+    <ul class="check" id="fit"></ul>
+    <div class="row"><button class="btn dark" id="done4">Lock in my shoe →</button></div><div id="fb4"></div></div>
+
+  <div class="card" id="p5" hidden><h2>Step 5: Pick your positioning strategy</h2>
+    <p class="note" style="margin:0 0 8px">Which of the 4 ways to position fits what you're doing? There can be more than one good answer, so explain yours.</p>
+    <div class="f"><label for="way">Positioning strategy</label><select id="way"><option value="">Choose one…</option><option>Look for an underserved market</option><option>Play to the competition's weaknesses</option><option>Lead with your strengths</option><option>Target a different market segment</option></select></div>
+    <div class="f"><label for="why">Why this strategy? Name your closest competitor and what makes you different from them.</label><textarea id="why" rows="3"></textarea></div>
+    <div class="row"><button class="btn dark" id="done5">Next →</button></div><div id="fb5"></div></div>
+
+  <div class="card" id="p6" hidden><h2>Step 6: Write your positioning statement</h2>
+    <p class="note" style="margin:0 0 8px">Fill in each piece. Your statement builds itself below.</p>
+    <div class="grid2">
+      <div class="f"><label for="s1">Target market (be specific: who, age, what they do)</label><input id="s1" placeholder="high school cross-country runners"></div>
+      <div class="f"><label for="s2">Category</label><input id="s2" placeholder="race-day running shoe"></div>
+      <div class="f"><label for="s3">Main benefit (what they get)</label><input id="s3" placeholder="gives pro-level speed at a price families can afford"></div>
+      <div class="f"><label for="s4">Competitor you're compared to</label><select id="s4"></select></div>
+    </div>
+    <div class="sentence" id="stmt"></div>
+    <ul class="check" id="sfit"></ul>
+    <div class="f"><label for="tag">Tagline for your ads (10 words or fewer)</label><input id="tag" maxlength="80" placeholder="Fast feet. Fair price."></div>
+    <div class="row"><button class="btn dark" id="done6">Next →</button></div><div id="fb6"></div></div>
+
+  <div class="card" id="p7" hidden><h2>Step 7: The competition fights back</h2>
+    <div class="scene" id="twist"></div>
+    <p class="note" style="margin:0 0 8px">What's your first move?</p>
+    <div class="resp opts" id="resp"></div><div id="fb7"></div>
+    <div class="f" style="margin-top:12px"><label for="plan">Your response plan: what will you do and say to keep your spot on the map? (2 to 3 sentences)</label><textarea id="plan" rows="3"></textarea></div>
+    <div class="row"><button class="btn dark" id="done7">Finish →</button></div><div id="fb7b"></div></div>
+
+  <div class="card" id="p8" hidden><h2>Step 8: Reflect and turn it in</h2>
+    <div id="sum"></div>
+    <div class="f"><label for="r1">If you had $1,000 to test your brand before launching, what would you check first, and why?</label><textarea id="r1" rows="3"></textarea></div>
+    <div class="f"><label for="r2">Pick a real sports brand you know. Where would it sit on this map, and what gap do you think it left open?</label><textarea id="r2" rows="3"></textarea></div>
+    <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+  </div>
   </div>
 <script src="mm.js"></script>
 <script src="pick.js"></script>
 <script>
 const nm = nameSetup();
+const KEY = "mk-positioning-map-v2";
 const B = [["SpeedPro", .85, .9, "#0f2a44"], ["BudgetRun", .12, .25, "#b45309"], ["StreetLux", .9, .15, "#7c3aed"], ["TrackStar", .55, .8, "#0f766e"], ["Comfy Walk", .3, .1, "#be185d"], ["ValueSport", .3, .55, "#475569"]];
-const pos = {}; let cur = 0, mine = null, mode = 1; const W = 560;
+const CLUE = { SpeedPro: "$180 racing shoes worn by marathon pros", BudgetRun: "$40 shoes at big-box stores", StreetLux: "$220 designer sneakers for fashion, not running", TrackStar: "$110 shoes for high school track teams", "Comfy Walk": "$70 cushioned shoes for everyday walking", ValueSport: "$75 all-around gym shoes" };
+const W = 560;
+/* Price ↔ map position, using the brands' real prices as anchor points */
+const PX = [[30, .04], [40, .12], [70, .3], [110, .55], [180, .85], [220, .9], [250, .97]];
+const priceToX = p => { for (let i = 1; i < PX.length; i++) if (p <= PX[i][0]) { const [a, b] = [PX[i - 1], PX[i]]; return a[1] + (b[1] - a[1]) * (p - a[0]) / (b[0] - a[0]); } return .97; };
+const xToPrice = x => { x = Math.max(.04, Math.min(.97, x)); for (let i = 1; i < PX.length; i++) if (x <= PX[i][1]) { const [a, b] = [PX[i - 1], PX[i]]; return Math.round((a[0] + (b[0] - a[0]) * (x - a[1]) / (b[1] - a[1])) / 5) * 5; } return 250; };
+
+/* Possible gaps: id, x, y, title, research bullets, rating (0 strong, 1 maybe, 2 trap), why, target, competitor to watch */
+const GAPS = [
+  ["A", .33, .9, "Low-to-middle price, high performance", ["Customers: middle and high school cross-country and track runners", "They want: light, fast race-day shoes", "Families usually spend $60–$100 on a pair", "TrackStar ($110) and SpeedPro ($180) are too pricey for many families"], 0, "Big group, a real need, a price they'll pay, and nobody serves it. That's an underserved market.", "TrackStar"],
+  ["B", .72, .5, "High price, all-around training", ["Customers: adults who lift weights and run at the gym", "They want: one shoe for every workout", "Willing to pay up to $150", "ValueSport sells a $75 all-around shoe and most of its customers are happy with it"], 1, "People exist and will pay, but a cheaper shoe already does the job. You'd need a strong reason to cost twice as much.", "ValueSport"],
+  ["C", .62, .22, "Middle price, everyday style", ["Customers: teens who want sneakers that look good at school", "They want: style and comfort, not racing", "Will spend $100–$140", "StreetLux ($220) is too expensive and Comfy Walk ($70) looks plain to them"], 0, "A clear group stuck between two brands that don't fit them. Room to win with style at a fair price.", "StreetLux"],
+  ["D", .06, .95, "Rock-bottom price, pro racing performance", ["Customers: everyone would love this", "A carbon-plate racing shoe costs about $40 to make", "Planned price: $30", "No brand sells here"], 2, "It's empty because nobody can make money there. Even a basic racing shoe costs more than half of $30 to make, so there's nothing left for the store or ads.", "BudgetRun"],
+  ["E", .43, .66, "Middle price, middle of everything", ["Customers: general runners and gym-goers", "They want: a decent shoe at a decent price", "Will spend $80–$100", "ValueSport and TrackStar are both right next to this spot"], 2, "That's not a gap, it's a crowd. You'd be squeezed between two brands customers already know.", "ValueSport"]];
+const RATE = ["Strong opportunity", "Risky", "Trap: avoid"];
+
+/* Features: id, name, note, kind (p = performance, s = style, v = value), cost to make */
+const FEATS = [["plate", "Carbon-fiber plate", "Snappy push-off for racing", "p", 25], ["foam", "Lightweight racing foam", "Shaves weight for speed", "p", 10], ["grip", "Spike-like grip pattern", "For trails and cross-country", "p", 5],
+  ["cush", "Extra cushion", "All-day comfort", "s", 6], ["color", "Custom team colors", "Match your school or team", "s", 4], ["sleek", "Sleek fashion look", "Designer style", "s", 8],
+  ["recyc", "Recycled materials", "Better for the planet", "v", 6], ["dur", "500-mile durable sole", "Lasts a whole season", "v", 5], ["wide", "Wide and narrow sizes", "Fits more feet", "v", 3], ["swap", "Grow-out swap", "Free half-size up within 6 months", "v", 4]];
+const BASE = 12;
+
+const QUIZ = [
+  { q: "Which brand is SpeedPro's closest competitor on the map?", tag: "Read the map", opts: [["TrackStar", true, "It's the nearest dot: also performance-focused, just cheaper."], ["StreetLux", false, "StreetLux is pricey too, but it's about fashion, not performance. It sits far below SpeedPro."], ["BudgetRun", false, "BudgetRun is on the opposite corner: cheap and everyday."], ["ValueSport", false, "ValueSport is in the middle-left, cheaper and less performance-focused."]] },
+  { q: "A customer wants a cheap shoe just to wear around town. Which brands are fighting for that customer?", tag: "Read the map", opts: [["BudgetRun and Comfy Walk", true, "Both sit in the low-price, everyday-style corner."], ["SpeedPro and TrackStar", false, "Those are performance shoes."], ["StreetLux and SpeedPro", false, "Both are high price."], ["ValueSport and StreetLux", false, "StreetLux is expensive fashion. ValueSport is a gym shoe."]] },
+  { q: "Which part of the map is the most crowded?", tag: "Read the map", opts: [["Low price", true, "Three brands sit on the left half near the bottom and middle. That's a lot of competition."], ["High price, high performance", false, "Only SpeedPro is there, with TrackStar nearby."], ["High price, everyday style", false, "Only StreetLux is there."], ["Every part is equally full", false, "Look again: the left side has more dots."]] },
+  { q: "ValueSport says: \"SpeedPro wears out in 200 miles. Ours lasts 500.\" Which way of positioning is that?", tag: "4 ways to position", opts: [["Play to the competition's weaknesses", true, "It points straight at a weakness of a named competitor."], ["Lead with your strengths", false, "Close, but naming SpeedPro's weakness makes this about the competition."], ["Look for an underserved market", false, "It isn't about a group nobody serves."], ["Target a different market segment", false, "It's going after the same customers."]] },
+  { q: "Comfy Walk starts selling its shoes to nurses who stand for 12-hour shifts. Which way of positioning is that?", tag: "4 ways to position", opts: [["Target a different market segment", true, "Same product, new group of customers."], ["Lead with your strengths", false, "Comfort is a strength, but the big move is a new group of customers."], ["Play to the competition's weaknesses", false, "No competitor is being called out."], ["Look for an underserved market", false, "Close. Here Comfy Walk is moving its existing shoe to a new segment."]] }];
+
+let S = { pos: {}, mode: 1, rate: {}, gap: "", price: 90, perf: 70, feats: [], resp: -1, quiz: "" };
+try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.pos) S = Object.assign(S, x); } catch (e) {}
+const TXT = ["bn", "way", "why", "s1", "s2", "s3", "s4", "tag", "plan", "r1", "r2"];
+const save = () => { TXT.forEach(k => S[k] = $(k).value); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+let cur = 0;
+
 $("brands").innerHTML = B.map((b, i) => `<button class="chip ${i ? "" : "on"}" data-i="${i}"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${b[3]}"></span> ${b[0]}</button>`).join("");
 $("brands").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; cur = +b.dataset.i; $("brands").querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b)); };
-const CLUE = { SpeedPro: "$180 racing shoes worn by marathon pros", BudgetRun: "$40 shoes at big-box stores", StreetLux: "$220 designer sneakers for fashion, not running", TrackStar: "$110 shoes for high school track teams", "Comfy Walk": "$70 cushioned shoes for everyday walking", ValueSport: "$75 all-around gym shoes" };
 $("brands").insertAdjacentHTML("afterend", `<table class="t" style="font-size:14px"><tr><th>Brand</th><th>What it's known for</th></tr>${B.map(b => `<tr><td><b>${b[0]}</b></td><td>${CLUE[b[0]]}</td></tr>`).join("")}</table>`);
-function draw(key) {
-  const c = $("map").getContext("2d"); c.clearRect(0, 0, W, W); c.strokeStyle = "#cbd5e1"; c.lineWidth = 2; c.beginPath(); c.moveTo(W / 2, 20); c.lineTo(W / 2, W - 20); c.moveTo(20, W / 2); c.lineTo(W - 20, W / 2); c.stroke();
+
+const mine = () => [priceToX(S.price), S.perf / 100];
+const brandName = () => $("bn").value.trim() || "Your brand";
+function draw() {
+  const c = $("map").getContext("2d"), key = S.mode >= 2; c.clearRect(0, 0, W, W); c.strokeStyle = "#cbd5e1"; c.lineWidth = 2; c.beginPath(); c.moveTo(W / 2, 20); c.lineTo(W / 2, W - 20); c.moveTo(20, W / 2); c.lineTo(W - 20, W / 2); c.stroke();
   c.fillStyle = "#475569"; c.font = "bold 14px Inter,Arial"; c.textAlign = "center"; c.fillText("PERFORMANCE", W / 2, 16); c.fillText("EVERYDAY STYLE", W / 2, W - 4); c.save(); c.translate(12, W / 2); c.rotate(-Math.PI / 2); c.fillText("LOW PRICE", 0, 0); c.restore(); c.save(); c.translate(W - 6, W / 2); c.rotate(Math.PI / 2); c.fillText("HIGH PRICE", 0, 0); c.restore();
   const dot = (x, y, col, label, ring) => { c.beginPath(); c.arc(x * W, (1 - y) * W, 11, 0, 7); c.fillStyle = col; c.fill(); if (ring) { c.strokeStyle = col; c.setLineDash([4, 4]); c.beginPath(); c.arc(x * W, (1 - y) * W, 18, 0, 7); c.stroke(); c.setLineDash([]); } c.fillStyle = "#111827"; c.font = "bold 13px Inter,Arial"; c.fillText(label, x * W, (1 - y) * W - 16); };
-  if (key) B.forEach(b => dot(b[1], b[2], b[3] + "55", "", true));
-  B.forEach((b, i) => pos[i] && dot(pos[i][0], pos[i][1], b[3], b[0]));
-  if (mine) dot(mine[0], mine[1], "#dc2626", ($("bn").value || "Your brand") + " ★");
+  if (S.mode >= 3) GAPS.forEach(g => { const on = S.gap === g[0]; c.beginPath(); c.arc(g[1] * W, (1 - g[2]) * W, 34, 0, 7); c.fillStyle = on ? "rgba(83,111,98,.22)" : "rgba(83,111,98,.08)"; c.fill(); c.strokeStyle = on ? "#536f62" : "#a3b3aa"; c.setLineDash(on ? [] : [3, 4]); c.stroke(); c.setLineDash([]); c.fillStyle = "#3e4c42"; c.font = "900 18px Inter,Arial"; c.fillText(g[0], g[1] * W, (1 - g[2]) * W + 6); });
+  if (key) B.forEach(b => dot(b[1], b[2], b[3] + "55", S.mode >= 3 ? b[0] : "", true));
+  if (S.mode < 3) B.forEach((b, i) => S.pos[i] && dot(S.pos[i][0], S.pos[i][1], b[3], b[0]));
+  if (S.mode >= 4) { const m = mine(); dot(m[0], m[1], "#dc2626", brandName() + " ★"); }
 }
 $("map").onclick = e => { const r = $("map").getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = 1 - (e.clientY - r.top) / r.height;
-  if (mode === 1) { pos[cur] = [x, y]; const nx = B.findIndex((b, i) => !pos[i]); if (nx >= 0) $("brands").querySelectorAll(".chip")[nx].click(); } else mine = [x, y]; draw(mode === 2); };
+  if (S.mode === 1) { S.pos[cur] = [x, y]; const nx = B.findIndex((b, i) => !S.pos[i]); if (nx >= 0) $("brands").querySelectorAll(".chip")[nx].click(); }
+  else if (S.mode >= 4) { S.price = xToPrice(x); S.perf = Math.round(Math.max(0, Math.min(1, y)) * 100); sliders(); fit(); }
+  else return; save(); draw(); };
+
+/* Part 1 */
 let nClose = 0;
-$("done1").onclick = () => { if (Object.keys(pos).length < B.length) { $("fb1").innerHTML = `<div class="fb no"><strong>Place all 6 brands first.</strong></div>`; return; }
-  nClose = B.filter((b, i) => Math.hypot(pos[i][0] - b[1], pos[i][1] - b[2]) < .22).length; mode = 2; draw(true);
-  $("fb1").innerHTML = `<div class="fb ok"><strong>${nClose} of 6 close to the class key</strong> (dashed circles). Look at the map: no brand sits at <b>low-to-middle price with high performance</b>. That's an open gap, an underserved market.</div>`; step("p2"); };
-$("bn").oninput = () => draw(true); draw();
-const where = () => mine ? `${mine[0] < .5 ? "lower" : "higher"} price, ${mine[1] > .5 ? "performance" : "everyday style"} (x ${mine[0].toFixed(2)}, y ${mine[1].toFixed(2)})` : "";
-$("cp").onclick = e => copyRows([["Positioning Map"], ["Name", nm.value], ["Brands placed close to the key", nClose + " of 6"], ["My brand", $("bn").value], ["Where I placed it", where()], ["Positioning strategy", $("way").value], ["Positioning statement", $("stmt").value]], e.target);
+const closeCount = () => B.filter((b, i) => S.pos[i] && Math.hypot(S.pos[i][0] - b[1], S.pos[i][1] - b[2]) < .22).length;
+function part1Done() {
+  nClose = closeCount();
+  $("fb1").innerHTML = `<div class="fb ok"><strong>${nClose} of 6 close to the class key</strong> (dashed circles). Notice how no brand sits at <b>low-to-middle price with high performance</b>. Hold that thought for Part 2.</div>`;
+  $("part2").hidden = false;
+}
+$("done1").onclick = () => { if (Object.keys(S.pos).length < B.length) { $("fb1").innerHTML = `<div class="fb no"><strong>Place all 6 brands first.</strong></div>`; return; }
+  if (S.mode < 2) S.mode = 2; save(); draw(); part1Done(); quizStep(); step("p2"); };
+
+/* Step 2: read the map */
+function quizStep() {
+  if (S.quiz) { $("quiz").innerHTML = `<p class="pos" style="font-weight:700;margin:6px 0 0">Done ✓ ${esc(S.quiz)} right.</p>`; return; }
+  quiz($("quiz"), QUIZ, log => { S.quiz = score(log); if (S.mode < 3) S.mode = 3; save(); draw();
+    $("quiz").innerHTML = quizResults(log, "Read the map") + `<div class="row"><button class="btn dark" id="toGaps">Find a gap →</button></div>`;
+    $("toGaps").onclick = () => { gaps(); step("p3"); }; });
+}
+
+/* Step 3: rate the gaps */
+function gaps() {
+  $("p3").hidden = false;
+  $("gaps").innerHTML = GAPS.map(g => { const r = S.rate[g[0]];
+    return `<div class="gap ${S.gap === g[0] ? "pick" : ""}"><h3><span class="lt">${g[0]}</span>${esc(g[3])}</h3><ul>${g[4].map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+    <div class="seg" role="group" aria-label="Rate gap ${g[0]}">${RATE.map((t, i) => `<button data-g="${g[0]}" data-r="${i}" class="${r === i ? "on" : ""}">${t}</button>`).join("")}</div>
+    ${r == null ? "" : `<div class="gfb ${r === g[5] ? "pos" : "neg"}"><b>${r === g[5] ? "✓ Agree." : "Class key: " + RATE[g[5]] + "."}</b> ${esc(g[6])}</div>`}
+    ${r == null ? "" : `<div class="row" style="margin-top:8px"><button class="btn small ${S.gap === g[0] ? "" : "ghost"}" data-pick="${g[0]}">${S.gap === g[0] ? "✓ Launching here" : "Launch in " + g[0]}</button></div>`}</div>`; }).join("");
+  const n = Object.keys(S.rate).length, right = GAPS.filter(g => S.rate[g[0]] === g[5]).length, G = GAPS.find(g => g[0] === S.gap);
+  $("fb3").innerHTML = n < GAPS.length ? `<p class="note" style="margin:10px 0 0">Rated ${n} of ${GAPS.length}. Rate all 5, then pick the one you'll launch in.</p>`
+    : `<div class="fb ok" style="margin-top:12px"><strong>${right} of 5 match the class key.</strong>${G ? (G[5] === 2 ? ` You picked <b>${G[0]}</b>, a trap. You can still try it, but you'll have to prove it works in Step 4.` : ` You're launching in <b>gap ${G[0]}</b>.`) : " Now pick a gap to launch in."}</div>
+       ${G ? `<div class="row"><button class="btn dark" id="toDesign">Design my shoe →</button></div>` : ""}`;
+  if ($("toDesign")) $("toDesign").onclick = () => { if (S.mode < 4) { const g = GAPS.find(x => x[0] === S.gap); S.price = xToPrice(g[1]); S.perf = Math.round(g[2] * 100); S.mode = 4; } save(); sliders(); feats(); fit(); draw(); step("p4"); };
+}
+$("gaps").onclick = e => { const b = e.target.closest("[data-r]"), p = e.target.closest("[data-pick]");
+  if (b) { if (S.rate[b.dataset.g] != null) return; S.rate[b.dataset.g] = +b.dataset.r; } else if (p) S.gap = p.dataset.pick; else return; save(); gaps(); draw(); };
+
+/* Step 4: design */
+function sliders() { $("pr").value = S.price; $("pf").value = S.perf; $("prv").textContent = "$" + S.price; $("pfv").textContent = S.perf >= 60 ? "Performance" : S.perf <= 40 ? "Everyday style" : "In between"; }
+$("pr").oninput = () => { S.price = +$("pr").value; sliders(); fit(); draw(); save(); };
+$("pf").oninput = () => { S.perf = +$("pf").value; sliders(); fit(); draw(); save(); };
+function feats() { $("feats").innerHTML = FEATS.map(f => `<label class="feat ${S.feats.includes(f[0]) ? "on" : ""}"><input type="checkbox" data-f="${f[0]}" ${S.feats.includes(f[0]) ? "checked" : ""}><span><b>${esc(f[1])}</b><small>${esc(f[2])} · adds $${f[4]} to make</small></span></label>`).join(""); }
+$("feats").onchange = e => { const f = e.target.dataset.f; if (!f) return;
+  if (e.target.checked) { if (S.feats.length >= 3) { e.target.checked = false; $("fb4").innerHTML = `<div class="fb no"><strong>Only 3 features.</strong> Uncheck one first. Every feature costs money to make.</div>`; return; } S.feats.push(f); } else S.feats = S.feats.filter(x => x !== f);
+  $("fb4").innerHTML = ""; feats(); fit(); save(); };
+const cost = () => BASE + S.feats.reduce((t, id) => t + FEATS.find(f => f[0] === id)[4], 0);
+const nearest = () => { const m = mine(); return B.map(b => [b[0], Math.hypot(b[1] - m[0], b[2] - m[1])]).sort((a, b) => a[1] - b[1])[0]; };
+function checks() {
+  const m = mine(), g = GAPS.find(x => x[0] === S.gap), kinds = S.feats.map(id => FEATS.find(f => f[0] === id)[3]), c = cost(), near = nearest();
+  const inGap = g && Math.hypot(g[1] - m[0], g[2] - m[1]) < .16;
+  return [
+    [S.feats.length === 3, `3 features picked (${S.feats.length} of 3)`],
+    [inGap, inGap ? `Your shoe sits in gap ${S.gap}` : `Your shoe is outside gap ${S.gap}. Move the sliders or click inside the shaded circle.`],
+    [near[1] >= .15, near[1] >= .15 ? `Room to breathe: closest brand is ${near[0]}` : `You're sitting right on top of ${near[0]}. Customers may see you as a copy.`],
+    [S.perf < 60 || kinds.includes("p"), S.perf >= 60 ? (kinds.includes("p") ? "Performance spot, performance feature ✓" : "You say performance, but no performance feature backs it up") : null],
+    [S.perf > 40 || kinds.includes("s"), S.perf <= 40 ? (kinds.includes("s") ? "Style spot, style feature ✓" : "You say everyday style, but no style feature backs it up") : null],
+    [S.price >= c * 2, `Costs about $${c} to make. Stores need to sell at about double that ($${c * 2}) to cover the store's cut, shipping and ads. ${S.price >= c * 2 ? "Your $" + S.price + " price works." : "At $" + S.price + " you lose money."}`]].filter(x => x[1]);
+}
+function fit() { if (S.mode < 4) return; $("fit").innerHTML = checks().map(([ok, t]) => `<li class="${ok ? "on" : "warn"}">${esc(t)}</li>`).join(""); }
+$("done4").onclick = () => { save(); const bad = checks().filter(x => !x[0]);
+  if (!$("bn").value.trim()) { $("fb4").innerHTML = `<div class="fb no"><strong>Name your brand first.</strong></div>`; return; }
+  if (S.feats.length < 3) { $("fb4").innerHTML = `<div class="fb no"><strong>Pick 3 features.</strong></div>`; return; }
+  if (S.price < cost() * 2) { $("fb4").innerHTML = `<div class="fb no"><strong>You'd lose money on every pair.</strong> Raise the price or pick cheaper features. ${S.gap === "D" ? "This is why gap D is a trap." : ""}</div>`; return; }
+  $("fb4").innerHTML = bad.length ? `<div class="fb no"><strong>Locked in, with ${bad.length} thing${bad.length > 1 ? "s" : ""} to watch.</strong> Explain ${bad.length > 1 ? "them" : "it"} in Step 5, or go back and fix ${bad.length > 1 ? "them" : "it"}.</div>` : `<div class="fb ok"><strong>Nice: every check passes.</strong> Your shoe fits its spot and makes money.</div>`;
+  if (S.mode < 5) S.mode = 5; save(); compOpts(); step("p5"); };
+
+/* Step 5: strategy */
+$("done5").onclick = () => { save(); if (!$("way").value) { $("fb5").innerHTML = `<div class="fb no"><strong>Choose a strategy.</strong></div>`; return; }
+  if (words($("why").value) < 15) { $("fb5").innerHTML = `<div class="fb no"><strong>Explain a little more</strong> (at least 15 words). Name your closest competitor.</div>`; return; }
+  $("fb5").innerHTML = ""; if (S.mode < 6) S.mode = 6; save(); stmt(); step("p6"); };
+
+/* Step 6: statement */
+function compOpts() { const v = $("s4").value || S.s4, g = GAPS.find(x => x[0] === S.gap), def = v || (g && g[7]) || nearest()[0];
+  $("s4").innerHTML = B.map(b => `<option ${b[0] === def ? "selected" : ""}>${b[0]}</option>`).join(""); }
+function stmt() {
+  const f = k => $(k).value.trim(), blank = t => `<span style="opacity:.55">[${t}]</span>`;
+  $("stmt").innerHTML = `For ${f("s1") ? esc(f("s1")) : blank("target market")}, ${esc(brandName())} is the ${f("s2") ? esc(f("s2")) : blank("category")} that ${f("s3") ? esc(f("s3")) : blank("benefit")}, unlike ${esc(f("s4"))}.`;
+  const tw = words(f("tag"));
+  $("sfit").innerHTML = [[words(f("s1")) >= 3, "Target market is specific (3+ words, not just \"everyone\")"], [words(f("s3")) >= 4, "Benefit says what the customer gets"],
+    [true, `Competitor: ${f("s4")}${f("s4") === nearest()[0] ? " (your closest brand on the map ✓)" : ". Your closest brand on the map is " + nearest()[0] + "; make sure your choice is the one customers compare you to"}`],
+    [tw > 0 && tw <= 10, `Tagline: ${tw} word${tw === 1 ? "" : "s"} (10 or fewer)`]].map(([ok, t]) => `<li class="${ok ? "on" : "off"}">${esc(t)}</li>`).join("");
+}
+["s1", "s2", "s3", "s4", "tag"].forEach(k => $(k).oninput = () => { stmt(); save(); });
+$("bn").oninput = () => { draw(); stmt(); save(); };
+$("done6").onclick = () => { save(); if (!$("s1").value.trim() || !$("s2").value.trim() || !$("s3").value.trim() || !$("tag").value.trim()) { $("fb6").innerHTML = `<div class="fb no"><strong>Fill in every piece and write a tagline.</strong></div>`; return; }
+  $("fb6").innerHTML = ""; if (S.mode < 7) S.mode = 7; save(); twist(); step("p7"); };
+
+/* Step 7: competitor reacts */
+const RESP = [["Cut your price by $20 so you're cheaper again", 1], ["Lead with your strengths: push the benefit in your positioning statement harder than ever", 0], ["Add value without cutting price (team discounts, free replacement, a warranty)", 0], ["Copy their shoe so customers can't tell you apart", 2]];
+function twist() {
+  const g = GAPS.find(x => x[0] === S.gap), rival = $("s4").value || (g && g[7]) || nearest()[0], low = Math.max(30, S.price - 15);
+  $("twist").innerHTML = `<b>Breaking news:</b> ${esc(brandName())} is selling fast. ${esc(rival)} notices and launches a new shoe aimed right at your customers for <b>$${low}</b>, $15 less than you. They're running ads that say: <i>"Why pay more for a brand nobody's heard of?"</i>`;
+  $("resp").innerHTML = RESP.map((r, i) => `<button class="opt ${S.resp === i ? (r[1] === 0 ? "right" : "wrong") : ""}" data-i="${i}">${esc(r[0])}</button>`).join("");
+  if (S.resp >= 0) respFb();
+}
+function respFb() {
+  const c = cost(), np = S.price - 20, r = S.resp;
+  const msg = [`<strong>Risky: this can start a price war.</strong> At $${np} you'd make ${np >= c * 2 ? "less on every pair, and they can cut again" : "less than double your $" + c + " cost, so there isn't enough left to cover the store and ads"}. A bigger brand can usually win a price war.`,
+    `<strong>Strong move.</strong> Customers chose you for a reason. Remind them of it, loudly. This defends your spot instead of leaving it.`,
+    `<strong>Strong move.</strong> You give customers more for their money without lowering your price or your image.`,
+    `<strong>Avoid this.</strong> If you look the same, customers pick the brand they already know. You'd give up your spot on the map.`][r];
+  $("fb7").innerHTML = `<div class="fb ${RESP[r][1] === 0 ? "ok" : "no"}" style="margin-top:10px">${msg}</div>`;
+}
+$("resp").onclick = e => { const b = e.target.closest("[data-i]"); if (!b) return; S.resp = +b.dataset.i; save(); twist(); };
+$("plan").oninput = save;
+$("done7").onclick = () => { save(); if (S.resp < 0) { $("fb7b").innerHTML = `<div class="fb no"><strong>Pick your first move.</strong></div>`; return; }
+  if (words($("plan").value) < 20) { $("fb7b").innerHTML = `<div class="fb no"><strong>Write your plan</strong> (at least 20 words).</div>`; return; }
+  $("fb7b").innerHTML = ""; if (S.mode < 8) S.mode = 8; save(); summary(); step("p8"); };
+
+/* Step 8 */
+const where = () => { const m = mine(); return `$${S.price}, ${S.perf >= 60 ? "performance" : S.perf <= 40 ? "everyday style" : "in between"} (x ${m[0].toFixed(2)}, y ${m[1].toFixed(2)})`; };
+const featNames = () => S.feats.map(id => FEATS.find(f => f[0] === id)[1]).join(", ");
+const stmtText = () => $("stmt").textContent;
+function summary() {
+  const g = GAPS.find(x => x[0] === S.gap);
+  $("sum").innerHTML = `<div class="stat"><div><b>${esc(brandName())}</b><span>Your brand</span></div><div><b>Gap ${esc(S.gap)}</b><span>${esc(g ? g[3] : "")}</span></div><div><b>$${S.price}</b><span>Price (costs $${cost()} to make)</span></div><div><b>${esc(S.quiz || "–")}</b><span>Read the map quiz</span></div></div>
+    <div class="sentence">${esc(stmtText())}</div><p style="margin:8px 0 0"><b>Tagline:</b> ${esc($("tag").value)}</p>`;
+}
+["r1", "r2", "why", "way"].forEach(k => $(k).oninput = save);
+$("cp").onclick = e => { save(); const g = GAPS.find(x => x[0] === S.gap);
+  copyRows([["Positioning Map"], ["Name", nm.value], ["Part 1: brands placed close to the key", closeCount() + " of 6"], ["Read the map quiz", S.quiz],
+    ["Gap ratings matching the key", GAPS.filter(x => S.rate[x[0]] === x[5]).length + " of 5"], ["Gap I launched in", g ? S.gap + ": " + g[3] : ""],
+    ["My brand", $("bn").value], ["Where I placed it", where()], ["Features", featNames()], ["Cost to make", "$" + cost()],
+    ["Checks passed", checks().filter(x => x[0]).length + " of " + checks().length], ["Positioning strategy", $("way").value], ["Why", $("why").value],
+    ["Positioning statement", stmtText()], ["Tagline", $("tag").value], ["Competitor response", S.resp >= 0 ? RESP[S.resp][0] : ""], ["Response plan", $("plan").value],
+    ["$1,000 test", $("r1").value], ["Real brand on the map", $("r2").value]], e.target); };
+
+/* Restore saved work */
+TXT.forEach(k => { if (S[k] != null && k !== "s4") $(k).value = S[k]; });
+if (S.mode >= 2) { part1Done(); quizStep(); }
+if (S.mode >= 3) gaps();
+if (S.mode >= 4) { $("p4").hidden = false; sliders(); feats(); fit(); }
+if (S.mode >= 5) { $("p5").hidden = false; compOpts(); }
+if (S.mode >= 6) { $("p6").hidden = false; stmt(); }
+if (S.mode >= 7) { $("p7").hidden = false; twist(); }
+if (S.mode >= 8) { $("p8").hidden = false; summary(); }
+draw();
 </script>
 </div>
 </body>
