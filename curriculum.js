@@ -916,7 +916,7 @@ window.CURRICULUM = {
        "url": "sims/mk-positioning-map.html",
        "open": "view",
        "day": "d5",
-       "about": "Place six brands on a positioning map, find the open gap, and position your own brand there.",
+       "about": "Part 1: place six brands on a positioning map. Part 2: read the map, decide which gap is worth filling, design and price your own shoe, write a positioning statement, and respond when a competitor fights back.",
        "color": "coral",
        "icon": "palette"
       }
