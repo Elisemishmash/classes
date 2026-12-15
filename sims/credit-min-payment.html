@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Minimum Payment Trap</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+<script src="translate.js" defer></script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+
+  <h1>The Minimum Payment Trap</h1>
+  <p class="sub">Consumer Credit · Lesson 5 · Budgeting for your credit card payment</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0">Your card bill shows a small <b>minimum payment</b>. Pay only that and most of it goes to interest. Here the minimum is a common rule: <b>that month's interest + 1% of the balance, or $25, whichever is more.</b> Your card's rule may differ.</p></div>
+  <div class="card"><h2>Part 1: the balance</h2>
+    <div class="grid2">
+      <div class="f"><label for="bal">Credit card balance</label><input id="bal" inputmode="decimal" value="3000"></div>
+      <div class="f"><label for="apr">APR (%)</label><input id="apr" inputmode="decimal" value="22"></div>
+      <div class="f"><label for="fix">A fixed payment you could make every month instead</label><input id="fix" inputmode="decimal" value="150"></div>
+      <div class="f"><label for="pay">Your monthly take-home pay</label><input id="pay" inputmode="decimal" value="3500"></div>
+    </div></div>
+  <div class="card"><h2>Part 2: minimum vs. fixed payment</h2><table class="t" id="cmp"></table><p id="msg" style="font-weight:700"></p>
+    <div class="stack" id="bar1"></div><div class="stack" id="bar2"></div><div class="legend"><span><i style="background:#3e4c42"></i>What you borrowed</span><span><i style="background:#a8382e"></i>Interest</span></div></div>
+  <div class="card"><h2>Part 3: the first six months on the minimum</h2><table class="t" id="six"></table></div>
+  <div class="card"><h2>Think it through</h2>
+    <div class="f"><label for="q1">Using your numbers, explain the minimum payment trap in two sentences.</label><textarea id="q1" rows="2"></textarea></div>
+    <div class="f"><label for="q2">Where in a budget could the fixed payment come from? Name a specific expense you'd cut.</label><textarea id="q2" rows="2"></textarea></div>
+    <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div></div>
+<script src="mm.js"></script>
+<script>
+const $ = id => document.getElementById(id); const nm = $("nm"); nm.value = nameField(); nm.oninput = () => saveName(nm.value);
+const r2 = n => Math.round(n * 100) / 100;
+// Pay a balance off month by month. pay(bal, interest) gives that month's payment.
+function payoff(bal, apr, pay) { let m = 0, int = 0, paid = 0; const rows = [];
+  while (bal > 0.005 && m < 600) { const i = r2(bal * apr / 100 / 12), p = Math.min(r2(bal + i), pay(bal, i));
+    if (p <= i) return { never: true, first: p, i }; rows.push({ m: m + 1, start: bal, i, p, end: r2(bal + i - p) }); bal = r2(bal + i - p); int += i; paid += p; m++; }
+  return { m, int: r2(int), paid: r2(paid), rows, never: m >= 600 }; }
+const yrs = m => m >= 12 ? `${Math.floor(m / 12)} yr ${m % 12} mo` : `${m} mo`;
+function calc() {
+  const B = num($("bal").value), A = num($("apr").value), F = num($("fix").value), T = num($("pay").value);
+  const mn = payoff(B, A, (b, i) => Math.max(25, r2(i + b * 0.01))), fx = payoff(B, A, () => F);
+  const firstMin = Math.min(r2(B + B * A / 1200), Math.max(25, r2(B * A / 1200 + B * 0.01)));
+  const row = (n, first, x) => x.never ? `<tr><td>${n}</td><td class="num">${money(first)}</td><td colspan="3" class="neg">This payment doesn't even cover the interest. The balance never goes down.</td></tr>`
+    : `<tr><td>${n}</td><td class="num">${money(first)}</td><td class="num">${yrs(x.m)}</td><td class="num neg">${money(x.int)}</td><td class="num">${money(x.paid)}</td></tr>`;
+  $("cmp").innerHTML = `<tr><th>Plan</th><th class="num">First payment</th><th class="num">Time to pay off</th><th class="num">Interest paid</th><th class="num">Total paid</th></tr>` + row("Minimum only", firstMin, mn) + row(`Fixed ${money(F)} a month`, Math.min(F, B), fx);
+  $("msg").textContent = mn.never || fx.never ? "" : `Paying ${money(F)} a month instead of the minimum saves ${money(mn.int - fx.int)} and gets you out of debt ${yrs(mn.m - fx.m)} sooner. ${money(F)} is ${(F / T * 100).toFixed(1)}% of your take-home pay.`;
+  const bar = (el, x) => { const tot = x.never ? 1 : x.paid; $(el).innerHTML = x.never ? "" : `<span style="width:${B / tot * 100}%;background:#3e4c42"></span><span style="width:${x.int / tot * 100}%;background:#a8382e"></span>`; };
+  bar("bar1", mn); bar("bar2", fx);
+  $("six").innerHTML = mn.never ? "" : `<tr><th>Month</th><th class="num">Balance</th><th class="num">Interest added</th><th class="num">Minimum payment</th><th class="num">Goes to the debt</th><th class="num">New balance</th></tr>` +
+    mn.rows.slice(0, 6).map(r => `<tr><td>${r.m}</td><td class="num">${money(r.start)}</td><td class="num neg">${money(r.i)}</td><td class="num">${money(r.p)}</td><td class="num">${money(r.p - r.i)}</td><td class="num">${money(r.end)}</td></tr>`).join("");
+  return { mn, fx }; }
+["bal", "apr", "fix", "pay"].forEach(id => $(id).oninput = calc); calc();
+$("cp").onclick = e => { const { mn, fx } = calc(); const d = x => x.never ? "never paid off" : `${yrs(x.m)}, ${money(x.int)} interest`;
+  copyRows([["The Minimum Payment Trap"], ["Name", nm.value], ["Balance and APR", `${money(num($("bal").value))} at ${num($("apr").value)}%`], ["Minimum only", d(mn)], [`Fixed ${money(num($("fix").value))} a month`, d(fx)],
+    ["The trap, in my words", $("q1").value], ["Where the payment comes from", $("q2").value]], e.target); };
+</script>
+</div>
+</body>
+</html>

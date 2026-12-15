@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ms. Mishmash's Classes</title>
 <script src="config.js"></script>
-<script src="curriculum.js?v=95f29d0b"></script>
+<script src="curriculum.js?v=06526e32"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1131,7 +1131,7 @@ function calSection(c, ci) {
 
 /* ---------- Activities landing page: one class, its hands-on activities by unit, today's date on top ---------- */
 const ACT_TYPE = f => /review-game|money-review|fundamentals-challenge|objection-gym|sales-floor/.test(f) ? "Game"
-  : /stock-math|register|check-lab|records-sort|reconcile|stock-types|net-worth|cash-flow|bullet-builder|email-fixer|resume-fixer|split-lab/.test(f) ? "Practice"
+  : /stock-math|register|check-lab|records-sort|reconcile|stock-types|net-worth|cash-flow|bullet-builder|email-fixer|resume-fixer|split-lab|credit-smart-risky|credit-score-lab|credit-interest-lab/.test(f) ? "Practice"
   : /meal-planner|smart-goals|college|fan-persona|ad-builder|4ps-planner|cover-letter|job-posting|career-budget|cluster-planner|goal-coach|savings-planner|happy-20|type-talk|interview-prep/.test(f) ? "Project tool" : "Simulation";
 const TYPE_COLOR = { Simulation: "#4c6b5c", Game: "#a8564e", Practice: "#46627a", "Project tool": "#86662e" };
 function classActivities(c, u) {
