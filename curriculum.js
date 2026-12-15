@@ -2185,6 +2185,491 @@ window.CURRICULUM = {
      "place": []
     }
    ]
+  },
+  {
+   "key": "fp",
+   "find": "final project",
+   "name": "Final Project: One-Week Agendas",
+   "agenda": true,
+   "blurb": "Four one-week Personal Finance agendas (Banking and Consumer Credit), day by day, with each day's activities and assignments.",
+   "color": "plum",
+   "icon": "book",
+   "units": [
+    {
+     "key": "fp-w7",
+     "find": "^week 7",
+     "title": "Week 7: Banking (Jan 18 to 22)",
+     "about": "Students are able to compare financial institutions and accounts to choose where to keep their money. Students are able to manage a checking account, read a bank statement and account agreement, and build a savings plan.",
+     "plan": "days",
+     "days": [
+      {
+       "key": "d1",
+       "date": "2027-01-18",
+       "title": "No school: Martin Luther King Jr. Day",
+       "note": "No school today.",
+       "question": ""
+      },
+      {
+       "key": "d2",
+       "date": "2027-01-19",
+       "title": "Where should you keep your money?",
+       "note": "Learning target: I can compare where to keep my money.\nClass: 57 minutes\nWarm-up: Where do you keep your money right now?\nInstruction: Banks, credit unions and other places to keep money.\nActivity: Choose the Best Option.\nWrap-up: Exit question: bank or credit union for you?\nDue: Choose the Best Option, 11:59 pm (Google Classroom)",
+       "question": ""
+      },
+      {
+       "key": "d3",
+       "date": "2027-01-20",
+       "title": "What can a bank do for you?",
+       "note": "Learning target: I can explain what a bank can do for me and evaluate mobile payment apps.\nClass: 57 minutes\nWarm-up: Which payment apps do you or your family use?\nInstruction: Bank services and mobile payment apps.\nActivity: Evaluating Mobile Payment Apps.\nWrap-up: Share one pro and one con.\nDue: Evaluating Mobile Payment Apps, 11:59 pm (Google Classroom)",
+       "question": ""
+      },
+      {
+       "key": "d4",
+       "date": "2027-01-21",
+       "title": "Battle of the Banks",
+       "note": "Learning target: I can compare savings options and persuade others to choose one.\nClass: 57 minutes\nWarm-up: Would you rather earn 1% or 4% on savings? What's the catch?\nInstruction: Savings accounts, CDs and money market accounts.\nActivity: Battle of the Banks pitch with a partner.\nWrap-up: Class vote on the best pitch.\nDue: Battle of the Banks pitch sheet, end of class",
+       "question": ""
+      },
+      {
+       "key": "d5",
+       "date": "2027-01-22",
+       "title": "Using a checking account",
+       "note": "Learning target: I can record transactions and keep a running balance in a checking account.\nClass: 57 minutes\nWarm-up: What happens if you spend more than you have?\nInstruction: Using a checking account: deposits, withdrawals, running balance.\nActivity: Monthly Transactions, with the Check Register Simulator on this site.\nWrap-up: Check: does your ending balance match a partner's?\nDue: Monthly Transactions spreadsheet, 11:59 pm Mon, Jan 25 (Google Classroom)",
+       "question": ""
+      }
+     ],
+     "items": [
+      {
+       "key": "fp-1Y9Td94l0yKws0lIiHhUYsRCMND49zdmb1HwLUot9dA4",
+       "as": "res",
+       "title": "Banking slides",
+       "kind": "Slides",
+       "url": "https://docs.google.com/presentation/d/1Y9Td94l0yKws0lIiHhUYsRCMND49zdmb1HwLUot9dA4/edit",
+       "open": "view",
+       "day": ""
+      },
+      {
+       "key": "fp-19OGUTo3uZt6vV7MS6-dj-G0QK7zryVmUeqPzQohC1xE",
+       "as": "asg",
+       "title": "Choose the Best Option",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/19OGUTo3uZt6vV7MS6-dj-G0QK7zryVmUeqPzQohC1xE/edit",
+       "open": "copy",
+       "day": "d2",
+       "about": "Compare a bank and a credit union and pick the best account for different people.",
+       "color": "sky",
+       "icon": "book",
+       "due": "2027-01-19"
+      },
+      {
+       "key": "fp-bank-or-cu.html",
+       "as": "asg",
+       "title": "Bank or Credit Union?",
+       "type": "Simulation",
+       "url": "sims/bank-or-cu.html",
+       "open": "view",
+       "day": "d2",
+       "about": "Sort bank and credit union features, then find which account costs you less.",
+       "color": "sky",
+       "icon": "coins"
+      },
+      {
+       "key": "fp-1zAlJwxhdXven2iyQunh18g6KUkawN3hGlgvtnl2TxHw",
+       "as": "asg",
+       "title": "Evaluating Mobile Payment Apps",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1zAlJwxhdXven2iyQunh18g6KUkawN3hGlgvtnl2TxHw/edit",
+       "open": "copy",
+       "day": "d3",
+       "about": "Compare payment apps on fees, speed and safety.",
+       "color": "sky",
+       "icon": "book",
+       "due": "2027-01-20"
+      },
+      {
+       "key": "fp-1GcSuScljTp6UbDIapKVBP6TpnTiNZ4f27AxgSuZ_rhc",
+       "as": "asg",
+       "title": "Battle of the Banks: Pitch Sheet",
+       "type": "Activity",
+       "url": "https://docs.google.com/document/d/1GcSuScljTp6UbDIapKVBP6TpnTiNZ4f27AxgSuZ_rhc/edit",
+       "open": "copy",
+       "day": "d4",
+       "about": "Research your bank or credit union with a partner and pitch it to the class.",
+       "color": "plum",
+       "icon": "book",
+       "due": "2027-01-21"
+      },
+      {
+       "key": "fp-savings-planner.html",
+       "as": "asg",
+       "title": "Savings Planner",
+       "type": "Simulation",
+       "url": "sims/savings-planner.html",
+       "open": "view",
+       "day": "d4",
+       "about": "Compare where to save and watch APY growth. You'll use it again for My Savings Plan next week.",
+       "color": "green",
+       "icon": "wallet"
+      },
+      {
+       "key": "fp-14knjgyUG1d7Pu_G7B5kwgLKo7KHc5gEFVDRmWn5u0Ac",
+       "as": "asg",
+       "title": "Monthly Transactions",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/spreadsheets/d/14knjgyUG1d7Pu_G7B5kwgLKo7KHc5gEFVDRmWn5u0Ac/edit",
+       "open": "copy",
+       "day": "d5",
+       "about": "Record a month of transactions in a check register and keep a running balance.",
+       "color": "sky",
+       "icon": "book",
+       "due": "2027-01-25"
+      },
+      {
+       "key": "fp-register.html",
+       "as": "asg",
+       "title": "Check Register Simulator",
+       "type": "Simulation",
+       "url": "sims/register.html",
+       "open": "view",
+       "day": "d5",
+       "about": "Record transactions line by line with instant balance checks.",
+       "color": "sky",
+       "icon": "calc"
+      }
+     ],
+     "place": []
+    },
+    {
+     "key": "fp-w8",
+     "find": "^week 8",
+     "title": "Week 8: Banking (Jan 25 to 29)",
+     "about": "Students are able to compare financial institutions and accounts to choose where to keep their money. Students are able to manage a checking account, read a bank statement and account agreement, and build a savings plan.",
+     "plan": "days",
+     "days": [
+      {
+       "key": "d1",
+       "date": "2027-01-25",
+       "title": "The cost of being unbanked",
+       "note": "Learning target: I can explain the costs of being unbanked.\nClass: 57 minutes\nWarm-up: How would you cash a paycheck without a bank account?\nInstruction: The cost of being unbanked: check cashers, fees, prepaid cards.\nActivity: The Costs of Being Unbanked.\nWrap-up: Exit question: what's the biggest hidden cost?\nDue: The Costs of Being Unbanked, 11:59 pm (Google Classroom)",
+       "question": ""
+      },
+      {
+       "key": "d2",
+       "date": "2027-01-26",
+       "title": "Bank statements and the fine print",
+       "note": "Learning target: I can read a bank statement and the fine print of an account agreement.\nClass: 57 minutes\nWarm-up: Spot the fee: look at a sample statement.\nInstruction: Bank statements and account agreements.\nActivity: Checking Account Agreement, plus Reconcile Your Account on this site.\nWrap-up: Share one rule that surprised you.\nDue: Checking Account Agreement, 11:59 pm (Google Classroom)",
+       "question": ""
+      },
+      {
+       "key": "d3",
+       "date": "2027-01-27",
+       "title": "Making a savings plan",
+       "note": "Learning target: I can make a savings plan for a goal.\nClass: 57 minutes\nWarm-up: What's something you'd save up for?\nInstruction: SMART savings goals. Revisit our goals and build on them: how can we make them better?\nActivity: My Savings Plan, adjusting the SMART goals from earlier. Use the Savings Planner from last week.\nWrap-up: Share your goal and timeline.\nDue: My Savings Plan + Finance Journal, 11:59 pm (Google Classroom)",
+       "question": ""
+      },
+      {
+       "key": "d4",
+       "date": "2027-01-28",
+       "title": "Banking review",
+       "note": "Learning target: I can review the key ideas of Banking to get ready for the test.\nClass: 57 minutes\nWarm-up: Quick-write: one idea I know well and one I need to review.\nInstruction: Review the unit's big ideas with Jeopardy; use leftover time for the study guide.\nActivity: Banking Study Guide.\nWrap-up: Self-check: green, yellow or red on each topic.\nDue: Banking Study Guide, start of class Fri, Jan 29 (Google Classroom)",
+       "question": ""
+      },
+      {
+       "key": "d5",
+       "date": "2027-01-29",
+       "title": "Banking test",
+       "note": "Learning target: I can show what I know about banking.\nClass: 57 minutes\nWarm-up: Turn in the Study Guide.\nInstruction: Test directions.\nActivity: Banking Test, then finish missing Banking work.\nWrap-up: Preview: Consumer Credit.\nDue: BANKING TEST, end of class (in class). All missing Banking work, 11:59 pm",
+       "question": ""
+      }
+     ],
+     "items": [
+      {
+       "key": "fp-1ssYB9ITWGoO80jkCsYsmmOLTFippMzkI_FTOR_dJEjY",
+       "as": "asg",
+       "title": "The Costs of Being Unbanked",
+       "type": "Reading",
+       "url": "https://docs.google.com/document/d/1ssYB9ITWGoO80jkCsYsmmOLTFippMzkI_FTOR_dJEjY/edit",
+       "open": "copy",
+       "day": "d1",
+       "about": "Read about living without a bank account and answer the questions.",
+       "color": "sky",
+       "icon": "book",
+       "due": "2027-01-25"
+      },
+      {
+       "key": "fp-unbanked.html",
+       "as": "asg",
+       "title": "The Cost of Being Unbanked",
+       "type": "Simulation",
+       "url": "sims/unbanked.html",
+       "open": "view",
+       "day": "d1",
+       "about": "Calculate a year of check-cashing and money order fees compared to free checking.",
+       "color": "coral",
+       "icon": "coins"
+      },
+      {
+       "key": "fp-1V9t90LimGcYiQq6-OEZOabXaJ-ZjyvajBsgy-KvJIrs",
+       "as": "asg",
+       "title": "Checking Account Agreement",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1V9t90LimGcYiQq6-OEZOabXaJ-ZjyvajBsgy-KvJIrs/edit",
+       "open": "copy",
+       "day": "d2",
+       "about": "Read the fine print of an account agreement and find the fees and rules.",
+       "color": "sky",
+       "icon": "book",
+       "due": "2027-01-26"
+      },
+      {
+       "key": "fp-reconcile.html",
+       "as": "asg",
+       "title": "Reconcile Your Account",
+       "type": "Simulation",
+       "url": "sims/reconcile.html",
+       "open": "view",
+       "day": "d2",
+       "about": "Bank statement practice: find the true balance and spot register mistakes.",
+       "color": "green",
+       "icon": "calc"
+      },
+      {
+       "key": "fp-1aHRcSGbuyh3E5vT4ISc0GVvaEwB2bnDF_lhQi5Wk75s",
+       "as": "asg",
+       "title": "My Savings Plan",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1aHRcSGbuyh3E5vT4ISc0GVvaEwB2bnDF_lhQi5Wk75s/edit",
+       "open": "copy",
+       "day": "d3",
+       "about": "Set a savings goal, do the goal math, and pick saving rules to reach it.",
+       "color": "sky",
+       "icon": "book",
+       "due": "2027-01-27"
+      },
+      {
+       "key": "fp-1eac8ahwLy8lY1F2bE7pXUaS7oImpY2QPqGHXNaAgnjk",
+       "as": "asg",
+       "title": "Banking Study Guide",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1eac8ahwLy8lY1F2bE7pXUaS7oImpY2QPqGHXNaAgnjk/edit",
+       "open": "copy",
+       "day": "d4",
+       "about": "Review the whole unit. Due at the start of class on test day.",
+       "color": "sky",
+       "icon": "book",
+       "due": "2027-01-29"
+      }
+     ],
+     "place": []
+    },
+    {
+     "key": "fp-w9",
+     "find": "^week 9",
+     "title": "Week 9: Consumer Credit (Feb 1 to 5)",
+     "about": "Students are able to explain what credit is, when to use it, and how credit reports and scores work. Students are able to calculate the cost of borrowing and compare credit cards and loans.",
+     "plan": "days",
+     "days": [
+      {
+       "key": "d1",
+       "date": "2027-02-01",
+       "title": "What is credit?",
+       "note": "Learning target: I can explain what credit is and when it makes sense to use it.\nClass: 57 minutes\nWarm-up: Have you ever borrowed something? What made you trust the person?\nInstruction: What is credit, and when should you use it? Video and discussion.\nActivity: Should You Use Credit? + video questions.\nWrap-up: Exit question: one smart and one risky use of credit.\nDue: Should You Use Credit? + video questions, 11:59 pm (Google Classroom)",
+       "question": ""
+      },
+      {
+       "key": "d2",
+       "date": "2027-02-02",
+       "title": "Credit reports and scores",
+       "note": "Learning target: I can explain what is in a credit report and what affects a credit score.\nClass: 57 minutes\nWarm-up: Guess: what's a good credit score?\nInstruction: Credit reports and credit scores. Notes and Pear Deck.\nActivity: Understanding Credit Scores.\nWrap-up: Name the biggest factor in a score.\nDue: Understanding Credit Scores, 11:59 pm (Google Classroom)",
+       "question": ""
+      },
+      {
+       "key": "d3",
+       "date": "2027-02-03",
+       "title": "The cost of credit: simple interest",
+       "note": "Learning target: I can calculate the cost of a loan using simple interest.\nClass: 57 minutes\nWarm-up: Would you pay $100 to borrow $1,000 for a year?\nInstruction: Simple interest: I = P × r × t. What is simple interest, how do we calculate it, and where is it used? Pear Deck.\nActivity: Loan Repayments Using Simple Interest.\nWrap-up: Check one answer with a partner.\nDue: Loan Repayments Using Simple Interest, 11:59 pm (Google Classroom)",
+       "question": ""
+      },
+      {
+       "key": "d4",
+       "date": "2027-02-04",
+       "title": "Choosing a credit card",
+       "note": "Learning target: I can compare credit card offers and pick the best one for a situation.\nClass: 57 minutes\nWarm-up: What's the catch in a 0% intro APR?\nInstruction: Choosing a credit card: APR, fees, rewards. What options are out there, and how do we choose?\nActivity: Compare Credit Card Offers; Payback college game.\nWrap-up: Exit question: which card would you choose?\nDue: Compare Credit Card Offers, end of class. Payback, 11:59 pm Fri, Feb 5 (Google Classroom)",
+       "question": ""
+      },
+      {
+       "key": "d5",
+       "date": "2027-02-05",
+       "title": "Budgeting for a credit card payment",
+       "note": "Learning target: I can plan for a credit card payment in my budget.\nClass: 57 minutes\nWarm-up: What happens if you pay only the minimum?\nInstruction: Budgeting for a credit card payment, and exploring the minimum payment trap.\nActivity: Budgeting for Credit Card Payments + Finance Journal.\nWrap-up: Share one tip for avoiding credit card debt.\nDue: Budgeting for Credit Card Payments + Finance Journal, 11:59 pm (Google Classroom)",
+       "question": ""
+      }
+     ],
+     "items": [
+      {
+       "key": "fp-1EBTUJ2abo0RorRcyom5deSqi3-ZSKRab0tHBVvxDrxg",
+       "as": "res",
+       "title": "Consumer Credit slides",
+       "kind": "Slides",
+       "url": "https://docs.google.com/presentation/d/1EBTUJ2abo0RorRcyom5deSqi3-ZSKRab0tHBVvxDrxg/edit",
+       "open": "view",
+       "day": ""
+      },
+      {
+       "key": "fp-1pnpf1nfwFpnCKChkdFZXJd39GyI5iHX1s8wG1RYDLXk",
+       "as": "asg",
+       "title": "Should You Use Credit?",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1pnpf1nfwFpnCKChkdFZXJd39GyI5iHX1s8wG1RYDLXk/edit",
+       "open": "copy",
+       "day": "d1",
+       "about": "Credit vocabulary, open-end vs. closed-end credit, and five real decisions.",
+       "color": "sky",
+       "icon": "book",
+       "due": "2027-02-01"
+      },
+      {
+       "key": "fp-1e8e30oTu6NDL3DhP6oLWMiL3ZpsFWd34G6FzVd_jfd4",
+       "as": "asg",
+       "title": "Understanding Credit Scores",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1e8e30oTu6NDL3DhP6oLWMiL3ZpsFWd34G6FzVd_jfd4/edit",
+       "open": "copy",
+       "day": "d2",
+       "about": "Read a sample credit report and compare borrowers with the 5 C's of credit.",
+       "color": "sky",
+       "icon": "book",
+       "due": "2027-02-02"
+      },
+      {
+       "key": "fp-1jFXsmdXaO831T9zCx5S6Ri1uCfZ4nKMHB-6PMYWDXao",
+       "as": "asg",
+       "title": "Loan Repayments Using Simple Interest",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1jFXsmdXaO831T9zCx5S6Ri1uCfZ4nKMHB-6PMYWDXao/edit",
+       "open": "copy",
+       "day": "d3",
+       "about": "Use I = P × r × t to find what loans really cost.",
+       "color": "sky",
+       "icon": "book",
+       "due": "2027-02-03"
+      },
+      {
+       "key": "fp-1dtegV_3F_qUjn8rTJ8OjQ47lxVDMBIki8AM3OdX_QQk",
+       "as": "asg",
+       "title": "Compare Credit Card Offers",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1dtegV_3F_qUjn8rTJ8OjQ47lxVDMBIki8AM3OdX_QQk/edit",
+       "open": "copy",
+       "day": "d4",
+       "about": "Compare six cards on APR, fees and rewards, and match each card to the right person.",
+       "color": "sky",
+       "icon": "book",
+       "due": "2027-02-04"
+      },
+      {
+       "key": "fp-13CmP-qCTENyAWjtBffhaFWJpJPWKxU4PU7BonDvVUcY",
+       "as": "asg",
+       "title": "Budgeting for Credit Card Payments",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/13CmP-qCTENyAWjtBffhaFWJpJPWKxU4PU7BonDvVUcY/edit",
+       "open": "copy",
+       "day": "d5",
+       "about": "Fit a credit card payment into a budget and see the minimum payment trap.",
+       "color": "sky",
+       "icon": "book",
+       "due": "2027-02-05"
+      }
+     ],
+     "place": []
+    },
+    {
+     "key": "fp-w10",
+     "find": "^week 10",
+     "title": "Week 10: Consumer Credit (Feb 8 to 12)",
+     "about": "Students are able to explain what credit is, when to use it, and how credit reports and scores work. Students are able to calculate the cost of borrowing and compare credit cards and loans.",
+     "plan": "days",
+     "days": [
+      {
+       "key": "d1",
+       "date": "2027-02-08",
+       "title": "The true cost of a car loan",
+       "note": "Learning target: I can explain the true cost of an auto loan.\nClass: 57 minutes\nWarm-up: New or used car: which is the better deal?\nInstruction: Loans and car loans: term, interest, total cost. Borrowing for a new car vs. buying a car outright vs. borrowing for a used car.\nActivity: The Cost of Auto Loans.\nWrap-up: Exit question: shorter or longer loan?\nDue: The Cost of Auto Loans, 11:59 pm (Google Classroom)",
+       "question": ""
+      },
+      {
+       "key": "d2",
+       "date": "2027-02-09",
+       "title": "Children's book: write the story",
+       "note": "Learning target: I can teach a credit concept through a children's book story.\nClass: 57 minutes\nWarm-up: What makes a children's book easy to understand?\nInstruction: Children's book project directions: a children's book on how to use credit, written so a 2nd grader can understand it.\nActivity: Write the story draft.\nWrap-up: Partner read-through.\nDue: Children's book story draft, end of class (in class). It can be on paper or in a doc, but it must be done before you leave.",
+       "question": ""
+      },
+      {
+       "key": "d3",
+       "date": "2027-02-10",
+       "title": "Children's book workday",
+       "note": "Learning target: I can finish my children's book and all missing Consumer Credit work.\nClass: 57 minutes\nWarm-up: List what you have left to do.\nInstruction: Check-ins on the children's book.\nActivity: Children's book workday; catch up on missing work.\nWrap-up: Confirm what's turned in.\nDue: All missing Consumer Credit work, 11:59 pm (Google Classroom)",
+       "question": ""
+      },
+      {
+       "key": "d4",
+       "date": "2027-02-11",
+       "title": "Consumer Credit review",
+       "note": "Learning target: I can review the key ideas of Consumer Credit to get ready for the test.\nClass: 57 minutes\nWarm-up: Quick-write: one idea I know well and one I need to review.\nInstruction: Review the unit's big ideas with Jeopardy and the study guide for tomorrow's test.\nActivity: Turn in the children's book; Consumer Credit Study Guide.\nWrap-up: Self-check on each topic.\nDue: Credit children's book, end of class (in class). Consumer Credit Study Guide, start of class Fri, Feb 12 (Google Classroom)",
+       "question": ""
+      },
+      {
+       "key": "d5",
+       "date": "2027-02-12",
+       "title": "Consumer Credit test",
+       "note": "Learning target: I can show what I know about consumer credit.\nClass: 57 minutes\nWarm-up: Turn in the Study Guide.\nInstruction: Test directions.\nActivity: Credit Test + Finance Journal.\nWrap-up: Course wrap-up preview.\nDue: CREDIT TEST + Finance Journal, end of class (in class)",
+       "question": ""
+      }
+     ],
+     "items": [
+      {
+       "key": "fp-1RbDwMZHgSu3DAmsCw-xHPw_JC3MRHKB8C_cmOZhsEkE",
+       "as": "asg",
+       "title": "The Cost of Auto Loans",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1RbDwMZHgSu3DAmsCw-xHPw_JC3MRHKB8C_cmOZhsEkE/edit",
+       "open": "copy",
+       "day": "d1",
+       "about": "Compare three car loan offers and find the total cost of each.",
+       "color": "sky",
+       "icon": "book",
+       "due": "2027-02-08"
+      },
+      {
+       "key": "fp-1UH8p0hJVR654qLaZCR8w0lyt6i3S2zYc38vyLqH_b78",
+       "as": "asg",
+       "title": "Credit Children's Book Project",
+       "type": "Project",
+       "url": "https://docs.google.com/document/d/1UH8p0hJVR654qLaZCR8w0lyt6i3S2zYc38vyLqH_b78/edit",
+       "open": "copy",
+       "day": "d2",
+       "about": "Story planner, 8-page storyboard and rubric. Draft due end of class Tuesday; book due end of class Thursday.",
+       "color": "plum",
+       "icon": "book",
+       "due": "2027-02-11"
+      },
+      {
+       "key": "fp-1Y89_RppnT4lD4YX6MNnWxvO2wtj9vpTL1ufmB8yBvzQ",
+       "as": "asg",
+       "title": "Consumer Credit Study Guide",
+       "type": "Worksheet",
+       "url": "https://docs.google.com/document/d/1Y89_RppnT4lD4YX6MNnWxvO2wtj9vpTL1ufmB8yBvzQ/edit",
+       "open": "copy",
+       "day": "d4",
+       "about": "Review the whole unit. Due at the start of class on test day.",
+       "color": "sky",
+       "icon": "book",
+       "due": "2027-02-12"
+      }
+     ],
+     "place": []
+    }
+   ]
   }
  ]
 };
