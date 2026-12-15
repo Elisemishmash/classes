@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credit Card Showdown</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+<script src="translate.js" defer></script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+
+  <h1>Credit Card Showdown</h1>
+  <p class="sub">Consumer Credit · Lesson 4 · Which card really costs the least?</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0">The "best" card depends on how <i>you</i> use it. <b>Yearly cost = annual fee + interest − rewards.</b> A negative cost means the card pays you. The cards are made up, but their terms are realistic.</p></div>
+  <div class="card"><h2>The cards</h2><table class="t" id="cards"></table></div>
+  <div class="card"><h2>Part 1: try your own habits</h2>
+    <div class="grid2">
+      <div class="f"><label for="sp">Spending on the card per month</label><input id="sp" inputmode="decimal" value="400"></div>
+      <div class="f"><label for="bal">Balance you carry (don't pay off) all year</label><input id="bal" inputmode="decimal" value="0"></div>
+    </div><table class="t" id="res"></table><p id="best" style="font-weight:700"></p>
+    <p class="note">Interest here is an estimate: balance × APR for a year. Real cards charge it monthly, so it can be a little more.</p></div>
+  <div class="card"><h2>Part 2: pick the card for each person</h2><div id="ppl"></div></div>
+  <div class="card"><h2>Think it through</h2>
+    <div class="f"><label for="q1">What's the catch with a 0% intro APR?</label><textarea id="q1" rows="2"></textarea></div>
+    <div class="f"><label for="q2">Which card would you choose for yourself, and why?</label><textarea id="q2" rows="2"></textarea></div>
+    <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div></div>
+<script src="mm.js"></script>
+<script>
+const $ = id => document.getElementById(id); const nm = $("nm"); nm.value = nameField(); nm.oninput = () => saveName(nm.value);
+// name, APR, intro APR months (0% for that long), annual fee, rewards % back
+const C = [["Everyday Cash", 21.99, 0, 0, 1.5], ["Premier Travel", 23.49, 0, 95, 3], ["Low Rate Basic", 13.99, 0, 0, 0], ["Intro Zero", 20.99, 12, 0, 0]];
+$("cards").innerHTML = `<tr><th>Card</th><th class="num">APR</th><th>Intro offer</th><th class="num">Annual fee</th><th class="num">Rewards</th></tr>` +
+  C.map(c => `<tr><td><b>${c[0]}</b></td><td class="num">${c[1]}%</td><td>${c[2] ? `0% APR for the first ${c[2]} months` : "None"}</td><td class="num">${money(c[3])}</td><td class="num">${c[4] ? c[4] + "% back" : "None"}</td></tr>`).join("");
+// yearly cost in year 1 and year 2+
+function cost(c, spend, bal) { const rw = spend * 12 * c[4] / 100, intY = bal * c[1] / 100;
+  const y1 = c[3] + intY * Math.max(0, 12 - c[2]) / 12 - rw, y2 = c[3] + intY - rw; return { rw, y1, y2, fee: c[3], int1: intY * Math.max(0, 12 - c[2]) / 12, int2: intY }; }
+const bestOf = (spend, bal, yr) => C.map((c, i) => [i, cost(c, spend, bal)[yr]]).sort((a, b) => a[1] - b[1])[0][0];
+function calc() { const sp = num($("sp").value), bal = num($("bal").value);
+  $("res").innerHTML = `<tr><th>Card</th><th class="num">Fee</th><th class="num">Interest (year 1)</th><th class="num">Rewards</th><th class="num">Cost year 1</th><th class="num">Cost year 2+</th></tr>` +
+    C.map(c => { const x = cost(c, sp, bal); return `<tr><td>${c[0]}</td><td class="num">${money(x.fee)}</td><td class="num">${money(x.int1)}</td><td class="num">−${money(x.rw)}</td><td class="num ${x.y1 < 0 ? "pos" : ""}">${money(x.y1)}</td><td class="num ${x.y2 < 0 ? "pos" : ""}">${money(x.y2)}</td></tr>`; }).join("");
+  const b1 = bestOf(sp, bal, "y1"), b2 = bestOf(sp, bal, "y2");
+  $("best").textContent = b1 === b2 ? `Cheapest for you: ${C[b1][0]}.` : `Cheapest in year 1: ${C[b1][0]}. Cheapest after that: ${C[b2][0]}.`; return [b1, b2]; }
+["sp", "bal"].forEach(id => $(id).oninput = calc); calc();
+const P = [["Maya", 600, 0, "y2", "Maya spends about $600 a month on the card and always pays the full balance. She plans to keep the card for years."],
+  ["Devon", 300, 2000, "y2", "Devon spends $300 a month and usually carries about $2,000 he can't pay off. He'll keep the card for years."],
+  ["Sam", 150, 0, "y2", "Sam spends $150 a month, pays in full every month and doesn't want to pay a fee."],
+  ["Riley", 100, 1500, "y1", "Riley needs to buy a $1,500 laptop now and can pay it off within one year. Riley spends about $100 a month otherwise."]];
+const picks = {};
+$("ppl").innerHTML = P.map((p, i) => `<div class="goal"><b>${p[0]}</b><p style="margin:4px 0 8px">${p[4]}</p><div class="chips" id="ch${i}">${C.map((c, j) => `<button class="chip" data-p="${i}" data-c="${j}">${c[0]}</button>`).join("")}</div><div id="pf${i}" aria-live="polite"></div></div>`).join("");
+$("ppl").querySelectorAll(".chip").forEach(b => b.onclick = () => { const i = +b.dataset.p, j = +b.dataset.c, p = P[i], best = bestOf(p[1], p[2], p[3]), x = C.map(c => cost(c, p[1], p[2])[p[3]]);
+  picks[i] = j; $("ch" + i).querySelectorAll(".chip").forEach(k => k.classList.toggle("on", +k.dataset.c === j));
+  $("pf" + i).innerHTML = `<div class="fb ${j === best ? "ok" : "no"}"><strong>${j === best ? "Yes!" : "Not the cheapest."} ${C[best][0]} costs ${p[0]} the least${p[3] === "y1" ? " this year" : ""}.</strong>${C.map((c, k) => c[0] + ": " + money(x[k])).join(" · ")} per year.</div>`; });
+$("cp").onclick = e => { const b = calc(); copyRows([["Credit Card Showdown"], ["Name", nm.value], ["My habits", `${money(num($("sp").value))} a month, carry ${money(num($("bal").value))}`], ["Cheapest card for me", C[b[0]][0] + (b[0] !== b[1] ? ", then " + C[b[1]][0] : "")],
+  ...P.map((p, i) => [p[0], picks[i] == null ? "not picked" : C[picks[i]][0] + (picks[i] === bestOf(p[1], p[2], p[3]) ? " ✓" : " ✗ (best: " + C[bestOf(p[1], p[2], p[3])][0] + ")")]),
+  ["The catch with 0% intro APR", $("q1").value], ["My card and why", $("q2").value]], e.target); };
+</script>
+</div>
+</body>
+</html>

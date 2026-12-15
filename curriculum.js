@@ -2579,6 +2579,66 @@ window.CURRICULUM = {
        "color": "sky",
        "icon": "book",
        "due": "2027-02-05"
+      },
+      {
+       "key": "fp-credit-smart-risky.html",
+       "as": "asg",
+       "title": "Credit: Smart or Risky?",
+       "type": "Simulation",
+       "url": "sims/credit-smart-risky.html",
+       "open": "view",
+       "day": "d1",
+       "about": "Sort open-end vs. closed-end credit, then decide which uses of credit are smart or risky.",
+       "color": "sky",
+       "icon": "coins"
+      },
+      {
+       "key": "fp-credit-score-lab.html",
+       "as": "asg",
+       "title": "Credit Score Lab",
+       "type": "Simulation",
+       "url": "sims/credit-score-lab.html",
+       "open": "view",
+       "day": "d2",
+       "about": "Match actions to the five parts of a FICO score and calculate credit utilization.",
+       "color": "green",
+       "icon": "calc"
+      },
+      {
+       "key": "fp-credit-interest-lab.html",
+       "as": "asg",
+       "title": "Simple Interest Loan Lab",
+       "type": "Simulation",
+       "url": "sims/credit-interest-lab.html",
+       "open": "view",
+       "day": "d3",
+       "about": "Work I = P × r × t step by step, compare lenders, and check practice problems.",
+       "color": "plum",
+       "icon": "calc"
+      },
+      {
+       "key": "fp-credit-card-showdown.html",
+       "as": "asg",
+       "title": "Credit Card Showdown",
+       "type": "Simulation",
+       "url": "sims/credit-card-showdown.html",
+       "open": "view",
+       "day": "d4",
+       "about": "Find which card really costs the least: fees, interest and rewards, for you and four people.",
+       "color": "coral",
+       "icon": "wallet"
+      },
+      {
+       "key": "fp-credit-min-payment.html",
+       "as": "asg",
+       "title": "The Minimum Payment Trap",
+       "type": "Simulation",
+       "url": "sims/credit-min-payment.html",
+       "open": "view",
+       "day": "d5",
+       "about": "See how long a balance takes to pay off on the minimum vs. a fixed payment, and what it costs.",
+       "color": "coral",
+       "icon": "coins"
       }
      ],
      "place": []
@@ -2665,6 +2725,30 @@ window.CURRICULUM = {
        "color": "sky",
        "icon": "book",
        "due": "2027-02-12"
+      },
+      {
+       "key": "fp-credit-auto-loan.html",
+       "as": "asg",
+       "title": "Auto Loan Lab",
+       "type": "Simulation",
+       "url": "sims/credit-auto-loan.html",
+       "open": "view",
+       "day": "d1",
+       "about": "Compare three car loan offers by monthly payment and total cost, then new vs. used vs. cash.",
+       "color": "sky",
+       "icon": "calc"
+      },
+      {
+       "key": "fp-credit-review-game.html",
+       "as": "asg",
+       "title": "Consumer Credit Review Game (Jeopardy style, teacher runs it on the projector)",
+       "type": "Simulation",
+       "url": "sims/credit-review-game.html",
+       "open": "view",
+       "day": "d4",
+       "about": "Six categories, Daily Doubles and a final round with wagers.",
+       "color": "plum",
+       "icon": "book"
       }
      ],
      "place": []

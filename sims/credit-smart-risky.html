@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credit: Smart or Risky?</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+<script src="translate.js" defer></script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+
+  <h1>Credit: Smart or Risky?</h1>
+  <p class="sub">Consumer Credit · Lesson 1 · What is credit, and when should you use it?</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0"><b>Credit</b> lets you buy now and pay later, as long as you promise to pay it back. <b>Open-end credit</b> can be used again and again up to a limit (like a credit card). <b>Closed-end credit</b> is one loan for one thing, paid back in set payments (like a car loan).</p></div>
+  <div class="card" id="game"></div>
+  <div class="card" id="think" hidden><h2>Think it through</h2>
+    <div class="f"><label for="q1">Describe one time when using credit would be a smart choice for you. Why?</label><textarea id="q1" rows="2"></textarea></div>
+    <div class="f"><label for="q2">What is one question you should ask yourself before you borrow?</label><textarea id="q2" rows="2"></textarea></div>
+    <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div></div>
+<script src="mm.js"></script>
+<script>
+const $ = id => document.getElementById(id); const nm = $("nm"); nm.value = nameField(); nm.oninput = () => saveName(nm.value);
+const KIND = [
+  ["Credit card", 0, "You can borrow, pay back and borrow again up to your limit."],
+  ["Car loan", 1, "One loan for one car, paid back in equal monthly payments."],
+  ["Mortgage", 1, "One loan to buy a home, paid back over a set number of years."],
+  ["Store credit card", 0, "It works like any credit card, but only at that store."],
+  ["Student loan", 1, "A set amount for school, paid back on a set schedule."],
+  ["Home equity line of credit (HELOC)", 0, "A \"line\" of credit is open-end: you draw from it as you need it."],
+  ["A couch bought with 24 equal payments", 1, "A set amount, a set number of payments: that's closed-end (installment) credit."],
+  ["Gas station credit card", 0, "Any card you can keep using up to a limit is open-end."]];
+const USE = [
+  ["Buying a reliable used car to get to work, with a payment that fits your budget", 0, "It helps you earn money and you can afford the payment."],
+  ["Putting a vacation on a card you can't pay off this month", 1, "You'll pay interest on fun that's already over. Save up first."],
+  ["Paying for gas with a credit card and paying the full balance every month", 0, "No interest, and on-time payments build your credit score."],
+  ["Taking a payday loan to buy concert tickets", 1, "Payday loans can cost 300% or more a year. Never for wants."],
+  ["Student loans for a program with good job prospects, borrowing only what you need", 0, "An investment in your earning power, kept as small as possible."],
+  ["Opening five store cards in one month for the sign-up discounts", 1, "Lots of new accounts at once lowers your score and tempts you to overspend."],
+  ["Paying only the minimum on your card every month", 1, "Most of a minimum payment goes to interest, so the debt lasts for years."],
+  ["Co-signing a friend's car loan", 1, "If your friend doesn't pay, you owe the whole loan and your score drops."],
+  ["Using a card for a surprise car repair, then paying it off in two months", 0, "A real emergency with a quick payoff plan. An emergency fund is even better."]];
+let log1 = [], log2 = [];
+sorter($("game"), KIND, ["Open-end credit", "Closed-end credit"], l => { log1 = l;
+  $("game").innerHTML = `<h2>Part 1: open-end or closed-end</h2>${sortResults(l)}<div class="row"><button class="btn" id="p2">Part 2: smart or risky →</button></div>`;
+  $("p2").onclick = () => { $("game").innerHTML = `<h2>Part 2: smart or risky?</h2><div id="g2"></div>`;
+    sorter($("g2"), USE, ["Smart use of credit", "Risky use of credit"], l2 => { log2 = l2;
+      $("game").innerHTML = `<h2>Part 1: open-end or closed-end</h2>${sortResults(log1)}<h2 style="margin-top:18px">Part 2: smart or risky?</h2>${sortResults(log2)}`;
+      $("think").hidden = false; }); }; });
+$("cp").onclick = e => { const sc = l => l.filter(x => x.ok).length + "/" + l.length;
+  copyRows([["Credit: Smart or Risky?"], ["Name", nm.value], ["Open-end or closed-end", sc(log1)], ["Smart or risky", sc(log2)],
+    ...log2.filter(x => !x.ok).map(x => ["Missed", x.name + " (" + x.right + ")"]),
+    ["A smart time for me to use credit", $("q1").value], ["A question to ask before borrowing", $("q2").value]], e.target); };
+</script>
+</div>
+</body>
+</html>
