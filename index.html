@@ -1007,7 +1007,7 @@ function planUnit(c, ci, u, ui, show, head) {
     const mine = things.filter(t => dayOf(t.x) === d.id), isToday = dayIsToday(u, d);
     // Students see a day once it has something released on it, once its date comes, or (with no date) once it has a note or question
     // Students see a day only once something on it is released, or once its date arrives (and it has a note or question to show)
-    if (!EDIT && !mine.length && !(d.date && d.date <= todayStr() && (d.note || d.question))) return "";
+    if (!EDIT && !mine.length && !(c.agenda && d.note) && !(d.date && d.date <= todayStr() && (d.note || d.question))) return "";
     const elId = "day-" + d.id;
     if (isToday) today = `<button class="todaybar" data-act="jump-today" data-id="${esc(elId)}"><span>${u.plan === "weeks" ? "This week" : "Today"}: ${esc(u.title)}, ${dayName(u, yi)}${d.title ? " · " + esc(d.title) : ""}</span>Go →</button>`;
     return `<div class="day ${isToday ? "today" : ""}${cz("d:" + d.id)}" id="${esc(elId)}" data-ck="d:${esc(d.id)}"><div class="dayhead"><span class="daynum">${dayName(u, yi)}</span>
@@ -1182,7 +1182,7 @@ function currentUnit(c) {
   return c.units.length - 1;
 }
 function classView(c, ci, uref) {
-  const units = c.units.map((u, ui) => ({ u, ui, things: unitThings(c, u) })).filter(o => EDIT || o.things.length || (o.u.days || []).some(d => d.date && d.date <= todayStr() && d.question));
+  const units = c.units.map((u, ui) => ({ u, ui, things: unitThings(c, u) })).filter(o => EDIT || o.things.length || (o.u.days || []).some(d => (c.agenda && d.note) || (d.date && d.date <= todayStr() && d.question)));
   if (!units.length) return EDIT ? `<button class="add" data-act="add-unit" data-c="${ci}">+ Add a unit</button>` : `<div class="empty">Nothing here yet. Check back soon.</div>`;
   const cur = currentUnit(c);
   let sel = units.find(o => o.u.id === uref || String(o.ui) === uref) || units.find(o => o.ui === cur) || units[units.length - 1];
@@ -1191,12 +1191,13 @@ function classView(c, ci, uref) {
   const { u, ui, things } = sel, days = planDays(u), ids = new Set(days.map(d => d.id)), dayOf = x => ids.has(x.day) ? x.day : "";
   const n = c.units.length;
   const head = `<div class="cp-head"><div><h2>${esc(u.title)}</h2>${u.about ? `<p>${esc(u.about)}</p>` : ""}</div>${EDIT ? `<button class="eb" data-act="cp-add" data-c="${ci}" data-u="${ui}">+ Add</button>` : ""}${tools("unit", { c: ci, u: ui, ...revAttrs() }, shownPos(ui, n), n, "unit")}</div>`;
-  const note = d => TEACHER && d.note ? `<div class="cp-note"><b>Your notes (students don't see this)</b>${esc(d.note)}</div>` : "";
+  // An agenda class (like the Final Project) shows each day's plan to students too
+  const note = d => !d.note ? "" : c.agenda ? `<div class="cp-note"><b>Agenda${TEACHER ? " (students see this)" : ""}</b>${esc(d.note)}</div>` : TEACHER ? `<div class="cp-note"><b>Your notes (students don't see this)</b>${esc(d.note)}</div>` : "";
   const addBtns = (d) => EDIT ? `<div class="cp-add"><button class="eb" data-act="add-sim" data-c="${ci}" data-unit="${esc(u.id || "")}" data-day="${esc(d.id)}">+ Assignment</button><button class="eb" data-act="add-item" data-c="${ci}" data-u="${ui}" data-day="${esc(d.id)}">+ Resource</button><button class="eb" data-act="add-many" data-c="${ci}" data-u="${ui}" data-day="${esc(d.id)}">+ Several</button></div>` : "";
   let today = "", list = "", firstShown = true; const hasToday = days.some(d => dayIsToday(u, d));
   inOrder(days).forEach(([d, yi]) => {
     const mine = things.filter(t => dayOf(t.x) === d.id), isT = dayIsToday(u, d);
-    if (!EDIT && !mine.length && !(d.date && d.date <= todayStr() && d.question)) return;
+    if (!EDIT && !mine.length && !(c.agenda && d.note) && !(d.date && d.date <= todayStr() && d.question)) return;
     const name = dayLabel(u, d, yi), rows = mine.length ? `<div class="cp-rows">${mine.map(cpRow).join("")}</div>` : `<div class="cp-empty">${EDIT ? "Nothing on this " + dayWord(u).toLowerCase() + " yet." : ""}</div>`;
     if (isT) { today = `<section class="cp-today" id="day-${esc(d.id)}" data-drop-day="${esc(d.id)}" data-cu="${ci}:${ui}"><div class="cp-head" style="margin:0"><div><div class="lbl">${u.plan === "weeks" ? "This week" : "Today"} · ${esc(name)}</div><h3>${esc(d.title || name)}</h3></div>${tools("day", { c: ci, u: ui, y: yi, ...revAttrs() }, shownPos(yi, days.length), days.length, dayWord(u).toLowerCase())}</div>${note(d)}${qotd(u, yi, d)}${rows}${addBtns(d)}</section>`; return; }
     const open = !!OPEN[d.id];  // every day starts closed; a click opens it
@@ -1529,7 +1530,8 @@ function applyCurriculum(D) {
   const re = f => new RegExp(f, "i");
   // the same Google file can be linked many ways (/edit, /view, ?usp=sharing): compare by file id
   const fid = url => { const m = String(url || "").match(/\/d\/([\w-]{20,})/) || String(url || "").match(/[?&]id=([\w-]{20,})/); return m ? m[1] : String(url || "").trim(); };
-  const urlTaken = url => { const f = fid(url); return D.sims.some(s => fid(s.url) === f) || D.classes.some(c => c.units.some(u => u.items.some(it => fid(it.url) === f))); };
+  // per class: the same file can be on two classes (like the Final Project agendas reusing Personal Finance work)
+  const urlTaken = (url, cid) => { const f = fid(url); return D.sims.some(s => s.classId === cid && fid(s.url) === f) || D.classes.some(c => c.id === cid && c.units.some(u => u.items.some(it => fid(it.url) === f))); };
   // Clean up copies we added of a file that was already on the site under another link (keeps the teacher's own copy)
   const ours = new Map(); for (const cc of C.classes) for (const cu of cc.units) for (const it of cu.items || []) if (it.url) ours.set(it.url, it.title);
   const mine = (url, name) => ours.get(url) === name;
@@ -1540,9 +1542,10 @@ function applyCurriculum(D) {
     u.items = u.items.filter(it => { const f = fid(it.url); if (!f || seen.get(f) < 2 || !mine(it.url, it.label)) return true; seen.set(f, seen.get(f) - 1); return false; });
     if (u.items.length !== before) changed = true;
   }
-  { const seen = new Map(); for (const s of D.sims) { const f = fid(s.url); if (f) seen.set(f, (seen.get(f) || 0) + 1); }
+  { const sk = s => { const f = fid(s.url); return f ? s.classId + "|" + f : ""; };
+    const seen = new Map(); for (const s of D.sims) { const f = sk(s); if (f) seen.set(f, (seen.get(f) || 0) + 1); }
     const before = D.sims.length;
-    D.sims = D.sims.filter(s => { const f = fid(s.url); if (!f || seen.get(f) < 2 || !mine(s.url, s.title)) return true; seen.set(f, seen.get(f) - 1); return false; });
+    D.sims = D.sims.filter(s => { const f = sk(s); if (!f || seen.get(f) < 2 || !mine(s.url, s.title)) return true; seen.set(f, seen.get(f) - 1); return false; });
     if (D.sims.length !== before) changed = true;
     for (const c of D.classes) for (const u of c.units) { const before2 = u.items.length;   // a resource that is also an assignment
       u.items = u.items.filter(it => !(mine(it.url, it.label) && D.sims.some(s => fid(s.url) === fid(it.url) && s.classId === c.id)));
@@ -1550,7 +1553,7 @@ function applyCurriculum(D) {
   for (const cc of C.classes) {
     let c = D.classes.find(x => x.src === cc.key) || D.classes.find(x => re(cc.find).test(x.name));
     if (!c) { if (done.has(cc.key)) continue;
-      c = { id: slug(cc.name), name: cc.name, blurb: cc.blurb || "", color: cc.color || "green", icon: cc.icon || "book", units: [] };
+      c = { id: slug(cc.name), name: cc.name, blurb: cc.blurb || "", color: cc.color || "green", icon: cc.icon || "book", units: [], ...(cc.agenda ? { agenda: true } : {}) };
       let id = c.id, n = 2; while (D.classes.some(x => x.id === id)) id = c.id + "-" + n++; c.id = id; D.classes.push(c); changed = true; }
     if (!c.src) { c.src = cc.key; changed = true; } mark(cc.key);
     for (const cu of cc.units) {
@@ -1568,15 +1571,15 @@ function applyCurriculum(D) {
         for (const cd of cu.days || []) { const k = cu.key + "/" + cd.key;
           if (done.has(k) || u.days.some(d => d.src === k)) { mark(k); continue; }
           if (cd.week && done.has(cu.key + "/" + cd.week)) { mark(k); continue; }   // its week was brought in before (and maybe deleted)
-          u.days.push({ id: newId(), src: k, title: cd.title || "", note: cd.note || "", question: cd.question || "", date: "" }); mark(k); }
+          u.days.push({ id: newId(), src: k, title: cd.title || "", note: cd.note || "", question: cd.question || "", date: cd.date || "" }); mark(k); }
       }
       const dayId = dk => dk ? ((u.days.find(d => d.src === cu.key + "/" + dk) || {}).id || "") : "";
       for (const it of cu.items || []) { const k = "f:" + it.key;
         if (done.has(k)) continue; mark(k);
-        if (!it.url || urlTaken(it.url)) continue;
+        if (!it.url || urlTaken(it.url, c.id)) continue;
         if (it.as === "res") u.items.push({ label: it.title, kind: it.kind || "Slides", url: it.url, open: it.open || "view", release: it.release || "draft", day: dayId(it.day) });
         else D.sims.push({ title: it.title, type: it.type || "Worksheet", about: it.about || "", classId: c.id, unit: u.id, day: dayId(it.day),
-          color: it.color || "sky", icon: it.icon || "book", url: it.url, open: it.open || "copy", release: it.release || "draft" });
+          color: it.color || "sky", icon: it.icon || "book", url: it.url, open: it.open || "copy", release: it.release || "draft", ...(it.due ? { due: it.due } : {}) });
         changed = true; }
       // Put the site's own activities on their day
       for (const [url, dk] of cu.place || []) { const k = "p:" + url;
