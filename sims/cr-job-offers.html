@@ -42,7 +42,7 @@ if(!t&&!p.length)location.replace("../");})();
 .reply{background:#fff;border:1px solid var(--line);border-left:4px solid var(--hot);border-radius:8px;padding:14px 16px;margin-top:12px;white-space:pre-line}
 .pill{display:inline-block;font-size:12px;font-weight:800;border-radius:99px;padding:2px 9px;background:#e8f5e9;color:var(--green);margin-left:6px}
 .pill.warn{background:#fdecea;color:var(--red)}
-.form2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.form2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px;align-items:start}
 .own{border:2px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
 @media (max-width:700px){.offer{grid-template-columns:1fr}.letter dl{grid-template-columns:1fr}.letter dt{margin-top:6px}.barrow{grid-template-columns:100px 1fr 48px}}
 </style>
@@ -259,13 +259,18 @@ function blank() { return { link: "", paste: "", ai: null, sign: "", co: "", job
 function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
+/* When a posting doesn't list time off, use U.S. private-industry averages from the Bureau of Labor Statistics
+   (about 11 paid vacation days after a year, plus about 8 paid holidays) instead of zero. Type 0 if it truly has none. */
+const US_PTO = 11, US_HOL = 8;
+const blankNum = v => String(v == null ? "" : v).trim() === "";
 /* Turn a typed-in offer into the same shape as the ready-made ones */
 function fromOwn(o, i) {
   return { co: o.co.trim() || "Offer " + "ABC"[i], job: o.job.trim() || "Job", ind: "", where: "", size: "", rating: num(o.rating) || 0, own: true,
     pay: { type: o.type, amt: num(o.amt), hrs: num(o.hrs) || 40 }, sign: num(o.sign), bonus: 0, match: num(o.match) / 100, prem: num(o.prem), ded: 0, hsa: 0,
     ...(o.ai ? { ind: o.ai.summary || "", where: o.ai.location || "", matchNote: o.ai.retirement ? "From the posting: " + o.ai.retirement : undefined,
       premNote: o.ai.health_insurance && !num(o.prem) ? "From the posting: " + o.ai.health_insurance + " (cost not listed)" : undefined, bonusNote: o.ai.bonus || undefined } : {}),
-    pto: num(o.pto), hol: num(o.hol), sched: o.sched, onsite: num(o.onsite), miles: num(o.miles), mins: num(o.mins), park: 0, tuition: 0, perks: o.notes,
+    pto: blankNum(o.pto) ? US_PTO : num(o.pto), hol: blankNum(o.hol) ? US_HOL : num(o.hol),
+    ...(blankNum(o.pto) || blankNum(o.hol) ? { ptoEst: true, ptoNote: `Not listed in the posting. Estimated at the U.S. average: ${blankNum(o.pto) ? US_PTO : num(o.pto)} vacation and sick days${blankNum(o.hol) ? ` and ${US_HOL} paid holidays` : ""}. Ask about this in the interview` } : {}), sched: o.sched, onsite: num(o.onsite), miles: num(o.miles), mins: num(o.mins), park: 0, tuition: 0, perks: o.notes,
     growth: o.growth, security: o.security, reviews: [], flex: { pay: .04, sign: 1500, pto: 2, remote: false, start: true, payWhy: "We have some room in our range." } };
 }
 function offers() {
@@ -317,7 +322,7 @@ function s1() {
   $("ownbox").innerHTML = S.sc === "own" ? ownForm() : "";
 }
 function ownForm() {
-  const F = (i, k, l, ph, t) => `<div class="f"><label for="o${i}${k}">${l}</label><input id="o${i}${k}" data-i="${i}" data-k="${k}" value="${esc(S.own[i][k])}" placeholder="${ph ? "e.g. " + esc(ph) : ""}" ${t || ""}></div>`;
+  const F = (i, k, l, ph, t, help) => `<div class="f"><label for="o${i}${k}">${l}</label><input id="o${i}${k}" data-i="${i}" data-k="${k}" value="${esc(S.own[i][k])}" placeholder="${ph ? "e.g. " + esc(ph) : ""}" ${t || ""}>${help ? `<span class="hint">${help}</span>` : ""}</div>`;
   return `<p style="margin-top:14px">Paste a link to each job posting and let AI fill in the details, or type them yourself. Check what the AI fills in against the posting. You need pay for at least two offers.</p>` + S.own.map((o, i) => `<div class="own"><h3 style="margin:0 0 8px">Offer ${"ABC"[i]}</h3>
     <div class="f"><label for="o${i}link">Job posting link</label><div class="row" style="margin-top:0;flex-wrap:nowrap"><input id="o${i}link" data-i="${i}" data-k="link" value="${esc(o.link)}" placeholder="https://www.indeed.com/viewjob?jk=..." inputmode="url"><button class="btn small dark" data-read="${i}" style="white-space:nowrap;flex-shrink:0">Read with AI</button></div></div>
     <details ${o.paste ? "open" : ""}><summary style="cursor:pointer;font-weight:600;font-size:15px">Link won't work? Paste the posting's text instead</summary><div class="f" style="margin-top:6px"><textarea id="o${i}paste" data-i="${i}" data-k="paste" rows="4" placeholder="Select all the text of the posting, copy it, and paste it here. Then click Read with AI.">${esc(o.paste)}</textarea></div></details>
@@ -326,7 +331,7 @@ function ownForm() {
     <div class="f"><label for="o${i}type">Pay type</label><select id="o${i}type" data-i="${i}" data-k="type"><option value="hourly" ${o.type === "hourly" ? "selected" : ""}>Hourly</option><option value="salary" ${o.type === "salary" ? "selected" : ""}>Yearly salary</option></select></div>
     ${F(i, "amt", o.type === "hourly" ? "Pay per hour ($)" : "Salary per year ($)", o.type === "hourly" ? "18.50" : "45000", 'inputmode="decimal"')}${F(i, "hrs", "Hours per week", "40", 'inputmode="decimal"')}
     ${F(i, "prem", "Health insurance you pay per month ($)", "120", 'inputmode="decimal"')}${F(i, "match", "Retirement match (% of pay)", "4", 'inputmode="decimal"')}
-    ${F(i, "pto", "Paid vacation and sick days per year", "10", 'inputmode="decimal"')}${F(i, "hol", "Paid holidays per year", "6", 'inputmode="decimal"')}
+    ${F(i, "pto", "Paid vacation and sick days per year", "10", 'inputmode="decimal"', `Not listed? Leave it blank and we'll use the U.S. average (${US_PTO} days). Type 0 only if the posting says there's none.`)}${F(i, "hol", "Paid holidays per year", "6", 'inputmode="decimal"', `Not listed? Leave it blank for the U.S. average (${US_HOL}).`)}
     ${F(i, "miles", "Miles from home, one way", "12", 'inputmode="decimal"')}${F(i, "mins", "Minutes to drive, one way", "20", 'inputmode="decimal"')}
     ${F(i, "onsite", "Days a week you go in", "5", 'inputmode="decimal"')}${F(i, "rating", "Company rating (Indeed or Glassdoor, out of 5)", "3.8", 'inputmode="decimal"')}
     ${F(i, "sign", "Signing bonus ($)", "0", 'inputmode="decimal"')}${F(i, "sched", "Schedule", "Weekends, 3 to 11 pm")}${F(i, "growth", "Training or promotion", "Promotes from within")}${F(i, "security", "Job security", "Growing, hiring")}${F(i, "notes", "Other perks", "Employee discount")}</div></div>`).join("")
@@ -352,7 +357,7 @@ function aiBox(o) {
     ${line("The job", a.summary)}${line("Pay", a.pay_low ? (a.pay_high && a.pay_high !== a.pay_low ? `${m2(a.pay_low)} to ${m2(a.pay_high)}` : m2(a.pay_low)) + (a.pay_type === "hourly" ? " an hour" : a.pay_type === "salary" ? " a year" : "") : "")}
     ${line("Needs", a.requirements)}${line("Health insurance", a.health_insurance)}${line("Retirement", a.retirement)}${line("Bonus", a.bonus)}${line("Tuition help", a.tuition_help)}
     ${a.pay_high && a.pay_low && a.pay_high !== a.pay_low ? `<div class="note">Pay is a range, so the box below starts at the low end. New workers usually start near the bottom.</div>` : ""}
-    ${miss.length ? `<div style="margin-top:6px;color:var(--red);font-weight:600">The posting doesn't say: ${miss.join(", ")}. Most postings leave things out. Ask about them in the interview, or estimate (typical: $120 a month for insurance, 10 days off, 6 holidays).</div>` : ""}</div>`;
+    ${miss.length ? `<div style="margin-top:6px;color:var(--red);font-weight:600">The posting doesn't say: ${miss.join(", ")}. Most postings leave things out. Ask about them in the interview.${a.pto_days == null ? ` For time off, we'll use the U.S. average (${US_PTO} vacation and sick days, ${US_HOL} holidays) unless you type a number.` : ""}</div>` : ""}</div>`;
 }
 async function readPostingFor(i, btn) {
   const o = S.own[i], box = $("o" + i + "ai"), text = (o.paste || "").trim(), link = (o.link || "").trim();
@@ -389,7 +394,7 @@ function s2() {
     ${o.bonus ? `<dt>Bonus</dt><dd>${esc(o.bonusNote || m0(o.bonus))}</dd>` : ""}${o.stock ? `<dt>Stock</dt><dd>${esc(o.stock)}</dd>` : ""}
     <dt>Health</dt><dd>${esc(benefits)}.</dd>
     <dt>Retirement</dt><dd>${esc(o.matchNote || (o.match ? `Matches up to ${Math.round(o.match * 100)}% of pay.` : "No match."))}</dd>
-    <dt>Time off</dt><dd>${esc((o.ptoNote || `${o.pto} days of paid time off`).replace(/\.$/, ""))}${o.hol ? `, plus ${o.hol} paid holidays` : ""}.</dd>
+    <dt>Time off</dt><dd>${esc((o.ptoNote || `${o.pto} days of paid time off`).replace(/\.$/, ""))}${o.hol && !o.ptoEst ? `, plus ${o.hol} paid holidays` : ""}.</dd>
     <dt>Schedule</dt><dd>${esc(o.sched || "Not listed")}</dd>
     <dt>Getting there</dt><dd>${o.onsite ? `${o.miles} miles and ${o.mins} minutes each way${o.park ? `. Parking ${m0(o.park)} a month (${esc(o.parkNote || "")})` : o.parkNote ? ` (${esc(o.parkNote)})` : ""}.` : "Work from home, no commute."} ${esc(o.commuteNote || "")}</dd>
     ${o.tuition ? `<dt>Tuition help</dt><dd>Up to ${m0(o.tuition)} a year.</dd>` : ""}${o.perks ? `<dt>Perks</dt><dd>${esc(o.perks)}</dd>` : ""}
@@ -403,7 +408,7 @@ function s2() {
   $("facts").innerHTML = `<tr><th></th>${L.map((o, i) => `<th>${"ABC"[i]}. ${esc(o.co)}</th>`).join("")}</tr>`
     + row("Job", o => esc(o.job)) + row("Pay", o => payLine(o)) + row("Health premium", o => o.prem ? m0(o.prem) + "/month" : "$0") + row("Deductible", o => o.ded ? m0(o.ded) : "—")
     + row("Retirement", o => o.retHr ? `$${o.retHr}/hour pension` : o.match ? Math.round(o.match * 100) + "% match" : "None")
-    + row("Paid days off", o => `${(o.pto || 0) + (o.hol || 0)} days`) + row("Commute", o => o.onsite ? `${o.mins} min each way, ${o.onsite} days a week` : "None")
+    + row("Paid days off", o => `${(o.pto || 0) + (o.hol || 0)} days${o.ptoEst ? " (estimate: not listed)" : ""}`) + row("Commute", o => o.onsite ? `${o.mins} min each way, ${o.onsite} days a week` : "None")
     + row("Rating", o => o.rating ? o.rating.toFixed(1) + " ★" : "—");
 }
 $("otabs").onclick = e => { const b = e.target.closest(".tab"); if (!b) return; S.view = +b.dataset.i; save(); s2(); };
@@ -463,7 +468,7 @@ function s5() {
     + row("Retirement money", c => m0(c.retire)) + row("HSA deposit", (c, o) => m0(o.hsa || 0), "", (c, i) => !L[i].hsa) + row("Tuition help", (c, o) => S.usetu ? m0(c.tuition) : `<span class="note">not counted</span>`)
     + sec("What the job costs you") + row("Health insurance premiums", c => neg(c.prem)) + row("Driving (35¢ a mile)", c => neg(c.drive)) + row("Parking", c => neg(c.park), "", c => !c.park)
     + row("<b>First-year value</b>", c => `<b>${m0(c.year1)}</b>`, "tot") + row("<b>Every year after</b> (no signing bonus)", (c, o) => `<b>${m0(c.year2)}</b>`)
-    + sec("Time") + row("Paid days off", c => c.paidOff + " days") + row("Hours working per year", c => Math.round(c.workHrs).toLocaleString()) + row("Hours commuting per year", c => Math.round(c.commHrs).toLocaleString())
+    + sec("Time") + row("Paid days off", (c, o) => c.paidOff + " days" + (o.ptoEst ? `<span class="hint">estimate, not listed</span>` : "")) + row("Hours working per year", c => Math.round(c.workHrs).toLocaleString()) + row("Hours commuting per year", c => Math.round(c.commHrs).toLocaleString())
     + row(`<b>Real hourly pay</b><span class="hint">Year-after value ÷ (work hours + commute hours)</span>`, c => `<b>${m2(c.real)}</b>`, "tot")
     + row(`Monthly take-home<span class="hint">About ${Math.round(TAKE * 100)}% of pay after taxes, minus insurance and driving</span>`, c => m0(c.monthly))
     + row("Deductible (if you get sick or hurt)", (c, o) => o.ded ? m0(o.ded) : "—");
