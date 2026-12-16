@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Offer Showdown</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script src="translate.js" defer></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+<style>
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;padding:0;list-style:none;font-size:13px;font-weight:700}
+.steps li{background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px 11px;color:var(--mute)}
+.steps li.on{background:var(--ink);border-color:var(--ink);color:#fff}.steps li.done{color:var(--green);border-color:#bcd7c4}
+.sc{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px}
+.scb{text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:14px;font:inherit;cursor:pointer;color:inherit}
+.scb b{display:block;font-size:17px}.scb span{display:block;font-size:14px;color:var(--mute);margin-top:4px}
+.scb:hover{border-color:var(--ink)}.scb.on{border-color:var(--ink);background:var(--pink2)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.tab{border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;color:inherit}
+.tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.offer{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}
+.letter{font-size:15px;white-space:normal}.letter h3{font-family:inherit;margin:0 0 2px;font-size:20px}.letter .lh{border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:12px}
+.letter dl{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;margin:10px 0}.letter dt{font-weight:700;font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:14px}.letter dd{margin:0}
+.prof{background:var(--pink2);border-radius:12px;padding:14px 16px;font-size:15px}.prof h3{margin:0 0 4px;font-size:17px}
+.stars{color:#b8862b;letter-spacing:1px;font-size:17px}.rev{background:#fff;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:14px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.t.cmp td,.t.cmp th{min-width:150px;vertical-align:top}.t.cmp td:first-child,.t.cmp th:first-child{min-width:130px;font-weight:700}
+.t tr.tot td{border-top:2px solid var(--ink);font-weight:800}.t tr.sec td{background:var(--pink2);font-weight:800;color:var(--ink)}
+.mq{border:2px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}.mq .row{margin-top:8px}.mq input{max-width:200px}
+.wrow{display:grid;grid-template-columns:minmax(150px,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.wrow small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.rate td{font-size:14px}.rate select{min-width:70px;padding:6px}.hint{display:block;color:var(--mute);font-size:12.5px;line-height:1.35;margin-top:3px}
+.barrow{display:grid;grid-template-columns:150px 1fr 60px;gap:10px;align-items:center;margin:8px 0;font-weight:700}
+.barrow .bx{height:22px;background:var(--pink2);border-radius:6px;overflow:hidden}.barrow .bx i{display:block;height:100%;background:var(--hot)}
+.barrow.win .bx i{background:var(--green)}
+.reply{background:#fff;border:1px solid var(--line);border-left:4px solid var(--hot);border-radius:8px;padding:14px 16px;margin-top:12px;white-space:pre-line}
+.pill{display:inline-block;font-size:12px;font-weight:800;border-radius:99px;padding:2px 9px;background:#e8f5e9;color:var(--green);margin-left:6px}
+.pill.warn{background:#fdecea;color:var(--red)}
+.form2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.own{border:2px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+@media (max-width:700px){.offer{grid-template-columns:1fr}.letter dl{grid-template-columns:1fr}.letter dt{margin-top:6px}.barrow{grid-template-columns:100px 1fr 48px}}
+</style>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>Job Offer Showdown</h1>
+  <p class="sub">Careers · Interview Ready · Compare job offers and companies</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0">Your interviews went well, and now you have <b>three job offers</b>. The biggest paycheck isn't always the best offer. Read each offer and company, run the real numbers, decide what matters to you, negotiate, and choose. Your work saves on this device as you go.</p></div>
+  <ol class="steps" id="steps"></ol>
+
+  <div class="card" id="s1"><h2>Step 1: Pick your career path</h2>
+    <p style="margin:0">Choose the kind of job you're getting offers for, or type in real offers you found in job postings.</p>
+    <div class="sc" id="scs"></div><div id="ownbox"></div></div>
+
+  <div class="card" id="s2" hidden><h2>Step 2: Read your offers</h2>
+    <p style="margin:0">Each offer letter tells you the pay and benefits. The company profile tells you what it's like to work there. Read all three.</p>
+    <div class="tabs" id="otabs"></div><div id="oview"></div>
+    <h2 style="margin-top:18px">Side by side</h2><div class="scroll"><table class="t cmp" id="facts"></table></div>
+    <div class="row"><button class="btn dark" id="go3">I read all three →</button></div></div>
+
+  <div class="card" id="s3" hidden><h2>Step 3: Read the fine print</h2>
+    <p style="margin:0 0 6px">Offers have details that change what they're really worth. Answer each question about your offers.</p>
+    <div id="fine"></div></div>
+
+  <div class="card" id="s4" hidden><h2>Step 4: Do the math</h2>
+    <p style="margin:0">Before the calculator does it for you, work these out yourself. Use a calculator. You get two tries on each.</p>
+    <div id="math"></div></div>
+
+  <div class="card" id="s5" hidden><h2>Step 5: The real numbers</h2>
+    <p style="margin:0">Pay is only part of an offer. This adds what the company gives you (bonuses, retirement money) and takes away what the job costs you (health insurance, commuting, unpaid days off).</p>
+    <label style="display:flex;gap:8px;align-items:center;margin:10px 0;font-weight:600"><input type="checkbox" id="usetu" style="width:20px;height:20px"> I would go back to school, so count tuition help</label>
+    <div class="scroll"><table class="t cmp" id="money"></table></div>
+    <div id="moneyfb"></div>
+    <div class="f" style="margin-top:12px"><label for="r5">Which offer pays the most once everything is counted? Is it the one with the highest pay on the offer letter? Explain.</label><textarea id="r5" rows="3"></textarea></div>
+    <div class="row"><button class="btn dark" id="go6">Next: what matters to me →</button></div></div>
+
+  <div class="card" id="s6" hidden><h2>Step 6: What matters to you?</h2>
+    <p style="margin:0">Everyone weighs jobs differently. Rate how important each thing is to <b>you</b>, from 1 (doesn't matter much) to 5 (must have).</p>
+    <div id="weights"></div>
+    <h2 style="margin-top:18px">Rate each offer</h2>
+    <p style="margin:0">Give each offer 1 (poor) to 5 (excellent) on every factor. The gray notes are the facts to go on.</p>
+    <div class="scroll"><table class="t rate cmp" id="ratings"></table></div>
+    <div class="row"><button class="btn dark" id="go7">See my scores →</button><span class="note" id="ratemsg"></span></div></div>
+
+  <div class="card" id="s7" hidden><h2>Step 7: Your decision matrix</h2>
+    <p style="margin:0">Each rating is multiplied by how much that factor matters to you, then added up.</p>
+    <div id="matrix"></div>
+    <div class="f" style="margin-top:12px"><label for="r7">Did the winner surprise you? Which factor made the biggest difference?</label><textarea id="r7" rows="3"></textarea></div>
+    <div class="row"><button class="btn dark" id="go8">Next: negotiate →</button></div></div>
+
+  <div class="card" id="s8" hidden><h2>Step 8: Negotiate</h2>
+    <p style="margin:0">Most employers expect you to ask for something, as long as you're polite and have a reason. You get <b>one</b> try, like real life.</p>
+    <div id="neg"></div></div>
+
+  <div class="card" id="s9" hidden><h2>Step 9: Make your choice</h2>
+    <div id="final"></div>
+    <div class="f" style="margin-top:12px"><label for="why">Why did you pick this offer? Use at least two facts from the offers.</label><textarea id="why" rows="4"></textarea></div>
+    <div class="f"><label for="trade">What are you giving up by choosing it? (Every choice has a trade-off.)</label><textarea id="trade" rows="2"></textarea></div>
+    <div class="f"><label for="watch">What would make you change your mind or leave this job in a year?</label><textarea id="watch" rows="2"></textarea></div>
+    <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span><button class="btn ghost small" id="restart">Start over</button></div>
+    <p class="note" id="cpnote"></p></div>
+</div>
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+const MILE = 0.35;          // gas and wear per mile, a classroom estimate
+const TAKE = 0.76;          // share of pay left after taxes, same estimate as "Can This Career Pay for My Life?"
+const DAYS_OFF = 16;        // days off most people take in a year (vacation, sick days, holidays)
+const m0 = n => (n < 0 ? "−" : "") + "$" + Math.round(Math.abs(n)).toLocaleString("en-US");
+const m2 = n => money(n);
+
+/* ---------- The offers. All companies are made up; pay and benefits are rounded, realistic Minnesota numbers. ---------- */
+const SC = {
+ mk: { title: "Marketing coordinator", who: "After a 4-year marketing degree", offers: [
+  { co: "Northstar Foods Co.", job: "Marketing Coordinator", ind: "Packaged foods (cereal, snacks, frozen meals)", where: "Downtown Minneapolis", size: "12,000 employees", rating: 3.9,
+    pay: { type: "salary", amt: 54000, hrs: 42 }, sign: 2000, signNote: "Paid on your first paycheck. You must pay it back if you leave in your first year.",
+    bonus: 1500, bonusNote: "Yearly company bonus, 0% to 6% of pay depending on company results. Average is about $1,500.",
+    match: .06, matchNote: "401(k): the company matches 100% of what you save, up to 6% of your pay.", prem: 95, ded: 1500, hsa: 0,
+    pto: 15, hol: 10, sched: "Mon–Fri, 8 to 5. Hybrid: in the office Tue, Wed and Thu, home Mon and Fri.", onsite: 3, miles: 18, mins: 35, park: 140, parkNote: "downtown parking ramp",
+    tuition: 5250, perks: "On-site gym, free snacks, 10% off company products.",
+    growth: "Formal training program. Most coordinators become Marketing Specialist in 2 to 3 years. Raises about 3% a year.",
+    security: "In business for 90 years. No layoffs in marketing in 10 years.",
+    reviews: [[4, "Great benefits and real training. You work on brands everyone knows."], [3, "Promotions are slow. You wait your turn."], [4, "Good work-life balance. Very few late nights."], [2, "So many meetings and approvals. Hard to get anything new done."]],
+    flex: { pay: .03, sign: 2000, pto: 0, remote: false, start: true, payWhy: "Our pay bands for this role are firm, but we have a little room." } },
+  { co: "Loon & Pine Creative", job: "Account Coordinator", ind: "Advertising agency (ads for local businesses and sports teams)", where: "Lowertown, St. Paul", size: "28 employees", rating: 4.6,
+    pay: { type: "salary", amt: 48000, hrs: 46 }, sign: 0, bonus: 1000, bonusNote: "Profit-sharing bonus most years, from $0 to $2,500.",
+    match: 0, matchNote: "You can save in a 401(k), but the company does not add any money.", prem: 210, ded: 3000, hsa: 0,
+    pto: 15, ptoNote: "Unlimited PTO (no set number of days). Most employees take about 15 days.", hol: 8, sched: "In the office Mon–Fri. Summer Fridays off (June to August). Long days before big client pitches.", onsite: 5, miles: 7, mins: 15, park: 0,
+    tuition: 0, perks: "Dog-friendly office, free lunch Fridays, $1,000 a year for conferences.",
+    growth: "Small team, so you run your own client projects in year one. Raises 4% to 6% if you do well.",
+    security: "Lost one of its three biggest clients last year, then won two new ones.",
+    reviews: [[5, "You'll learn more in one year here than three anywhere else."], [5, "The owners know your name and your work."], [3, "Crunch weeks before pitches mean nights and weekends."], [4, "Pay is lower than big companies, but your portfolio grows fast."]],
+    flex: { pay: .06, sign: 1500, pto: 0, remote: true, start: true, payWhy: "We're small, but we'd rather pay a bit more than lose you." } },
+  { co: "Brightloop", job: "Growth Marketing Coordinator", ind: "Tech startup (a budgeting app)", where: "Fully remote (company based in California)", size: "85 employees", rating: 3.4,
+    pay: { type: "salary", amt: 62000, hrs: 45 }, sign: 0, bonus: 0, stock: "2,000 stock options. Worth $0 unless the company is sold or goes public.",
+    match: 0, matchNote: "No 401(k) match.", prem: 0, premNote: "The company pays 100% of your health insurance premium.", ded: 4500, hsa: 750,
+    pto: 12, hol: 9, sched: "Fully remote. Team meetings run on Pacific time, some until 6 pm Central.", onsite: 0, miles: 0, mins: 0, park: 0,
+    tuition: 0, perks: "$500 one-time home office allowance. You pay your own internet.",
+    growth: "Titles change fast. Two coordinators became managers within a year.",
+    security: "Laid off 15% of employees last spring. Needs to raise more money within 12 months.",
+    reviews: [[5, "Exciting product and smart people, and you never commute."], [2, "Priorities change every month. Hard to finish anything."], [3, "Lonely if you like being around coworkers."], [2, "The layoffs came with one day of notice."]],
+    flex: { pay: .05, sign: 3000, pto: 3, remote: false, start: false, payWhy: "We can stretch a little on salary." } }],
+  fine: [
+   { q: "Northstar's $2,000 signing bonus says you must pay it back if you leave in your first year. What does that mean for you?", opts: [["If you quit before one year, you owe the company $2,000.", true, "A signing bonus with a payback rule is really a deal to stay a full year."], ["You get $2,000 each year you stay.", false, "It's paid once, not every year."], ["It's paid after your first year.", false, "It's paid right away, but you owe it back if you leave early."]] },
+   { q: "Loon & Pine offers \"unlimited PTO.\" What's the catch?", opts: [["There's no set number of days, so in a busy office people often take fewer days, and unused days aren't paid out when you leave.", true, "Unlimited PTO depends on the culture. Here, most people take about 15 days."], ["You can take months off with pay whenever you want.", false, "Your boss still has to approve time off, and busy weeks make it hard."], ["It means the company has no holidays.", false, "Holidays are separate. Loon & Pine has 8."]] },
+   { q: "How much should you count Brightloop's 2,000 stock options in your pay comparison?", opts: [["$0 for now. They're only worth money if the company is sold or goes public for more than the option price.", true, "Stock options are a lottery ticket, not a paycheck. Many startups never pay out."], ["2,000 × $100 = $200,000.", false, "Options have no set value until the company is sold or goes public."], ["The same as a $2,000 bonus.", false, "Options aren't cash. They could be worth nothing."]] },
+   { q: "Brightloop pays 100% of your health insurance premium, but the deductible is $4,500. What does that mean?", opts: [["You pay the first $4,500 of your medical bills each year (checkups are still free) before insurance pays most of the cost.", true, "A $0 premium looks great, but one ER visit could cost you thousands. The $750 HSA deposit helps."], ["Insurance pays everything because the premium is $0.", false, "The premium is the monthly price. The deductible is what you pay first when you need care."], ["You pay $4,500 a year for insurance.", false, "That would be the premium. Here the premium is $0."]] }] },
+ tr: { title: "Electrician", who: "After high school, earning while you learn", offers: [
+  { co: "Twin Rivers Electric", job: "Electrical Apprentice (union)", ind: "Commercial electrical contractor (offices, schools, stadiums)", where: "Job sites around the Twin Cities", size: "450 employees", rating: 4.2,
+    pay: { type: "hourly", amt: 24.10, hrs: 40, ot: 2 }, sign: 0, bonus: 0, retHr: 4, matchNote: "Union pension and annuity: the contractor puts about $4 an hour into your retirement. You don't have to put in anything.",
+    prem: 0, premNote: "Union health plan. The contractor pays the full premium.", ded: 500, hsa: 0,
+    pto: 0, hol: 0, ptoNote: "No paid time off or paid holidays. Days you don't work, you don't get paid.", sched: "6:30 am to 3 pm, Mon–Fri. The job site changes every few weeks. Apprentice school 2 nights a week (unpaid).", onsite: 5, miles: 22, mins: 35, park: 0,
+    tuition: 0, perks: "Apprenticeship school is free. Tools list provided (you buy about $600 of hand tools).",
+    growth: "5-year apprenticeship to a journeyworker license. Pay goes up every 6 months on a set scale, to about $52 an hour.",
+    security: "Depends on construction. Some winters have a few weeks of layoff between jobs.",
+    reviews: [[5, "Best way to get a license with zero debt."], [4, "Great pay and benefits. Early mornings are rough."], [4, "Lots of driving to different sites."], [3, "You're the new person, so you carry a lot of conduit at first."]],
+    flex: { pay: 0, sign: 0, pto: 0, remote: false, start: true, payWhy: "Apprentice pay is set by the union contract, so it's the same for everyone at your level." } },
+  { co: "Bright Spark Residential", job: "Electrician Helper", ind: "Small electrical shop (new homes and remodels)", where: "Based in Blaine, homes across the north metro", size: "14 employees", rating: 4.0,
+    pay: { type: "hourly", amt: 21, hrs: 40, ot: 5 }, sign: 0, bonus: 0, match: .03, matchNote: "401(k): the company matches up to 3% of your pay.",
+    prem: 180, ded: 2500, hsa: 0, pto: 10, hol: 6, sched: "7 am to 4 pm Mon–Fri, about 5 hours of overtime a week, on call one weekend a month.", onsite: 5, miles: 0, mins: 20, park: 0, commuteNote: "Take-home company truck with gas paid, so the drive costs you nothing.",
+    tuition: 0, perks: "Pays for your license exam. Company truck and tools.",
+    growth: "The owner trains you one-on-one. Plans to retire in about 5 years and may sell the business.",
+    security: "Busy with new homes now. Work slows when home building slows.",
+    reviews: [[5, "The owner treats us like family and teaches you everything."], [4, "The truck is a huge perk."], [3, "Overtime is expected, not optional."], [4, "No big-company paperwork."]],
+    flex: { pay: .05, sign: 1000, pto: 5, remote: false, start: true, payWhy: "We can bump your rate a little if you're ready to work." } },
+  { co: "MetroCare Health", job: "Facilities Technician Trainee", ind: "Hospital system (building maintenance)", where: "MetroCare hospital, Robbinsdale", size: "8,000 employees", rating: 3.7,
+    pay: { type: "hourly", amt: 22.50, hrs: 40, diff: 2 }, sign: 1500, signNote: "Paid after 90 days.", bonus: 0, match: .03, matchNote: "401(k): the company adds 50 cents for each dollar you save, up to 6% of pay (so up to 3%).",
+    prem: 85, ded: 1000, hsa: 0, pto: 18, hol: 6, sched: "Evening shift, 2 to 10:30 pm, Mon–Fri, plus every third weekend.", onsite: 5, miles: 12, mins: 25, park: 0, parkNote: "free employee lot",
+    tuition: 5000, perks: "Pays for a 2-year electrical program at a technical college. Free meals on shift.",
+    growth: "After the electrical program and license, move up to Electrician at the hospital.",
+    security: "Hospitals need maintenance in every economy. Very stable.",
+    reviews: [[4, "Steady job with great benefits."], [3, "Evening shift is hard on your social life."], [4, "They really do pay for school."], [3, "Lots of rules and paperwork."]],
+    flex: { pay: .02, sign: 1500, pto: 0, remote: false, start: true, payWhy: "Hospital pay grades are set, but we have a small range." } }],
+  fine: [
+   { q: "Twin Rivers has no paid time off or paid holidays. If you take a week off for a family trip, what happens?", opts: [["You don't get paid that week, about $964 less.", true, "$24.10 × 40 hours = $964. No PTO means every day off costs you money."], ["You still get paid because it's a union job.", false, "Union jobs often pay well, but this one has no paid days off."], ["You get fired.", false, "You can take time off, it's just unpaid."]] },
+   { q: "Bright Spark gives you a take-home company truck with gas paid. Why does that matter?", opts: [["Your drive to work costs you nothing, and you may not need to buy a car right away.", true, "Driving 20 miles a day can cost over $1,500 a year in gas and wear."], ["It doesn't matter. A truck isn't pay.", false, "Perks that save you money are worth money."], ["You can use it for anything on weekends.", false, "Work trucks usually come with rules about personal use."]] },
+   { q: "MetroCare pays a $2 \"shift differential\" for the evening shift. What is that?", opts: [["An extra $2 for every hour you work the evening shift.", true, "$22.50 + $2 = $24.50 an hour. That's about $4,160 more a year."], ["A $2 fee for parking.", false, "Parking is free at MetroCare."], ["A $2 raise after your first year.", false, "It's extra pay for working a less popular shift."]] },
+   { q: "Bright Spark expects about 5 hours of overtime a week. How much is an overtime hour at $21 an hour?", opts: [["$31.50, time and a half.", true, "Overtime is paid at 1.5 times your rate for hours over 40 in a week."], ["$21, the same rate.", false, "By law, most hourly workers get 1.5 times their rate after 40 hours."], ["$42, double.", false, "Double time is rare. Overtime is usually time and a half."]] }] },
+ hc: { title: "Nursing assistant (CNA)", who: "After a CNA certificate, on the way to nursing", offers: [
+  { co: "Lakeview Regional Hospital", job: "Nursing Assistant", ind: "Hospital", where: "Burnsville", size: "3,500 employees", rating: 3.8,
+    pay: { type: "hourly", amt: 21.50, hrs: 36 }, sign: 0, bonus: 0, match: .04, matchNote: "403(b) (a hospital 401(k)): matches up to 4% of pay.",
+    prem: 110, ded: 1500, hsa: 0, pto: 20, hol: 0, ptoNote: "20 days of PTO for vacation, sick days and holidays.", sched: "Three 12-hour day shifts a week (7 am to 7:30 pm), every other weekend, 2 holidays a year.", onsite: 3, miles: 14, mins: 25, park: 45, parkNote: "employee parking ramp",
+    tuition: 4000, perks: "Free scrubs, discounted meals.",
+    growth: "Clear path from CNA to LPN or RN with tuition help. Many of the nurses started here as CNAs.",
+    security: "Large health system that's always hiring.",
+    reviews: [[4, "Three days a week means four days off!"], [3, "12-hour shifts are exhausting."], [4, "Great place to start nursing school."], [3, "Busy units, not always enough staff."]],
+    flex: { pay: .03, sign: 1000, pto: 0, remote: false, start: true, payWhy: "We can place you one step higher on the pay scale for your experience." } },
+  { co: "Maple Grove Senior Living", job: "Resident Care Assistant", ind: "Assisted living and memory care", where: "Maple Grove", size: "120 employees", rating: 3.1,
+    pay: { type: "hourly", amt: 19.75, hrs: 40 }, sign: 3000, signNote: "Paid after 6 months. You must pay it back if you leave before 1 year.", bonus: 0, match: .03, matchNote: "401(k): matches up to 3% of pay.",
+    prem: 160, ded: 2500, hsa: 0, pto: 10, hol: 6, sched: "Mon–Fri day shift, some Saturdays when short-staffed.", onsite: 5, miles: 5, mins: 10, park: 0,
+    tuition: 0, perks: "Free lunch on shift. Close to home.",
+    growth: "Can train as a medication aide after 6 months (+$1.50 an hour).",
+    security: "Always hiring, because many people quit.",
+    reviews: [[2, "Short-staffed almost every day."], [5, "The residents are wonderful and you really get to know them."], [3, "Managers change a lot."], [2, "Lots of overtime requests."]],
+    flex: { pay: .04, sign: 1000, pto: 3, remote: false, start: true, payWhy: "We really need good people, so we can move a bit." } },
+  { co: "HomeWell Care", job: "Home Health Aide", ind: "Home care (helping clients in their own homes)", where: "Client homes in the south metro", size: "300 employees", rating: 3.5,
+    pay: { type: "hourly", amt: 22, hrs: 30 }, sign: 0, bonus: 0, match: 0, matchNote: "No retirement plan for part-time aides.",
+    prem: 250, premNote: "No company health insurance under 30 hours a week. You'd buy your own on MNsure (estimate after tax credits).", ded: 3000, hsa: 0,
+    pto: 0, hol: 0, ptoNote: "No paid time off.", sched: "You pick shifts in an app. You're paid only for time with clients (about 30 hours a week), not the drive between homes.", onsite: 5, miles: 12, mins: 25, park: 0, commuteNote: "Mileage between clients is repaid at 40¢ a mile, but not the drive from home to your first client.",
+    tuition: 0, perks: "Choose your own schedule, great for fitting in college classes.",
+    growth: "Flexible hours make it easy to go to nursing school, but there's no promotion path.",
+    security: "Lots of demand, but your hours drop if a client moves or goes to the hospital.",
+    reviews: [[5, "I set my own schedule around my classes."], [3, "Hours aren't steady."], [4, "Clients are so grateful."], [2, "You're on your own if something goes wrong."]],
+    flex: { pay: .05, sign: 500, pto: 0, remote: false, start: true, payWhy: "We can raise your rate a little for your CNA certificate." } }],
+  fine: [
+   { q: "Maple Grove's $3,000 bonus is paid after 6 months and must be paid back if you leave before 1 year. What's the risk?", opts: [["If the job isn't a good fit and you quit at month 8, you owe back $3,000.", true, "Big signing bonuses at places with high turnover are often there to keep people from quitting."], ["There's no risk. It's free money.", false, "It comes with a rule about staying a full year."], ["You only get it if you work Saturdays.", false, "The rule is about how long you stay."]] },
+   { q: "HomeWell pays $22 an hour, the highest rate. Why might it still pay the least?", opts: [["You're only paid for time with clients, about 30 hours a week, and there's no paid time off or health insurance.", true, "30 hours × $22 = $660 a week, less than 40 hours × $19.75 = $790."], ["Because the rate goes down after a year.", false, "The issue is hours, not the rate."], ["It doesn't. Highest rate always means highest pay.", false, "Hours and benefits matter as much as the rate."]] },
+   { q: "Lakeview's schedule is three 12-hour shifts a week. How many hours is that, and does it count as full-time?", opts: [["36 hours, and hospitals count it as full-time with benefits.", true, "Many hospital jobs use 12-hour shifts. You work fewer days but longer ones."], ["24 hours, part-time.", false, "3 × 12 = 36 hours."], ["48 hours, with overtime.", false, "3 × 12 = 36 hours."]] },
+   { q: "HomeWell has no company health insurance for you. What should you do?", opts: [["Plan to buy your own plan on MNsure and count that cost when you compare.", true, "Health insurance can cost hundreds a month, so it's a real part of the offer."], ["Go without insurance to save money.", false, "One accident could cost far more than a year of premiums."], ["Ignore it, because health insurance doesn't affect pay.", false, "It's a cost that comes out of your pay."]] }] },
+ bz: { title: "Business and management", who: "After high school or a 2-year degree", offers: [
+  { co: "Summit Outfitters", job: "Assistant Store Manager Trainee", ind: "Outdoor gear and clothing retailer", where: "Mall of America, Bloomington", size: "300 stores, 9,000 employees", rating: 3.6,
+    pay: { type: "salary", amt: 46000, hrs: 48 }, sign: 0, bonus: 2300, bonusNote: "Store bonus up to 10% of pay if the store hits its sales goals. Average is about 5%.",
+    match: .05, matchNote: "401(k): matches up to 5% of pay.", prem: 120, ded: 2000, hsa: 0,
+    pto: 12, hol: 6, ptoNote: "12 days, but no time off from Nov 15 to Jan 5.", sched: "Salaried, about 48 hours a week, no overtime pay. Rotating shifts with nights and most weekends.", onsite: 5, miles: 10, mins: 20, park: 0,
+    tuition: 0, perks: "30% employee discount on gear.",
+    growth: "Store manager in 2 to 4 years (about $65,000 or more).",
+    security: "Closed 20 stores last year. Your store is one of the busiest.",
+    reviews: [[4, "Move up fast if you're good with people."], [2, "Weekends and holidays are never yours."], [4, "Love the discount and the customers."], [3, "Salary sounds good until you count the hours."]],
+    flex: { pay: .04, sign: 1500, pto: 0, remote: false, start: true, payWhy: "We have some room in the trainee range." } },
+  { co: "Granite Community Bank", job: "Universal Banker", ind: "Community bank", where: "Edina branch", size: "400 employees", rating: 4.1,
+    pay: { type: "hourly", amt: 21, hrs: 40 }, sign: 0, bonus: 600, bonusNote: "Referral bonuses for opening accounts, about $50 a month. Not guaranteed.",
+    match: .06, matchNote: "401(k): matches 100% up to 6% of pay.", prem: 90, ded: 1500, hsa: 0,
+    pto: 18, hol: 11, sched: "Mon–Fri, 8:30 to 5, plus one Saturday morning a month.", onsite: 5, miles: 16, mins: 25, park: 0,
+    tuition: 5250, perks: "Free checking, low-rate car loans for employees, pays for banking certificates.",
+    growth: "Personal banker or loan officer in 2 to 3 years.",
+    security: "A community bank since 1921. Steady and careful.",
+    reviews: [[5, "Normal hours and great managers."], [4, "Benefits are excellent."], [3, "Sales goals for new accounts can feel pushy."], [4, "Slow but steady promotions."]],
+    flex: { pay: .03, sign: 1000, pto: 2, remote: false, start: true, payWhy: "We can move you up a step in the range." } },
+  { co: "Rapid Route Logistics", job: "Warehouse Operations Supervisor", ind: "Package delivery and warehouses", where: "Shakopee distribution center", size: "2,500 employees in Minnesota", rating: 3.3,
+    pay: { type: "hourly", amt: 25, hrs: 40, ot: 4, diff: 2.5 }, sign: 1500, signNote: "Paid in two parts: $750 at 30 days and $750 at 90 days.", bonus: 0,
+    match: .04, matchNote: "401(k): matches up to 4% of pay.", prem: 140, ded: 3000, hsa: 0,
+    pto: 10, hol: 6, sched: "Overnight, 10 pm to 6:30 am, Sun–Thu. Required overtime in November and December.", onsite: 5, miles: 20, mins: 25, park: 0,
+    tuition: 0, perks: "Free breakfast, $500 safety boot allowance.",
+    growth: "Fast promotions: operations manager in 1 to 2 years if your team hits its targets.",
+    security: "Growing fast. Opened 3 new sites this year.",
+    reviews: [[4, "Pay is great and you move up fast."], [2, "Nights wreck your sleep."], [3, "Peak season is brutal."], [4, "Managers really do promote from within."]],
+    flex: { pay: .04, sign: 1000, pto: 0, remote: false, start: true, payWhy: "We pay well for supervisors who stick around." } }],
+  fine: [
+   { q: "Summit pays a $46,000 salary for about 48 hours a week with no overtime. What's that per hour?", opts: [["About $18.43 an hour ($46,000 ÷ 52 weeks ÷ 48 hours).", true, "Salaried jobs don't pay overtime, so long weeks lower your real hourly pay."], ["$22.12 an hour.", false, "That's for a 40-hour week. You'd work 48."], ["$46 an hour.", false, "Divide the yearly salary by all the hours worked in a year."]] },
+   { q: "Rapid Route pays a $2.50 shift differential plus about 4 hours of overtime a week. What does that tell you about the job?", opts: [["The pay is high because the hours are hard: overnights and extra hours.", true, "Companies pay more for shifts people don't want."], ["It's an easy job that happens to pay well.", false, "High pay often comes with a hard schedule."], ["The extra pay is only for the first year.", false, "Differentials are paid as long as you work that shift."]] },
+   { q: "Summit's PTO says \"no time off from Nov 15 to Jan 5.\" What does that mean?", opts: [["You can't take vacation during the holiday season, the store's busiest time.", true, "This is called a blackout period. It's common in retail."], ["The store is closed then.", false, "It's open and busy, which is why no one can be off."], ["You get those weeks off with pay.", false, "It's the opposite: no time off."]] },
+   { q: "Granite's referral bonus says \"about $50 a month, not guaranteed.\" How should you treat it?", opts: [["As a maybe. Don't count on it to pay your bills.", true, "Budget with guaranteed pay. Bonuses are a nice extra."], ["As a guaranteed $600 raise.", false, "Not guaranteed means it might be less, or $0."], ["As a fee you pay the bank.", false, "It's money the bank pays you for bringing in new customers."]] }] }
+};
+
+/* ---------- State, saved on this device ---------- */
+const KEY = "cr-job-offers-v1";
+let S = load() || fresh();
+function fresh() { return { sc: "", own: [blank(), blank(), blank()], view: 0, at: 1, fine: [], math: {}, usetu: false, w: {}, r: {}, neg: null, pick: -1, txt: {} }; }
+function blank() { return { co: "", job: "", type: "hourly", amt: "", hrs: 40, prem: "", match: "", pto: "", hol: "", miles: "", mins: "", onsite: 5, rating: "", sched: "", growth: "", security: "", notes: "" }; }
+function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+/* Turn a typed-in offer into the same shape as the ready-made ones */
+function fromOwn(o, i) {
+  return { co: o.co.trim() || "Offer " + "ABC"[i], job: o.job.trim() || "Job", ind: "", where: "", size: "", rating: num(o.rating) || 0, own: true,
+    pay: { type: o.type, amt: num(o.amt), hrs: num(o.hrs) || 40 }, sign: 0, bonus: 0, match: num(o.match) / 100, prem: num(o.prem), ded: 0, hsa: 0,
+    pto: num(o.pto), hol: num(o.hol), sched: o.sched, onsite: num(o.onsite), miles: num(o.miles), mins: num(o.mins), park: 0, tuition: 0, perks: o.notes,
+    growth: o.growth, security: o.security, reviews: [], flex: { pay: .04, sign: 1500, pto: 2, remote: false, start: true, payWhy: "We have some room in our range." } };
+}
+function offers() {
+  if (S.sc === "own") return S.own.map(fromOwn).filter(o => o.pay.amt > 0);
+  if (!SC[S.sc]) return [];
+  const list = JSON.parse(JSON.stringify(SC[S.sc].offers));
+  if (S.neg && S.neg.done && S.neg.got) applyDeal(list[S.neg.o], S.neg.got);
+  return list;
+}
+function applyDeal(o, g) {
+  if (g.pay) o.pay.amt = g.pay; if (g.sign) o.sign = (o.sign || 0) + g.sign; if (g.pto) o.pto += g.pto;
+  if (g.remote) { o.onsite = Math.max(0, o.onsite - 1); o.sched += " (Negotiated: one remote day a week.)"; }
+  o.deal = g.label;
+}
+
+/* ---------- The money math ---------- */
+function calc(o) {
+  const p = o.pay, hrs = p.hrs || 40, ot = p.ot || 0, diff = p.diff || 0;
+  const rate = p.type === "hourly" ? p.amt : p.amt / 52 / hrs;
+  const base = p.type === "hourly" ? p.amt * hrs * 52 : p.amt;
+  const otPay = p.type === "hourly" ? p.amt * 1.5 * ot * 52 : 0;
+  const diffPay = diff * hrs * 52;
+  const paidOff = (o.pto || 0) + (o.hol || 0), unpaidDays = Math.max(0, DAYS_OFF - paidOff);
+  const unpaid = p.type === "hourly" ? unpaidDays * (hrs / 5) * (p.amt + diff) : 0;
+  const cashPay = base + otPay + diffPay - unpaid;
+  const retire = o.retHr ? o.retHr * hrs * 52 : (o.match || 0) * base;
+  const workWeeks = 52 - Math.max(paidOff, DAYS_OFF) / 5;
+  const commuteDays = (o.onsite || 0) * workWeeks;
+  const drive = (o.miles || 0) * 2 * commuteDays * MILE, park = (o.park || 0) * 12;
+  const prem = (o.prem || 0) * 12, tuition = S.usetu ? (o.tuition || 0) : 0;
+  const year1 = cashPay + (o.sign || 0) + (o.bonus || 0) + retire + (o.hsa || 0) + tuition - prem - drive - park;
+  const year2 = year1 - (o.sign || 0);
+  const workHrs = (hrs + ot) * workWeeks, commHrs = (o.mins || 0) * 2 * commuteDays / 60;
+  const monthly = (cashPay + (o.bonus || 0)) * TAKE / 12 - (o.prem || 0) - (drive + park) / 12;
+  return { rate, base, otPay, diffPay, unpaid, unpaidDays, paidOff, cashPay, retire, drive, park, prem, tuition, year1, year2, workHrs, commHrs, real: year2 / (workHrs + commHrs), monthly, commuteDays };
+}
+const payLine = o => o.pay.type === "hourly" ? `${m2(o.pay.amt)} an hour, ${o.pay.hrs} hours a week${o.pay.ot ? ` + about ${o.pay.ot} hours of overtime` : ""}${o.pay.diff ? ` + ${m2(o.pay.diff)}/hour shift differential` : ""}` : `${m0(o.pay.amt)} a year (salary, about ${o.pay.hrs} hours a week)`;
+const stars = r => r ? `<span class="stars" aria-label="${r} out of 5 stars">${"★".repeat(Math.round(r))}${"☆".repeat(5 - Math.round(r))}</span> <b>${r.toFixed(1)}</b>` : `<span class="note">No rating entered</span>`;
+
+/* ---------- Step bar ---------- */
+const STEPS = ["Path", "Offers", "Fine print", "Math", "Real numbers", "Priorities", "Matrix", "Negotiate", "Choose"];
+function bar() { $("steps").innerHTML = STEPS.map((s, i) => `<li class="${i + 1 === S.at ? "on" : i + 1 < S.at ? "done" : ""}">${i + 1}. ${s}</li>`).join(""); }
+function openStep(n, scroll) { S.at = Math.max(S.at, n); for (let i = 2; i <= 9; i++) $("s" + i).hidden = i > S.at || (i === 3 && S.sc === "own"); save(); bar(); if (scroll) step("s" + n); }
+
+/* ---------- Step 1 ---------- */
+function s1() {
+  $("scs").innerHTML = Object.entries(SC).map(([k, v]) => `<button class="scb ${S.sc === k ? "on" : ""}" data-k="${k}"><b>${v.title}</b><span>${v.who}</span><span>${v.offers.map(o => o.co).join(" · ")}</span></button>`).join("")
+    + `<button class="scb ${S.sc === "own" ? "on" : ""}" data-k="own"><b>Use real offers</b><span>Type in two or three real job postings you found (Indeed, LinkedIn, a company website).</span></button>`;
+  $("ownbox").innerHTML = S.sc === "own" ? ownForm() : "";
+}
+function ownForm() {
+  const F = (i, k, l, ph, t) => `<div class="f"><label for="o${i}${k}">${l}</label><input id="o${i}${k}" data-i="${i}" data-k="${k}" value="${esc(S.own[i][k])}" placeholder="${esc(ph || "")}" ${t || ""}></div>`;
+  return `<p style="margin-top:14px">Fill in what the posting says. Leave a box blank if it doesn't say. You need pay for at least two offers.</p>` + S.own.map((o, i) => `<div class="own"><h3 style="margin:0 0 8px">Offer ${"ABC"[i]}</h3><div class="form2">
+    ${F(i, "co", "Company", "Target")}${F(i, "job", "Job title", "Team member")}
+    <div class="f"><label for="o${i}type">Pay type</label><select id="o${i}type" data-i="${i}" data-k="type"><option value="hourly" ${o.type === "hourly" ? "selected" : ""}>Hourly</option><option value="salary" ${o.type === "salary" ? "selected" : ""}>Yearly salary</option></select></div>
+    ${F(i, "amt", o.type === "hourly" ? "Pay per hour ($)" : "Salary per year ($)", o.type === "hourly" ? "18.50" : "45000", 'inputmode="decimal"')}${F(i, "hrs", "Hours per week", "40", 'inputmode="decimal"')}
+    ${F(i, "prem", "Health insurance you pay per month ($)", "120", 'inputmode="decimal"')}${F(i, "match", "Retirement match (% of pay)", "4", 'inputmode="decimal"')}
+    ${F(i, "pto", "Paid vacation and sick days per year", "10", 'inputmode="decimal"')}${F(i, "hol", "Paid holidays per year", "6", 'inputmode="decimal"')}
+    ${F(i, "miles", "Miles from home, one way", "12", 'inputmode="decimal"')}${F(i, "mins", "Minutes to drive, one way", "20", 'inputmode="decimal"')}
+    ${F(i, "onsite", "Days a week you go in", "5", 'inputmode="decimal"')}${F(i, "rating", "Company rating (Indeed or Glassdoor, out of 5)", "3.8", 'inputmode="decimal"')}
+    ${F(i, "sched", "Schedule", "Weekends, 3 to 11 pm")}${F(i, "growth", "Training or promotion", "Promotes from within")}${F(i, "security", "Job security", "Growing, hiring")}${F(i, "notes", "Other perks", "Employee discount")}</div></div>`).join("")
+    + `<div class="row"><button class="btn dark" id="ownGo">Compare these offers →</button><span class="note" id="ownMsg"></span></div>`;
+}
+$("scs").onclick = e => { const b = e.target.closest(".scb"); if (!b) return; const k = b.dataset.k; if (k === S.sc) return;
+  const keep = { own: S.own, txt: {} }; S = { ...fresh(), own: keep.own, sc: k }; s1();
+  if (k !== "own") { openStep(2, true); renderAll(); } else { for (let i = 2; i <= 9; i++) $("s" + i).hidden = true; bar(); save(); } };
+$("ownbox").addEventListener("input", e => { const t = e.target; if (t.dataset.i == null) return; S.own[+t.dataset.i][t.dataset.k] = t.value; save(); if (t.dataset.k === "type") s1(); });
+$("ownbox").addEventListener("click", e => { if (e.target.id !== "ownGo") return; const n = offers().length;
+  if (n < 2) { $("ownMsg").textContent = "Type the pay for at least two offers."; return; } $("ownMsg").textContent = ""; openStep(2, true); renderAll(); });
+
+/* ---------- Step 2 ---------- */
+function s2() {
+  const L = offers(); if (!L.length) return; if (S.view >= L.length) S.view = 0;
+  $("otabs").innerHTML = L.map((o, i) => `<button class="tab ${i === S.view ? "on" : ""}" data-i="${i}">${"ABC"[i]}. ${esc(o.co)}</button>`).join("");
+  const o = L[S.view], n = esc(nm.value.trim() || "[Your name]");
+  const benefits = [o.premNote || (o.prem ? `Health insurance: you pay ${m0(o.prem)} a month` : "Health insurance: no cost to you"), o.ded ? `deductible ${m0(o.ded)}` : "", o.hsa ? `plus ${m0(o.hsa)} a year in your HSA` : ""].filter(Boolean).join(", ");
+  $("oview").innerHTML = `<div class="offer"><div class="letter"><div class="lh"><h3>${esc(o.co)}</h3><span class="note">${esc(o.where || "")}</span></div>
+    <p>Dear ${n},</p><p>We're excited to offer you the position of <b>${esc(o.job)}</b>. Here are the details of our offer:</p>
+    <dl><dt>Pay</dt><dd>${payLine(o)}</dd>
+    ${o.sign ? `<dt>Signing bonus</dt><dd>${m0(o.sign)}. ${esc(o.signNote || "")}</dd>` : ""}
+    ${o.bonus ? `<dt>Bonus</dt><dd>${esc(o.bonusNote || m0(o.bonus))}</dd>` : ""}${o.stock ? `<dt>Stock</dt><dd>${esc(o.stock)}</dd>` : ""}
+    <dt>Health</dt><dd>${esc(benefits)}.</dd>
+    <dt>Retirement</dt><dd>${esc(o.matchNote || (o.match ? `Matches up to ${Math.round(o.match * 100)}% of pay.` : "No match."))}</dd>
+    <dt>Time off</dt><dd>${esc((o.ptoNote || `${o.pto} days of paid time off`).replace(/\.$/, ""))}${o.hol ? `, plus ${o.hol} paid holidays` : ""}.</dd>
+    <dt>Schedule</dt><dd>${esc(o.sched || "Not listed")}</dd>
+    <dt>Getting there</dt><dd>${o.onsite ? `${o.miles} miles and ${o.mins} minutes each way${o.park ? `. Parking ${m0(o.park)} a month (${esc(o.parkNote || "")})` : o.parkNote ? ` (${esc(o.parkNote)})` : ""}.` : "Work from home, no commute."} ${esc(o.commuteNote || "")}</dd>
+    ${o.tuition ? `<dt>Tuition help</dt><dd>Up to ${m0(o.tuition)} a year.</dd>` : ""}${o.perks ? `<dt>Perks</dt><dd>${esc(o.perks)}</dd>` : ""}
+    ${o.deal ? `<dt>Negotiated</dt><dd><b>${esc(o.deal)}</b></dd>` : ""}</dl>
+    <p>Please let us know your decision within one week. We hope you'll join our team!</p><p>Sincerely,<br>Hiring Manager, ${esc(o.co)}</p></div>
+    <div class="prof"><h3>Company profile</h3>${o.ind ? `<p style="margin:0">${esc(o.ind)}</p>` : ""}${o.size ? `<p class="note" style="margin:2px 0 8px">${esc(o.size)}</p>` : ""}
+    <p style="margin:0">Employee rating: ${stars(o.rating)}</p>
+    ${o.growth ? `<p style="margin:8px 0 0"><b>Growth:</b> ${esc(o.growth)}</p>` : ""}${o.security ? `<p style="margin:6px 0 0"><b>Stability:</b> ${esc(o.security)}</p>` : ""}
+    ${o.reviews.length ? `<p style="margin:12px 0 0;font-weight:700">What employees say</p>` + o.reviews.map(([r, t]) => `<div class="rev"><span class="stars">${"★".repeat(r)}${"☆".repeat(5 - r)}</span><br>“${esc(t)}”</div>`).join("") : ""}</div></div>`;
+  const row = (l, f) => `<tr><td>${l}</td>${L.map(o => `<td>${f(o)}</td>`).join("")}</tr>`;
+  $("facts").innerHTML = `<tr><th></th>${L.map((o, i) => `<th>${"ABC"[i]}. ${esc(o.co)}</th>`).join("")}</tr>`
+    + row("Job", o => esc(o.job)) + row("Pay", o => payLine(o)) + row("Health premium", o => o.prem ? m0(o.prem) + "/month" : "$0") + row("Deductible", o => o.ded ? m0(o.ded) : "—")
+    + row("Retirement", o => o.retHr ? `$${o.retHr}/hour pension` : o.match ? Math.round(o.match * 100) + "% match" : "None")
+    + row("Paid days off", o => `${(o.pto || 0) + (o.hol || 0)} days`) + row("Commute", o => o.onsite ? `${o.mins} min each way, ${o.onsite} days a week` : "None")
+    + row("Rating", o => o.rating ? o.rating.toFixed(1) + " ★" : "—");
+}
+$("otabs").onclick = e => { const b = e.target.closest(".tab"); if (!b) return; S.view = +b.dataset.i; save(); s2(); };
+$("go3").onclick = () => { if (S.sc === "own") { openStep(4, true); s4(); } else { openStep(3, true); s3(); } };
+
+/* ---------- Step 3: fine print ---------- */
+function s3() {
+  if (S.sc === "own" || !SC[S.sc]) return;
+  const qs = SC[S.sc].fine.map(f => ({ q: f.q, tag: "Fine print", opts: f.opts }));
+  if (S.fine.length) { fineDone(); return; }
+  quiz($("fine"), qs, log => { S.fine = log.map(l => ({ name: l.name, ok: l.ok, right: l.right, pick: l.pick })); save(); fineDone(); openStep(4, true); s4(); });
+}
+function fineDone() { $("fine").innerHTML = quizResults(S.fine, "Fine print score") + `<p class="note" style="margin-top:8px">Done. Keep going below.</p>`; }
+
+/* ---------- Step 4: do the math ---------- */
+function mathQs() {
+  const L = offers(), qs = [];
+  const hr = L.findIndex(o => o.pay.type === "hourly");
+  if (hr >= 0) { const o = L[hr]; qs.push({ k: "pay", q: `${o.co} pays ${m2(o.pay.amt)} an hour for ${o.pay.hrs} hours a week. What is that for a full year (52 weeks), before overtime or extras?`, a: o.pay.amt * o.pay.hrs * 52, hint: `Hourly rate × hours per week × 52 weeks.` }); }
+  else { const o = L[0]; qs.push({ k: "pay", q: `${o.co} pays ${m0(o.pay.amt)} a year for about ${o.pay.hrs} hours a week. What does that work out to per hour?`, a: o.pay.amt / 52 / o.pay.hrs, hint: `Salary ÷ 52 weeks ÷ hours per week.`, cents: true }); }
+  const mi = L.map((o, i) => [o.match || 0, i]).sort((a, b) => b[0] - a[0])[0];
+  if (mi && mi[0] > 0) { const o = L[mi[1]], base = calc(o).base; qs.push({ k: "match", q: `${o.co} matches ${Math.round(o.match * 100)}% of your pay in your retirement account. Pay before extras is ${m0(base)} a year. How much free money does the company add each year?`, a: o.match * base, hint: `Yearly pay × ${Math.round(o.match * 100)}% (multiply by ${o.match}).` }); }
+  const pr = L.map((o, i) => [o.prem || 0, i]).sort((a, b) => b[0] - a[0])[0];
+  if (pr && pr[0] > 0) { const o = L[pr[1]]; qs.push({ k: "prem", q: `At ${o.co}, you pay ${m0(o.prem)} a month for health insurance. How much is that for a year?`, a: o.prem * 12, hint: `Monthly premium × 12 months.` }); }
+  const co = L.map((o, i) => [(o.miles || 0) * (o.onsite || 0), i]).sort((a, b) => b[0] - a[0])[0];
+  if (co && co[0] > 0) { const o = L[co[1]]; qs.push({ k: "drive", q: `${o.co} is ${o.miles} miles from home and you go in ${o.onsite} days a week. Driving costs about 35¢ a mile in gas and wear. How much does the drive cost for one week (there and back)?`, a: o.miles * 2 * o.onsite * MILE, hint: `Miles × 2 (there and back) × ${o.onsite} days × $0.35.`, cents: true }); }
+  return qs;
+}
+function s4() {
+  const qs = mathQs();
+  $("math").innerHTML = qs.map((q, i) => { const st = S.math[q.k] || {}; const done = st.ok || st.tries >= 2;
+    return `<div class="mq"><span class="tag">Problem ${i + 1}</span><p style="margin:8px 0 0;font-weight:600">${esc(q.q)}</p>
+      <div class="row"><input data-k="${q.k}" inputmode="decimal" placeholder="$" value="${esc(st.val || "")}" ${done ? "disabled" : ""}><button class="btn small dark" data-chk="${q.k}" ${done ? "disabled" : ""}>Check</button></div>
+      <div aria-live="polite">${st.ok ? `<div class="fb ok"><strong>Correct!</strong>${q.cents ? m2(q.a) : m0(q.a)}</div>` : st.tries >= 2 ? `<div class="fb no"><strong>The answer is ${q.cents ? m2(q.a) : m0(q.a)}.</strong>${esc(q.hint)}</div>` : st.tries === 1 ? `<div class="fb no"><strong>Not quite. Try once more.</strong>Hint: ${esc(q.hint)}</div>` : ""}</div></div>`; }).join("")
+    + `<div class="row"><button class="btn dark" id="go5" ${qs.every(q => S.math[q.k] && (S.math[q.k].ok || S.math[q.k].tries >= 2)) ? "" : "disabled"}>See the real numbers →</button></div>`;
+}
+$("math").addEventListener("click", e => {
+  const k = e.target.dataset && e.target.dataset.chk; if (k) {
+    const q = mathQs().find(x => x.k === k), inp = $("math").querySelector(`input[data-k="${k}"]`), v = num(inp.value);
+    if (!inp.value.trim()) return; const st = S.math[k] || { tries: 0 }; st.val = inp.value; st.tries++;
+    st.ok = Math.abs(v - q.a) <= Math.max(1, Math.abs(q.a) * .01) || (q.cents && Math.abs(v - q.a) < .02); S.math[k] = st; save(); s4(); return; }
+  if (e.target.id === "go5") { openStep(5, true); s5(); }
+});
+
+/* ---------- Step 5: real numbers ---------- */
+function s5() {
+  const L = offers(), C = L.map(calc);
+  $("usetu").checked = !!S.usetu;
+  const row = (l, f, cls, z) => z && C.every(z) ? "" : `<tr class="${cls || ""}"><td>${l}</td>${C.map((c, i) => `<td class="num">${f(c, L[i])}</td>`).join("")}</tr>`;
+  const sec = l => `<tr class="sec"><td colspan="${L.length + 1}">${l}</td></tr>`;
+  const neg = v => v ? "−" + m0(v) : "$0";
+  const best = C.reduce((b, c, i) => c.year2 > C[b].year2 ? i : b, 0), bigPay = L.reduce((b, o, i) => calc(o).base > calc(L[b]).base ? i : b, 0);
+  $("money").innerHTML = `<tr><th></th>${L.map((o, i) => `<th>${"ABC"[i]}. ${esc(o.co)}</th>`).join("")}</tr>`
+    + sec("Pay") + row("Base pay", c => m0(c.base)) + row("Overtime", c => m0(c.otPay), "", c => !c.otPay) + row("Shift differential", c => m0(c.diffPay), "", c => !c.diffPay)
+    + row(`Unpaid days off<span class="hint">You'll take about ${DAYS_OFF} days off a year. Days that aren't paid cost you.</span>`, c => c.unpaid ? `−${m0(c.unpaid)}<span class="hint">${c.unpaidDays} unpaid days</span>` : "$0", "", c => !c.unpaid)
+    + sec("What the company adds") + row("Signing bonus (year 1 only)", (c, o) => m0(o.sign || 0)) + row("Expected bonus", (c, o) => m0(o.bonus || 0) + (o.bonus ? `<span class="hint">not guaranteed</span>` : ""))
+    + row("Retirement money", c => m0(c.retire)) + row("HSA deposit", (c, o) => m0(o.hsa || 0), "", (c, i) => !L[i].hsa) + row("Tuition help", (c, o) => S.usetu ? m0(c.tuition) : `<span class="note">not counted</span>`)
+    + sec("What the job costs you") + row("Health insurance premiums", c => neg(c.prem)) + row("Driving (35¢ a mile)", c => neg(c.drive)) + row("Parking", c => neg(c.park), "", c => !c.park)
+    + row("<b>First-year value</b>", c => `<b>${m0(c.year1)}</b>`, "tot") + row("<b>Every year after</b> (no signing bonus)", (c, o) => `<b>${m0(c.year2)}</b>`)
+    + sec("Time") + row("Paid days off", c => c.paidOff + " days") + row("Hours working per year", c => Math.round(c.workHrs).toLocaleString()) + row("Hours commuting per year", c => Math.round(c.commHrs).toLocaleString())
+    + row(`<b>Real hourly pay</b><span class="hint">Year-after value ÷ (work hours + commute hours)</span>`, c => `<b>${m2(c.real)}</b>`, "tot")
+    + row(`Monthly take-home<span class="hint">About ${Math.round(TAKE * 100)}% of pay after taxes, minus insurance and driving</span>`, c => m0(c.monthly))
+    + row("Deductible (if you get sick or hurt)", (c, o) => o.ded ? m0(o.ded) : "—");
+  $("moneyfb").innerHTML = `<div class="fb ok"><strong>Most value every year: ${esc(L[best].co)} (${m0(C[best].year2)}).</strong>${best === bigPay ? `It also has the highest base pay.` : `But ${esc(L[bigPay].co)} has the highest base pay. Benefits, hours and costs changed the order.`} Real hourly pay ranges from ${m2(Math.min(...C.map(c => c.real)))} to ${m2(Math.max(...C.map(c => c.real)))}.</div>`;
+}
+$("usetu").onchange = e => { S.usetu = e.target.checked; save(); s5(); };
+$("go6").onclick = () => { openStep(6, true); s6(); };
+
+/* ---------- Step 6: priorities and ratings ---------- */
+const FAC = [["pay", "Money", "Yearly value and take-home pay"], ["ben", "Benefits", "Health insurance and retirement"], ["off", "Time off", "Paid vacation, sick days and holidays"], ["sch", "Schedule", "Hours, shifts, weekends, working from home"],
+ ["com", "Commute", "Time and money getting there"], ["grow", "Growth", "Training, promotions, school help"], ["cul", "Culture", "What employees say, how it feels to work there"], ["sec", "Stability", "Will the job still be there next year?"]];
+function hint(k, o, c, L) {
+  const rank = (f) => { const v = L.map(x => f(calc(x))), s = [...v].sort((a, b) => b - a); return s.indexOf(f(c)) + 1; };
+  if (k === "pay") return `${m0(c.year2)} a year, #${rank(x => x.year2)} of ${L.length}`;
+  if (k === "ben") return `${o.prem ? m0(o.prem) + "/mo premium" : "$0 premium"}, ${o.ded ? m0(o.ded) + " deductible, " : ""}${m0(c.retire)} retirement`;
+  if (k === "off") return `${c.paidOff} paid days${o.ptoNote ? ". " + o.ptoNote : ""}`;
+  if (k === "sch") return o.sched || "Not listed";
+  if (k === "com") return o.onsite ? `${o.mins} min each way, ${m0(c.drive + c.park)} a year` : "No commute";
+  if (k === "grow") return o.growth || "Not listed";
+  if (k === "cul") return o.rating ? `${o.rating.toFixed(1)} ★. ` + (o.reviews[0] ? "“" + o.reviews[o.reviews.length - 1][1] + "”" : "") : "No rating";
+  if (k === "sec") return o.security || "Not listed";
+}
+function s6() {
+  const L = offers(), C = L.map(calc);
+  $("weights").innerHTML = FAC.map(([k, l, d]) => `<div class="wrow"><div><b>${l}</b><small>${d}</small></div><div class="seg" data-w="${k}">${[1, 2, 3, 4, 5].map(n => `<button class="${S.w[k] === n ? "on" : ""}" data-n="${n}" aria-label="${l}: ${n}">${n}</button>`).join("")}</div></div>`).join("");
+  $("ratings").innerHTML = `<tr><th>Factor</th>${L.map((o, i) => `<th>${"ABC"[i]}. ${esc(o.co)}</th>`).join("")}</tr>` + FAC.map(([k, l]) => `<tr><td>${l}</td>${L.map((o, i) => { const v = (S.r[i] || {})[k] || "";
+    return `<td><select data-o="${i}" data-k="${k}" aria-label="${l} for ${esc(o.co)}"><option value="">–</option>${[1, 2, 3, 4, 5].map(n => `<option ${v === n ? "selected" : ""}>${n}</option>`).join("")}</select><span class="hint">${esc(hint(k, o, C[i], L))}</span></td>`; }).join("")}</tr>`).join("");
+}
+$("weights").onclick = e => { const b = e.target.closest("button"), g = e.target.closest(".seg"); if (!b || !g) return; S.w[g.dataset.w] = +b.dataset.n; save(); g.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); if (S.at >= 7) s7(); };
+$("ratings").onchange = e => { const t = e.target; if (!t.dataset.o) return; (S.r[t.dataset.o] = S.r[t.dataset.o] || {})[t.dataset.k] = +t.value || 0; save(); if (S.at >= 7) s7(); };
+$("go7").onclick = () => { const L = offers(), miss = FAC.filter(([k]) => !S.w[k]).length + L.reduce((s, o, i) => s + FAC.filter(([k]) => !(S.r[i] || {})[k]).length, 0);
+  if (miss) { $("ratemsg").textContent = `Fill in ${miss} more box${miss === 1 ? "" : "es"} first.`; return; } $("ratemsg").textContent = ""; openStep(7, true); s7(); };
+
+/* ---------- Step 7: matrix ---------- */
+function scores() { const L = offers(), max = FAC.reduce((s, [k]) => s + (S.w[k] || 0) * 5, 0) || 1;
+  return L.map((o, i) => { const pts = FAC.reduce((s, [k]) => s + (S.w[k] || 0) * ((S.r[i] || {})[k] || 0), 0); return { o, i, pts, pct: Math.round(pts / max * 100) }; }); }
+function s7() {
+  const L = offers(), sc = scores(), top = sc.reduce((b, s) => s.pts > b.pts ? s : b, sc[0]), C = L.map(calc), rich = C.reduce((b, c, i) => c.year2 > C[b].year2 ? i : b, 0);
+  const tie = sc.filter(s => s.pts === top.pts).length > 1;
+  $("matrix").innerHTML = `<div class="scroll"><table class="t"><tr><th>Factor</th><th class="num">Matters (1–5)</th>${L.map((o, i) => `<th class="num">${"ABC"[i]}</th>`).join("")}</tr>`
+    + FAC.map(([k, l]) => `<tr><td>${l}</td><td class="num">${S.w[k] || 0}</td>${L.map((o, i) => { const r = (S.r[i] || {})[k] || 0; return `<td class="num">${r} × ${S.w[k] || 0} = <b>${r * (S.w[k] || 0)}</b></td>`; }).join("")}</tr>`).join("")
+    + `<tr class="tot"><td>Total</td><td></td>${sc.map(s => `<td class="num">${s.pts}</td>`).join("")}</tr></table></div>`
+    + sc.map(s => `<div class="barrow ${s === top && !tie ? "win" : ""}"><span>${"ABC"[s.i]}. ${esc(s.o.co)}</span><div class="bx"><i style="width:${s.pct}%"></i></div><span>${s.pct}%</span></div>`).join("")
+    + `<div class="fb ok"><strong>${tie ? "It's a tie on your matrix." : `Best fit for you: ${esc(top.o.co)} (${top.pct}%).`}</strong>${tie ? "Look at the factor that matters most to you to break the tie." : rich === top.i ? "It's also the offer with the most money once everything is counted." : `The offer with the most money is ${esc(L[rich].co)}, but what you care about points somewhere else. That's normal.`}</div>`;
+}
+$("go8").onclick = () => { openStep(8, true); s8(); };
+
+/* ---------- Step 8: negotiate ---------- */
+const ASKS = [["pay", "Higher pay"], ["sign", "A (bigger) signing bonus"], ["pto", "More paid days off"], ["remote", "One work-from-home day a week"], ["start", "A later start date"]];
+function s8() {
+  const L = offers(); if (!S.neg) { const sc = scores(); S.neg = { o: sc.reduce((b, s) => s.pts > b.pts ? s : b, sc[0]).i, ask: "pay", amt: "", msg: "", done: false }; save(); }
+  const N = S.neg, o = L[N.o];
+  if (N.done) { $("neg").innerHTML = negResult(); return; }
+  const unit = N.ask === "pay" ? (o.pay.type === "hourly" ? "New hourly rate you're asking for ($)" : "New yearly salary you're asking for ($)") : N.ask === "sign" ? "Signing bonus you're asking for ($)" : N.ask === "pto" ? "Extra paid days off you're asking for" : "";
+  $("neg").innerHTML = `<div class="f" style="max-width:420px;margin-top:10px"><label for="nO">Offer to negotiate</label><select id="nO">${L.map((x, i) => `<option value="${i}" ${i === N.o ? "selected" : ""}>${"ABC"[i]}. ${esc(x.co)}</option>`).join("")}</select></div>
+    <p style="margin:0 0 4px;font-weight:700">What will you ask for?</p><div class="chips" id="nA">${ASKS.map(([k, l]) => `<button class="chip ${N.ask === k ? "on" : ""}" data-k="${k}">${l}</button>`).join("")}</div>
+    ${unit ? `<div class="f" style="max-width:320px"><label for="nAmt">${unit}</label><input id="nAmt" inputmode="decimal" value="${esc(N.amt)}" placeholder="${N.ask === "pay" ? (o.pay.type === "hourly" ? (o.pay.amt + 1).toFixed(2) : Math.round(o.pay.amt * 1.05)) : N.ask === "sign" ? "2000" : "3"}"></div>
+      <p class="note" style="margin-top:-6px">${N.ask === "pay" ? `Now: ${o.pay.type === "hourly" ? m2(o.pay.amt) + " an hour" : m0(o.pay.amt) + " a year"}. Asking for 3% to 8% more is normal. Back it up with research or a skill.` : N.ask === "sign" ? `Now: ${m0(o.sign || 0)}.` : `Now: ${(o.pto || 0) + (o.hol || 0)} paid days.`}</p>` : ""}
+    <div class="f"><label for="nMsg">Write your email to the hiring manager</label><textarea id="nMsg" rows="6" placeholder="Hi Ms. Lee, thank you so much for the offer. I'm excited to...">${esc(N.msg)}</textarea></div>
+    <ul class="check" id="nChk"></ul>
+    <div class="row"><button class="btn" id="nSend">Send my email</button><span class="note">You only get one try.</span></div>`;
+  chk();
+}
+function checks() { const t = S.neg.msg || "", w = words(t);
+  return [["Thanks them or says you're excited", /thank|excit|appreciat|grateful|happy to|thrilled/i.test(t)],
+    ["Asks for something specific (a number, a day, a date)", /\$?\d/.test(t) || /one day|a day|remote|from home|later start|start date/i.test(t)],
+    ["Gives a reason (research, your skills, experience, another offer)", /because|research|average|similar|experience|skill|certif|another offer|other offer|market|indeed|glassdoor|bring/i.test(t)],
+    ["Asks politely and stays open to talking", /would|could|possible|wonder|open to|willing|consider|is there any/i.test(t)],
+    ["At least 35 words", w >= 35]]; }
+function chk() { const c = checks(); $("nChk").innerHTML = c.map(([l, ok]) => `<li class="${ok ? "on" : "off"}">${l}</li>`).join(""); }
+$("neg").addEventListener("input", e => { const t = e.target; if (t.id === "nMsg") { S.neg.msg = t.value; chk(); } if (t.id === "nAmt") S.neg.amt = t.value; save(); });
+$("neg").addEventListener("change", e => { if (e.target.id === "nO") { S.neg.o = +e.target.value; S.neg.amt = ""; save(); s8(); } });
+$("neg").addEventListener("click", e => { const c = e.target.closest("#nA .chip"); if (c) { S.neg.ask = c.dataset.k; S.neg.amt = ""; save(); s8(); return; }
+  if (e.target.id === "nSend") { if (words(S.neg.msg) < 10) { e.target.nextElementSibling.textContent = "Write your email first."; return; } respond(); openStep(9, false); s8(); s9(); s2(); if (S.at >= 5) s5(); } });
+function respond() {
+  const N = S.neg, o = offers()[N.o], f = o.flex, q = checks().filter(c => c[1]).length, good = q >= 4, ok = q >= 3, name = nm.value.trim() || "there";
+  let reply = "", got = null, out = "";
+  if (N.ask === "pay") {
+    const cur = o.pay.amt, want = num(N.amt), max = cur * (1 + f.pay), r2 = v => o.pay.type === "hourly" ? Math.round(v * 100) / 100 : Math.round(v / 500) * 500;
+    if (!(want > 0)) { reply = `Thanks for your note! It looks like you didn't ask for a specific amount, so we'll keep the offer as it is.`; out = "No change: no amount was asked for"; }
+    else if (want <= cur) { reply = `Thanks for your note! The amount you mentioned is at or below what we already offered, so we'll keep your pay at ${o.pay.type === "hourly" ? m2(cur) + " an hour" : m0(cur)}.`; out = "No change: the ask wasn't higher than the offer"; }
+    else if (!f.pay) { reply = `Thank you for asking. ${f.payWhy} We can't change the rate, but we're excited to have you.`; out = "No change: pay isn't negotiable here"; }
+    else { let give = want <= max ? want : max; if (!ok) give = cur + (give - cur) / 2; if (want > cur * 1.2 && !good) give = cur + (max - cur) / 3; give = r2(give);
+      if (give <= cur) { reply = `Thank you. We aren't able to change the pay right now.`; out = "No change"; }
+      else { got = { pay: give, label: `Pay raised to ${o.pay.type === "hourly" ? m2(give) + " an hour" : m0(give) + " a year"}` };
+        reply = give >= want ? `Thank you for your thoughtful note. ${f.payWhy} We can do ${o.pay.type === "hourly" ? m2(give) + " an hour" : m0(give)}. Welcome aboard!` : `Thanks for reaching out. ${f.payWhy} We can't get to ${o.pay.type === "hourly" ? m2(want) : m0(want)}, but we can offer ${o.pay.type === "hourly" ? m2(give) + " an hour" : m0(give)}.${!ok ? " A clearer reason for the raise would have helped us go higher." : ""}`;
+        out = got.label; } }
+  } else if (N.ask === "sign") {
+    const want = num(N.amt);
+    if (!(want > 0)) { reply = `Thanks for your note! You didn't mention an amount, so we'll keep the offer as is.`; out = "No change"; }
+    else if (!f.sign) { reply = `Thank you for asking. We don't offer signing bonuses for this role, but we're glad you're interested.`; out = "No change: no signing bonuses"; }
+    else { let give = Math.min(want, f.sign); if (!ok) give = Math.round(give / 2 / 250) * 250; got = { sign: give, label: `Extra signing bonus of ${m0(give)}` };
+      reply = give >= want ? `We can do that. We'll add a ${m0(give)} signing bonus to your offer.` : `We can't do ${m0(want)}, but we can add ${m0(give)}.`; out = got.label; }
+  } else if (N.ask === "pto") {
+    const want = Math.round(num(N.amt));
+    if (!(want > 0)) { reply = `Thanks! You didn't say how many days, so the offer stays the same.`; out = "No change"; }
+    else if (!f.pto) { reply = `Thank you for asking. Our time-off policy is the same for everyone in this role, so we can't change it.`; out = "No change: time off isn't negotiable here"; }
+    else { let give = Math.min(want, f.pto); if (!ok) give = Math.max(1, Math.floor(give / 2)); got = { pto: give, label: `${give} extra paid day${give === 1 ? "" : "s"} off` };
+      reply = give >= want ? `We can add ${give} paid day${give === 1 ? "" : "s"} off. Enjoy them!` : `We can add ${give} extra day${give === 1 ? "" : "s"}, not ${want}.`; out = got.label; }
+  } else if (N.ask === "remote") {
+    if (!o.onsite) { reply = `Good news, this job is already fully remote!`; out = "Already remote"; }
+    else if (f.remote && ok) { got = { remote: true, label: "One work-from-home day a week" }; reply = `We can make that work: one day a week from home after your first month.`; out = got.label; }
+    else { reply = `Thanks for asking. This job needs you on site, so we can't offer work-from-home days.`; out = "No change: the job has to be done on site"; }
+  } else {
+    if (f.start) { reply = `Of course. We can push your start date back two weeks. Take the time to rest before you start.`; out = "Start date moved two weeks later"; }
+    else { reply = `We really need you to start on the date in the offer. We hope that still works.`; out = "No change: start date is firm"; }
+  }
+  N.reply = `Hi ${name},\n\n${reply}\n\nBest,\nHiring Manager, ${o.co}`; N.got = got; N.out = out; N.quality = q; N.done = true; N.co = o.co; save();
+}
+function negResult() { const N = S.neg; return `<p style="margin:10px 0 4px"><b>Your email to ${esc(N.co)}</b> <span class="pill ${N.quality >= 4 ? "" : "warn"}">${N.quality} of 5 checks</span></p><div class="letter" style="font-size:15px">${esc(N.msg)}</div>
+  <p style="margin:14px 0 0"><b>Their reply</b></p><div class="reply">${esc(N.reply)}</div>
+  <div class="fb ${N.got ? "ok" : "no"}"><strong>Result: ${esc(N.out)}.</strong>${N.got ? "The offer above now includes this." : "Asking didn't cost you anything, and now you know where they stand."} In real life, it's okay to ask once politely. It's rare for an offer to be taken back for asking.</div>`; }
+
+/* ---------- Step 9: choose ---------- */
+function s9() {
+  const L = offers(), C = L.map(calc), sc = scores();
+  $("final").innerHTML = `<p style="margin:0 0 6px">Which offer will you accept?</p><div class="sc" id="fp">${L.map((o, i) => `<button class="scb ${S.pick === i ? "on" : ""}" data-i="${i}"><b>${"ABC"[i]}. ${esc(o.co)}</b><span>${esc(o.job)}</span><span>${m0(C[i].year2)} a year · ${m2(C[i].real)} real hourly · ${sc[i] ? sc[i].pct : 0}% fit${o.deal ? " · negotiated" : ""}</span></button>`).join("")}</div>`;
+}
+$("final").onclick = e => { const b = e.target.closest(".scb"); if (!b) return; S.pick = +b.dataset.i; save(); s9(); };
+["r5", "r7", "why", "trade", "watch"].forEach(id => { $(id).oninput = () => { S.txt[id] = $(id).value; save(); }; });
+$("cp").onclick = e => {
+  const L = offers(), C = L.map(calc), sc = scores(), need = [];
+  if (S.pick < 0) need.push("pick an offer"); if (words($("why").value) < 15) need.push("explain why (at least 15 words)"); if (words($("trade").value) < 5) need.push("name your trade-off");
+  if (need.length) { $("cpnote").textContent = "Before you copy: " + need.join(", ") + "."; return; } $("cpnote").textContent = "";
+  const rows = [["Job Offer Showdown"], ["Name", nm.value], ["Career path", S.sc === "own" ? "Real offers I found" : SC[S.sc].title],
+   ["MY OFFERS"], ...L.map((o, i) => [`${"ABC"[i]}. ${o.co}`, `${o.job} · ${payLine(o)} · ${m0(C[i].year2)} a year with benefits and costs · ${m2(C[i].real)} real hourly pay · ${sc[i].pct}% fit`]),
+   ["SCORES"], ...(S.fine.length ? [["Fine print", score(S.fine)]] : []), ["Math problems right", Object.values(S.math).filter(m => m.ok).length + " of " + mathQs().length],
+   ["Most value", L[C.reduce((b, c, i) => c.year2 > C[b].year2 ? i : b, 0)].co], ["Best fit on my matrix", sc.reduce((b, s) => s.pts > b.pts ? s : b, sc[0]).o.co],
+   ["What matters to me most", FAC.filter(([k]) => S.w[k] === Math.max(...FAC.map(([k]) => S.w[k] || 0))).map(f => f[1]).join(", ")],
+   ["NEGOTIATION"], ["Offer and ask", S.neg && S.neg.done ? `${S.neg.co}: ${(ASKS.find(a => a[0] === S.neg.ask) || [])[1]}${S.neg.amt ? " (" + S.neg.amt + ")" : ""}` : "Didn't negotiate"],
+   ["Email checks", S.neg && S.neg.done ? S.neg.quality + " of 5" : ""], ["Result", S.neg && S.neg.done ? S.neg.out : ""],
+   ["MY DECISION"], ["I accept", `${L[S.pick].co} (${L[S.pick].job})`], ["Why", $("why").value], ["Trade-off", $("trade").value], ["What would change my mind", $("watch").value],
+   ["REFLECTIONS"], ["Money vs. the offer letter", $("r5").value], ["What made the difference", $("r7").value]];
+  copyRows(rows, e.target);
+};
+$("restart").onclick = e => { if (e.target.dataset.sure) { localStorage.removeItem(KEY); location.reload(); return; } e.target.dataset.sure = 1; e.target.textContent = "Click again to erase everything"; };
+nm.addEventListener("input", () => { if (S.at >= 2) s2(); });
+
+function renderAll() { bar(); s1(); if (S.at >= 2) s2(); if (S.at >= 3) s3(); if (S.at >= 4) s4(); if (S.at >= 5) s5(); if (S.at >= 6) s6(); if (S.at >= 7) s7(); if (S.at >= 8) s8(); if (S.at >= 9) s9();
+  ["r5", "r7", "why", "trade", "watch"].forEach(id => $(id).value = S.txt[id] || ""); for (let i = 2; i <= 9; i++) $("s" + i).hidden = !S.sc || i > S.at || (i === 3 && S.sc === "own") || (S.sc === "own" && offers().length < 2); }
+renderAll();
+</script>
+</body>
+</html>

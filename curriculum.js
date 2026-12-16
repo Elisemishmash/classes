@@ -2180,6 +2180,18 @@ window.CURRICULUM = {
        "about": "Timed practice questions, a self-rating after each answer, and a thank-you note to your interviewer.",
        "color": "sky",
        "icon": "globe"
+      },
+      {
+       "key": "act-cr-job-offers.html",
+       "as": "asg",
+       "title": "Job Offer Showdown",
+       "type": "Simulation",
+       "url": "sims/cr-job-offers.html",
+       "open": "view",
+       "day": "",
+       "about": "Compare three job offers and companies: read the fine print, run the real numbers, build a decision matrix, negotiate, and choose.",
+       "color": "sky",
+       "icon": "globe"
       }
      ],
      "place": []
