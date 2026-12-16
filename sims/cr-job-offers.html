@@ -61,10 +61,10 @@ if(!t&&!p.length)location.replace("../");})();
     <div class="sc" id="scs"></div><div id="ownbox"></div></div>
 
   <div class="card" id="s2" hidden><h2>Step 2: Read your offers</h2>
-    <p style="margin:0">Each offer letter tells you the pay and benefits. The company profile tells you what it's like to work there. Read all three.</p>
+    <p style="margin:0">Each offer letter tells you the pay and benefits. The company profile tells you what it's like to work there. Read every offer.</p>
     <div class="tabs" id="otabs"></div><div id="oview"></div>
     <h2 style="margin-top:18px">Side by side</h2><div class="scroll"><table class="t cmp" id="facts"></table></div>
-    <div class="row"><button class="btn dark" id="go3">I read all three →</button></div></div>
+    <div class="row"><button class="btn dark" id="go3">I read them all →</button></div></div>
 
   <div class="card" id="s3" hidden><h2>Step 3: Read the fine print</h2>
     <p style="margin:0 0 6px">Offers have details that change what they're really worth. Answer each question about your offers.</p>
@@ -255,14 +255,16 @@ const SC = {
 const KEY = "cr-job-offers-v1";
 let S = load() || fresh();
 function fresh() { return { sc: "", own: [blank(), blank(), blank()], view: 0, at: 1, fine: [], math: {}, usetu: false, w: {}, r: {}, neg: null, pick: -1, txt: {} }; }
-function blank() { return { co: "", job: "", type: "hourly", amt: "", hrs: 40, prem: "", match: "", pto: "", hol: "", miles: "", mins: "", onsite: 5, rating: "", sched: "", growth: "", security: "", notes: "" }; }
+function blank() { return { link: "", paste: "", ai: null, sign: "", co: "", job: "", type: "hourly", amt: "", hrs: 40, prem: "", match: "", pto: "", hol: "", miles: "", mins: "", onsite: 5, rating: "", sched: "", growth: "", security: "", notes: "" }; }
 function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
 /* Turn a typed-in offer into the same shape as the ready-made ones */
 function fromOwn(o, i) {
   return { co: o.co.trim() || "Offer " + "ABC"[i], job: o.job.trim() || "Job", ind: "", where: "", size: "", rating: num(o.rating) || 0, own: true,
-    pay: { type: o.type, amt: num(o.amt), hrs: num(o.hrs) || 40 }, sign: 0, bonus: 0, match: num(o.match) / 100, prem: num(o.prem), ded: 0, hsa: 0,
+    pay: { type: o.type, amt: num(o.amt), hrs: num(o.hrs) || 40 }, sign: num(o.sign), bonus: 0, match: num(o.match) / 100, prem: num(o.prem), ded: 0, hsa: 0,
+    ...(o.ai ? { ind: o.ai.summary || "", where: o.ai.location || "", matchNote: o.ai.retirement ? "From the posting: " + o.ai.retirement : undefined,
+      premNote: o.ai.health_insurance && !num(o.prem) ? "From the posting: " + o.ai.health_insurance + " (cost not listed)" : undefined, bonusNote: o.ai.bonus || undefined } : {}),
     pto: num(o.pto), hol: num(o.hol), sched: o.sched, onsite: num(o.onsite), miles: num(o.miles), mins: num(o.mins), park: 0, tuition: 0, perks: o.notes,
     growth: o.growth, security: o.security, reviews: [], flex: { pay: .04, sign: 1500, pto: 2, remote: false, start: true, payWhy: "We have some room in our range." } };
 }
@@ -315,8 +317,11 @@ function s1() {
   $("ownbox").innerHTML = S.sc === "own" ? ownForm() : "";
 }
 function ownForm() {
-  const F = (i, k, l, ph, t) => `<div class="f"><label for="o${i}${k}">${l}</label><input id="o${i}${k}" data-i="${i}" data-k="${k}" value="${esc(S.own[i][k])}" placeholder="${esc(ph || "")}" ${t || ""}></div>`;
-  return `<p style="margin-top:14px">Fill in what the posting says. Leave a box blank if it doesn't say. You need pay for at least two offers.</p>` + S.own.map((o, i) => `<div class="own"><h3 style="margin:0 0 8px">Offer ${"ABC"[i]}</h3><div class="form2">
+  const F = (i, k, l, ph, t) => `<div class="f"><label for="o${i}${k}">${l}</label><input id="o${i}${k}" data-i="${i}" data-k="${k}" value="${esc(S.own[i][k])}" placeholder="${ph ? "e.g. " + esc(ph) : ""}" ${t || ""}></div>`;
+  return `<p style="margin-top:14px">Paste a link to each job posting and let AI fill in the details, or type them yourself. Check what the AI fills in against the posting. You need pay for at least two offers.</p>` + S.own.map((o, i) => `<div class="own"><h3 style="margin:0 0 8px">Offer ${"ABC"[i]}</h3>
+    <div class="f"><label for="o${i}link">Job posting link</label><div class="row" style="margin-top:0;flex-wrap:nowrap"><input id="o${i}link" data-i="${i}" data-k="link" value="${esc(o.link)}" placeholder="https://www.indeed.com/viewjob?jk=..." inputmode="url"><button class="btn small dark" data-read="${i}" style="white-space:nowrap;flex-shrink:0">Read with AI</button></div></div>
+    <details ${o.paste ? "open" : ""}><summary style="cursor:pointer;font-weight:600;font-size:15px">Link won't work? Paste the posting's text instead</summary><div class="f" style="margin-top:6px"><textarea id="o${i}paste" data-i="${i}" data-k="paste" rows="4" placeholder="Select all the text of the posting, copy it, and paste it here. Then click Read with AI.">${esc(o.paste)}</textarea></div></details>
+    <div id="o${i}ai" aria-live="polite">${aiBox(o)}</div><div class="form2">
     ${F(i, "co", "Company", "Target")}${F(i, "job", "Job title", "Team member")}
     <div class="f"><label for="o${i}type">Pay type</label><select id="o${i}type" data-i="${i}" data-k="type"><option value="hourly" ${o.type === "hourly" ? "selected" : ""}>Hourly</option><option value="salary" ${o.type === "salary" ? "selected" : ""}>Yearly salary</option></select></div>
     ${F(i, "amt", o.type === "hourly" ? "Pay per hour ($)" : "Salary per year ($)", o.type === "hourly" ? "18.50" : "45000", 'inputmode="decimal"')}${F(i, "hrs", "Hours per week", "40", 'inputmode="decimal"')}
@@ -324,14 +329,51 @@ function ownForm() {
     ${F(i, "pto", "Paid vacation and sick days per year", "10", 'inputmode="decimal"')}${F(i, "hol", "Paid holidays per year", "6", 'inputmode="decimal"')}
     ${F(i, "miles", "Miles from home, one way", "12", 'inputmode="decimal"')}${F(i, "mins", "Minutes to drive, one way", "20", 'inputmode="decimal"')}
     ${F(i, "onsite", "Days a week you go in", "5", 'inputmode="decimal"')}${F(i, "rating", "Company rating (Indeed or Glassdoor, out of 5)", "3.8", 'inputmode="decimal"')}
-    ${F(i, "sched", "Schedule", "Weekends, 3 to 11 pm")}${F(i, "growth", "Training or promotion", "Promotes from within")}${F(i, "security", "Job security", "Growing, hiring")}${F(i, "notes", "Other perks", "Employee discount")}</div></div>`).join("")
+    ${F(i, "sign", "Signing bonus ($)", "0", 'inputmode="decimal"')}${F(i, "sched", "Schedule", "Weekends, 3 to 11 pm")}${F(i, "growth", "Training or promotion", "Promotes from within")}${F(i, "security", "Job security", "Growing, hiring")}${F(i, "notes", "Other perks", "Employee discount")}</div></div>`).join("")
     + `<div class="row"><button class="btn dark" id="ownGo">Compare these offers →</button><span class="note" id="ownMsg"></span></div>`;
+}
+/* Ask the class site's server (Cloudflare Worker) to read a job posting with AI */
+const API_URL = String(window.MISHMASH_API || "").replace(/\/+$/, "");
+async function api(fn, arg) {
+  if (!API_URL) throw new Error("the AI reader isn't connected. Your teacher needs the Worker link in config.js");
+  let tok = null, pws = []; try { tok = localStorage.getItem("mishmash-teacher-session"); pws = JSON.parse(localStorage.getItem("mishmash-class-passwords")) || []; } catch (e) {}
+  let r; try { r = await fetch(API_URL + "/api/" + fn, { method: "POST", headers: { "Content-Type": "application/json", "X-Class-Passwords": pws.join(","), ...(tok ? { Authorization: "Bearer " + tok } : {}) }, body: JSON.stringify(arg) }); }
+  catch (e) { throw new Error("couldn't reach the AI reader. Check your internet and try again"); }
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok || j.error) throw new Error(j.error || "the AI reader had a problem (error " + r.status + ")");
+  return j.data;
+}
+const ASK_ABOUT = [["pay_low", "pay"], ["health_insurance", "health insurance"], ["retirement", "retirement"], ["pto_days", "paid time off"], ["schedule", "schedule"]];
+function aiBox(o) {
+  const a = o.ai; if (!a) return "";
+  const miss = ASK_ABOUT.filter(([k]) => a[k] == null).map(x => x[1]);
+  const line = (l, v) => v ? `<div><b>${l}:</b> ${esc(v)}</div>` : "";
+  return `<div class="scene" style="font-size:15px;white-space:normal"><b>The AI read this from ${esc(o.aiSource || "the posting")}.</b> Check it against the posting, and fix anything that's wrong in the boxes below.
+    ${line("The job", a.summary)}${line("Pay", a.pay_low ? (a.pay_high && a.pay_high !== a.pay_low ? `${m2(a.pay_low)} to ${m2(a.pay_high)}` : m2(a.pay_low)) + (a.pay_type === "hourly" ? " an hour" : a.pay_type === "salary" ? " a year" : "") : "")}
+    ${line("Needs", a.requirements)}${line("Health insurance", a.health_insurance)}${line("Retirement", a.retirement)}${line("Bonus", a.bonus)}${line("Tuition help", a.tuition_help)}
+    ${a.pay_high && a.pay_low && a.pay_high !== a.pay_low ? `<div class="note">Pay is a range, so the box below starts at the low end. New workers usually start near the bottom.</div>` : ""}
+    ${miss.length ? `<div style="margin-top:6px;color:var(--red);font-weight:600">The posting doesn't say: ${miss.join(", ")}. Most postings leave things out. Ask about them in the interview, or estimate (typical: $120 a month for insurance, 10 days off, 6 holidays).</div>` : ""}</div>`;
+}
+async function readPostingFor(i, btn) {
+  const o = S.own[i], box = $("o" + i + "ai"), text = (o.paste || "").trim(), link = (o.link || "").trim();
+  if (!text && !link) { box.innerHTML = `<div class="fb no">Paste a link or the posting's text first.</div>`; return; }
+  btn.disabled = true; btn.textContent = "Reading…"; box.innerHTML = `<p class="note">The AI is reading the posting. This takes about 10 to 20 seconds.</p>`;
+  try {
+    const r = await api("readPosting", text ? { text } : { url: link }), a = r.posting || {};
+    o.ai = a; o.aiSource = r.source;
+    const set = (k, v) => { if (v != null && v !== "") o[k] = String(v); };
+    set("co", a.company); set("job", a.job_title); if (a.pay_type) o.type = a.pay_type; set("amt", a.pay_low); set("hrs", a.hours_per_week);
+    set("match", a.retirement_match_percent); set("pto", a.pto_days); set("hol", a.paid_holidays); set("sign", a.signing_bonus);
+    if (a.remote_days != null) o.onsite = String(Math.max(0, 5 - a.remote_days));
+    set("sched", a.schedule); set("growth", a.training_and_growth); set("notes", [a.perks, a.tuition_help].filter(Boolean).join(". "));
+    save(); s1();
+  } catch (e) { btn.disabled = false; btn.textContent = "Read with AI"; box.innerHTML = `<div class="fb no"><strong>Couldn't read it.</strong>${esc(e.message.charAt(0).toUpperCase() + e.message.slice(1))}.</div>`; }
 }
 $("scs").onclick = e => { const b = e.target.closest(".scb"); if (!b) return; const k = b.dataset.k; if (k === S.sc) return;
   const keep = { own: S.own, txt: {} }; S = { ...fresh(), own: keep.own, sc: k }; s1();
   if (k !== "own") { openStep(2, true); renderAll(); } else { for (let i = 2; i <= 9; i++) $("s" + i).hidden = true; bar(); save(); } };
 $("ownbox").addEventListener("input", e => { const t = e.target; if (t.dataset.i == null) return; S.own[+t.dataset.i][t.dataset.k] = t.value; save(); if (t.dataset.k === "type") s1(); });
-$("ownbox").addEventListener("click", e => { if (e.target.id !== "ownGo") return; const n = offers().length;
+$("ownbox").addEventListener("click", e => { const rb = e.target.closest("[data-read]"); if (rb) { readPostingFor(+rb.dataset.read, rb); return; } if (e.target.id !== "ownGo") return; const n = offers().length;
   if (n < 2) { $("ownMsg").textContent = "Type the pay for at least two offers."; return; } $("ownMsg").textContent = ""; openStep(2, true); renderAll(); });
 
 /* ---------- Step 2 ---------- */
@@ -339,7 +381,7 @@ function s2() {
   const L = offers(); if (!L.length) return; if (S.view >= L.length) S.view = 0;
   $("otabs").innerHTML = L.map((o, i) => `<button class="tab ${i === S.view ? "on" : ""}" data-i="${i}">${"ABC"[i]}. ${esc(o.co)}</button>`).join("");
   const o = L[S.view], n = esc(nm.value.trim() || "[Your name]");
-  const benefits = [o.premNote || (o.prem ? `Health insurance: you pay ${m0(o.prem)} a month` : "Health insurance: no cost to you"), o.ded ? `deductible ${m0(o.ded)}` : "", o.hsa ? `plus ${m0(o.hsa)} a year in your HSA` : ""].filter(Boolean).join(", ");
+  const benefits = [o.premNote || (o.prem ? `Health insurance: you pay ${m0(o.prem)} a month` : o.own ? "Not listed. Ask how much health insurance costs you" : "Health insurance: no cost to you"), o.ded ? `deductible ${m0(o.ded)}` : "", o.hsa ? `plus ${m0(o.hsa)} a year in your HSA` : ""].filter(Boolean).join(", ");
   $("oview").innerHTML = `<div class="offer"><div class="letter"><div class="lh"><h3>${esc(o.co)}</h3><span class="note">${esc(o.where || "")}</span></div>
     <p>Dear ${n},</p><p>We're excited to offer you the position of <b>${esc(o.job)}</b>. Here are the details of our offer:</p>
     <dl><dt>Pay</dt><dd>${payLine(o)}</dd>
