@@ -193,7 +193,9 @@ const ROUTES = {
   /* Choose Your College: works for the teacher or anyone with a class password */
   getSetup: { auth: "class", run: async (a, env) => ({ gemini: !!(env.AI || env.GEMINI_KEY), scorecard: !!env.SCORECARD_KEY }) },
   searchColleges: { auth: "class", run: async (a, env) => searchColleges(typeof a === "string" ? a : a.q, env) },
-  getCollege: { auth: "class", run: async (a, env) => getCollege(a, env) }
+  getCollege: { auth: "class", run: async (a, env) => getCollege(a, env) },
+  /* Job Offer Showdown: read a job posting (a link, or text the student pasted) and pull out the offer details */
+  readPosting: { auth: "class", run: async (a, env) => readPosting(a || {}, env) }
 };
 
 /* ---------- College Scorecard (U.S. Dept. of Education) ---------- */
@@ -622,3 +624,77 @@ function sources(cand) {
   return out;
 }
 function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u; } }
+
+/* ---------- Job Offer Showdown: read a job posting ---------- */
+const POSTING_KEYS = ["company", "job_title", "location", "pay_type", "pay_low", "pay_high", "hours_per_week", "schedule", "remote_days", "signing_bonus", "bonus",
+  "health_insurance", "retirement", "retirement_match_percent", "pto_days", "paid_holidays", "tuition_help", "perks", "training_and_growth", "requirements", "summary"];
+const POSTING_FIELDS = {
+  company: "the employer's name", job_title: "the job title", location: "city and state, or 'Remote'",
+  pay_type: '"hourly" or "salary"', pay_low: "lowest pay as a number (per hour if hourly, per year if salary)", pay_high: "highest pay as a number, same unit",
+  hours_per_week: "hours per week as a number (full-time with no number = 40)", schedule: "shifts, days, nights, weekends, as written",
+  remote_days: "days per week working from home as a number (fully remote = 5, on site = 0)", signing_bonus: "signing or sign-on bonus in dollars as a number",
+  bonus: "other bonuses or commission, as written", health_insurance: "what it says about health, dental or vision insurance",
+  retirement: "what it says about a 401(k), 403(b), pension or match", retirement_match_percent: "employer match as a percent of pay, as a number (\"up to 4%\" = 4)",
+  pto_days: "paid time off or vacation days per year as a number", paid_holidays: "paid holidays per year as a number",
+  tuition_help: "tuition reimbursement or school help, as written", perks: "other perks (discounts, free meals, uniforms), short",
+  training_and_growth: "training, promotion or career path, short", requirements: "education, experience, age or license needed, short",
+  summary: "one plain sentence a high school student understands about what the job is"
+};
+const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+async function readPosting(a, env) {
+  let text = String(a.text || "").slice(0, 20000).trim(), source = "pasted text", hint = {};
+  if (!text) {
+    let u; try { u = new URL(String(a.url || "").trim()); } catch (e) { throw new Oops(400, "that doesn't look like a link. Copy the whole address, starting with https://"); }
+    if (!/^https?:$/.test(u.protocol) || /^(localhost|127\.|10\.|192\.168\.|169\.254\.)/.test(u.hostname)) throw new Oops(400, "that link can't be read. Use a link to a job posting website");
+    let page = null;
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000);
+    try {
+      const r = await fetch(u.href, { headers: { "User-Agent": BROWSER_UA, "Accept": "text/html,application/xhtml+xml", "Accept-Language": "en-US,en;q=0.9" }, redirect: "follow", signal: ctl.signal });
+      if (r.ok && /html/i.test(r.headers.get("content-type") || "")) page = (await r.text()).slice(0, 800000);
+    } catch (e) {} finally { clearTimeout(t); }
+    if (!page) throw new Oops(422, "that website wouldn't let us read the posting. Copy the posting's text and paste it in the box instead");
+    hint = jobSchema(page);
+    text = (hint.description ? hint.description + "\n" : "") + htmlText(page);
+    text = text.slice(0, 14000);
+    if (text.length < 300 || /verify you are human|enable javascript|access denied|captcha|sign in to view|security check/i.test(text.slice(0, 1500)) && !hint.title)
+      throw new Oops(422, "that website wouldn't let us read the posting. Copy the posting's text and paste it in the box instead");
+    source = u.hostname.replace(/^www\./, "");
+  }
+  if (text.length < 80) throw new Oops(400, "paste more of the posting, at least a few sentences");
+  if (!env.AI) throw new Oops(500, "the AI isn't connected. Your teacher needs Workers AI turned on (the \"ai\" setting in wrangler.jsonc)");
+  const known = Object.entries(hint).filter(([k, v]) => v && k !== "description").map(([k, v]) => k + ": " + v).join("\n");
+  const system = "You read job postings for a high school careers class. Answer with one JSON object only, no other text. Use only facts the posting states. " +
+    "If the posting doesn't say something, use null. Never guess pay, benefits or numbers. Keys:\n" + POSTING_KEYS.map(k => '"' + k + '": ' + POSTING_FIELDS[k]).join("\n");
+  const user = (known ? "Structured data from the page:\n" + known + "\n\n" : "") + "Job posting:\n" + text;
+  const data = await waiJSON(env, system, user, POSTING_KEYS, 900);
+  for (const k of ["pay_low", "pay_high", "hours_per_week", "remote_days", "signing_bonus", "retirement_match_percent", "pto_days", "paid_holidays"]) {
+    if (data[k] == null) continue;
+    const ns = (String(data[k]).replace(/,/g, "").match(/\d+(\.\d+)?/g) || []).map(Number);   // "30-40" hours = 35
+    const n = ns.length > 1 && k === "hours_per_week" ? (ns[0] + ns[1]) / 2 : ns[0];
+    if (isFinite(n) && n > 0) data[k] = n; else delete data[k]; }
+  if (data.pay_type) data.pay_type = /hour/i.test(data.pay_type) ? "hourly" : /sal|year|annual/i.test(data.pay_type) ? "salary" : undefined;
+  if (!data.pay_type && data.pay_low) data.pay_type = data.pay_low < 200 ? "hourly" : "salary";
+  if (!data.company && hint.company) data.company = hint.company;
+  if (!data.job_title && hint.title) data.job_title = hint.title;
+  return { posting: data, source };
+}
+/* Many job sites include a schema.org JobPosting block with the title, employer and pay. Read it when it's there. */
+function jobSchema(html) {
+  const out = {};
+  for (const m of html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+    let j; try { j = JSON.parse(m[1].trim()); } catch (e) { continue; }
+    const list = [].concat(j["@graph"] || j).flat();
+    const jp = list.find(x => x && /JobPosting/i.test(String(x["@type"])));
+    if (!jp) continue;
+    out.title = jp.title; out.company = jp.hiringOrganization && (jp.hiringOrganization.name || jp.hiringOrganization);
+    const loc = [].concat(jp.jobLocation || [])[0], ad = loc && loc.address;
+    if (ad) out.location = [ad.addressLocality, ad.addressRegion].filter(Boolean).join(", ");
+    if (jp.jobLocationType) out.location = (out.location ? out.location + " " : "") + "(" + jp.jobLocationType + ")";
+    const bs = jp.baseSalary && (jp.baseSalary.value || jp.baseSalary);
+    if (bs) out.pay = [bs.minValue, bs.maxValue, bs.value].filter(x => x != null).join(" to ") + " per " + (bs.unitText || jp.baseSalary.unitText || "");
+    out.employment = [].concat(jp.employmentType || []).join(", ");
+    if (jp.description) out.description = htmlText(String(jp.description)).slice(0, 8000);
+    break;
+  }
+  return out;
+}
