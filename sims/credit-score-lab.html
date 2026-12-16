@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credit Score Lab</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+<script src="translate.js" defer></script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+
+  <h1>Credit Score Lab</h1>
+  <p class="sub">Consumer Credit · Lesson 2 · What goes into a credit score?</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0">A FICO score runs from <b>300 to 850</b>. Lenders use it to decide whether to lend to you and what rate to charge. It is built from five parts:</p>
+  <div class="stack" id="stk"></div><div class="legend" id="leg"></div>
+  <p class="note">Source: myFICO, "What's in my FICO Scores?"</p></div>
+  <div class="card"><h2>Part 1: which part of the score?</h2><p style="margin-top:0">Read each action and decide which part of the score it affects most.</p><div id="game"></div></div>
+  <div class="card"><h2>Part 2: credit utilization</h2>
+    <p style="margin-top:0"><b>Utilization = what you owe on your cards ÷ your total credit limits.</b> It's the biggest piece of "amounts owed." Many experts suggest staying under 30%, and lower is better. Here are Jordan's three cards. Change the numbers to test ideas.</p>
+    <table class="t" id="ut"><tr><th>Card</th><th class="num">Balance owed</th><th class="num">Credit limit</th><th class="num">Used</th></tr></table>
+    <div class="grid2" style="margin-top:12px"><div><p class="note" style="margin:0">Total utilization</p><div class="big" id="upct"></div></div><div><p id="umsg" style="font-weight:700;margin:0"></p></div></div>
+    <div class="f" style="margin-top:12px"><label for="q1">Jordan's utilization is too high. Name two ways Jordan could lower it.</label><textarea id="q1" rows="2"></textarea></div></div>
+  <div class="card"><h2>Part 3: your plan</h2>
+    <div class="f"><label for="q2">You're 18 with no credit history. What three things will you do in your first two years to build a strong score?</label><textarea id="q2" rows="3"></textarea></div>
+    <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div></div>
+<script src="mm.js"></script>
+<script>
+const $ = id => document.getElementById(id); const nm = $("nm"); nm.value = nameField(); nm.oninput = () => saveName(nm.value);
+const F = [["Payment history", 35, "#3e4c42"], ["Amounts owed", 30, "#536f62"], ["Length of credit history", 15, "#8aa596"], ["New credit", 10, "#c7a17a"], ["Credit mix", 10, "#d9b8b0"]];
+$("stk").innerHTML = F.map(f => `<span style="width:${f[1]}%;background:${f[2]}" title="${f[0]}"></span>`).join("");
+$("leg").innerHTML = F.map(f => `<span><i style="background:${f[2]}"></i>${f[0]} ${f[1]}%</span>`).join("");
+const ITEMS = [
+  ["A credit card payment that is 60 days late", 0, "Late payments hit payment history, the biggest part of your score."],
+  ["Paying every bill on time for two years", 0, "On-time payments are the best thing you can do for your score."],
+  ["A loan that was sent to collections", 0, "Collections are part of payment history and can stay on a report for 7 years."],
+  ["Using $900 of a $1,000 credit limit", 1, "That's 90% utilization. High balances compared to limits lower your score."],
+  ["Paying a card balance down from $800 to $100", 1, "Lower balances mean lower utilization, which helps."],
+  ["Having had your first credit card for 8 years", 2, "Older accounts show a longer track record."],
+  ["Closing your oldest credit card", 2, "It can shorten your average account age over time, and it also lowers your total limit."],
+  ["Applying for four new credit cards in one month", 3, "Each application can add a hard inquiry, and many at once looks risky."],
+  ["A hard inquiry from a recent car loan application", 3, "Hard inquiries count under new credit for about a year."],
+  ["Having both a credit card and a car loan", 4, "Handling different kinds of credit well helps your credit mix."]];
+let sortLog = [];
+sorter($("game"), ITEMS, F.map(f => f[0]), l => { sortLog = l; $("game").innerHTML = sortResults(l); });
+const CARDS = [["Card 1", 450, 1000], ["Card 2", 1200, 2000], ["Store card", 280, 500]];
+$("ut").insertAdjacentHTML("beforeend", CARDS.map((c, i) => `<tr><td>${c[0]}</td><td><input id="b${i}" inputmode="decimal" value="${c[1]}"></td><td><input id="l${i}" inputmode="decimal" value="${c[2]}"></td><td class="num" id="u${i}"></td></tr>`).join(""));
+function util() { let b = 0, l = 0;
+  CARDS.forEach((c, i) => { const bi = num($("b" + i).value), li = num($("l" + i).value); b += bi; l += li; $("u" + i).textContent = li ? Math.round(bi / li * 100) + "%" : "–"; });
+  const p = l ? b / l * 100 : 0; $("upct").textContent = Math.round(p) + "%"; $("upct").className = "big " + (p < 30 ? "pos" : "neg");
+  $("umsg").textContent = `${money(b)} owed ÷ ${money(l)} in limits. ` + (p < 10 ? "Excellent: very low utilization." : p < 30 ? "Good: under 30%." : `Too high. To get under 30%, total balances would need to be below ${money(l * 0.3)}.`);
+  return p; }
+CARDS.forEach((c, i) => { $("b" + i).oninput = util; $("l" + i).oninput = util; }); util();
+$("cp").onclick = e => copyRows([["Credit Score Lab"], ["Name", nm.value], ["Part 1 score", sortLog.length ? sortLog.filter(x => x.ok).length + "/" + sortLog.length : "not finished"],
+  ...sortLog.filter(x => !x.ok).map(x => ["Missed", x.name + " (" + x.right + ")"]),
+  ["Utilization", Math.round(util()) + "%"], ["Ways to lower utilization", $("q1").value], ["My plan to build credit", $("q2").value]], e.target);
+</script>
+</div>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simple Interest Loan Lab</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+<script src="translate.js" defer></script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+
+  <h1>Simple Interest Loan Lab</h1>
+  <p class="sub">Consumer Credit · Lesson 3 · What does it cost to borrow?</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0"><b>I = P × r × t</b>. Interest = principal (the amount borrowed) × rate (as a decimal) × time (in years). Time in months? Divide by 12.</p></div>
+  <div class="card"><h2>Part 1: the loan calculator</h2>
+    <div class="grid2">
+      <div class="f"><label for="p">Principal (amount borrowed)</label><input id="p" inputmode="decimal" value="1500"></div>
+      <div class="f"><label for="r">Interest rate (% per year)</label><input id="r" inputmode="decimal" value="8"></div>
+      <div class="f"><label for="t">Time</label><input id="t" inputmode="decimal" value="18"></div>
+      <div class="f"><label for="tu">Time is in</label><select id="tu"><option value="12" selected>Months</option><option value="1">Years</option></select></div>
+    </div>
+    <table class="t" id="steps"></table>
+    <div class="stat" id="st"></div></div>
+  <div class="card"><h2>Part 2: compare the rate</h2><p style="margin-top:0">Same loan as Part 1, different places to borrow. Rates are examples.</p><table class="t" id="cmp"></table></div>
+  <div class="card"><h2>Part 3: your turn</h2><p style="margin-top:0">Solve each one, then check it. Round to the cent.</p><div id="prac"></div>
+    <div class="row"><button class="btn ghost small" id="more">New problems</button></div></div>
+  <div class="card"><h2>Think it through</h2>
+    <div class="f"><label for="q1">Why does a longer loan cost more in interest, even at the same rate?</label><textarea id="q1" rows="2"></textarea></div>
+    <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div></div>
+<script src="mm.js"></script>
+<script>
+const $ = id => document.getElementById(id); const nm = $("nm"); nm.value = nameField(); nm.oninput = () => saveName(nm.value);
+const r2 = n => Math.round(n * 100) / 100;
+function loan(P, ratePct, t, perYear) { const yrs = t / perYear, I = r2(P * ratePct / 100 * yrs), months = Math.max(1, Math.round(yrs * 12)); return { yrs, I, total: r2(P + I), months, monthly: r2((P + I) / months) }; }
+function calc() {
+  const P = num($("p").value), R = num($("r").value), t = num($("t").value), per = num($("tu").value), L = loan(P, R, t, per);
+  $("steps").innerHTML = `<tr><th>Step</th><th>Math</th><th class="num">Answer</th></tr>
+    <tr><td>1. Rate as a decimal</td><td>${R}% ÷ 100</td><td class="num">${(R / 100).toFixed(4).replace(/0+$/, "").replace(/\.$/, "")}</td></tr>
+    <tr><td>2. Time in years</td><td>${per === 12 ? t + " months ÷ 12" : t + " years"}</td><td class="num">${+L.yrs.toFixed(4)}</td></tr>
+    <tr><td>3. Interest</td><td>${money(P)} × ${R / 100} × ${+L.yrs.toFixed(4)}</td><td class="num">${money(L.I)}</td></tr>
+    <tr><td>4. Total to repay</td><td>${money(P)} + ${money(L.I)}</td><td class="num">${money(L.total)}</td></tr>
+    <tr><td>5. Monthly payment</td><td>${money(L.total)} ÷ ${L.months} months</td><td class="num">${money(L.monthly)}</td></tr>`;
+  $("st").innerHTML = `<div><span>Interest</span><b>${money(L.I)}</b></div><div><span>Total repaid</span><b>${money(L.total)}</b></div><div><span>Per month</span><b>${money(L.monthly)}</b></div>`;
+  const SRC = [["Credit union loan", 7], ["Bank personal loan", 12], ["Credit card (about the average APR)", 20], ["Rent-to-own or payday-style lender", 60]];
+  $("cmp").innerHTML = `<tr><th>Where</th><th class="num">Rate</th><th class="num">Interest</th><th class="num">Total repaid</th></tr>` + SRC.map(s => { const x = loan(P, s[1], t, per); return `<tr><td>${s[0]}</td><td class="num">${s[1]}%</td><td class="num">${money(x.I)}</td><td class="num">${money(x.total)}</td></tr>`; }).join("");
+  return L; }
+["p", "r", "t", "tu"].forEach(id => { $(id).oninput = calc; $(id).onchange = calc; }); calc();
+const pick = a => a[Math.floor(Math.random() * a.length)]; let PR = [];
+function newProblems() {
+  PR = Array.from({ length: 4 }, (_, i) => { const P = pick([500, 800, 1200, 1500, 2000, 2500, 3000, 4000, 5000]), R = pick([3, 4, 5, 6, 8, 9, 10, 12]), m = pick([6, 12, 18, 24, 30, 36]), L = loan(P, R, m, 12);
+    return { P, R, m, ask: i % 2 ? "total" : "I", ans: i % 2 ? L.total : L.I, got: null }; });
+  $("prac").innerHTML = PR.map((q, i) => `<div class="goal"><b>${i + 1}.</b> You borrow ${money(q.P)} at ${q.R}% simple interest for ${q.m} months. ${q.ask === "I" ? "How much interest will you pay?" : "How much will you repay in all?"}
+    <div class="row" style="margin-top:8px"><input id="a${i}" inputmode="decimal" style="max-width:160px;font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:10px" aria-label="Answer ${i + 1}"><button class="btn small" data-i="${i}">Check</button><span id="f${i}" style="font-weight:700"></span></div></div>`).join("");
+  $("prac").querySelectorAll("button").forEach(b => b.onclick = () => { const i = +b.dataset.i, q = PR[i], v = num($("a" + i).value), ok = Math.abs(v - q.ans) < 0.011; q.got = ok;
+    $("f" + i).className = ok ? "pos" : "neg"; $("f" + i).textContent = ok ? "✓ Correct!" : `Not yet. Hint: ${money(q.P)} × ${q.R / 100} × (${q.m} ÷ 12)${q.ask === "total" ? ", then add the principal" : ""}.`; });
+}
+$("more").onclick = newProblems; newProblems();
+$("cp").onclick = e => { const L = calc(); copyRows([["Simple Interest Loan Lab"], ["Name", nm.value],
+  ["My loan", `${money(num($("p").value))} at ${num($("r").value)}% for ${$("t").value} ${$("tu").value === "12" ? "months" : "years"}`], ["Interest / total / per month", `${money(L.I)} / ${money(L.total)} / ${money(L.monthly)}`],
+  ["Practice correct", PR.filter(q => q.got).length + " of " + PR.length], ["Why longer loans cost more", $("q1").value]], e.target); };
+</script>
+</div>
+</body>
+</html>

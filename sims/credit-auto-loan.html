@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto Loan Lab</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+<script src="translate.js" defer></script>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+
+  <h1>Auto Loan Lab</h1>
+  <p class="sub">Consumer Credit · Lesson 6 · What does a car loan really cost?</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0">A car loan has three parts: the <b>amount financed</b> (price − down payment), the <b>APR</b> and the <b>term</b> (how many months). A longer term lowers the monthly payment but raises the total interest.</p></div>
+  <div class="card"><h2>Part 1: the car</h2>
+    <div class="grid2">
+      <div class="f"><label for="pr">Price of the car (with taxes and fees)</label><input id="pr" inputmode="decimal" value="22000"></div>
+      <div class="f"><label for="inc">Your gross (before-tax) monthly income</label><input id="inc" inputmode="decimal" value="4000"></div>
+    </div></div>
+  <div class="card"><h2>Part 2: compare three offers</h2><p style="margin-top:0">Change any number. The dealer usually talks about the monthly payment. Look at the total cost.</p>
+    <table class="t" id="off"></table><p id="msg" style="font-weight:700"></p>
+    <p class="note">Monthly payments use the standard loan formula, so each payment covers that month's interest plus some of the loan.</p></div>
+  <div class="card"><h2>Part 3: new, used or cash?</h2><table class="t" id="nu"></table></div>
+  <div class="card"><h2>Think it through</h2>
+    <div class="f"><label for="q1">Which offer would you choose, and why? Use numbers.</label><textarea id="q1" rows="2"></textarea></div>
+    <div class="f"><label for="q2">Why might a dealer push a 72-month loan?</label><textarea id="q2" rows="2"></textarea></div>
+    <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div></div>
+<script src="mm.js"></script>
+<script>
+const $ = id => document.getElementById(id); const nm = $("nm"); nm.value = nameField(); nm.oninput = () => saveName(nm.value);
+const pmt = (P, apr, n) => { if (P <= 0 || n <= 0) return 0; const i = apr / 100 / 12; return i ? P * i / (1 - Math.pow(1 + i, -n)) : P / n; };
+function loan(price, down, apr, n) { const fin = Math.max(0, price - down), m = Math.round(pmt(fin, apr, n) * 100) / 100, tot = m * n; return { fin, m, tot, int: Math.max(0, tot - fin), all: tot + down }; }
+const O = [["Offer A", 4000, 6.9, 36], ["Offer B", 2000, 7.9, 60], ["Offer C", 0, 9.9, 72]];
+$("off").innerHTML = `<tr><th></th>${O.map(o => `<th class="num">${o[0]}</th>`).join("")}</tr>
+  <tr><td>Down payment</td>${O.map((o, i) => `<td><input id="d${i}" inputmode="decimal" value="${o[1]}"></td>`).join("")}</tr>
+  <tr><td>APR (%)</td>${O.map((o, i) => `<td><input id="a${i}" inputmode="decimal" value="${o[2]}"></td>`).join("")}</tr>
+  <tr><td>Term (months)</td>${O.map((o, i) => `<td><input id="n${i}" inputmode="numeric" value="${o[3]}"></td>`).join("")}</tr>
+  <tr><td>Amount financed</td>${O.map((o, i) => `<td class="num" id="f${i}"></td>`).join("")}</tr>
+  <tr><td><b>Monthly payment</b></td>${O.map((o, i) => `<td class="num" id="m${i}"></td>`).join("")}</tr>
+  <tr><td>Total interest</td>${O.map((o, i) => `<td class="num neg" id="i${i}"></td>`).join("")}</tr>
+  <tr><td><b>Total cost of the car</b></td>${O.map((o, i) => `<td class="num" id="t${i}"></td>`).join("")}</tr>
+  <tr><td>Payment as % of income</td>${O.map((o, i) => `<td class="num" id="p${i}"></td>`).join("")}</tr>`;
+function calc() { const price = num($("pr").value), inc = num($("inc").value);
+  const L = O.map((o, i) => loan(price, num($("d" + i).value), num($("a" + i).value), num($("n" + i).value)));
+  L.forEach((x, i) => { $("f" + i).textContent = money(x.fin); $("m" + i).textContent = money(x.m); $("i" + i).textContent = money(x.int); $("t" + i).innerHTML = `<b>${money(x.all)}</b>`;
+    const pc = inc ? x.m / inc * 100 : 0; $("p" + i).textContent = pc.toFixed(1) + "%"; $("p" + i).className = "num " + (pc > 15 ? "neg" : "pos"); });
+  const lo = L.reduce((a, x, i) => x.all < L[a].all ? i : a, 0), lm = L.reduce((a, x, i) => x.m < L[a].m ? i : a, 0);
+  $("msg").textContent = `Lowest monthly payment: ${O[lm][0]} (${money(L[lm].m)}). Lowest total cost: ${O[lo][0]} (${money(L[lo].all)}).` + (lo !== lm ? ` The low payment costs ${money(L[lm].all - L[lo].all)} more in the end.` : "") + " Many advisers suggest keeping a car payment under about 10 to 15% of gross income.";
+  const C2 = [["New car, financed 60 months", price, price * 0.1, 7.5, 60], ["Used car, financed 48 months", Math.round(price * 0.6), Math.round(price * 0.6) * 0.1, 9.5, 48], ["Used car, paid in cash (saved up)", Math.round(price * 0.6), Math.round(price * 0.6), 0, 0]];
+  $("nu").innerHTML = `<tr><th>Choice</th><th class="num">Price</th><th class="num">Down</th><th class="num">APR</th><th class="num">Monthly</th><th class="num">Total cost</th></tr>` + C2.map(c => { const x = loan(c[1], c[2], c[3], c[4]);
+    return `<tr><td>${c[0]}</td><td class="num">${money(c[1])}</td><td class="num">${money(c[2])}</td><td class="num">${c[4] ? c[3] + "%" : "–"}</td><td class="num">${c[4] ? money(x.m) : "$0.00"}</td><td class="num"><b>${money(c[4] ? x.all : c[1])}</b></td></tr>`; }).join("") +
+    `<tr><td colspan="6" class="note">Used cars here cost 60% of the new price and usually get a slightly higher APR. Rates are examples.</td></tr>`;
+  return L; }
+document.querySelectorAll("input").forEach(x => { if (x.id !== "nm" && !/^q/.test(x.id)) x.oninput = calc; }); calc();
+$("cp").onclick = e => { const L = calc(); copyRows([["Auto Loan Lab"], ["Name", nm.value], ["Car price", money(num($("pr").value))],
+  ...O.map((o, i) => [o[0], `${$("n" + i).value} months at ${$("a" + i).value}%: ${money(L[i].m)}/month, ${money(L[i].int)} interest, ${money(L[i].all)} total`]),
+  ["My choice and why", $("q1").value], ["Why dealers push long loans", $("q2").value]], e.target); };
+</script>
+</div>
+</body>
+</html>
