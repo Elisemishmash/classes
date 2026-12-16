@@ -19,5 +19,15 @@
       "database_name": "mishmash",
       "database_id": "59ebbe80-5c4f-4087-bda3-356553ecbebf"
     }
-  ]
+  ],
+  /* Settings for preview builds of pull requests and other non-main branches (`wrangler preview`).
+     Cloudflare now requires this block; without it every preview build fails. */
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_id": "59ebbe80-5c4f-4087-bda3-356553ecbebf"
+      }
+    ]
+  }
 }
