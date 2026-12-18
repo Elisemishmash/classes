@@ -13,6 +13,21 @@
 if(!t&&!p.length)location.replace("../");})();
 </script>
 <script src="translate.js" defer></script>
+<style>
+  .steps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+  .steps span{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:#eee;color:#555}
+  .steps span.done{background:var(--green);color:#fff}
+  .story{background:#fdf6e3;border-left:5px solid #e0a800;border-radius:8px;padding:10px 14px;margin:10px 0}
+  .qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:8px 0}
+  .yn{display:flex;gap:6px;margin-top:4px}
+  .yn button.on{background:#19150a;color:#fff}
+  .cos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
+  .co{border:2px solid #ddd;border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff;text-align:left;font:inherit}
+  .co.on{border-color:#c91f93;box-shadow:0 0 0 2px #c91f9333}
+  .co b{display:block;font-size:17px}
+  .chart{width:100%;height:auto;display:block;margin:8px 0}
+  .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;background:#3a9ab4;color:#fff;margin-left:6px}
+</style>
 </head>
 <body>
 <a class="back" href="../">← Back to the class site</a>
@@ -20,79 +35,300 @@ if(!t&&!p.length)location.replace("../");})();
 
   <h1>stock split lab</h1>
   <p class="sub">Investing · Lesson 1 · More slices, same pizza</p>
-  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div></div>
   <div class="card">
-    <h2>Part 1: Watch a split</h2>
+    <div class="f" style="max-width:360px"><label for="nm">Your name</label><input id="nm" autocomplete="name"></div>
+    <div class="steps" id="steps"></div>
+  </div>
+
+  <!-- PART 1: Titan-GPU story -->
+  <div class="card">
+    <h2>Part 1: Your Titan-GPU share</h2>
+    <div class="story">You saved <b>$1,200</b> from a summer job and bought <b>1 share</b> of a hot tech company called <b>Titan-GPU</b> at <b>$1,200 per share</b>.</div>
+    <h3 style="margin-bottom:4px">Step 1: The announcement</h3>
+    <p style="margin-top:0">Titan-GPU announces a <b>10-for-1 stock split</b> to make its shares more affordable for other students.</p>
+    <div id="t1vis"></div>
+    <div class="qa">
+      <div class="f"><label for="t1a">How many shares do you own now?</label><input id="t1a" inputmode="numeric"></div>
+      <div class="f"><label for="t1b">New price of one share</label><input id="t1b" inputmode="decimal" placeholder="$"></div>
+      <div class="f"><label for="t1c">Total value right after the split</label><input id="t1c" inputmode="decimal" placeholder="$"></div>
+    </div>
+    <div class="row" style="margin-top:0"><button class="btn dark" id="t1chk">Check step 1</button></div>
+    <div id="t1fb" aria-live="polite"></div>
+
+    <div id="t2" hidden>
+      <h3 style="margin-bottom:4px">Step 2: The market moves</h3>
+      <p style="margin-top:0">The lower price brings in thousands of new student investors. More demand plus huge profits push the price from the split price up to <b>$500 per share</b>.</p>
+      <svg class="chart" id="t2chart" viewBox="0 0 600 220" role="img" aria-label="Titan-GPU share price over time"></svg>
+      <div class="qa">
+        <div class="f"><label for="t2a">Your shares × $500 =</label><input id="t2a" inputmode="decimal" placeholder="$"></div>
+        <div class="f"><label for="t2b">Profit since you invested $1,200</label><input id="t2b" inputmode="decimal" placeholder="$"></div>
+      </div>
+      <div class="row" style="margin-top:0"><button class="btn dark" id="t2chk">Check step 2</button></div>
+      <div id="t2fb" aria-live="polite"></div>
+    </div>
+
+    <div id="t3" hidden>
+      <h3 style="margin-bottom:4px">Step 3: What actually made you money?</h3>
+      <p style="margin-top:0">Your $1,200 grew to $5,000. Here is where the $3,800 profit came from:</p>
+      <div class="stack" style="height:30px"><span style="width:24%;background:#19150a"></span><span style="width:0%;background:#3a9ab4"></span><span style="width:76%;background:#c91f93"></span></div>
+      <div class="legend"><span><i style="background:#19150a"></i>What you paid: $1,200</span><span><i style="background:#3a9ab4"></i>Gain from the split: $0</span><span><i style="background:#c91f93"></i>Gain from the price going up: $3,800</span></div>
+      <div class="f" style="margin-top:10px"><label>What if Titan-GPU never split, and the company grew by the same amount?</label></div>
+      <p style="margin:0">The split-adjusted price went from $120 to $500, which is <b>4.17 times</b> higher. Without a split, one share would go from $1,200 to <b>$5,000</b>. Same money either way.</p>
+    </div>
+  </div>
+
+  <!-- PART 2: sandbox -->
+  <div class="card">
+    <h2>Part 2: Watch any split</h2>
+    <p class="note">Change the numbers and pick a split. Reverse splits go the other way: fewer shares, higher price.</p>
     <div class="grid2">
       <div class="f"><label for="sh">Shares you own</label><input id="sh" inputmode="numeric" value="5"></div>
       <div class="f"><label for="pr">Price per share</label><input id="pr" inputmode="decimal" value="150"></div>
     </div>
-    <p style="font-weight:700;margin:4px 0">Pick a split:</p>
+    <p style="font-weight:700;margin:4px 0">Regular splits:</p>
     <div class="row" style="margin-top:0" id="ratios"></div>
+    <p style="font-weight:700;margin:4px 0">Reverse splits:</p>
+    <div class="row" style="margin-top:0" id="rratios"></div>
     <div class="grid2" style="margin-top:16px">
       <div class="goal"><b>Before</b><div id="bv"></div></div>
       <div class="goal"><b>After the split</b><div id="av"></div></div>
     </div>
     <p class="note" id="msg"></p>
+    <h3 style="margin-bottom:4px">Who can afford one share?</h3>
+    <div class="f" style="max-width:300px"><label for="bud">A student has this much to invest</label><input id="bud" inputmode="decimal" value="100"></div>
+    <p id="aff" style="font-weight:700;margin:6px 0"></p>
   </div>
+
+  <!-- PART 3: real splits -->
   <div class="card">
-    <h2>Part 2: Your turn</h2>
-    <p class="note">New numbers every time. Get 5 right in a row.</p>
+    <h2>Part 3: Real companies that split</h2>
+    <p class="note">Prices are rounded. Pick a company, then figure out what happened to a shareholder.</p>
+    <div class="cos" id="cos"></div>
+    <div id="real"></div>
+  </div>
+
+  <!-- PART 4: practice -->
+  <div class="card">
+    <h2>Part 4: Practice</h2>
+    <p class="note">New numbers every time. Get 5 right in a row. Challenge mode adds reverse splits and 3-for-2 splits.</p>
+    <div class="row" style="margin-top:0" id="lvl"><button class="btn small dark" data-l="0">Basic</button><button class="btn small ghost" data-l="1">Challenge</button></div>
     <div id="q"></div>
   </div>
+
+  <!-- PART 5: sorter -->
   <div class="card">
-    <h2>Part 3: The bankruptcy waterfall</h2>
-    <p class="note">Titan-GPU goes bankrupt. It owes the bank $8 million and preferred stockholders $3 million. Drag the slider to change how much the sale raises.</p>
+    <h2>Part 5: Split or real change?</h2>
+    <p class="note">Does this change how much your investment is worth?</p>
+    <div id="sort"></div>
+  </div>
+
+  <!-- PART 6: waterfall -->
+  <div class="card">
+    <h2>Part 6: The bankruptcy waterfall</h2>
+    <div class="story">A few years later, Titan-GPU loses a huge lawsuit and the market crashes. The company goes bankrupt. The court orders it to sell all its buildings and computers (<b>liquidation</b>) for <b>$10 million</b>.</div>
+    <table class="t"><tr><th>Who is paid</th><th>Owed</th></tr><tr><td>1. The bank (creditors)</td><td>$8 million</td></tr><tr><td>2. Preferred stockholders</td><td>$3 million</td></tr><tr><td>3. Common stockholders (you)</td><td>$2 million</td></tr></table>
+    <h3 style="margin-bottom:4px">Follow the money</h3>
+    <div class="qa">
+      <div class="f"><label>Does $10M cover the bank's $8M?</label><div class="yn" data-yn="w1"><button class="btn small ghost" data-v="y">Yes</button><button class="btn small ghost" data-v="n">No</button></div></div>
+      <div class="f"><label for="w2">Money left after the bank ($ millions)</label><input id="w2" inputmode="decimal" placeholder="$ million"></div>
+      <div class="f"><label>Does that cover preferred's $3M?</label><div class="yn" data-yn="w3"><button class="btn small ghost" data-v="y">Yes</button><button class="btn small ghost" data-v="n">No</button></div></div>
+      <div class="f"><label for="w4">What preferred actually gets ($ millions)</label><input id="w4" inputmode="decimal" placeholder="$ million"></div>
+      <div class="f"><label>Is there any money left for you?</label><div class="yn" data-yn="w5"><button class="btn small ghost" data-v="y">Yes</button><button class="btn small ghost" data-v="n">No</button></div></div>
+    </div>
+    <div class="row" style="margin-top:0"><button class="btn dark" id="wchk">Check</button></div>
+    <div id="wfb" aria-live="polite"></div>
+
+    <h3 style="margin-bottom:4px">Now change the story</h3>
+    <p class="note">Drag the sliders. Watch the money fill each bucket from the top down.</p>
     <div class="f"><label for="sale">The sale raises: <span id="saleV"></span></label><input id="sale" type="range" min="0" max="20" step="0.5" value="10" style="padding:0"></div>
+    <div class="grid2">
+      <div class="f"><label for="bank">Owed to the bank: <span id="bankV"></span></label><input id="bank" type="range" min="0" max="15" step="0.5" value="8" style="padding:0"></div>
+      <div class="f"><label for="prefO">Owed to preferred: <span id="prefV"></span></label><input id="prefO" type="range" min="0" max="10" step="0.5" value="3" style="padding:0"></div>
+    </div>
     <div id="fall"></div>
     <div class="f" style="max-width:300px"><label for="pct">You own this % of all common stock</label><input id="pct" inputmode="decimal" value="1"></div>
     <p id="you" style="font-weight:700"></p>
+    <p class="note">Your goal: find the smallest sale amount where common stockholders get anything at all. <span id="find"></span></p>
   </div>
-  <div class="card"><div class="f"><label for="why">In your own words: why doesn't a split make you richer?</label><textarea id="why" rows="3"></textarea></div>
-    <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div></div>
+
+  <!-- PART 7: discussion -->
+  <div class="card">
+    <h2>Part 7: Discussion</h2>
+    <div class="f"><label for="d1">Reflect: In Part 1, the split felt like "free money" because you had more shares. Was the split what made you rich, or was it the market growth afterward?</label><textarea id="d1" rows="3"></textarea></div>
+    <div class="f"><label for="d2">Strategy: If you were a conservative investor who hated risk, would you rather own common stock (voting rights) or preferred stock (higher priority in bankruptcy)? Why?</label><textarea id="d2" rows="3"></textarea></div>
+    <div class="f"><label for="d3">Liquidity: If the stock never split and stayed at $1,200, would it be harder or easier to sell your share to a friend? Why?</label><textarea id="d3" rows="3"></textarea></div>
+    <div class="f"><label for="why">In your own words: why doesn't a split make you richer?</label><textarea id="why" rows="3"></textarea></div>
+    <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+  </div>
 <script src="mm.js"></script>
 <script>
 const $ = id => document.getElementById(id); const nm = $("nm"); nm.value = nameField(); nm.oninput = () => saveName(nm.value);
-const RATIOS = [2, 3, 5, 10, 20, 50]; let ratio = 3;
-$("ratios").innerHTML = RATIOS.map(r => `<button class="chip btn small ghost" data-r="${r}">${r}-for-1</button>`).join("");
-$("ratios").onclick = e => { const b = e.target.closest("[data-r]"); if (b) { ratio = +b.dataset.r; show(); } };
-const blocks = (n, color) => { const cap = 100, k = Math.min(n, cap); return `<div style="display:flex;flex-wrap:wrap;gap:3px;margin:8px 0">${Array.from({ length: k }, () => `<span style="width:14px;height:14px;border-radius:3px;background:${color}"></span>`).join("")}${n > cap ? `<span class="note">+${n - cap} more</span>` : ""}</div>`; };
+const near = (a, b) => Math.abs(a - b) < 0.01;
+const mark = (id, ok) => $(id).style.borderColor = ok ? "var(--green)" : "var(--red)";
+const done = {};
+const STEPS = [["story", "Titan-GPU"], ["real", "Real splits"], ["practice", "5 in a row"], ["sort", "Split or change"], ["fall", "Waterfall"]];
+function steps() { $("steps").innerHTML = STEPS.map(([k, l]) => `<span class="${done[k] ? "done" : ""}">${done[k] ? "✓ " : ""}${l}</span>`).join(""); }
+steps();
+const blocks = (n, color, cap = 100) => { const k = Math.min(n, cap); return `<div style="display:flex;flex-wrap:wrap;gap:3px;margin:8px 0">${Array.from({ length: k }, () => `<span style="width:14px;height:14px;border-radius:3px;background:${color}"></span>`).join("")}${n > cap ? `<span class="note">+${(n - cap).toLocaleString()} more</span>` : ""}</div>`; };
+
+// ---------- Part 1: Titan-GPU story ----------
+$("t1vis").innerHTML = `<div class="grid2"><div class="goal"><b>Before</b>${blocks(1, "#19150a")}<p style="margin:0">1 share × $1,200</p></div><div class="goal"><b>After a 10-for-1 split</b>${blocks(10, "#c91f93")}<p style="margin:0">? shares × ? each</p></div></div>`;
+const story = { s1: false, s2: false, t1tries: 0, t2tries: 0 };
+$("t1chk").onclick = () => {
+  const ok = [num($("t1a").value) === 10, near(num($("t1b").value), 120), near(num($("t1c").value), 1200)];
+  ["t1a", "t1b", "t1c"].forEach((id, i) => mark(id, ok[i])); story.t1tries++;
+  const all = ok.every(Boolean);
+  $("t1fb").innerHTML = `<div class="fb ${all ? "ok" : "no"}"><strong>${all ? "Right!" : "Not quite."}</strong>${all ? "1 share × 10 = 10 shares. $1,200 ÷ 10 = $120 each. 10 × $120 = $1,200. You have more shares, but the same $1,200." : [!ok[0] ? "A 10-for-1 split turns every 1 share into 10." : "", !ok[1] ? "The price gets divided by the same number the shares were multiplied by." : "", !ok[2] ? "Total value = shares × price per share." : ""].filter(Boolean).join(" ")}</div>`;
+  if (all) { story.s1 = true; $("t2").hidden = false; drawChart(); }
+};
+function drawChart() {
+  const pts = [120, 118, 135, 150, 170, 165, 210, 260, 300, 290, 360, 420, 470, 500], W = 600, H = 220, L = 50, R = 20, T = 20, B = 30, max = 550;
+  const x = i => L + i * (W - L - R) / (pts.length - 1), y = v => T + (1 - v / max) * (H - T - B);
+  const grid = [0, 100, 200, 300, 400, 500].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#eee"/><text x="${L - 6}" y="${y(v) + 4}" font-size="11" text-anchor="end" fill="#777">$${v}</text>`).join("");
+  const path = pts.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1)).join(" ");
+  $("t2chart").innerHTML = `${grid}<path d="${path}" fill="none" stroke="#c91f93" stroke-width="3"/><circle cx="${x(0)}" cy="${y(120)}" r="5" fill="#19150a"/><text x="${x(0) + 8}" y="${y(120) + 18}" font-size="12" fill="#19150a">Right after the split: $120</text><circle cx="${x(pts.length - 1)}" cy="${y(500)}" r="5" fill="#c91f93"/><text x="${x(pts.length - 1) - 8}" y="${y(500) - 10}" font-size="12" text-anchor="end" fill="#c91f93">Now: $500</text><text x="${(W + L) / 2}" y="${H - 8}" font-size="11" text-anchor="middle" fill="#777">Months after the split →</text>`;
+}
+$("t2chk").onclick = () => {
+  const ok = [near(num($("t2a").value), 5000), near(num($("t2b").value), 3800)];
+  ["t2a", "t2b"].forEach((id, i) => mark(id, ok[i])); story.t2tries++;
+  const all = ok.every(Boolean);
+  $("t2fb").innerHTML = `<div class="fb ${all ? "ok" : "no"}"><strong>${all ? "Right!" : "Not quite."}</strong>${all ? "10 shares × $500 = $5,000. $5,000 − $1,200 = $3,800 profit." : [!ok[0] ? "You own 10 shares after the split. Multiply 10 by $500." : "", !ok[1] ? "Profit = what it's worth now − what you paid ($1,200)." : ""].filter(Boolean).join(" ")}</div>`;
+  if (all) { story.s2 = true; $("t3").hidden = false; done.story = true; steps(); }
+};
+
+// ---------- Part 2: sandbox ----------
+const RATIOS = [2, 3, 5, 10, 20, 50], RREV = [2, 5, 10, 20]; let ratio = 3, rev = false;
+$("ratios").innerHTML = RATIOS.map(r => `<button class="btn small ghost" data-r="${r}">${r}-for-1</button>`).join("");
+$("rratios").innerHTML = RREV.map(r => `<button class="btn small ghost" data-rr="${r}">1-for-${r}</button>`).join("");
+$("ratios").onclick = e => { const b = e.target.closest("[data-r]"); if (b) { ratio = +b.dataset.r; rev = false; show(); } };
+$("rratios").onclick = e => { const b = e.target.closest("[data-rr]"); if (b) { ratio = +b.dataset.rr; rev = true; show(); } };
 function show() {
   const s = Math.max(0, Math.round(num($("sh").value))), p = num($("pr").value), t = s * p;
-  document.querySelectorAll("#ratios [data-r]").forEach(b => b.className = "btn small " + (+b.dataset.r === ratio ? "dark" : "ghost"));
-  $("bv").innerHTML = blocks(s, "#19150a") + `<p style="margin:0">${s} shares × ${money(p)} = <b>${money(t)}</b></p>`;
-  $("av").innerHTML = blocks(s * ratio, "#c91f93") + `<p style="margin:0">${s * ratio} shares × ${money(p / ratio)} = <b>${money(t)}</b></p>`;
-  $("msg").textContent = `A ${ratio}-for-1 split multiplies your shares by ${ratio} and divides the price by ${ratio}. Your total value stays ${money(t)}.`;
+  document.querySelectorAll("#ratios [data-r]").forEach(b => b.className = "btn small " + (!rev && +b.dataset.r === ratio ? "dark" : "ghost"));
+  document.querySelectorAll("#rratios [data-rr]").forEach(b => b.className = "btn small " + (rev && +b.dataset.rr === ratio ? "dark" : "ghost"));
+  $("bv").innerHTML = blocks(s, "#19150a") + `<p style="margin:0">${s.toLocaleString()} shares × ${money(p)} = <b>${money(t)}</b></p>`;
+  let ns, np, extra = "";
+  if (!rev) { ns = s * ratio; np = p / ratio; }
+  else { ns = Math.floor(s / ratio); np = p * ratio; const left = s - ns * ratio; if (left) extra = ` Your ${left} leftover share${left > 1 ? "s" : ""} can't make a whole new share, so the company pays you ${money(left * p)} in cash for ${left > 1 ? "them" : "it"}.`; }
+  $("av").innerHTML = blocks(ns, rev ? "#3a9ab4" : "#c91f93") + `<p style="margin:0">${ns.toLocaleString()} shares × ${money(np)} = <b>${money(ns * np)}</b>${rev && s % ratio ? ` + ${money((s % ratio) * p)} cash` : ""}</p>`;
+  $("msg").textContent = rev
+    ? `A 1-for-${ratio} reverse split divides your shares by ${ratio} and multiplies the price by ${ratio}. Your total value stays ${money(t)}.${extra} Companies often do reverse splits when the price gets very low, so the stock looks less risky or can stay listed on the exchange.`
+    : `A ${ratio}-for-1 split multiplies your shares by ${ratio} and divides the price by ${ratio}. Your total value stays ${money(t)}.`;
+  afford(p, np);
 }
-["sh", "pr"].forEach(id => $(id).oninput = show); show();
-// practice
-let streak = 0, best = 0, tries = 0, right = 0, cur;
+function afford(p, np) {
+  const b = num($("bud").value), before = Math.floor(b / p || 0), after = Math.floor(b / np || 0);
+  $("aff").textContent = p <= 0 ? "" : `With ${money(b)}, a student could buy ${before} whole share${before === 1 ? "" : "s"} before the split and ${after} after it. ${!rev && before === 0 && after > 0 ? "The split let them in. That's why companies split: more buyers makes the stock easier to buy and sell (liquidity)." : rev && before > 0 && after === 0 ? "The reverse split priced them out." : ""}`;
+}
+["sh", "pr", "bud"].forEach(id => $(id).oninput = show); show();
+
+// ---------- Part 3: real splits ----------
+const COS = [
+  { n: "Apple", t: "AAPL", d: "August 2020", r: 4, p: 500 },
+  { n: "Tesla", t: "TSLA", d: "August 2020", r: 5, p: 2200 },
+  { n: "Walmart", t: "WMT", d: "February 2024", r: 3, p: 165 },
+  { n: "Nvidia", t: "NVDA", d: "June 2024", r: 10, p: 1200 },
+  { n: "Chipotle", t: "CMG", d: "June 2024", r: 50, p: 3200 }
+];
+let co = null; const realOk = new Set();
+$("cos").innerHTML = COS.map((c, i) => `<button class="co" data-c="${i}"><b>${c.n}</b><span class="note">${c.t} · ${c.d}</span><br><span>${c.r}-for-1 split</span></button>`).join("");
+$("cos").onclick = e => { const b = e.target.closest("[data-c]"); if (b) { co = +b.dataset.c; real(); } };
+function real() {
+  document.querySelectorAll("#cos .co").forEach(b => b.classList.toggle("on", +b.dataset.c === co));
+  const c = COS[co], own = [1, 2, 3, 4][co % 4];
+  $("real").innerHTML = `<p style="margin:6px 0">Before its <b>${c.r}-for-1</b> split in ${c.d}, one share of ${c.n} cost about <b>${money(c.p)}</b>. You owned <b>${own}</b> share${own > 1 ? "s" : ""}.</p>
+    <div class="qa"><div class="f"><label for="r1">Shares after the split</label><input id="r1" inputmode="numeric"></div><div class="f"><label for="r2">Price of one share after</label><input id="r2" inputmode="decimal" placeholder="$"></div><div class="f"><label for="r3">Your total value after</label><input id="r3" inputmode="decimal" placeholder="$"></div></div>
+    <div class="row" style="margin-top:0"><button class="btn dark" id="rchk">Check</button><span class="note">${realOk.size} of ${COS.length} companies done</span></div><div id="rfb"></div>`;
+  $("rchk").onclick = () => {
+    const ok = [num($("r1").value) === own * c.r, near(num($("r2").value), c.p / c.r), near(num($("r3").value), own * c.p)];
+    ["r1", "r2", "r3"].forEach((id, i) => mark(id, ok[i]));
+    const all = ok.every(Boolean); if (all) realOk.add(co);
+    if (realOk.size >= 3) { done.real = true; steps(); }
+    $("rfb").innerHTML = `<div class="fb ${all ? "ok" : "no"}"><strong>${all ? "Right!" : "Not quite."}</strong>${own} × ${c.r} = ${own * c.r} shares at ${money(c.p)} ÷ ${c.r} = ${money(c.p / c.r)} each. Total: ${money(own * c.p)}, same as before. ${all ? (realOk.size < 3 ? "Try another company." : "") : ""}</div>`;
+    $("real").querySelector(".row .note").textContent = `${realOk.size} of ${COS.length} companies done`;
+  };
+}
+
+// ---------- Part 4: practice ----------
+let streak = 0, best = 0, tries = 0, right = 0, cur, level = 0;
+const pick = a => a[Math.floor(Math.random() * a.length)];
+$("lvl").onclick = e => { const b = e.target.closest("[data-l]"); if (!b) return; level = +b.dataset.l; document.querySelectorAll("#lvl [data-l]").forEach(x => x.className = "btn small " + (+x.dataset.l === level ? "dark" : "ghost")); newQ(); };
 function newQ() {
-  const r = [2, 3, 4, 5, 10][Math.floor(Math.random() * 5)], s = [1, 2, 4, 5, 6, 8, 10, 12, 20, 25][Math.floor(Math.random() * 10)], p = r * [10, 12, 15, 20, 25, 30, 40, 50, 60, 80][Math.floor(Math.random() * 10)];
-  cur = { r, s, p };
-  $("q").innerHTML = `<p style="font-size:20px;font-weight:700;margin:6px 0">You own <b>${s}</b> share${s > 1 ? "s" : ""} at <b>${money(p)}</b>. The company does a <b>${r}-for-1</b> split.</p>
+  const kind = level ? pick(["fwd", "rev", "rev", "3f2"]) : "fwd";
+  let r, s, p, label, ns, np;
+  if (kind === "fwd") { r = pick([2, 3, 4, 5, 10]); s = pick([1, 2, 4, 5, 6, 8, 10, 12, 20, 25]); p = r * pick([10, 12, 15, 20, 25, 30, 40, 50, 60, 80]); label = `${r}-for-1 split`; ns = s * r; np = p / r; }
+  else if (kind === "rev") { r = pick([2, 4, 5, 10]); s = r * pick([2, 3, 4, 5, 10, 20, 30]); p = pick([0.5, 1, 1.5, 2, 2.5, 3, 4, 5]); label = `1-for-${r} reverse split`; ns = s / r; np = p * r; }
+  else { s = pick([2, 4, 6, 10, 20, 40, 100]); p = 3 * pick([10, 20, 30, 40, 50]); label = "3-for-2 split"; ns = s * 3 / 2; np = p * 2 / 3; }
+  cur = { s, p, ns, np, label, kind };
+  $("q").innerHTML = `<p style="font-size:20px;font-weight:700;margin:6px 0">You own <b>${s}</b> share${s > 1 ? "s" : ""} at <b>${money(p)}</b>. The company does a <b>${label}</b>.${kind === "3f2" ? '<span class="pill">Every 2 shares become 3</span>' : ""}</p>
     <div class="grid2"><div class="f"><label for="a1">Shares after</label><input id="a1" inputmode="numeric"></div><div class="f"><label for="a2">Price after</label><input id="a2" inputmode="decimal" placeholder="$"></div><div class="f"><label for="a3">Total value after</label><input id="a3" inputmode="decimal" placeholder="$"></div></div>
     <div class="row" style="margin-top:0"><button class="btn dark" id="chk">Check</button><span class="note">Streak: <b>${streak}</b> · Best: <b>${best}</b> · ${right} of ${tries} right</span></div><div id="qfb"></div>`;
   $("chk").onclick = check; $("a1").focus();
 }
 function check() {
-  const { r, s, p } = cur, ok = [num($("a1").value) === s * r, Math.abs(num($("a2").value) - p / r) < 0.01, Math.abs(num($("a3").value) - s * p) < 0.01];
+  const { s, p, ns, np, kind } = cur, ok = [near(num($("a1").value), ns), near(num($("a2").value), np), near(num($("a3").value), s * p)];
   tries++; const all = ok.every(Boolean); if (all) { right++; streak++; best = Math.max(best, streak); } else streak = 0;
-  ["a1", "a2", "a3"].forEach((id, i) => $(id).style.borderColor = ok[i] ? "var(--green)" : "var(--red)");
-  $("qfb").innerHTML = `<div class="fb ${all ? "ok" : "no"}"><strong>${all ? (streak >= 5 ? "5 in a row! You've got splits down." : "Correct!") : "Not quite."}</strong>Shares: ${s} × ${r} = ${s * r}. Price: ${money(p)} ÷ ${r} = ${money(p / r)}. Total: ${s * r} × ${money(p / r)} = ${money(s * p)}, the same as before.</div><div class="row"><button class="btn dark" id="nx">Next problem →</button></div>`;
+  if (best >= 5) { done.practice = true; steps(); }
+  ["a1", "a2", "a3"].forEach((id, i) => mark(id, ok[i]));
+  const how = kind === "fwd" ? `Shares: ${s} × ${ns / s} = ${ns}. Price: ${money(p)} ÷ ${ns / s} = ${money(np)}.`
+    : kind === "rev" ? `Shares: ${s} ÷ ${s / ns} = ${ns}. Price: ${money(p)} × ${s / ns} = ${money(np)}.`
+    : `Shares: ${s} × 3 ÷ 2 = ${ns}. Price: ${money(p)} × 2 ÷ 3 = ${money(np)}.`;
+  $("qfb").innerHTML = `<div class="fb ${all ? "ok" : "no"}"><strong>${all ? (streak >= 5 ? "5 in a row! You've got splits down." : "Correct!") : "Not quite."}</strong>${how} Total: ${ns} × ${money(np)} = ${money(s * p)}, the same as before.</div><div class="row"><button class="btn dark" id="nx">Next problem →</button></div>`;
   $("nx").onclick = newQ; $("nx").focus();
 }
 newQ();
-// waterfall
+
+// ---------- Part 5: sorter ----------
+let sortLog = null;
+const SORT = [
+  ["The company does a 2-for-1 split. You now have twice as many shares at half the price.", 1, "Twice the shares × half the price = the same total."],
+  ["The company reports record profits and the price jumps 15%.", 0, "A higher price on the same number of shares means your investment is worth more."],
+  ["The company does a 1-for-10 reverse split.", 1, "Fewer shares at a higher price. The total doesn't change."],
+  ["A lawsuit makes the stock price drop 30%.", 0, "Your shares are each worth less, so your total drops."],
+  ["Your one $900 share becomes three $300 shares.", 1, "3 × $300 = $900. Same value, more slices."],
+  ["You buy 5 more shares with money from your paycheck.", 0, "You put in new money, so you own more of the company."],
+  ["The company is liquidated and common stockholders get nothing.", 0, "Bankruptcy can wipe out common stock completely."],
+  ["A 50-for-1 split makes the share price look 'cheap' at $64.", 1, "A lower price per share isn't a discount. Each share is just a smaller slice."]
+];
+const BINS = ["Your value changes", "Your value stays the same"];
+function sortDone(log) { sortLog = log; done.sort = true; steps(); $("sort").innerHTML = sortResults(log) + `<div class="row"><button class="btn ghost" id="sagain">Try again</button></div>`; $("sagain").onclick = () => sorter($("sort"), SORT, BINS, sortDone); }
+sorter($("sort"), SORT, BINS, sortDone);
+
+// ---------- Part 6: waterfall ----------
+const yn = {};
+document.querySelectorAll("[data-yn]").forEach(g => g.onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return; yn[g.dataset.yn] = b.dataset.v; g.querySelectorAll("button").forEach(x => x.className = "btn small " + (x === b ? "dark" : "ghost")); });
+let wRight = false;
+$("wchk").onclick = () => {
+  const ok = { w1: yn.w1 === "y", w2: near(num($("w2").value), 2), w3: yn.w3 === "n", w4: near(num($("w4").value), 2), w5: yn.w5 === "n" };
+  mark("w2", ok.w2); mark("w4", ok.w4);
+  ["w1", "w3", "w5"].forEach(k => document.querySelector(`[data-yn="${k}"]`).style.outline = ok[k] ? "2px solid var(--green)" : "2px solid var(--red)");
+  const all = Object.values(ok).every(Boolean); if (all) { wRight = true; done.fall = true; steps(); }
+  $("wfb").innerHTML = `<div class="fb ${all ? "ok" : "no"}"><strong>${all ? "You followed the money!" : "Not quite. Check the red ones."}</strong>$10M − $8M to the bank = $2M left. Preferred is owed $3M but only $2M is left, so they get $2M (about 67% of what they're owed). Nothing is left for common stockholders, so you get $0. Your Titan-GPU shares are worth nothing.</div>`;
+};
 function fall() {
-  const sale = num($("sale").value), bank = Math.min(sale, 8), pref = Math.min(Math.max(sale - 8, 0), 3), com = Math.max(sale - 11, 0), mine = com * num($("pct").value) / 100;
-  $("saleV").textContent = "$" + sale + " million";
-  const row = (name, owed, paid, color) => `<div style="margin:8px 0"><b>${name}</b> <span class="note">${owed}</span><div class="stack" style="height:26px"><span style="width:${Math.min(100, paid / 20 * 100)}%;background:${color}"></span></div><span style="font-weight:700">Paid: $${paid.toFixed(1)} million</span></div>`;
-  $("fall").innerHTML = row("1. Bank (creditors)", "owed $8 million", bank, "#19150a") + row("2. Preferred stockholders", "owed $3 million", pref, "#3a9ab4") + row("3. Common stockholders", "get whatever is left", com, "#c91f93");
-  $("you").innerHTML = com > 0 ? `You get ${money(mine * 1e6)}.` : `Common stockholders get nothing. ${sale < 8 ? "The bank isn't even paid in full." : pref < 3 ? "Preferred stockholders only get " + Math.round(pref / 3 * 100) + "% of what they're owed." : ""}`;
+  const sale = num($("sale").value), bo = num($("bank").value), po = num($("prefO").value);
+  const bank = Math.min(sale, bo), pref = Math.min(Math.max(sale - bo, 0), po), com = Math.max(sale - bo - po, 0), mine = com * num($("pct").value) / 100;
+  $("saleV").textContent = "$" + sale + " million"; $("bankV").textContent = "$" + bo + " million"; $("prefV").textContent = "$" + po + " million";
+  const row = (name, owed, paid, full, color) => `<div style="margin:8px 0"><b>${name}</b> <span class="note">${owed}</span><div class="stack" style="height:26px"><span style="width:${Math.min(100, paid / 20 * 100)}%;background:${color}"></span></div><span style="font-weight:700">Paid: $${paid.toFixed(1)} million${full ? ` (${full})` : ""}</span></div>`;
+  const pctOf = (paid, owed) => owed > 0 ? Math.round(paid / owed * 100) + "% of what they're owed" : "";
+  $("fall").innerHTML = row("1. Bank (creditors)", `owed $${bo} million`, bank, pctOf(bank, bo), "#19150a") + row("2. Preferred stockholders", `owed $${po} million`, pref, pctOf(pref, po), "#3a9ab4") + row("3. Common stockholders", "get whatever is left", com, "", "#c91f93");
+  $("you").innerHTML = com > 0 ? `You get ${money(mine * 1e6)}.` : `Common stockholders get nothing. ${sale < bo ? "The bank isn't even paid in full." : pref < po ? "Preferred stockholders only get " + Math.round(pref / po * 100) + "% of what they're owed." : ""}`;
+  $("find").textContent = `With these debts, common stockholders start getting money once the sale raises more than $${(bo + po).toFixed(1)} million.`;
 }
-["sale", "pct"].forEach(id => $(id).oninput = fall); fall();
-$("cp").onclick = e => copyRows([["Stock Split Lab"], ["Name", nm.value], ["Split practice", right + " of " + tries + " right (best streak " + best + ")"], ["Why a split doesn't make you richer", $("why").value]], e.target);
+["sale", "bank", "prefO", "pct"].forEach(id => $(id).oninput = fall); fall();
+
+// ---------- Copy ----------
+$("cp").onclick = e => copyRows([
+  ["Stock Split Lab"], ["Name", nm.value],
+  ["Titan-GPU story", story.s2 ? "Finished" : story.s1 ? "Step 1 done" : "Not finished"],
+  ["Titan-GPU answers", `${$("t1a").value || "-"} shares, ${$("t1b").value || "-"} each, ${$("t1c").value || "-"} total; ${$("t2a").value || "-"} after rally, ${$("t2b").value || "-"} profit`],
+  ["Real splits solved", realOk.size + " of " + COS.length + (realOk.size ? " (" + [...realOk].map(i => COS[i].n).join(", ") + ")" : "")],
+  ["Split practice", right + " of " + tries + " right (best streak " + best + ")"],
+  ["Split or real change", sortLog ? sortLog.filter(l => l.ok).length + " of " + sortLog.length : "Not finished"],
+  ["Bankruptcy waterfall", wRight ? "All correct" : "Not finished"],
+  ["Reflect", $("d1").value], ["Strategy", $("d2").value], ["Liquidity", $("d3").value],
+  ["Why a split doesn't make you richer", $("why").value]
+], e.target);
 </script>
 </div>
 </body>
