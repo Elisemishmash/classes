@@ -885,6 +885,15 @@ window.CURRICULUM = {
        "icon": "palette"
       },
       {
+       "key": "res-mk-u2-review-game",
+       "as": "res",
+       "title": "Unit 2 Review Game (Jeopardy style, teacher runs it on the projector)",
+       "kind": "Activity",
+       "url": "sims/mk-u2-review-game.html",
+       "open": "view",
+       "day": "d6"
+      },
+      {
        "key": "act-mk-mix-lab.html",
        "as": "asg",
        "title": "Marketing Mix Lab",
