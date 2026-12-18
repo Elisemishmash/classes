@@ -518,17 +518,26 @@ async function searchCollege(name, place, major, site, env) {
   return { text: text.slice(0, 10000), pages: all.map(p => ({ url: p.url, title: p.title })) };
 }
 
+/* Cloudflare's free plan gives 10,000 "neurons" of AI a day (resets 00:00 UTC = 6 PM Central).
+   Code 3036 means that's used up. Code 3040 ("Capacity temporarily exceeded") only means one model is busy. */
+const DAILY_LIMIT = /\b(3036|4006)\b|daily free allocation|used up your daily|neurons/i;
 async function waiJSON(env, system, user, keys, maxTokens) {
-  let r, last = "";
+  let r, last = "", limited = false;
   const models = env.WAI_MODEL ? [env.WAI_MODEL] : WAI_MODELS;
-  for (const model of models) {
+  if (env.AI) for (const model of models) {
     try { r = await env.AI.run(model, { messages: [{ role: "system", content: system }, { role: "user", content: user }], max_tokens: maxTokens, temperature: 0.1 }); break; }
     catch (e) {
       const m = String(e && e.message || e);
-      if (/4006|neuron|daily|free allocation|quota|exceeded/i.test(m)) throw new Error("the free AI limit for today is used up. It resets at 6 PM Central time, and colleges already looked up still work");
-      last = m.slice(0, 120); r = null;   // model retired or busy: try the next one
+      r = null;
+      if (DAILY_LIMIT.test(m)) { limited = true; break; }   // every model shares the same daily allowance
+      last = m.slice(0, 120);                               // model retired or busy: try the next one
     }
   }
+  if (!r && env.GEMINI_KEY) {                               // Cloudflare's AI is out for today or busy: use Google's free Gemini key
+    try { return cleanAI(await geminiJSON(env, system, user, maxTokens), keys); }
+    catch (e) { last = e.message; }
+  }
+  if (!r && limited) throw new Error("the free AI limit for today is used up. It resets at 6 PM Central time, and colleges already looked up still work");
   if (!r) throw new Error("the free AI didn't answer (" + last + "). Try again in a minute");
   let text = r && (r.response !== undefined ? r.response : r.result && r.result.response);
   if (text && typeof text === "object") return cleanAI(text, keys);
@@ -565,6 +574,29 @@ async function freeLookup(name, place, major, site, env) {
   if (a.status === "rejected" || b.status === "rejected") out._partial = true;
   if (!read.text) out._partial = true;
   return out;
+}
+
+/* Plain JSON answer from Gemini, no web search (the text to read is already in the prompt). */
+async function geminiJSON(env, system, user, maxTokens) {
+  const models = env.GEMINI_MODEL ? [env.GEMINI_MODEL] : GEMINI_MODELS;
+  let last = "";
+  for (const model of models) {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_KEY },
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }],
+        generationConfig: { temperature: 0.1, maxOutputTokens: Math.max(2048, maxTokens * 2), responseMimeType: "application/json" } })
+    });
+    const body = await r.text();
+    let msg = ""; try { msg = (JSON.parse(body).error || {}).message || ""; } catch (e) {}
+    if (r.status === 400 && /api key/i.test(msg + body)) throw new Error("the backup AI key was rejected. Your teacher should check GEMINI_KEY in Cloudflare");
+    if (!r.ok) { last = model + ": " + (msg || "error " + r.status).slice(0, 120); continue; }
+    const cand = (JSON.parse(body).candidates || [])[0] || {};
+    const text = ((cand.content || {}).parts || []).map(p => p.text || "").join("");
+    const a = text.indexOf("{"), b = text.lastIndexOf("}");
+    try { return JSON.parse(text.slice(a, b + 1)); } catch (e) { last = model + ": garbled answer"; }
+  }
+  throw new Error("the backup AI didn't work (" + last + ")");
 }
 
 async function gemini(prompt, site, env) {
@@ -642,10 +674,14 @@ const POSTING_FIELDS = {
 };
 const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
 async function readPosting(a, env) {
-  let text = String(a.text || "").slice(0, 20000).trim(), source = "pasted text", hint = {};
+  let text = String(a.text || "").slice(0, 20000).trim(), source = "pasted text", hint = {}, cacheKey = "";
   if (!text) {
     let u; try { u = new URL(String(a.url || "").trim()); } catch (e) { throw new Oops(400, "that doesn't look like a link. Copy the whole address, starting with https://"); }
     if (!/^https?:$/.test(u.protocol) || /^(localhost|127\.|10\.|192\.168\.|169\.254\.)/.test(u.hostname)) throw new Oops(400, "that link can't be read. Use a link to a job posting website");
+    /* A whole class often reads the same posting: answer from the saved copy instead of asking the AI again. */
+    cacheKey = ("p1:" + u.href).slice(0, 400);
+    const hit = await env.DB.prepare("SELECT value FROM store WHERE key = ? AND expires > ?").bind(cacheKey, now()).first();
+    if (hit) return JSON.parse(hit.value);
     let page = null;
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000);
     try {
@@ -661,7 +697,7 @@ async function readPosting(a, env) {
     source = u.hostname.replace(/^www\./, "");
   }
   if (text.length < 80) throw new Oops(400, "paste more of the posting, at least a few sentences");
-  if (!env.AI) throw new Oops(500, "the AI isn't connected. Your teacher needs Workers AI turned on (the \"ai\" setting in wrangler.jsonc)");
+  if (!env.AI && !env.GEMINI_KEY) throw new Oops(500, "the AI isn't connected. Your teacher needs Workers AI turned on (the \"ai\" setting in wrangler.jsonc)");
   const known = Object.entries(hint).filter(([k, v]) => v && k !== "description").map(([k, v]) => k + ": " + v).join("\n");
   const system = "You read job postings for a high school careers class. Answer with one JSON object only, no other text. Use only facts the posting states. " +
     "If the posting doesn't say something, use null. Never guess pay, benefits or numbers. Keys:\n" + POSTING_KEYS.map(k => '"' + k + '": ' + POSTING_FIELDS[k]).join("\n");
@@ -676,7 +712,9 @@ async function readPosting(a, env) {
   if (!data.pay_type && data.pay_low) data.pay_type = data.pay_low < 200 ? "hourly" : "salary";
   if (!data.company && hint.company) data.company = hint.company;
   if (!data.job_title && hint.title) data.job_title = hint.title;
-  return { posting: data, source };
+  const out = { posting: data, source };
+  if (cacheKey && (data.job_title || data.company)) await env.DB.prepare("INSERT OR REPLACE INTO store (key, value, expires) VALUES (?, ?, ?)").bind(cacheKey, JSON.stringify(out), now() + CACHE_SECONDS).run();
+  return out;
 }
 /* Many job sites include a schema.org JobPosting block with the title, employer and pay. Read it when it's there. */
 function jobSchema(html) {
