@@ -362,7 +362,7 @@ async function aiGroup(g, name, place, major, site, env) {
 async function aiLookup(name, place, major, site, env) {
   if (env.AI) {
     try { return await freeLookup(name, place, major, site, env); }
-    catch (e) { if (!env.GEMINI_KEY) return { _error: e.message }; }
+    catch (e) { if (!env.GEMINI_KEY || e.triedGemini) return { _error: e.message }; }   // Gemini already failed: asking it again only adds "too many requests"
   }
   return geminiLookup(name, place, major, site, env);
 }
@@ -533,12 +533,16 @@ async function waiJSON(env, system, user, keys, maxTokens) {
       last = m.slice(0, 120);                               // model retired or busy: try the next one
     }
   }
+  let gemErr = null;
   if (!r && env.GEMINI_KEY) {                               // Cloudflare's AI is out for today or busy: use Google's free Gemini key
     try { return cleanAI(await geminiJSON(env, system, user, maxTokens), keys); }
-    catch (e) { last = e.message; }
+    catch (e) { gemErr = e; last = e.message; }
   }
-  if (!r && limited) throw new Error("the free AI limit for today is used up. It resets at 6 PM Central time, and colleges already looked up still work");
-  if (!r) throw new Error("the free AI didn't answer (" + last + "). Try again in a minute");
+  let err;
+  if (!r && limited && gemErr && gemErr.busy) err = new Error("the free AI is used up for today and the backup AI is busy with too many students at once. Wait a minute and try again");
+  else if (!r && limited) err = new Error("the free AI limit for today is used up" + (gemErr ? " and the backup AI didn't work (" + gemErr.message + ")" : "") + ". It resets at 6 PM Central time, and colleges already looked up still work");
+  else if (!r) err = new Error("the free AI didn't answer (" + last + "). Try again in a minute");
+  if (err) { err.triedGemini = !!gemErr; throw err; }
   let text = r && (r.response !== undefined ? r.response : r.result && r.result.response);
   if (text && typeof text === "object") return cleanAI(text, keys);
   text = String(text || "");
@@ -577,9 +581,11 @@ async function freeLookup(name, place, major, site, env) {
 }
 
 /* Plain JSON answer from Gemini, no web search (the text to read is already in the prompt). */
+/* Lite models first: Google's free tier allows them the most requests per minute, and each model has its own allowance. */
+const GEMINI_JSON_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite"].concat(GEMINI_MODELS.filter(m => !/lite/.test(m)));
 async function geminiJSON(env, system, user, maxTokens) {
-  const models = env.GEMINI_MODEL ? [env.GEMINI_MODEL] : GEMINI_MODELS;
-  let last = "";
+  const models = env.GEMINI_MODEL ? [env.GEMINI_MODEL] : GEMINI_JSON_MODELS;
+  let last = "", busy = 0, tried = 0;
   for (const model of models) {
     const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
       method: "POST",
@@ -590,13 +596,18 @@ async function geminiJSON(env, system, user, maxTokens) {
     const body = await r.text();
     let msg = ""; try { msg = (JSON.parse(body).error || {}).message || ""; } catch (e) {}
     if (r.status === 400 && /api key/i.test(msg + body)) throw new Error("the backup AI key was rejected. Your teacher should check GEMINI_KEY in Cloudflare");
+    if (r.status === 404) continue;                          // Google doesn't have this model (any more)
+    tried++;
+    if (r.status === 429 || r.status === 503) busy++;       // per-minute limit or overloaded: another model has its own allowance
     if (!r.ok) { last = model + ": " + (msg || "error " + r.status).slice(0, 120); continue; }
     const cand = (JSON.parse(body).candidates || [])[0] || {};
     const text = ((cand.content || {}).parts || []).map(p => p.text || "").join("");
     const a = text.indexOf("{"), b = text.lastIndexOf("}");
     try { return JSON.parse(text.slice(a, b + 1)); } catch (e) { last = model + ": garbled answer"; }
   }
-  throw new Error("the backup AI didn't work (" + last + ")");
+  const e = new Error(last || "no Gemini model answered");
+  e.busy = tried > 0 && busy === tried;
+  throw e;
 }
 
 async function gemini(prompt, site, env) {
