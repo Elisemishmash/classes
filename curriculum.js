@@ -1697,6 +1697,18 @@ window.CURRICULUM = {
        "about": "Plan your group's slides, check every required part, and time a practice run.",
        "color": "sky",
        "icon": "globe"
+      },
+      {
+       "key": "act-cr-email-sim.html",
+       "as": "asg",
+       "title": "Email Writing Simulator",
+       "type": "Simulation",
+       "url": "sims/cr-email-sim.html",
+       "open": "view",
+       "day": "w4d1",
+       "about": "Check your email address, fix Tay's email, write to Ms. Mishmash and an employer in a mock inbox, then time a 20-second voicemail.",
+       "color": "sky",
+       "icon": "globe"
       }
      ],
      "place": []

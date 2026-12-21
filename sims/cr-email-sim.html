@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email Writing Simulator</title>
+<link rel="stylesheet" href="pro.css">
+<script src="../config.js"></script>
+<script src="copy.js"></script>
+<script src="translate.js" defer></script>
+<script>
+/* Class password check: students have to enter a class password on the class site first. */
+(function(){var t=null,p=[];try{t=localStorage.getItem("mishmash-teacher-session");p=JSON.parse(localStorage.getItem("mishmash-class-passwords"))||[]}catch(e){}
+if(!t&&!p.length)location.replace("../");})();
+</script>
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.tabs button{border:2px solid var(--line);background:#fff;border-radius:99px;padding:7px 13px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;color:inherit}
+.tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.tabs button.done::after{content:" ✓";color:var(--green)}.tabs button.on.done::after{color:#b9e4c4}
+.mail{border:1px solid #cfd5da;border-radius:12px;overflow:hidden;background:#fff;font-family:Arial,Helvetica,sans-serif;font-size:15px;box-shadow:0 8px 22px -16px rgba(0,0,0,.5)}
+.mail .top{background:#3e4c42;color:#fff;padding:9px 14px;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.mail .ln{display:flex;align-items:center;border-bottom:1px solid #eceff1}
+.mail .ln span{color:#6b7378;padding:0 0 0 14px;width:74px;flex:none;font-size:14px}
+.mail .ln input{border:0;flex:1;padding:11px 12px 11px 0;font:inherit;background:transparent;color:#202124}
+.mail textarea{display:block;border:0;width:100%;min-height:280px;padding:14px;font:15px/1.55 Arial,Helvetica,sans-serif;resize:vertical;color:#202124}
+.mail input:focus,.mail textarea:focus{outline:none;background:#fbfcfd}
+.mail .bot{display:flex;gap:12px;padding:10px 14px;border-top:1px solid #eceff1;align-items:center;flex-wrap:wrap}
+.send{background:#1a73e8;color:#fff;border:0;border-radius:20px;padding:9px 24px;font:700 15px Arial,sans-serif;cursor:pointer;min-height:40px}
+.send:disabled{opacity:.45;cursor:default}
+.mail .meta2{color:#6b7378;font-size:13px}
+.split{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.split{grid-template-columns:1fr}}
+.side{position:sticky;top:10px}
+.check li.off{color:var(--mute)}
+.check li small{display:block;font-weight:500;color:var(--mute);margin-left:1.2em;font-size:13px}
+.scen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0 12px}
+.scen button{text-align:left;border:2px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;cursor:pointer;color:inherit}
+.scen button b{display:block;font-size:15px}
+.scen button.on{border-color:var(--ink);background:var(--pink2)}
+.hdr{font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.9}
+.hs{font:inherit;border:0;background:#fff6d8;border-bottom:2px dashed #c9a227;border-radius:4px;padding:1px 5px;cursor:pointer;color:inherit;margin:1px 0}
+.hs:hover{background:#ffeaa6}
+.hs.bad{background:#fdecea;border-bottom-color:var(--red);text-decoration:line-through;text-decoration-color:var(--red)}
+.hs.fine{background:#e8f5e9;border-bottom-color:var(--green)}
+.inbox{border:1px solid #cfd5da;border-radius:12px;background:#fff;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
+.inbox .msg{padding:14px 16px;border-bottom:1px solid #eceff1;white-space:pre-wrap;font-size:15px;line-height:1.5}
+.inbox .msg:last-child{border-bottom:0}
+.inbox .who{font-weight:700;display:flex;justify-content:space-between;gap:10px;white-space:normal}
+.inbox .who span{font-weight:400;color:#6b7378;font-size:13px}
+.inbox .new{background:#f2f7ff}
+.dlg{position:fixed;inset:0;background:rgba(20,28,24,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.dlg>div{background:#fff;border-radius:16px;max-width:520px;width:100%;padding:22px;max-height:90vh;overflow:auto}
+.dlg .clock{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+.typing{color:#6b7378;font-style:italic}
+.opt{white-space:pre-line}
+.flag{background:#fdecea;border-radius:6px;padding:0 4px;font-weight:700}
+</style>
+</head>
+<body>
+<a class="back" href="../">← Back to the class site</a>
+<div class="wrap">
+  <h1>Email Writing Simulator</h1>
+  <p class="sub">Careers · Week 4 Monday · Professional email writing</p>
+  <div class="card"><div class="f" style="max-width:360px"><label for="nm">Your full name</label><input id="nm" autocomplete="name"></div>
+  <p style="margin:0"><b>Learning target:</b> I can write a clear, professional email to an employer. Fix one, write two, then a voicemail. Your work saves on this computer as you go. When you're done, open <b>Turn in</b> and copy your results.</p></div>
+
+  <nav class="tabs" id="tabs" aria-label="Parts"></nav>
+
+  <!-- PART 1 -->
+  <section class="card" data-t="Your address" id="t1">
+    <h2>Part 1: Check your email address</h2>
+    <p>The first thing an employer sees is the address you send from. Sort these first.</p>
+    <div id="addrSort"></div>
+    <div id="addrMine" hidden>
+      <h3>Now check yours</h3>
+      <div class="f" style="max-width:420px"><label for="myAddr">The email address you'll use for jobs</label><input id="myAddr" data-k="myAddr" placeholder="firstname.lastname@gmail.com" autocomplete="off"></div>
+      <ul class="check" id="addrChk"></ul>
+      <p class="note">No good address yet? Use your school email for now, or make a free one with just your name in it.</p>
+      <div class="row"><button class="btn dark" data-go="t2">Next: Fix Tay's email →</button></div>
+    </div>
+  </section>
+
+  <!-- PART 2 -->
+  <section class="card" data-t="Fix Tay's email" id="t2" hidden>
+    <h2>Part 2: Would you hire Tay?</h2>
+    <p>Tay sent this to the manager at Lakeside Grocery. <b>Tap every part that's a problem.</b> Careful: some parts are fine, and tapping those counts as a false alarm.</p>
+    <div class="mail"><div class="top"><span>Inbox · Lakeside Grocery Hiring</span><span id="spotScore">0 of 8 found</span></div>
+      <div style="padding:14px 16px" class="hdr" id="tay"></div></div>
+    <div id="spotFb" aria-live="polite"></div>
+    <div class="row"><button class="btn" id="spotDone">I found them all → Rebuild it</button></div>
+    <div id="rebuild" hidden><h3 style="margin-top:22px">Rebuild Tay's email, one part at a time</h3><div id="rq"></div></div>
+    <div id="rebuilt" hidden><h3>Tay's email, fixed</h3>
+      <div class="mail"><div class="top"><span>Sent · Tuesday 4:05 PM</span><span>✓</span></div>
+      <div class="msg" style="padding:14px 16px;white-space:pre-wrap;line-height:1.55" id="tayFixed"></div></div>
+      <div class="row"><button class="btn dark" data-go="t3">Next: Texting vs. professional →</button></div></div>
+  </section>
+
+  <!-- PART 3 -->
+  <section class="card" data-t="Tone" id="t3" hidden>
+    <h2>Texting voice vs. professional voice</h2>
+    <p>Texting: “hey can i get off saturday?? lol”<br>Professional: “Hello Mr. Ortiz, may I take Saturday, May 3 off? Kayla can cover my 10–4 shift. Thank you, Jordan Lee”</p>
+    <div id="toneSort"></div>
+    <div id="toneFix" hidden>
+      <h3>Translate it</h3>
+      <div class="scene">Texting voice: “hey can u tell me if im hired yet?? i rlly need this job lol”</div>
+      <div class="f"><label for="toneTxt">Rewrite it in a professional voice (to Ms. Rivera, about the cashier job)</label><textarea id="toneTxt" data-k="toneTxt" rows="3"></textarea></div>
+      <ul class="check" id="toneChk"></ul>
+      <div class="row"><button class="btn dark" data-go="t4">Next: Email Ms. Mishmash →</button></div>
+    </div>
+  </section>
+
+  <!-- PART 4 -->
+  <section class="card" data-t="Email Ms. Mishmash" id="t4" hidden>
+    <h2>Part 3: Email Ms. Mishmash about a job you'd like</h2>
+    <p>Pick a job you'd really like, now or someday. Write to Ms. Mishmash like she's the employer: say who you are, name the job, and ask her <b>one clear question</b> about it. <b>This is the one you actually send.</b></p>
+    <div class="split"><div id="cmpM"></div><div class="side card" style="margin:0"><h3 style="margin-top:0">Employer's checklist</h3><ul class="check" id="chkM"></ul><p class="note" id="readM"></p></div></div>
+  </section>
+
+  <!-- PART 5 -->
+  <section class="card" data-t="Scenario email" id="t5" hidden>
+    <h2>Part 4: Pick a scenario and write that email</h2>
+    <p>Every new employee writes these. Pick one, read the details, then write it. This one is practice: hit Send and see how the employer answers.</p>
+    <div class="scen" id="scenPick"></div>
+    <div class="scene" id="scenInfo"></div>
+    <div class="split"><div id="cmpS"></div><div class="side card" style="margin:0"><h3 style="margin-top:0">Employer's checklist</h3><ul class="check" id="chkS"></ul><p class="note" id="readS"></p></div></div>
+    <div id="inboxWrap" hidden><h3>Your inbox</h3><div class="inbox" id="inbox"></div><div id="coach"></div></div>
+  </section>
+
+  <!-- PART 6 -->
+  <section class="card" data-t="Voicemail" id="t6" hidden>
+    <h2>Part 5: Your 20-second voicemail</h2>
+    <p>Sometimes the employer calls back and you miss it, or you call and get their voicemail. Build a short script, then practice it out loud with the timer. Say your phone number <b>slowly, twice</b>.</p>
+    <div class="grid2">
+      <div class="f"><label for="vName">Your full name</label><input id="vName" data-k="vName" placeholder="Jordan Lee"></div>
+      <div class="f"><label for="vTo">Who you're calling</label><input id="vTo" data-k="vTo" placeholder="Ms. Rivera"></div>
+    </div>
+    <div class="f"><label for="vWhy">Why you're calling (name the job)</label><input id="vWhy" data-k="vWhy" placeholder="the part-time cashier position"></div>
+    <div class="f"><label for="vAsk">Your one question or message</label><input id="vAsk" data-k="vAsk" placeholder="I'd like to know if the position is still open."></div>
+    <div class="f" style="max-width:300px"><label for="vPh">Your phone number</label><input id="vPh" data-k="vPh" placeholder="612-555-0142" inputmode="tel"></div>
+    <h3>Your script</h3><div class="letter" id="vScript" style="font-family:Arial,sans-serif;font-size:16px"></div>
+    <ul class="check" id="vChk"></ul>
+    <h3>Practice it out loud</h3>
+    <div class="row" style="margin-top:0"><div class="timer" id="vClock">0.0 s</div><button class="btn" id="vGo">Start reading</button></div>
+    <p class="note" id="vNote">Goal: about 20 seconds. Too fast and they can't write your number down.</p>
+    <div class="row"><button class="btn dark" data-go="t7">Next: Turn in →</button></div>
+  </section>
+
+  <!-- TURN IN -->
+  <section class="card" data-t="Turn in" id="t7" hidden>
+    <h2>Turn in</h2>
+    <ul class="check" id="sum"></ul>
+    <p><b>Due end of class:</b> send your Part 3 email to Ms. Mishmash, then paste your results into the doc and turn it in on Google Classroom.</p>
+    <div class="row"><button class="btn" id="cp">Copy my results</button><span style="font-weight:700"></span></div>
+  </section>
+
+<script src="mm.js"></script>
+<script src="pick.js"></script>
+<script>
+const nm = nameSetup();
+const STORE = "cr-email-sim";
+let S = {}; try { S = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) {}
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} };
+const val = id => ($(id) ? $(id).value.trim() : "");
+const done = S.done = S.done || {};
+const markDone = id => { done[id] = 1; save(); drawTabs(); };
+
+/* ---------- tabs ---------- */
+const SECS = [...document.querySelectorAll("section[data-t]")];
+let cur = "t1";
+function drawTabs() {
+  $("tabs").innerHTML = SECS.map((s, i) => `<button data-to="${s.id}" class="${s.id === cur ? "on" : ""} ${done[s.id] ? "done" : ""}">${i < 6 ? i + 1 + " · " : ""}${esc(s.dataset.t)}</button>`).join("");
+  $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => go(b.dataset.to));
+}
+function go(id) { cur = id; S.cur = id; save(); SECS.forEach(s => s.hidden = s.id !== id); drawTabs(); if (id === "t7") summary(); $("tabs").scrollIntoView({ behavior: "smooth", block: "start" }); }
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+
+/* save every [data-k] field */
+document.querySelectorAll("[data-k]").forEach(x => { if (S[x.dataset.k] != null) x.value = S[x.dataset.k]; x.addEventListener("input", () => { S[x.dataset.k] = x.value; save(); }); });
+
+/* ---------- shared writing checks ---------- */
+const SLANG = ["lol", "lmk", "idk", "u", "ur", "thx", "thnx", "pls", "plz", "k", "kk", "gonna", "wanna", "gotta", "hey", "yo", "sup", "btw", "tbh", "omg", "rn", "bc", "cuz", "ya", "yea", "yeah", "nah", "bro", "dude", "sry", "hmu", "fr", "ngl", "rlly", "im", "ty", "wyd", "smh", "lmao"];
+const SLANG_RE = new RegExp("\\b(" + SLANG.join("|") + ")\\b", "gi");
+const EMOJI = /\p{Extended_Pictographic}/u;
+const PHONE = /\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/;
+function texting(t) {
+  t = String(t).replace(/\S+@\S+/g, "").replace(/\b([ap])\.m\./gi, "$1m");
+  const found = [];
+  const sl = [...new Set((t.match(SLANG_RE) || []).map(w => w.toLowerCase()))]; if (sl.length) found.push("slang: " + sl.join(", "));
+  if (EMOJI.test(t)) found.push("emoji");
+  if (/[!?]{2,}/.test(t)) found.push("!! or ??");
+  const caps = (t.match(/\b[A-Z]{4,}\b/g) || []).filter(w => !["PSEO", "YMCA", "HVAC", "NASA", "ASAP"].includes(w) || w === "ASAP");
+  if (caps.length) found.push("ALL CAPS: " + [...new Set(caps)].join(", "));
+  const lines = t.split("\n").map(l => l.trim()).filter(l => l && !/@|^\d|^\(/.test(l));
+  if (lines.some(l => /^[a-z]/.test(l)) || /[.!?]\s+[a-z]/.test(t) || /(^|\s)i(\s|'|’)/.test(t)) found.push("lowercase where a capital belongs");
+  return found;
+}
+const readSecs = t => Math.max(1, Math.round(words(t) / 250 * 60));
+
+/* ---------- PART 1: address ---------- */
+const ADDR = [
+  ["jordan.lee@gmail.com", 0, "First and last name. Easy to read and easy to find."],
+  ["skaterboi2009@gmail.com", 1, "A nickname plus your birth year. It looks like a gaming tag, not a job applicant."],
+  ["jlee.careers@gmail.com", 0, "Initial, last name and a plain word. That works."],
+  ["xXpr1nc3ssXx@yahoo.com", 1, "Hard to type and not your name. An employer may not even open it."],
+  ["maria.gonzalez22@gmail.com", 0, "Name first. A short number is fine when your name is already taken."],
+  ["bigdawg420@hotmail.com", 1, "A joke address can cost you an interview before anyone reads your email."],
+  ["t.nguyen@outlook.com", 0, "Short and professional."],
+  ["lilbabyjay@icloud.com", 1, "Cute for friends, not for a manager. Keep it for your personal stuff."]];
+sorter($("addrSort"), ADDR, ["Professional", "Change it"], l => { S.addrLog = l; save(); $("addrSort").innerHTML = sortResults(l); $("addrMine").hidden = false; addrCheck(); });
+if (S.addrLog) { $("addrSort").innerHTML = sortResults(S.addrLog); $("addrMine").hidden = false; }
+function addrCheck() {
+  const a = val("myAddr"), user = (a.split("@")[0] || "");
+  const ch = [[/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(a), "It's a real email address (name@site.com)"],
+    [/[a-z]{3,}/i.test(user) && !/(xx|lol|boi|babe|baby|princess|queen|gamer|dawg|420|69|sexy|cute|swag|thug|killa|savage)/i.test(user), "Looks like your name, not a nickname"],
+    [!/\d{4,}/.test(user) && !/(19|20)\d\d/.test(user), "No birth year or long number"],
+    [!/[^a-z0-9._-]/i.test(user) && !/^[._-]|[._-]$/.test(user), "Easy to type (letters, numbers, dot or dash only)"]];
+  $("addrChk").innerHTML = ch.map(([ok, l]) => `<li class="${ok ? "on" : "off"}">${l}</li>`).join("");
+  if (ch.every(c => c[0])) markDone("t1");
+  return ch;
+}
+$("myAddr").addEventListener("input", addrCheck); addrCheck();
+
+/* ---------- PART 2: Tay ---------- */
+const SPOTS = [
+  ["From: ", "skaterboi2009@gmail.com", 1, "Nickname and birth year. Tay needs an address with their name in it."],
+  ["\nTo: ", "hiring@lakesidegrocery.com", 0, "This part is fine. It's the store's hiring address."],
+  ["\nSent: ", "Tuesday, 2:14 AM", 1, "2 a.m.! Send email during the day, or use Schedule send."],
+  ["\nSubject: ", "(no subject)", 1, "No subject. The manager can't tell why Tay wrote before opening it."],
+  ["\n\n", "hey", 1, "Texting greeting with no name. Use “Hello Ms. Rivera,” or “Dear Hiring Manager,”"],
+  [" ", "is the job", 1, "Which job? A grocery store hires cashiers, stockers, baggers and more. Name it."],
+  [" ", "still open", 0, "This part is fine. Asking if it's still open is a clear question."],
+  ["", "??", 1, "Double punctuation is texting voice. One question mark."],
+  [" ", "lmk", 1, "Slang. Spell it out, or better, end with a thank-you."],
+  ["\n\n", "(no name, no phone, no signature)", 1, "Who is this? There's no opening line and no signature, so the manager can't call Tay back."]];
+const NBAD = SPOTS.filter(s => s[2]).length;
+let spot = S.spot || {}, falseAl = S.falseAl || 0;
+function drawTay() {
+  $("tay").innerHTML = SPOTS.map(([pre, t, bad], i) => esc(pre).replace(/\n/g, "<br>") + `<button class="hs ${spot[i] ? (bad ? "bad" : "fine") : ""}" data-i="${i}">${esc(t)}</button>`).join("");
+  $("tay").querySelectorAll(".hs").forEach(b => b.onclick = () => {
+    const i = +b.dataset.i, s = SPOTS[i]; if (!spot[i]) { spot[i] = 1; if (!s[2]) falseAl++; S.spot = spot; S.falseAl = falseAl; save(); }
+    $("spotFb").innerHTML = `<div class="fb ${s[2] ? "ok" : "no"}"><strong>${s[2] ? "Problem found." : "False alarm."}</strong>${esc(s[3])}</div>`; drawTay(); });
+  const n = SPOTS.filter((s, i) => s[2] && spot[i] === 1).length;
+  $("spotScore").textContent = `${n} of ${NBAD} found${falseAl ? " · " + falseAl + " false alarm" + (falseAl > 1 ? "s" : "") : ""}`;
+}
+drawTay();
+const REBUILD = [
+  ["Subject line", "Says why you're writing, in 4–8 words.", [["Question About the Cashier Position", true, "Clear, 5 words, and capitalized like a title."], ["hey", false, ""], ["JOB???", false, ""]]],
+  ["Greeting", "Uses their name, or “Dear Hiring Manager,”", [["Hello Ms. Rivera,", true, "Polite, uses her name, ends with a comma."], ["hey,", false, ""], ["Yo Lakeside!", false, ""]]],
+  ["Opening line", "Says who you are.", [["My name is Tay Johnson, and I'm a junior at Lakeside High School.", true, "Now the manager knows exactly who's writing."], ["its tay", false, ""], ["You probably don't know me, but whatever.", false, ""]]],
+  ["Body", "Why you're writing and ONE clear question.", [["I saw your sign for a part-time cashier. Is the position still open, and what hours are available?", true, "Names the job and asks one clear question."], ["is the job still open?? lmk", false, ""], ["I need a job. Can I have one? How much does it pay, when do I start, and can I have weekends off?", false, ""]]],
+  ["Closing", "Thanks them and names the next step.", [["Thank you for your time. I look forward to hearing from you.", true, "Polite and points to the next step."], ["lmk", false, ""], ["Bye.", false, ""]]],
+  ["Signature", "Your full name, phone number and email.", [["Tay Johnson\n612-555-0187\ntay.johnson@gmail.com", true, "Now she can call or email Tay back."], ["-T", false, ""], ["Sent from my iPhone", false, ""]]]];
+const FIXED = "From: tay.johnson@gmail.com\nTo: hiring@lakesidegrocery.com\nSubject: Question About the Cashier Position\n\nHello Ms. Rivera,\n\nMy name is Tay Johnson, and I'm a junior at Lakeside High School. I saw your sign for a part-time cashier. Is the position still open, and what hours are available?\n\nThank you for your time. I look forward to hearing from you.\n\nTay Johnson\n612-555-0187\ntay.johnson@gmail.com";
+function showRebuilt() { $("rebuild").hidden = false; $("rq").innerHTML = quizResults(S.rq, "Rebuild score"); $("rebuilt").hidden = false; $("tayFixed").textContent = FIXED; markDone("t2"); }
+$("spotDone").onclick = () => {
+  SPOTS.forEach((s, i) => { if (s[2] && !spot[i]) spot[i] = 2; }); S.spot = spot; save(); drawTay();
+  const missed = SPOTS.filter((s, i) => s[2] && spot[i] === 2);
+  $("spotFb").innerHTML = missed.length ? `<div class="fb no"><strong>You missed ${missed.length}:</strong>${missed.map(m => esc(m[1]) + ": " + esc(m[3])).join("<br>")}</div>` : `<div class="fb ok"><strong>You caught every problem.</strong>Now fix them.</div>`;
+  $("spotDone").disabled = true;
+  if (S.rq) return showRebuilt();
+  $("rebuild").hidden = false;
+  quiz($("rq"), REBUILD.map(([t, d, o]) => ({ tag: t, q: "Pick the best " + t.toLowerCase() + ". " + d, opts: o })), l => { S.rq = l; save(); showRebuilt(); $("rebuilt").scrollIntoView({ behavior: "smooth" }); });
+};
+if (S.rq) { $("spotDone").disabled = true; showRebuilt(); }
+
+/* ---------- PART 3: tone ---------- */
+const TONE = [
+  ["hey can i get off saturday?? lol", 0, "Lowercase, ?? and lol. The manager doesn't know the date, the shift, or who will cover."],
+  ["May I take Saturday, May 3 off? Kayla can cover my 10–4 shift.", 1, "Specific date and shift, and a plan for coverage."],
+  ["Thank you for your time.", 1, "A polite closing that fits any work email."],
+  ["lmk asap", 0, "Slang, and it sounds like a demand."],
+  ["I AM SO EXCITED FOR THIS JOB!!!", 0, "All caps reads like yelling. Show excitement with your words, not caps."],
+  ["Hello Mr. Ortiz,", 1, "Greeting plus their name plus a comma."],
+  ["sry running late 🙃", 0, "Emoji and slang. If you'll be late, call, or say when you'll arrive."],
+  ["I'm writing to ask whether the cashier position is still open.", 1, "Says exactly why you're writing."],
+  ["u still hiring?", 0, "“u” and no capital letter. Two seconds saved, one impression lost."],
+  ["Please let me know if you need anything else from me.", 1, "Helpful and professional."]];
+sorter($("toneSort"), TONE, ["Texting voice", "Professional voice"], l => { S.toneLog = l; save(); $("toneSort").innerHTML = sortResults(l); $("toneFix").hidden = false; toneCheck(); });
+if (S.toneLog) { $("toneSort").innerHTML = sortResults(S.toneLog); $("toneFix").hidden = false; }
+function toneCheck() {
+  const t = val("toneTxt"), tx = texting(t);
+  const ch = [[/Rivera/.test(t), "Uses her name (Ms. Rivera)"], [/cashier/i.test(t), "Names the job"], [t && !tx.length, "No texting voice" + (tx.length ? ` (found ${tx.join("; ")})` : "")],
+    [/\?/.test(t) && !/\?\?/.test(t), "Asks one clear question"], [/thank/i.test(t), "Says thank you"]];
+  $("toneChk").innerHTML = ch.map(([ok, l]) => `<li class="${ok ? "on" : "off"}">${esc(l)}</li>`).join("");
+  if (ch.every(c => c[0])) markDone("t3");
+  return ch;
+}
+$("toneTxt").addEventListener("input", toneCheck); toneCheck();
+
+/* ---------- Compose windows ---------- */
+const SCEN = {
+  M: { label: "Ms. Mishmash", to: "Ms. Mishmash", last: "Mishmash", addr: "", intro: true, ask: true, info: "",
+    extra: () => [] },
+  A: { label: "A · Asking about a job", to: "Ms. Dana Rivera, Store Manager", last: "Rivera", addr: "drivera@lakesidegrocery.com", intro: true, ask: true, from: "Dana Rivera",
+    info: "<b>Asking about a job (before you apply).</b> Lakeside Grocery has a sign in the window: “Now hiring part-time cashiers.” You want to know if it's still open, what the hours are, or how to apply.\n<b>To:</b> Ms. Dana Rivera, Store Manager · drivera@lakesidegrocery.com",
+    extra: t => [[/cashier/i.test(t), "Names the job (cashier)"]],
+    good: f => `Hello ${f},\n\nThank you for reaching out! Yes, the cashier position is still open. Shifts are weekday evenings 4–9 and Saturday mornings. You can apply at the customer service desk or on our website. Mention that you emailed me.\n\nDana Rivera\nStore Manager, Lakeside Grocery` },
+  B: { label: "B · Following up", to: "Mr. Luis Ortiz, Aquatics Director", last: "Ortiz", addr: "lortiz@riversiderec.org", intro: true, ask: false, from: "Luis Ortiz",
+    info: "<b>Following up (5–7 days after you apply).</b> Six days ago you applied online to be a lifeguard at Riverside Rec Center. You haven't heard anything. Name the job and say you're still interested.\n<b>To:</b> Mr. Luis Ortiz, Aquatics Director · lortiz@riversiderec.org",
+    extra: t => [[/lifeguard/i.test(t), "Names the job (lifeguard)"], [/interest|excited|eager/i.test(t), "Says you're still interested"]],
+    good: f => `Hi ${f},\n\nThanks for following up. Your application made it to me, and I'm scheduling lifeguard interviews for next week. I'll reach out by Wednesday with a time. I appreciate you checking in.\n\nLuis Ortiz\nAquatics Director, Riverside Rec Center` },
+  C: { label: "C · Asking for a reference", to: "Mrs. Anita Patel, your former coach", last: "Patel", addr: "apatel@lakesideschools.org", intro: false, ask: true, from: "Anita Patel",
+    info: "<b>Asking for a reference (before you list them).</b> You applied to be a host at Maple Street Grill. The manager said she might call your references next week. Ask Mrs. Patel, your former coach, if you can list her.\n<b>To:</b> Mrs. Anita Patel · apatel@lakesideschools.org",
+    extra: t => [[/host/i.test(t), "Names the job (host)"], [/next week|call|contact|reach/i.test(t), "Says when an employer might call"]],
+    good: f => `Hi ${f},\n\nOf course! I'd be happy to be a reference for you. Thanks for telling me they might call next week, so I'll be ready. Good luck at Maple Street Grill!\n\nMrs. Patel` },
+  D: { label: "D · Saying thank you", to: "Ms. Grace Chen, Clinic Manager", last: "Chen", addr: "gchen@northstarpet.com", intro: false, ask: false, from: "Grace Chen",
+    info: "<b>Saying thank you (within 24 hours of an interview).</b> Yesterday you interviewed with Ms. Chen for a kennel assistant job at Northstar Pet Clinic. You talked about the clinic's weekend adoption events. Mention one thing you talked about.\n<b>To:</b> Ms. Grace Chen, Clinic Manager · gchen@northstarpet.com",
+    extra: t => [[/kennel/i.test(t), "Names the job (kennel assistant)"], [/adopt|event|weekend/i.test(t), "Mentions one thing you talked about"]],
+    good: f => `Hi ${f},\n\nThank you for the kind note! It was great meeting you too, and I'm glad the adoption events caught your interest. We'll make our decision by Friday and I'll be in touch.\n\nGrace Chen\nClinic Manager, Northstar Pet Clinic` },
+  E: { label: "Bonus · Switching a shift", to: "Mr. Sam Ortiz, your shift manager", last: "Ortiz", addr: "sortiz@lakesidegrocery.com", intro: false, ask: true, from: "Sam Ortiz",
+    info: "<b>Switching a shift.</b> You work at Lakeside Grocery. You need Saturday, May 3 off for a family event (you're on 10 a.m.–4 p.m.). Your coworker Kayla said she can cover. Same parts, plus your plan for who will cover.\n<b>To:</b> Mr. Sam Ortiz, Shift Manager · sortiz@lakesidegrocery.com",
+    extra: t => [[/May 3|Saturday/i.test(t), "Names the day of the shift"], [/cover|Kayla|switch|trade/i.test(t), "Gives your plan for who will cover"]],
+    good: f => `${f},\n\nThanks for asking ahead of time and lining up coverage. Approved: Kayla has your Saturday, May 3 shift. Enjoy the family event.\n\nSam Ortiz\nShift Manager` }
+};
+function checks(sc, to, sj, bd) {
+  const lines = bd.split("\n").map(l => l.trim()).filter(Boolean);
+  const greet = lines[0] || "", tail = lines.slice(-3).join("\n"), tx = texting(sj + "\n" + bd), n = words(bd);
+  const me = nm.value.trim(), full = me.split(/\s+/).length >= 2;
+  const out = [
+    ["Right person", sc.addr ? to.toLowerCase().includes(sc.addr) : /@/.test(to), sc.addr ? "To: is " + sc.addr : "To: has her school email address"],
+    ["Right person", new RegExp("\\b" + sc.last + "\\b").test(greet), "Greeting spells their name right (" + sc.last + ")"],
+    ["Subject line", words(sj) >= 4 && words(sj) <= 8 && /[A-Z]/.test(sj), "Subject is 4–8 words and capitalized", "“" + (sj || "…") + "” is " + words(sj) + " words"],
+    ["Greeting", /^(dear|hello|good (morning|afternoon|evening))\b/i.test(greet) && /,$/.test(greet), "Greeting: Dear or Hello, their name, then a comma"]];
+  if (sc.intro) out.push(["Opening line", /\b(my name is|i am|i'm|i’m)\b/i.test(bd) && /\b(student|junior|senior|sophomore|freshman|grade|high school|class)\b/i.test(bd), "Opening line says who you are (name and school or grade)"]);
+  if (sc.ask) out.push(["Body", /\?/.test(bd), "Body asks one clear question"]);
+  sc.extra(bd).forEach(([ok, l]) => out.push(["Body", ok, l]));
+  out.push(["Closing", /thank/i.test(bd), "Closing thanks them"],
+    ["Signature", full ? tail.toLowerCase().includes(me.toLowerCase()) : /[A-Z][a-z'’-]+ [A-Z][a-z'’-]+/.test(tail), full ? "Signature has your full name (" + me + ")" : "Signature has your full name (type it at the top too)"],
+    ["Signature", PHONE.test(tail) && /@/.test(tail), "Signature has your phone number and email"],
+    ["No texting voice", !!bd && !tx.length, "No slang, emoji, all caps or all lowercase", tx.join("; ")],
+    ["Short", n >= 25 && n <= 125, "25–125 words (under 30 seconds to read)", n + " words"]);
+  return out.map(([g, ok, l, d]) => ({ g, ok: !!ok, l, d: !ok && d ? d : "" }));
+}
+function composer(key, sc, elC, elK, elR, onSend) {
+  elC.innerHTML = `<div class="mail"><div class="top"><span>New Message</span><span id="${key}-x">${sc().label === "Ms. Mishmash" ? "Real email" : "Practice"}</span></div>
+    <div class="ln"><span>From</span><input id="${key}-fr" readonly tabindex="-1"></div>
+    <div class="ln"><span>To</span><input id="${key}-to" autocomplete="off" spellcheck="false"></div>
+    <div class="ln"><span>Subject</span><input id="${key}-sj" autocomplete="off"></div>
+    <textarea id="${key}-bd" spellcheck="true" placeholder="Hello ___,&#10;&#10;My name is ___ ...&#10;&#10;Thank you for your time.&#10;&#10;Your Full Name&#10;612-555-0142&#10;you@email.com"></textarea>
+    <div class="bot"><button class="send" id="${key}-go">Send</button><span class="meta2" id="${key}-wc"></span></div></div>`;
+  const f = n => $(key + "-" + n);
+  ["to", "sj", "bd"].forEach(n => { f(n).value = (S.mail && S.mail[key + sc().id + n]) || ""; f(n).addEventListener("input", () => { S.mail = S.mail || {}; S.mail[key + sc().id + n] = f(n).value; save(); run(); }); });
+  function run() {
+    f("fr").value = val("myAddr") || "(set your address in Part 1)";
+    const c = checks(sc(), f("to").value.trim(), f("sj").value.trim(), f("bd").value.trim()), okN = c.filter(x => x.ok).length;
+    elK.innerHTML = c.map(x => `<li class="${x.ok ? "on" : "off"}">${esc(x.l)}${x.d ? `<small>${esc(x.d)}</small>` : ""}</li>`).join("");
+    const n = words(f("bd").value);
+    f("wc").textContent = n + " words · about " + readSecs(f("bd").value) + " sec to read";
+    elR.innerHTML = `<b>${okN} of ${c.length}</b> checks. ${okN === c.length ? "Ready to send." : "Keep going."}`;
+    return c;
+  }
+  f("go").onclick = () => onSend(run(), { to: f("to").value.trim(), sj: f("sj").value.trim(), bd: f("bd").value.trim() });
+  nm.addEventListener("input", run); $("myAddr").addEventListener("input", run);
+  return { run, reload() { ["to", "sj", "bd"].forEach(n => f(n).value = (S.mail && S.mail[key + sc().id + n]) || ""); run(); }, get: () => ({ to: f("to").value.trim(), sj: f("sj").value.trim(), bd: f("bd").value.trim() }) };
+}
+const full = m => `From: ${val("myAddr")}\nTo: ${m.to}\nSubject: ${m.sj}\n\n${m.bd}`;
+
+/* Before you hit send */
+function dialog(c, real, cb) {
+  const fails = c.filter(x => !x.ok), grp = g => c.filter(x => x.g === g).every(x => x.ok);
+  const d = document.createElement("div"); d.className = "dlg";
+  d.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="dh"><h2 id="dh">Before you hit send</h2>
+    <ul class="check"><li class="${grp("Right person") ? "on" : "off"}">1 · Right person: name spelled right, right address</li>
+    <li class="${grp("Subject line") ? "on" : "off"}">2 · Clear subject: they know why you wrote</li>
+    <li class="${grp("No texting voice") ? "on" : "off"}">3 · No texting voice</li>
+    <li><label><input type="checkbox" id="dAloud"> 4 · I read it out loud (quietly) and fixed anything that sounded off</label></li></ul>
+    ${fails.length ? `<div class="fb no"><strong>${fails.length} check${fails.length > 1 ? "s" : ""} not met yet:</strong>${fails.map(x => esc(x.l)).join("<br>")}</div>` : `<div class="fb ok"><strong>Every check is met.</strong>Nice work.</div>`}
+    ${real ? `<p>This one goes to Ms. Mishmash for real. Copy it, or open it in your email, then paste her school address in To: and send it.</p>
+      <div class="row"><button class="btn" id="dCopy">Copy my email</button><a class="btn dark" id="dMail" style="text-decoration:none;display:inline-flex;align-items:center">Open in my email</a><button class="btn ghost" id="dNo">Keep editing</button></div><p class="note" id="dMsg"></p>`
+    : `<p style="margin-bottom:4px">The clock on your phone says:</p><div class="clock">11:48 PM</div><p class="note" style="margin-top:2px">It's a school night.</p>
+      <div class="row"><button class="btn" id="dNow">Send now</button><button class="btn dark" id="dLater">Schedule send: 8:00 AM</button><button class="btn ghost" id="dNo">Keep editing</button></div>`}</div>`;
+  document.body.appendChild(d);
+  const close = () => d.remove(), aloud = d.querySelector("#dAloud");
+  d.querySelector("#dNo").onclick = close; d.onclick = e => { if (e.target === d) close(); };
+  const need = fn => () => { if (!aloud.checked) { aloud.parentElement.classList.add("flag"); aloud.focus(); return; } fn(); };
+  if (real) {
+    const m = cb.get();
+    d.querySelector("#dMail").href = "mailto:?subject=" + encodeURIComponent(m.sj) + "&body=" + encodeURIComponent(m.bd);
+    d.querySelector("#dMail").onclick = e => { if (!aloud.checked) { e.preventDefault(); need(() => {})(); return; } cb.sent(); };
+    d.querySelector("#dCopy").onclick = need(async () => { try { await navigator.clipboard.writeText(m.bd); d.querySelector("#dMsg").textContent = "Copied. Paste it into a new email to Ms. Mishmash."; } catch (e) { d.querySelector("#dMsg").textContent = "Copy didn't work. Select the text and copy it."; } cb.sent(); });
+  } else {
+    d.querySelector("#dNow").onclick = need(() => { close(); cb("11:48 PM"); });
+    d.querySelector("#dLater").onclick = need(() => { close(); cb("8:00 AM"); });
+  }
+}
+
+/* Part 3: Ms. Mishmash */
+const cM = composer("m", () => ({ ...SCEN.M, id: "M" }), $("cmpM"), $("chkM"), $("readM"), (c) => dialog(c, true, { get: cM.get, sent() { S.mSent = 1; S.mChecks = c.filter(x => x.ok).length + " of " + c.length; save(); markDone("t4"); } }));
+cM.run();
+
+/* Part 4: scenario */
+let pickS = S.pickS || "A";
+const cS = composer("s", () => ({ ...SCEN[pickS], id: pickS }), $("cmpS"), $("chkS"), $("readS"), (c, m) => dialog(c, false, time => reply(c, m, time)));
+function drawScen() {
+  $("scenPick").innerHTML = "ABCDE".split("").map(k => `<button data-s="${k}" class="${k === pickS ? "on" : ""}"><b>${esc(SCEN[k].label.split(" · ")[0])}</b>${esc(SCEN[k].label.split(" · ")[1])}</button>`).join("");
+  $("scenPick").querySelectorAll("button").forEach(b => b.onclick = () => { pickS = S.pickS = b.dataset.s; save(); drawScen(); cS.reload(); drawInbox(); });
+  $("scenInfo").innerHTML = SCEN[pickS].info.replace(/\n/g, "<br>");
+}
+drawScen(); cS.run();
+function reply(c, m, time) {
+  const sc = SCEN[pickS], okN = c.filter(x => x.ok).length, fails = c.filter(x => !x.ok), first = (nm.value.trim().split(/\s+/)[0]) || "there";
+  let r;
+  if (!fails.length) r = sc.good(first);
+  else if (okN / c.length >= 0.7) r = `Hi ${first},\n\nThanks for your email. I think I understand what you need, but I had to read it twice. ${fails[0].g === "Signature" ? "I also couldn't find a phone number or email to reach you at." : "Next time, check this: " + fails[0].l.toLowerCase() + "."}\n\n${sc.from}`;
+  else r = `Hello,\n\nI'm sorry, who is this? I get a lot of email and couldn't tell who sent this or what you need. Could you send it again with your full name and what it's about?\n\n${sc.from}`;
+  if (time === "11:48 PM") r += `\n\nP.S. This came in at 11:48 PM. Schedule late emails for the morning so they land at the top of my inbox during work hours.`;
+  S.sent = S.sent || {}; const prev = S.sent[pickS] || { tries: 0 };
+  S.sent[pickS] = { tries: prev.tries + 1, time, checks: okN + " of " + c.length, all: !fails.length, mine: full(m), r, at: Date.now() };
+  save(); if (!fails.length) markDone("t5");
+  drawInbox(true);
+}
+function drawInbox(fresh) {
+  const s = S.sent && S.sent[pickS]; $("inboxWrap").hidden = !s; if (!s) return;
+  const sc = SCEN[pickS], when = s.time === "8:00 AM" ? "8:00 AM" : "11:48 PM";
+  $("inbox").innerHTML = `<div class="msg"><div class="who">You → ${esc(sc.to.split(",")[0])}<span>Sent ${when} · try ${s.tries}</span></div>${esc(s.mine.split("\n\n").slice(1).join("\n\n"))}</div>
+    <div class="msg new" id="rep"><div class="who">${esc(sc.from)}<span>${s.time === "8:00 AM" ? "10:12 AM" : "9:30 AM"}</span></div><span class="typing">${esc(sc.from.split(" ")[0])} is writing back…</span></div>`;
+  const fill = () => { const el = $("rep"); if (el) el.innerHTML = `<div class="who">${esc(sc.from)}<span>${s.time === "8:00 AM" ? "10:12 AM" : "9:30 AM"}</span></div>${esc(s.r)}`; };
+  fresh ? setTimeout(fill, 1400) : fill();
+  $("coach").innerHTML = s.all && s.time === "8:00 AM" ? `<div class="fb ok"><strong>Perfect send.</strong>Every check met and sent during work hours. Try another scenario if you have time.</div>`
+    : `<div class="fb no"><strong>Want a better reply?</strong>${s.all ? "Your email was great. Next time, schedule it for the morning." : "Fix the unchecked items in the checklist, then send again."}</div>`;
+  if (fresh) $("inboxWrap").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+drawInbox();
+
+/* ---------- PART 5: voicemail ---------- */
+const spoken = p => { const d = p.replace(/\D/g, ""); return d.length === 10 ? `${d.slice(0, 3).split("").join(" ")}, ${d.slice(3, 6).split("").join(" ")}, ${d.slice(6).split("").join(" ")}` : p; };
+function vm() {
+  const n = val("vName") || "___", to = val("vTo"), why = val("vWhy") || "___", ask = val("vAsk"), ph = val("vPh");
+  const t = `Hello${to ? " " + to : ""}, this is ${n}. I'm calling about ${why}. ${ask ? ask + " " : ""}You can reach me at ${ph ? spoken(ph) : "___"}. Again, that's ${ph ? spoken(ph) : "___"}. Thank you, and have a great day.`;
+  $("vScript").textContent = t;
+  const est = Math.round(words(t) / 2.3);
+  const ch = [[val("vName").split(/\s+/).length >= 2, "Full name"], [!!val("vWhy"), "Says why you're calling"], [PHONE.test(ph), "Phone number, said twice"], [est <= 24, `About 20 seconds (this script is about ${est} sec)`],
+    [!texting(ask + " " + why).length, "No texting voice"]];
+  $("vChk").innerHTML = ch.map(([ok, l]) => `<li class="${ok ? "on" : "off"}">${esc(l)}</li>`).join("");
+  return { t, ch };
+}
+["vName", "vTo", "vWhy", "vAsk", "vPh"].forEach(id => $(id).addEventListener("input", vm)); vm();
+let tStart = 0, tId = 0;
+if (S.vTime) $("vClock").textContent = S.vTime.toFixed(1) + " s";
+$("vGo").onclick = () => {
+  if (!tStart) { tStart = performance.now(); $("vGo").textContent = "Stop"; tId = setInterval(() => $("vClock").textContent = ((performance.now() - tStart) / 1000).toFixed(1) + " s", 100); return; }
+  clearInterval(tId); const s = (performance.now() - tStart) / 1000; tStart = 0; $("vGo").textContent = "Try again";
+  S.vTime = s; save(); $("vClock").textContent = s.toFixed(1) + " s";
+  $("vNote").textContent = s < 12 ? "That's fast. Slow down, especially on the phone number." : s > 28 ? "A little long. Cut anything they don't need." : "Right in the zone. That sounds professional.";
+  if (s >= 12 && s <= 28 && vm().ch.every(c => c[0])) markDone("t6");
+};
+
+/* ---------- Turn in ---------- */
+function summary() {
+  const s = S.sent || {}, sk = Object.keys(s);
+  const items = [[done.t1, "Part 1: Professional email address"], [S.rq, "Part 2: Fixed Tay's email"], [done.t3, "Tone: texting vs. professional"],
+    [S.mSent, "Part 3: Email to Ms. Mishmash sent (copied or opened)"], [sk.length, "Part 4: Scenario email sent in the simulator"], [S.vTime, "Part 5: Voicemail practiced out loud"]];
+  $("sum").innerHTML = items.map(([ok, l]) => `<li class="${ok ? "on" : "off"}">${esc(l)}</li>`).join("");
+}
+$("cp").onclick = e => {
+  const s = S.sent || {}, v = vm(), m = cM.get();
+  const rows = [["Email Writing Simulator"], ["Name", nm.value],
+    ["PART 1: EMAIL ADDRESS"], ["My job email address", val("myAddr")], ["Address sort", S.addrLog ? score(S.addrLog) : "not done"],
+    ["PART 2: FIX TAY'S EMAIL"], ["Problems found", SPOTS.filter((x, i) => x[2] && spot[i] === 1).length + " of " + NBAD + (falseAl ? " (" + falseAl + " false alarms)" : "")], ["Rebuild score", S.rq ? score(S.rq) : "not done"],
+    ["TONE"], ["Tone sort", S.toneLog ? score(S.toneLog) : "not done"], ["My professional rewrite", val("toneTxt")],
+    ["PART 3: EMAIL TO MS. MISHMASH"], ["Checklist", checks({ ...SCEN.M }, m.to, m.sj, m.bd).filter(x => x.ok).length + " of " + checks({ ...SCEN.M }, m.to, m.sj, m.bd).length], ["Sent", S.mSent ? "Yes" : "Not yet"], ["My email", full(m)],
+    ["PART 4: SCENARIO EMAIL"]];
+  Object.keys(s).forEach(k => rows.push([SCEN[k].label, `${s[k].checks} checks · sent at ${s[k].time} · ${s[k].tries} tr${s[k].tries > 1 ? "ies" : "y"}`], ["My email", s[k].mine]));
+  if (!Object.keys(s).length) rows.push(["Scenario", "not sent yet"]);
+  rows.push(["PART 5: VOICEMAIL"], ["My script", v.t], ["Practice time", S.vTime ? S.vTime.toFixed(1) + " seconds" : "not timed"]);
+  copyRows(rows, e.target);
+};
+
+go(S.cur || "t1");
+</script>
+</div>
+</body>
+</html>
