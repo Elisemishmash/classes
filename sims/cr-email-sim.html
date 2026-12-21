@@ -383,8 +383,14 @@ const SCEN = {
 };
 function checks(sc, to, sj, bd, att) {
   const lines = bd.split("\n").map(l => l.trim()).filter(Boolean);
-  const greet = lines[0] || "", tail = lines.slice(-3).join("\n"), tx = texting(sj + "\n" + bd), n = words(bd);
-  const me = nm.value.trim(), full = me.split(/\s+/).length >= 2;
+  const greet = lines[0] || "", tailL = (() => { let k = -1; lines.forEach((l, i) => { if (i > 0 && /^(thank|sincerely|regards|best|respectfully|cheers|warmly|kind regards|have a)/i.test(l)) k = i; });
+    return k >= 0 ? lines.slice(k + 1) : lines.slice(-4).filter(l => !/[.?!]\s*$/.test(l) || /@/.test(l)); })(), tail = tailL.join("\n"), tx = texting(sj + "\n" + bd), n = words(bd);
+  /* Name in the signature: the first and last name from the name box (any case, any order, extra words OK),
+     or any signature line with two or more capitalized words that isn't a closing like "Thank You". */
+  const parts = nm.value.toLowerCase().split(/[\s,]+/).filter(w => w.length > 1), tl = tail.replace(/\S+@\S+/g, "").toLowerCase();
+  const NAME = /\p{Lu}[\p{L}'’.-]*\s+\p{Lu}[\p{L}'’.-]*/u;
+  const sigName = (parts.length >= 2 && tl.includes(parts[0]) && tl.includes(parts[parts.length - 1]))
+    || tailL.some(l => !/@|\d|thank|sincerely|regards|best|respectfully|cheers|warmly|time/i.test(l) && NAME.test(l));
   const out = [
     ["Right person", (sc.addr ? to.toLowerCase().includes(sc.addr) : /@/.test(to)) && !/all-staff/i.test(to), sc.addr ? "To: is " + sc.addr + (sc.id === "R" ? " only (Reply, not Reply All)" : "") : "To: has her school email address"],
     ["Right person", new RegExp("\\b" + sc.last + "\\b").test(greet), "Greeting spells their name right (" + sc.last + ")"],
@@ -395,7 +401,7 @@ function checks(sc, to, sj, bd, att) {
   sc.extra(bd).forEach(([ok, l]) => out.push(["Body", ok, l]));
   if (sc.attach) out.push(["Attachment", !!att, "Resume attached (📎)"]);
   out.push(["Closing", /thank/i.test(bd), "Closing thanks them"],
-    ["Signature", full ? tail.toLowerCase().includes(me.toLowerCase()) : /[A-Z][a-z'’-]+ [A-Z][a-z'’-]+/.test(tail), full ? "Signature has your full name (" + me + ")" : "Signature has your full name (type it at the top too)"],
+    ["Signature", sigName, "Signature has your first and last name", "Put your first and last name on its own line after the closing"],
     ["Signature", PHONE.test(tail) && /@/.test(tail), "Signature has your phone number and email"],
     ["No texting voice", !!bd && !tx.length, "No slang, emoji, all caps or all lowercase", tx.join("; ")],
     ["Short", n >= (sc.min || 25) && n <= 125, "25–125 words (under 30 seconds to read)", n + " words"]);
