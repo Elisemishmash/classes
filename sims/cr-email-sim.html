@@ -353,6 +353,8 @@ function subjCheck() {
 subjCheck();
 
 /* ---------- Compose windows ---------- */
+/* Wording that shows interest or looking forward (straight or curly apostrophes) */
+const INTEREST = /interest|excit|eager|enthusias|keen|passion|thrill|look(ing|s)? forward|can['’]?t wait|cannot wait|would (really )?(love|like|enjoy)|i['’]?d (really )?(love|like|enjoy)|(still|really|truly) (want|hope)|hop(e|ing) to|want to (work|join|be)|love to|glad|happy|pleased|grateful|appreciate|see you|meet(ing)? you|great fit|good fit|perfect fit/i;
 const SCEN = {
   M: { label: "Ms. Mishmash", to: "Ms. Mishmash", last: "Mishmash", addr: "", intro: true, ask: true, info: "",
     extra: () => [] },
@@ -362,7 +364,7 @@ const SCEN = {
     good: f => `Hello ${f},\n\nThank you for reaching out! Yes, the cashier position is still open. Shifts are weekday evenings 4–9 and Saturday mornings. You can apply at the customer service desk or on our website. Mention that you emailed me.\n\nDana Rivera\nStore Manager, Lakeside Grocery` },
   B: { label: "B · Following up", to: "Mr. Luis Ortiz, Aquatics Director", last: "Ortiz", addr: "lortiz@riversiderec.org", intro: true, ask: false, from: "Luis Ortiz",
     info: "<b>Following up (5–7 days after you apply).</b> Six days ago you applied online to be a lifeguard at Riverside Rec Center. You haven't heard anything. Name the job and say you're still interested.\n<b>To:</b> Mr. Luis Ortiz, Aquatics Director · lortiz@riversiderec.org",
-    extra: t => [[/lifeguard/i.test(t), "Names the job (lifeguard)"], [/interest|excited|eager/i.test(t), "Says you're still interested"]],
+    extra: t => [[/lifeguard/i.test(t), "Names the job (lifeguard)"], [INTEREST.test(t), "Says you're still interested"]],
     good: f => `Hi ${f},\n\nThanks for following up. Your application made it to me, and I'm scheduling lifeguard interviews for next week. I'll reach out by Wednesday with a time. I appreciate you checking in.\n\nLuis Ortiz\nAquatics Director, Riverside Rec Center` },
   C: { label: "C · Asking for a reference", to: "Mrs. Anita Patel, your former coach", last: "Patel", addr: "apatel@lakesideschools.org", intro: false, ask: true, from: "Anita Patel",
     info: "<b>Asking for a reference (before you list them).</b> You applied to be a host at Maple Street Grill. The manager said she might call your references next week. Ask Mrs. Patel, your former coach, if you can list her.\n<b>To:</b> Mrs. Anita Patel · apatel@lakesideschools.org",
@@ -378,7 +380,7 @@ const SCEN = {
     good: f => `${f},\n\nThanks for asking ahead of time and lining up coverage. Approved: Kayla has your Saturday, May 3 shift. Enjoy the family event.\n\nSam Ortiz\nShift Manager` },
   R: { label: "Answer an employer · Interview reply", to: "Ms. Dana Rivera", last: "Rivera", addr: "drivera@lakesidegrocery.com", intro: false, ask: false, from: "Dana Rivera", attach: true, min: 20,
     subj: /^re:\s*\S/i, subjL: "Subject starts with “Re:” so she knows it's your answer",
-    extra: t => [[/thursday|friday/i.test(t) && /3:30|4:00|4 ?pm|4 ?p\.m\./i.test(t), "Picks ONE of her times (day and time)"], [!(/thursday/i.test(t) && /friday/i.test(t)), "Doesn't make her choose again"], [/resume/i.test(t) && /attach/i.test(t), "Says your resume is attached"], [/look forward|see you|excited|glad/i.test(t), "Shows you're looking forward to it"]],
+    extra: t => [[/thursday|friday/i.test(t) && /3:30|4:00|4 ?pm|4 ?p\.m\./i.test(t), "Picks ONE of her times (day and time)"], [!(/thursday/i.test(t) && /friday/i.test(t)), "Doesn't make her choose again"], [/resume/i.test(t) && /attach/i.test(t), "Says your resume is attached"], [INTEREST.test(t), "Shows you're looking forward to it"]],
     good: f => `Hi ${f},\n\nGreat, you're on my calendar. Got your resume, thank you. Come to the customer service desk and ask for me. See you then!\n\nDana Rivera\nStore Manager, Lakeside Grocery` }
 };
 function checks(sc, to, sj, bd, att) {
